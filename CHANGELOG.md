@@ -164,3 +164,5 @@ This release was prepared for 39c3 and now contains (hopefully) all features nec
 
 
 ## v0.13.0
+
+- **Enhancement: GitHub Link in Footer** The footer now links to the project on GitHub, next to the version number.
