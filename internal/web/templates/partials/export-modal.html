@@ -43,6 +43,23 @@
                x-text="$t('shift_plans.view.export_modal.format_poster_description')"></p>
         </div>
 
+        <!-- PDF options (poster) -->
+        <div x-show="exportModal.isBrowserPdf()" class="mt-2">
+            <div class="form-control w-full">
+                <label class="label" for="export_pdf_lang">
+                    <span class="label-text" x-text="$t('shift_plans.view.export_modal.pdf_language')"></span>
+                </label>
+                <select id="export_pdf_lang" class="select select-bordered w-full" x-model="exportModal.pdfLang">
+                    <option value="de" x-text="$t('shift_plans.view.export_modal.language_de')"></option>
+                    <option value="en" x-text="$t('shift_plans.view.export_modal.language_en')"></option>
+                </select>
+            </div>
+            <label class="label cursor-pointer justify-start gap-3">
+                <input type="checkbox" class="checkbox" x-model="exportModal.withQr">
+                <span class="label-text" x-text="$t('shift_plans.view.export_modal.poster_qr')"></span>
+            </label>
+        </div>
+
         <!-- Filter Checkbox -->
         <div class="form-control">
             <label class="label cursor-pointer justify-start gap-3">

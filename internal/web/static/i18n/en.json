@@ -1,4 +1,14 @@
 {
+    "export_pdf": {
+        "poster": "Poster",
+        "time": "Time",
+        "comment": "Comment",
+        "column": "Column",
+        "row": "Row",
+        "sheet": "Sheet",
+        "updated": "Updated:",
+        "legend_blocked": "Grey fields: no place planned"
+    },
     "common": {
         "language": "English",
         "made_with": "Shifts – Collaborative Shift Plans",
@@ -350,7 +360,11 @@
                 "format_report": "Report (PDF)",
                 "format_report_description": "Exports a detailed report listing all shifts with times, durations, and participants. Perfect for printing and documentation.",
                 "format_poster": "Poster (PDF)",
-                "format_poster_description": "Exports each day and shift type as a separate poster page with space for manual sign-ups. Perfect for printing and displaying at the venue.",
+                "format_poster_description": "One sheet per shift type and day, with the signed-up names pre-printed and write lines for further entries. Hang the sheets up as a matrix: shift types as columns, days as rows. The poster replaces the app at the venue.",
+                "pdf_language": "PDF language",
+                "language_de": "Deutsch",
+                "language_en": "English",
+                "poster_qr": "Print QR code linking to the plan",
                 "download": "Download",
                 "generating": "Generating...",
                 "error": "Error exporting shift plan",

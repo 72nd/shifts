@@ -1,0 +1,57 @@
+// Shared helpers for client-side PDF export (pdfmake): library loading, texts, download.
+
+let libPromise = null;
+
+function loadScript(src) {
+    return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error('failed to load ' + src));
+        document.head.appendChild(s);
+    });
+}
+
+/** Loads pdfmake and its fonts once, on first use (about 1.7 MB, not needed for normal pages). */
+export function loadPdfMake() {
+    if (!libPromise) {
+        libPromise = loadScript('/static/vendor/pdfmake/pdfmake.min.js')
+            .then(() => loadScript('/static/vendor/pdfmake/vfs_fonts.js'))
+            .catch((err) => {
+                libPromise = null; // allow a retry
+                throw err;
+            });
+    }
+    return libPromise;
+}
+
+/** Looks up a dotted key ("export_pdf.time") in a nested message object. */
+export function t(messages, key) {
+    const value = key.split('.').reduce((obj, part) => (obj ? obj[part] : undefined), messages);
+    return typeof value === 'string' ? value : key;
+}
+
+/** Picks the German or English text of a bilingual field, like the web UI does. */
+export function pick(obj, field, lang, multilingual) {
+    if (multilingual && lang === 'de' && obj[field + '_de']) return obj[field + '_de'];
+    return obj[field + '_en'] || obj[field + '_de'] || '';
+}
+
+/** Lower-case file name part without special characters. */
+export function slug(text) {
+    const s = String(text).normalize('NFKD').replace(/[̀-ͯ]/g, '')
+        .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return s || 'plan';
+}
+
+/** Starts the download of a blob. */
+export function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+}

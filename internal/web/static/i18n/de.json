@@ -1,4 +1,14 @@
 {
+    "export_pdf": {
+        "poster": "Poster",
+        "time": "Zeit",
+        "comment": "Kommentar",
+        "column": "Spalte",
+        "row": "Zeile",
+        "sheet": "Blatt",
+        "updated": "Stand:",
+        "legend_blocked": "Graue Felder: kein Platz vorgesehen"
+    },
     "common": {
         "language": "Deutsch",
         "made_with": "Shifts – Kollaborative Schichtpläne",
@@ -350,7 +360,11 @@
                 "format_report": "Bericht (PDF)",
                 "format_report_description": "Exportiert einen detaillierten Bericht mit allen Schichten inklusive Zeiten, Dauer und Teilnehmenden. Perfekt zum Ausdrucken und zur Dokumentation.",
                 "format_poster": "Poster (PDF)",
-                "format_poster_description": "Exportiert jeden Tag und Schichttyp als separate Posterseite mit Platz für manuelle Eintragungen. Perfekt zum Ausdrucken und Aufhängen am Veranstaltungsort.",
+                "format_poster_description": "Ein Blatt pro Schichttyp und Tag, mit vorgedruckten Namen und Schreibzeilen für weitere Eintragungen. Die Blätter hängst Du als Matrix auf: Schichttypen als Spalten, Tage als Zeilen. Damit ersetzt das Poster die App vor Ort.",
+                "pdf_language": "Sprache des PDFs",
+                "language_de": "Deutsch",
+                "language_en": "English",
+                "poster_qr": "QR-Code zum Plan aufdrucken",
                 "download": "Herunterladen",
                 "generating": "Wird generiert...",
                 "error": "Fehler beim Exportieren des Schichtplans",

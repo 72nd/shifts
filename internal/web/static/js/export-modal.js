@@ -1,4 +1,5 @@
 import { Modal } from './modal.js';
+import { loadPdfMake, downloadBlob, slug } from './export/common.js';
 
 export class ExportModal extends Modal {
     constructor(planToken, adminToken, filterManager) {
@@ -14,6 +15,10 @@ export class ExportModal extends Modal {
         this.exportFormat = 'json';
         this.isExporting = false;
         this.useFilters = false;
+        // PDF options (poster)
+        const locale = window.AlpineI18n && window.AlpineI18n.locale;
+        this.pdfLang = locale === 'en' ? 'en' : 'de';
+        this.withQr = false;
     }
 
     open() {
@@ -26,13 +31,19 @@ export class ExportModal extends Modal {
         return this.filterManager.getActiveFilterCount();
     }
 
+    /** Formats rendered in the browser with pdfmake (the others come from the server). */
+    isBrowserPdf() {
+        return this.exportFormat === 'poster';
+    }
+
     async downloadExport() {
         try {
             this.isExporting = true;
             super.clearError();
 
-            // Build URL with format parameter
-            let url = `/api/plans/${this.planToken}/export?format=${this.exportFormat}`;
+            // Browser PDFs are built from the JSON export
+            const serverFormat = this.isBrowserPdf() ? 'json' : this.exportFormat;
+            let url = `/api/plans/${this.planToken}/export?format=${serverFormat}`;
 
             // Add filter parameters if useFilters is enabled
             if (this.useFilters && this.filterManager) {
@@ -59,6 +70,12 @@ export class ExportModal extends Modal {
                     headers: options.headers
                 });
                 return false;
+            }
+
+            if (this.isBrowserPdf()) {
+                await this.renderPoster(await response.json());
+                this.close();
+                return true;
             }
 
             // Get the filename from the Content-Disposition header or use a default
@@ -98,6 +115,21 @@ export class ExportModal extends Modal {
         } finally {
             this.isExporting = false;
         }
+    }
+
+    async renderPoster(data) {
+        const [{ buildPoster }] = await Promise.all([import('./export/poster.js'), loadPdfMake()]);
+        let logo = null;
+        try {
+            const response = await fetch('/static/img/favicon.svg');
+            if (response.ok) logo = await response.text();
+        } catch (e) {
+            // the logo is optional
+        }
+        const messages = window.AlpineI18n.messages[this.pdfLang];
+        const doc = buildPoster(data, { lang: this.pdfLang, withQr: this.withQr }, messages, logo);
+        const blob = await window.pdfMake.createPdf(doc).getBlob();
+        downloadBlob(blob, `poster-${slug(data.plan.title_en || data.plan.title_de)}.pdf`);
     }
 
     buildFilterParams() {
