@@ -300,13 +300,13 @@ func (s *Server) handleUpdateShiftPlan(w http.ResponseWriter, r *http.Request) {
 
 // handleExportPlan handles the export of a shift plan
 // @Summary Export shift plan
-// @Description Exports a shift plan in various formats (JSON, PDF, etc.) with optional filtering. Requires admin authentication.
+// @Description Exports a shift plan as JSON, CSV or a text list of open shifts (PDFs are built in the browser from the JSON export) with optional filtering. Requires admin authentication.
 // @Tags Plans
 // @Accept json
 // @Produce application/json,application/pdf,image/png
 // @Param token path string true "Plan token"
 // @Param X-Admin-Token header string true "Admin token"
-// @Param format query string false "Export format (json, pdf, timetable, report, poster)" default(json)
+// @Param format query string false "Export format (json, csv, vacancies); PDFs are built in the browser" default(json)
 // @Param day query string false "Filter by day (YYYY-MM-DD)"
 // @Param status query string false "Filter by status (past, current, future)"
 // @Param search query string false "Search query"

@@ -1,6 +1,6 @@
 # PDF export (pdfmake in the browser)
 
-PDFs are built in the browser with pdfmake (`internal/web/static/vendor/pdfmake/`, loaded lazily). The server only delivers data (`/api/plans/{token}/export?format=json`). Typst is being removed (the old timetable/report still use it until replaced). Concept and catalogue: `prj/pdf-export/konzept.md` (local). Feedback log: `prj/pdf-export/feedback-log.md` (local).
+PDFs are built in the browser with pdfmake (`internal/web/static/vendor/pdfmake/`, loaded lazily). The server only delivers data (`/api/plans/{token}/export?format=json`). Typst has been removed (no server-side PDF tools). Concept and catalogue: `prj/pdf-export/konzept.md` (local). Feedback log: `prj/pdf-export/feedback-log.md` (local).
 
 ## Structure
 

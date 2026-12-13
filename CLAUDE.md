@@ -14,7 +14,7 @@ The original design brief is `opt/v2-grundprompt.txt` (German). Read it before m
 
 ## Layout and conventions
 
-- `cmd/shifts/main.go`: entry point. `internal/`: `config`, `db`, `export` (CSV/JSON/PDF via Typst), `model`, `util`, `validation`, `web`.
+- `cmd/shifts/main.go`: entry point. `internal/`: `config`, `db`, `export` (JSON/CSV/text export; PDFs are built in the browser, see below), `model`, `util`, `validation`, `web`.
 - All data structures live in `internal/model`; DB types are never exposed through the API.
 - DB errors are typed sentinel errors in `internal/db/errors.go`, not string matching. All DB operations run in a transaction.
 - Schema changes only via a new numbered file in `internal/db/migrations/sqlite/` (never edit existing ones, no inline `CREATE TABLE`); rules in `.claude/rules/db-migrations.md`.

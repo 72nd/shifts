@@ -48,9 +48,6 @@ func NewServer(db *db.DB, logger *slog.Logger, defaultView, defaultZone string, 
 	// Register exporters
 	exportService.RegisterExporter(export.NewJSONExporter())
 	exportService.RegisterExporter(export.NewVacanciesExporter())
-	exportService.RegisterExporter(export.NewTimetableExporter())
-	exportService.RegisterExporter(export.NewReportExporter())
-	exportService.RegisterExporter(export.NewPosterExporter())
 	exportService.RegisterExporter(export.NewCSVExporter())
 
 	s := &Server{
@@ -196,7 +193,7 @@ func (s *Server) setupRoutes() {
 // Start starts the HTTP server
 func (s *Server) Start(host string, port int) error {
 	// Create server with timeouts
-	// WriteTimeout increased to 120s to accommodate PDF generation with Typst
+	// WriteTimeout of 120s leaves room for large exports and long-running API calls
 	srv := &http.Server{
 		Handler:      s.router,
 		Addr:         fmt.Sprintf("%s:%d", host, port),

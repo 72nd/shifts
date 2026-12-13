@@ -4,7 +4,7 @@
 // - Header: small logo and title (20 pt) in one line, plan name and period (13 pt) below. No QR code
 //   (an organiser's working paper, not a notice), the modal hides the option for this format.
 // - Listed: every shift, including locked and unlimited ones and full ones. No shifts: no PDF.
-// - Option `grouping`: 'time' (default) or 'type' (the function of the old Typst report, kept).
+// - Option `grouping`: 'time' (default) or 'type' (the function of the former report, kept).
 //   'time': one table per day (like E3): column head row and the day as a dark grey bar (logical day as in
 //   the data) repeat when a day continues on the next page; the bar is never alone at a page bottom.
 //   Within a day by start time, same start by shift type order.
