@@ -39,6 +39,7 @@ const NAME_SIZE = SIZE.large;
 const MIN_NAME_SIZE = 9;  // pre-printed names stay readable from a distance, so above the general minimum
 const HEADER_HEIGHT = 30; // sheet header (one line of 20 pt), without QR code
 const QR_SIZE = 40;
+const QR_SHIFT = 15.5;    // moves the visible code to the right content edge (its quiet zone and column share the rest, measured)
 const QR_VISIBLE = 0.625; // the quiet zone of the code leaves this share of QR_SIZE visible (measured)
 const CHAR_WIDTH = 0.52;  // average Roboto character width in em
 const LINE_FACTOR = 1.2;  // line height in em
@@ -154,8 +155,8 @@ function infinitySign() {
         const d = 1 + Math.sin(th) ** 2;
         points.push({ x: a + 0.5 + (a * Math.cos(th)) / d, y: 2.2 + (a * Math.sin(th) * Math.cos(th)) / d });
     }
-    // Stroke of a symbol, as strong as bold text: thicker than the table lines on purpose.
-    return { canvas: [{ type: 'polyline', points, lineWidth: 1, lineColor: '#000000' }], width: 16, margin: [0, 2.5, 0, 0] };
+    // Stroke of a symbol: a little stronger than the table lines on purpose.
+    return { canvas: [{ type: 'polyline', points, lineWidth: 0.8, lineColor: '#000000' }], width: 16, margin: [0, 2.5, 0, 0] };
 }
 
 /** Note under the time. Unlimited shifts get the infinity sign in front of the text. */
@@ -256,7 +257,7 @@ function buildSheet(c) {
         // The QR code reaches up into the page margin: its bottom edge is the baseline of the title.
         headerColumns.push(
             { text: '', width: 10 },
-            { qr: location_origin() + '/plans/' + plan.token, fit: QR_SIZE, width: QR_SIZE, margin: [0, TITLE_BASELINE - QR_VISIBLE * QR_SIZE, 0, 0] },
+            { qr: location_origin() + '/plans/' + plan.token, fit: QR_SIZE, width: QR_SIZE, margin: [QR_SHIFT, TITLE_BASELINE - QR_VISIBLE * QR_SIZE, 0, 0] },
         );
     }
 
