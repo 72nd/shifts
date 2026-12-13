@@ -55,3 +55,25 @@ export function downloadBlob(blob, filename) {
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
+
+/** Person master data for the person list (admin only): the plan's person fields and the stored people. */
+export async function loadPersonData(planToken, adminToken) {
+    const get = async (path) => {
+        const response = await fetch(`/api/plans/${encodeURIComponent(planToken)}${path}`, { headers: { 'X-Admin-Token': adminToken || '' } });
+        if (!response.ok) throw new Error(`${path || '/'} : HTTP ${response.status} ${response.statusText}`.trim());
+        return response.json();
+    };
+    const [plan, people] = await Promise.all([get(''), get('/people')]);
+    return { fields: plan.fields || [], people };
+}
+
+/** The logo SVG for the PDF header, or null (the logo is optional). */
+export async function loadLogo() {
+    try {
+        const response = await fetch('/static/img/favicon.svg');
+        if (response.ok) return await response.text();
+    } catch (e) {
+        // the logo is optional
+    }
+    return null;
+}

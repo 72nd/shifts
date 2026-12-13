@@ -1,10 +1,13 @@
 import { Modal } from './modal.js';
-import { loadPdfMake, downloadBlob, slug } from './export/common.js';
+import { loadPdfMake, downloadBlob, slug, loadPersonData, loadLogo } from './export/common.js';
 
 // Browser PDF formats: builder module, builder function and file name prefix.
 const PDF_BUILDERS = {
     poster: { module: './export/poster.js', build: 'buildPoster', prefix: 'poster' },
+    shift_list: { module: './export/shift-list.js', build: 'buildShiftList', prefix: 'shift-list' },
     open_pdf: { module: './export/open-shifts.js', build: 'buildOpenShifts', prefix: 'open-shifts' },
+    personal_pdf: { module: './export/personal-plan.js', build: 'buildPersonalPlan', prefix: 'personal-plan', personal: true },
+    person_list: { module: './export/person-list.js', build: 'buildPersonList', prefix: 'person-list', needsPeople: true },
 };
 
 export class ExportModal extends Modal {
@@ -25,6 +28,18 @@ export class ExportModal extends Modal {
         const locale = window.AlpineI18n && window.AlpineI18n.locale;
         this.pdfLang = locale === 'en' ? 'en' : 'de';
         this.withQr = false;
+        this.shiftGrouping = 'time';
+        this.personSort = 'name';
+        this.personFields = true;
+        this.personPaper = 'A4';
+        this.person = ''; // personal plan: '' = all persons
+        this.personNames = [];
+        this.personQuery = '';
+        this.personTyped = false;
+        this.personOpen = false;
+        this.personActive = 0;
+        this.personLoading = false;
+        this.personError = '';
     }
 
     open() {
@@ -44,7 +59,84 @@ export class ExportModal extends Modal {
 
     /** The QR code is switched on when entering the format where the sheet is meant to get people to sign up. */
     onFormatChange() {
-        if (this.exportFormat === 'open_pdf') this.withQr = true;
+        if (this.exportFormat === 'person_list') this.useFilters = false; // the list always covers everybody
+        if (this.exportFormat === 'open_pdf' || this.exportFormat === 'personal_pdf') this.withQr = true;
+        if (this.exportFormat === 'personal_pdf') {
+            this.useFilters = false; // the person list is complete, filters do not apply
+            this.loadPersonNames();
+        }
+    }
+
+    /** Fills the person selection of the personal plan from the plan's participants. */
+    async loadPersonNames() {
+        this.personLoading = true;
+        this.personError = '';
+        const tr = (key, params) => AlpineI18n.t('shift_plans.view.export_modal.' + key, params);
+        try {
+            const response = await fetch(`/api/plans/${this.planToken}/export?format=json`, { headers: { 'X-Admin-Token': this.adminToken || '' } });
+            if (!response.ok) {
+                const reason = response.status === 401 || response.status === 403
+                    ? tr('personal_load_denied', { status: response.status })
+                    : tr('personal_load_http', { status: response.status, text: response.statusText || '' });
+                this.personError = reason;
+                return;
+            }
+            const { personalPeople } = await import('./export/personal-people.js');
+            this.personNames = personalPeople(await response.json()).map((p) => p.name);
+        } catch (e) {
+            this.personError = tr('personal_load_failed', { reason: e.message });
+        } finally {
+            this.personLoading = false;
+        }
+    }
+
+    /** Names matching the filter text of the person combobox (all of them while the text is not being edited). */
+    filteredPersonNames() {
+        const q = this.personQuery.trim().toLocaleLowerCase();
+        return this.personTyped && q ? this.personNames.filter((n) => n.toLocaleLowerCase().includes(q)) : this.personNames;
+    }
+
+    /** Options of the combobox: "all persons" (value '') first, then the filtered names. */
+    personOptions() {
+        return ['', ...this.filteredPersonNames()];
+    }
+
+    openPersonList() {
+        this.personOpen = true;
+        this.personActive = Math.max(0, this.personOptions().indexOf(this.person));
+    }
+
+    typePerson() {
+        this.personTyped = true;
+        this.personOpen = true;
+        this.personActive = this.filteredPersonNames().length > 0 ? 1 : 0;
+    }
+
+    choosePerson(name) {
+        this.person = name;
+        this.personQuery = name;
+        this.personTyped = false;
+        this.personOpen = false;
+    }
+
+    /** Keyboard handling of the combobox input: arrows move, Enter chooses, Escape closes the list only. */
+    personKey(event) {
+        const options = this.personOptions();
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            if (!this.personOpen) return this.openPersonList();
+            const step = event.key === 'ArrowDown' ? 1 : -1;
+            this.personActive = (this.personActive + step + options.length) % options.length;
+        } else if (event.key === 'Enter' && this.personOpen) {
+            event.preventDefault();
+            this.choosePerson(options[this.personActive] ?? '');
+        } else if (event.key === 'Escape' && this.personOpen) {
+            event.stopPropagation(); // do not close the dialog
+            event.preventDefault();
+            this.personOpen = false;
+            this.personQuery = this.person;
+            this.personTyped = false;
+        }
     }
 
     async downloadExport(openInTab = false) {
@@ -62,7 +154,7 @@ export class ExportModal extends Modal {
             let url = `/api/plans/${this.planToken}/export?format=${serverFormat}`;
 
             // Add filter parameters if useFilters is enabled
-            if (this.useFilters && this.filterManager) {
+            if (this.useFilters && this.exportFormat !== 'person_list' && this.filterManager) {
                 const filterParams = this.buildFilterParams();
                 if (filterParams) {
                     url += '&' + filterParams;
@@ -76,6 +168,9 @@ export class ExportModal extends Modal {
                 }
             };
 
+            // person master data is not part of the export JSON; load it in parallel
+            this.personData = PDF_BUILDERS[this.exportFormat]?.needsPeople ? loadPersonData(this.planToken, this.adminToken) : null;
+            this.personData?.catch(() => {}); // the error is raised where it is awaited
             const response = await fetch(url, options);
             
             if (!response.ok) {
@@ -121,10 +216,10 @@ export class ExportModal extends Modal {
         } catch (error) {
             console.error('Export error:', error);
             if (tab) tab.close();
-            const emptyKey = this.exportFormat === 'open_pdf' ? 'error_empty_open' : 'error_empty';
-            const key = error.code === 'empty' ? emptyKey : 'error';
+            const emptyKey = { open_pdf: 'error_empty_open', personal_pdf: 'error_empty_personal', person_list: 'error_empty_people' }[this.exportFormat] || 'error_empty';
+            const key = error.code === 'empty' ? emptyKey : error.code === 'people' ? 'error_people' : 'error';
             this.setServerError(
-                AlpineI18n.t('shift_plans.view.export_modal.' + key),
+                AlpineI18n.t('shift_plans.view.export_modal.' + key).replace('{detail}', error.message),
                 {
                     message: error.message,
                     stack: error.stack,
@@ -140,15 +235,26 @@ export class ExportModal extends Modal {
     async renderPdf(data, tab) {
         const spec = PDF_BUILDERS[this.exportFormat];
         const [builders] = await Promise.all([import(spec.module), loadPdfMake()]);
-        let logo = null;
-        try {
-            const response = await fetch('/static/img/favicon.svg');
-            if (response.ok) logo = await response.text();
-        } catch (e) {
-            // the logo is optional
+        if (spec.needsPeople) {
+            // person master data is not part of the export JSON
+            let extra;
+            try {
+                extra = await this.personData;
+            } catch (e) {
+                e.code = 'people'; // shown with the precise reason instead of the generic export error
+                throw e;
+            }
+            data = { ...data, plan: { ...data.plan, fields: extra.fields }, people: extra.people };
         }
+        const logo = await loadLogo();
         const messages = window.AlpineI18n.messages[this.pdfLang];
-        const doc = builders[spec.build](data, { lang: this.pdfLang, withQr: this.withQr }, messages, logo);
+        const opts = { lang: this.pdfLang, withQr: this.withQr, sort: this.personSort, grouping: this.shiftGrouping, withFields: this.personFields, paper: this.personPaper };
+        if (spec.personal) {
+            const { personalPeople } = await import('./export/personal-people.js');
+            opts.people = personalPeople(data);
+            opts.person = this.person || null;
+        }
+        const doc = builders[spec.build](data, opts, messages, logo);
         if (doc.content.length === 0) {
             const err = new Error('nothing to export');
             err.code = 'empty';

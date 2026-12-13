@@ -3,6 +3,7 @@ package export
 import (
 	"fmt"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/72nd/shifts/internal/db"
@@ -168,21 +169,9 @@ func (s *Service) ExportPlanWithFilter(token string, adminToken string, filter *
 		return nil, NewError(ErrUnauthorized, "Invalid admin token", err)
 	}
 
-	// Load all shift types
-	types, err := s.loadShiftTypes(plan.ID)
+	exportData, err := s.loadExportData(plan)
 	if err != nil {
 		return nil, err
-	}
-
-	// Create export data
-	exportData, err := NewExportData(plan, types)
-	if err != nil {
-		return nil, NewError(ErrInvalidInput, "Failed to create export data", err)
-	}
-
-	// Sort shifts
-	if err := exportData.SortShifts(); err != nil {
-		return nil, NewError(ErrInvalidInput, "Failed to sort shifts", err)
 	}
 
 	// Apply filters if provided and not empty
@@ -193,6 +182,68 @@ func (s *Service) ExportPlanWithFilter(token string, adminToken string, filter *
 	}
 
 	return exportData, nil
+}
+
+// loadExportData loads all shift types with sorted shifts and participants of a plan.
+func (s *Service) loadExportData(plan *db.ShiftPlan) (*ExportData, error) {
+	types, err := s.loadShiftTypes(plan.ID)
+	if err != nil {
+		return nil, err
+	}
+	exportData, err := NewExportData(plan, types)
+	if err != nil {
+		return nil, NewError(ErrInvalidInput, "Failed to create export data", err)
+	}
+	if err := exportData.SortShifts(); err != nil {
+		return nil, NewError(ErrInvalidInput, "Failed to sort shifts", err)
+	}
+	return exportData, nil
+}
+
+// ExportPersonal returns the export data reduced to one person for the personal plan. It needs no admin
+// token: the person is identified by nickname only (matched case-insensitively). Only shifts with a
+// non-declined participation of that person remain, and each of them lists only that person's entry,
+// so no other names leave the server. An unknown name yields no shifts.
+func (s *Service) ExportPersonal(plan *db.ShiftPlan, name string) (*ExportData, error) {
+	data, err := s.loadExportData(plan)
+	if err != nil {
+		return nil, err
+	}
+	return data.onlyPerson(name), nil
+}
+
+// onlyPerson returns a copy of the data restricted to the active participations of one person.
+// The original is not changed.
+func (e *ExportData) onlyPerson(name string) *ExportData {
+	out := &ExportData{
+		Plan:       e.Plan,
+		ExportedAt: e.ExportedAt,
+		ShiftTypes: make([]*ShiftTypeWithDays, len(e.ShiftTypes)),
+	}
+	for i, t := range e.ShiftTypes {
+		days := []ShiftsByDay{}
+		for _, d := range t.ShiftDays {
+			shifts := []db.Shift{}
+			for _, s := range d.Shifts {
+				var own []db.Participant
+				for _, p := range db.ActiveParticipants(s.Participants) {
+					if strings.EqualFold(p.Name, name) {
+						own = append(own, p)
+					}
+				}
+				if len(own) == 0 {
+					continue
+				}
+				s.Participants = own
+				shifts = append(shifts, s)
+			}
+			if len(shifts) > 0 {
+				days = append(days, ShiftsByDay{Date: d.Date, DayCount: d.DayCount, Shifts: shifts})
+			}
+		}
+		out.ShiftTypes[i] = &ShiftTypeWithDays{ShiftType: t.ShiftType, ShiftDays: days}
+	}
+	return out
 }
 
 // Export exports a shift plan in the specified format with optional filtering

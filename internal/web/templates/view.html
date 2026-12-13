@@ -91,6 +91,15 @@
                 {{ template "control-bar" . }}
             </div>
 
+            <!-- Personal plan for participants who joined with a nickname (no admin login needed) -->
+            <div x-show="!isAdmin && myName" x-cloak class="flex flex-wrap items-center gap-2 px-2 md:px-0">
+                <button type="button" class="btn btn-outline btn-sm min-h-11" :disabled="myPlanBusy" @click="downloadMyPlan()">
+                    <span x-show="myPlanBusy" class="loading loading-spinner loading-xs" aria-hidden="true"></span>
+                    <span x-text="$t('shift_plans.view.my_plan', { name: myName })"></span>
+                </button>
+                <p x-show="myPlanError" role="alert" class="text-sm text-error min-w-0" x-text="myPlanError"></p>
+            </div>
+
             <!-- Include filters partial -->
             <div class="card card-bordered border-base-content/10 shadow">
                 {{ template "filters" . }}

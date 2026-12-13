@@ -387,6 +387,41 @@ func (s *Server) handleExportPlan(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// handlePersonalPlan returns the data of one person for the personal plan PDF
+// @Summary Personal plan data
+// @Description Returns the export structure reduced to one person, found by nickname (case-insensitive). Only shifts with a non-declined participation of that person are included, and each lists only that person's entry. No admin token needed: anyone who knows a nickname can read it, which matches the plan's trust model without login. An unknown name yields no shifts.
+// @Tags Plans
+// @Produce json
+// @Param token path string true "Plan token"
+// @Param name query string true "Nickname"
+// @Success 200 {object} export.ExportData "Personal plan data"
+// @Failure 400 {string} string "Invalid input"
+// @Failure 404 {string} string "Plan not found"
+// @Failure 500 {string} string "Internal server error"
+// @Router /plans/{token}/personal [get]
+func (s *Server) handlePersonalPlan(w http.ResponseWriter, r *http.Request) {
+	plan, ok := s.getPlanByToken(w, r)
+	if !ok {
+		return
+	}
+	name, result := validation.ValidateParticipantName(r.URL.Query().Get("name"))
+	if result.HasErrors() {
+		s.respondValidationError(w, result)
+		return
+	}
+	data, err := s.exportService.ExportPersonal(plan, name)
+	if err != nil {
+		var e *export.Error
+		if errors.As(err, &e) {
+			s.RespondWithError(w, NewAppError(string(e.Type), e.Message, e.StatusCode(), e))
+		} else {
+			s.RespondWithError(w, NewAppError(ErrInternalError, "Failed to load personal plan", http.StatusInternalServerError, err))
+		}
+		return
+	}
+	s.respondJSON(w, data)
+}
+
 // parseExportFilters parses export filter parameters from the request
 func (s *Server) parseExportFilters(r *http.Request) *export.ExportFilter {
 	query := r.URL.Query()

@@ -4,7 +4,7 @@
 //
 // Decisions:
 // - Header in one line: small logo, vertically centred on the title, type title (20 pt), day and place (13 pt),
-//   plan name at the right. Optional QR code (off by default), its bottom edge on the baseline of
+//   plan name at the right. Optional QR code (off by default), right-aligned on the table edge, its bottom edge on the baseline of
 //   the title. The matrix position ("Column x,
 //   Row y") is in the footer, bold, next to the sheet counter.
 // - Rows at least 29 pt (about 10 mm). Equal cell padding on all sides.
@@ -39,8 +39,6 @@ const NAME_SIZE = SIZE.large;
 const MIN_NAME_SIZE = 9;  // pre-printed names stay readable from a distance, so above the general minimum
 const HEADER_HEIGHT = 30; // sheet header (one line of 20 pt), without QR code
 const QR_SIZE = 40;
-const QR_SHIFT = 15.5;    // moves the visible code to the right content edge (its quiet zone and column share the rest, measured)
-const QR_VISIBLE = 0.625; // the quiet zone of the code leaves this share of QR_SIZE visible (measured)
 const CHAR_WIDTH = 0.52;  // average Roboto character width in em
 const LINE_FACTOR = 1.2;  // line height in em
 const TITLE_BASELINE = 18.7; // baseline of the 20 pt title line from the top of the header (measured)
@@ -85,7 +83,7 @@ export function buildPoster(data, opts, messages, logoSvg) {
         pageOrientation: 'landscape',
         pageMargins: MARGIN,
         defaultStyle: { font: 'Roboto', fontSize: SIZE.body },
-        footer: footer(messages, stampText, { docTitle: planTitle + ' – ' + t(messages, 'export_pdf.poster'), pageLabel: (current) => pagePositions[current - 1] || '' }),
+        footer: footer(messages, stampText, { docType: t(messages, 'export_pdf.poster'), eventTitle: planTitle, page: ['A4', 'landscape'], pageLabel: (current) => pagePositions[current - 1] || '' }),
         content,
     };
 }
@@ -251,9 +249,10 @@ function buildSheet(c) {
     const hasQr = withQr && plan.token;
     if (hasQr) {
         // The QR code reaches up into the page margin: its bottom edge is the baseline of the title.
+        const url = location_origin() + '/plans/' + plan.token;
         headerColumns.push(
             { text: '', width: 10 },
-            { qr: location_origin() + '/plans/' + plan.token, fit: QR_SIZE, width: QR_SIZE, margin: [QR_SHIFT, TITLE_BASELINE - QR_VISIBLE * QR_SIZE, 0, 0] },
+            { qr: url, fit: QR_SIZE, width: QR_SIZE, alignment: 'right', margin: [0, TITLE_BASELINE - qrVisible(url), 0, 0] },
         );
     }
 
@@ -284,6 +283,14 @@ function buildSheet(c) {
         },
     ];
     return { nodes, pages, position };
+}
+
+/** Drawn height of the QR code: modules (version by length, error level L) times whole points per module. */
+function qrVisible(url) {
+    const bytes = [17, 32, 53, 78, 106, 134, 154, 192, 230, 271];
+    const version = bytes.findIndex((n) => url.length <= n) + 1 || bytes.length;
+    const modules = 17 + 4 * version;
+    return modules * Math.max(1, Math.floor(QR_SIZE / modules));
 }
 
 function location_origin() {

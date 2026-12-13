@@ -16,6 +16,7 @@ import {
     formatTime as formatWallTime, formatDate as formatWallDate
 } from './datetime.js';
 import { parseBoundaryTime } from './timetable-view-layout.js';
+import { downloadPersonalPlan } from './export/personal-download.js';
 import { PlanRealtime } from './realtime.js';
 
 /** Adds the properties of `mixin` to `view`, keeping getters and setters (a spread would evaluate them). */
@@ -51,6 +52,9 @@ document.addEventListener('alpine:init', () => {
         sortTypesModal: null,
         settingsModal: null,
         exportModal: null,
+        myName: '',
+        myPlanBusy: false,
+        myPlanError: '',
         exportFormat: 'json',
         isExporting: false,
         exportError: null,
@@ -252,6 +256,7 @@ document.addEventListener('alpine:init', () => {
                 this.handleSettingsSuccess.bind(this)
             );
             this.exportModal = new ExportModal(token, this.adminToken, this.filterManager);
+            this.refreshMyName();
 
             // Load initial data
             this.loadPlan(token);
@@ -1070,7 +1075,31 @@ document.addEventListener('alpine:init', () => {
         },
 
         // Helper function to update a shift in the shiftTypes array
+        /** The nickname the participant used last (saved by the join dialog); empty if unknown. */
+        refreshMyName() {
+            try {
+                this.myName = (localStorage.getItem('last_participant_name') || '').trim();
+            } catch (e) {
+                this.myName = '';
+            }
+        },
+
+        async downloadMyPlan() {
+            this.myPlanBusy = true;
+            this.myPlanError = '';
+            try {
+                const locale = window.AlpineI18n && window.AlpineI18n.locale;
+                await downloadPersonalPlan(this.plan.token, this.myName, locale === 'en' ? 'en' : 'de');
+            } catch (e) {
+                const key = e.code === 'empty' ? 'my_plan_empty' : 'my_plan_error';
+                this.myPlanError = AlpineI18n.t('shift_plans.view.' + key, { name: this.myName, detail: e.message });
+            } finally {
+                this.myPlanBusy = false;
+            }
+        },
+
         handleShiftUpdate(updatedShift) {
+            this.refreshMyName();
             // Find the type that contains this shift
             const typeIndex = this.shiftTypes.findIndex(type =>
                 type.shifts.some(shift => shift.id === updatedShift.id)

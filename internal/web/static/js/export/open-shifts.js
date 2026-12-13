@@ -22,8 +22,8 @@
 
 import { formatDate, formatTime, parseDateTime, addMinutes } from '../datetime.js';
 import { pick, t } from './common.js';
-import { SIZE, PAGE_MARGIN, GRAY, LINE, ALERT } from './tokens.js';
-import { exportStamp, footer, tableLayout, headCell, participantNames, COL_OVERHEAD } from './parts.js';
+import { SIZE, PAGE_MARGIN, GRAY, ALERT } from './tokens.js';
+import { exportStamp, footer, tableLayout, headCell, participantNames, staffBar, COL_OVERHEAD } from './parts.js';
 
 const PAGE_WIDTH = 595.28;
 const TIME_WIDTH = 66;
@@ -94,7 +94,7 @@ export function buildOpenShifts(data, opts, messages, logoSvg) {
         pageMargins: PAGE_MARGIN,
         defaultStyle: { font: 'Roboto', fontSize: SIZE.body },
         footer: footer(messages, exportStamp(data, lang), {
-            docTitle: planTitle + ' – ' + t(messages, 'export_pdf.open_doc'),
+            docType: t(messages, 'export_pdf.open_doc'), eventTitle: planTitle, page: ['A4', 'portrait'],
             pageKey: 'export_pdf.page',
         }),
         content,
@@ -129,12 +129,6 @@ function header({ plan, planTitle, period, withQr, logoSvg, messages }) {
     return { columns, margin: [0, 0, 0, 10] };
 }
 
-/** Colour of a bar by how empty the shift is (reinforcement only). */
-function alertColor(share) {
-    if (share === 0) return ALERT.high;
-    return share < 0.5 ? ALERT.mid : ALERT.low;
-}
-
 /** "Nobody signed up": circle with a slash (empty set), drawn as a vector shape. */
 function emptySign() {
     const r = 4;
@@ -144,18 +138,9 @@ function emptySign() {
     ];
 }
 
-/** Bar of the filled share, drawn as vector shapes. */
+/** Bar of the filled share (shared helper) with its width and gap. */
 function bar(filled, required) {
-    const share = Math.min(1, filled / required);
-    const color = alertColor(share);
-    return {
-        canvas: [
-            { type: 'rect', x: 0, y: 0, w: BAR_WIDTH, h: 7, lineWidth: share === 0 ? 1 : LINE, lineColor: color },
-            ...(share > 0 ? [{ type: 'rect', x: 0, y: 0, w: BAR_WIDTH * share, h: 7, color }] : []),
-        ],
-        width: BAR_WIDTH + 3,
-        margin: [0, 3, 0, 0],
-    };
+    return { ...staffBar(filled, required, BAR_WIDTH), width: BAR_WIDTH + 3, margin: [0, 3, 0, 0] };
 }
 
 /** Names in one comma separated text; names that do not fit into `max` characters are counted as "+N". */

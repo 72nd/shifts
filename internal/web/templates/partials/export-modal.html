@@ -18,6 +18,9 @@
                 <option value="timetable" x-text="$t('shift_plans.view.export_modal.format_timetable')"></option>
                 <option value="report" x-text="$t('shift_plans.view.export_modal.format_report')"></option>
                 <option value="open_pdf" x-text="$t('shift_plans.view.export_modal.format_open_pdf')"></option>
+                <option value="shift_list" x-text="$t('shift_plans.view.export_modal.format_shift_list')"></option>
+                <option value="personal_pdf" x-text="$t('shift_plans.view.export_modal.format_personal_pdf')"></option>
+                <option value="person_list" x-text="$t('shift_plans.view.export_modal.format_person_list')"></option>
                 <option value="poster" x-text="$t('shift_plans.view.export_modal.format_poster')"></option>
             </select>
         </div>
@@ -42,6 +45,15 @@
             <p x-show="exportModal.exportFormat === 'open_pdf'"
                class="text-sm text-base-content/70"
                x-text="$t('shift_plans.view.export_modal.format_open_pdf_description')"></p>
+            <p x-show="exportModal.exportFormat === 'shift_list'"
+               class="text-sm text-base-content/70"
+               x-text="$t('shift_plans.view.export_modal.format_shift_list_description')"></p>
+            <p x-show="exportModal.exportFormat === 'personal_pdf'"
+               class="text-sm text-base-content/70"
+               x-text="$t('shift_plans.view.export_modal.format_personal_pdf_description')"></p>
+            <p x-show="exportModal.exportFormat === 'person_list'"
+               class="text-sm text-base-content/70"
+               x-text="$t('shift_plans.view.export_modal.format_person_list_description')"></p>
             <p x-show="exportModal.exportFormat === 'poster'" 
                class="text-sm text-base-content/70"
                x-text="$t('shift_plans.view.export_modal.format_poster_description')"></p>
@@ -58,14 +70,81 @@
                     <option value="en" x-text="$t('shift_plans.view.export_modal.language_en')"></option>
                 </select>
             </div>
-            <label class="label cursor-pointer justify-start gap-3">
+            <label class="label cursor-pointer justify-start gap-3" x-show="!['shift_list', 'person_list'].includes(exportModal.exportFormat)">
                 <input type="checkbox" class="checkbox" x-model="exportModal.withQr">
                 <span class="label-text" x-text="$t('shift_plans.view.export_modal.poster_qr')"></span>
             </label>
+            <div class="form-control w-full" x-show="exportModal.exportFormat === 'personal_pdf'">
+                <label class="label" for="export_person">
+                    <span class="label-text" x-text="$t('shift_plans.view.export_modal.personal_person')"></span>
+                </label>
+                <div class="relative" @click.outside="exportModal.personOpen = false">
+                    <input id="export_person" type="text" class="input input-bordered w-full" autocomplete="off"
+                           role="combobox" aria-autocomplete="list" aria-controls="export_person_list"
+                           :aria-expanded="exportModal.personOpen"
+                           :aria-activedescendant="exportModal.personOpen ? 'export_person_opt_' + exportModal.personActive : null"
+                           :placeholder="$t('shift_plans.view.export_modal.personal_all')"
+                           x-model="exportModal.personQuery"
+                           @focus="exportModal.openPersonList(); $event.target.select()"
+                           @click="exportModal.openPersonList()"
+                           @input="exportModal.typePerson()"
+                           @keydown="exportModal.personKey($event)">
+                    <ul id="export_person_list" role="listbox" x-show="exportModal.personOpen" x-cloak
+                        :aria-label="$t('shift_plans.view.export_modal.personal_person')"
+                        class="menu bg-base-100 rounded-box border border-base-300 shadow w-full max-h-60 overflow-y-auto flex-nowrap absolute z-10 mt-1">
+                        <template x-for="(name, i) in exportModal.personOptions()" :key="name">
+                            <li role="presentation">
+                                <button type="button" role="option" tabindex="-1" class="min-h-11"
+                                        :id="'export_person_opt_' + i"
+                                        :aria-selected="name === exportModal.person"
+                                        :class="i === exportModal.personActive ? 'menu-active' : ''"
+                                        @click="exportModal.choosePerson(name)"
+                                        x-text="name === '' ? $t('shift_plans.view.export_modal.personal_all') : name"></button>
+                            </li>
+                        </template>
+                        <li x-show="exportModal.personOptions().length === 1 && exportModal.personQuery.trim() !== '' && exportModal.personTyped" class="px-4 py-2 text-sm text-base-content/70"
+                            x-text="$t('shift_plans.view.export_modal.personal_no_match')"></li>
+                    </ul>
+                </div>
+                <div x-show="exportModal.personError" x-cloak role="alert" class="alert alert-error mt-2 text-sm">
+                    <span class="flex-1" x-text="exportModal.personError"></span>
+                    <button type="button" class="btn btn-sm" @click="exportModal.loadPersonNames()"
+                            x-text="$t('shift_plans.view.export_modal.personal_load_retry')"></button>
+                </div>
+            </div>
+            <div class="form-control w-full" x-show="exportModal.exportFormat === 'shift_list'">
+                <label class="label" for="export_shift_grouping">
+                    <span class="label-text" x-text="$t('shift_plans.view.export_modal.shift_grouping')"></span>
+                </label>
+                <select id="export_shift_grouping" class="select select-bordered w-full" x-model="exportModal.shiftGrouping">
+                    <option value="time" x-text="$t('shift_plans.view.export_modal.shift_grouping_time')"></option>
+                    <option value="type" x-text="$t('shift_plans.view.export_modal.shift_grouping_type')"></option>
+                </select>
+            </div>
+            <div class="form-control w-full" x-show="exportModal.exportFormat === 'person_list'">
+                <label class="label" for="export_person_sort">
+                    <span class="label-text" x-text="$t('shift_plans.view.export_modal.person_sort')"></span>
+                </label>
+                <select id="export_person_sort" class="select select-bordered w-full" x-model="exportModal.personSort">
+                    <option value="name" x-text="$t('shift_plans.view.export_modal.person_sort_name')"></option>
+                    <option value="load" x-text="$t('shift_plans.view.export_modal.person_sort_load')"></option>
+                </select>
+                <label class="label" for="export_person_paper">
+                    <span class="label-text" x-text="$t('shift_plans.view.export_modal.person_paper')"></span>
+                </label>
+                <select id="export_person_paper" class="select select-bordered w-full" x-model="exportModal.personPaper">
+                    <option value="A4" x-text="$t('shift_plans.view.export_modal.person_paper_a4')"></option>
+                    <option value="A3" x-text="$t('shift_plans.view.export_modal.person_paper_a3')"></option>
+                </select>
+                <label class="label cursor-pointer justify-start gap-3">
+                    <input type="checkbox" class="checkbox" x-model="exportModal.personFields">
+                    <span class="label-text" x-text="$t('shift_plans.view.export_modal.person_fields')"></span>
+                </label>
+            </div>
         </div>
 
         <!-- Filter Checkbox -->
-        <div class="form-control">
+        <div class="form-control" x-show="!['personal_pdf', 'person_list'].includes(exportModal.exportFormat)">
             <label class="label cursor-pointer justify-start gap-3">
                 <input type="checkbox" class="checkbox" x-model="exportModal.useFilters">
                 <span class="label-text" x-text="$t('shift_plans.view.export_modal.only_filtered')"></span>
