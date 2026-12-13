@@ -39,13 +39,7 @@ The programme was developed because previous shift planning tools did not meet t
     - Export: The data of the shift plan can be exported in various formats, whereby the current filter configuration can optionally be taken into account. Further information on the export formats can be found below.
 - Coordination: A page for admins that helps with hard decisions: who gets a popular shift (experience, fairness, conflicts), and how a group with a work assignment is distributed fairly. Includes ranked suggestions with reasons, an auto-distribution with preview and undo, person fields, attendance and working time rules. In the Lab tab, you try out assignments and save them as named variants. Coordination can be switched on or off for each plan; new plans start with it off.
 - Collaborative planning mode: An optimised mode for shift planning in teams and crews. Further information on this can be found further below.
-- Export: After entering the admin password, various export formats are available. On request, the current filter configuration can be taken into account. Available formats:
-    - JSON: Exports all data of the shift plan in JSON format.
-    - Open shifts as text file: Exports an overview of open shifts as a text file. This is particularly helpful if the overview is to be shared, for example, in a chat.
-    - Timetable (PDF): Displays the shifts and their occupancy per day as a timetable (in the style of a school timetable). This particularly supports the planning phase.
-    - Poster (PDF): At many collective events, it makes sense to switch to a paper-based shift plan after the start of the event, into which people can sign up on site. This export creates such a shift plan. One A4 page is created per day and shift type, which can be printed and hung up.
-    - Report (PDF): Creates a print-optimised overall view of the shift plan.
-    - Personal Overview (PDF): A document in A5 format that clearly lists the shifts of a single person.
+- Export: After entering the admin password, various export formats are available: files (JSON, CSV, text list of open shifts) and print-ready PDFs (poster, open shifts notice, shift list, personal plan, person list). The PDFs are built in the browser, in German or English. Further information can be found below.
 
 
 ### Collaborative Planning Mode
@@ -203,31 +197,41 @@ Privacy: details that participants enter themselves can be read by anyone who kn
 
 ### Export
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+The "Export" button creates files and print-ready PDFs. You need the admin password. On the left you choose the format, grouped by purpose; on the right are its description and settings (language, QR code etc.). The last used format and its settings stay preselected in your browser. If filters are active in the plan view you can switch on "Export only filtered shifts" to apply them. The PDFs are built directly in your browser and can be created in German or English (default: the language of the page). They are designed for black-and-white printing: colour only reinforces, nothing relies on colour alone. Every page has a footer with the document type and event title, the page number and the time of the export.
 
 #### JSON
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+All data of the shift plan as a JSON file, for further processing or as a backup.
+
+#### CSV
+
+All shifts as a table with shift type, times and participants, for spreadsheets.
 
 #### Open Shifts as Text File
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
-
-#### Timetable (PDF)
-
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+An overview of the shifts that still have free places as text, handy for sharing in a chat.
 
 #### Poster (PDF)
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+One A4 landscape sheet per shift type and day, ordered by shift type. The people already signed up are pre-printed, and write lines are left for further names. Locked places are hatched. Hang the sheets up as a matrix: shift types as columns, days as rows; the position is printed small on every sheet. This lets you switch to paper during the event. Optionally a QR code to the plan is printed (default: off; anyone who sees the poster can open the plan).
 
-#### Report (PDF)
+#### Open Shifts Call (PDF)
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+One A4 portrait page for a pin board or a chat: all shifts with free places grouped by day, with the people already signed up and a QR code to the plan (default: on). Full, locked and unlimited shifts are left out.
 
-#### Personal Overview (PDF)
+#### Shift List (PDF)
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+All shifts in chronological order as a table with time, area, staffing, names and comment. "Grouping" decides whether shifts are grouped by time (day by day) or by shift type (then by day).
+
+#### Personal Plan (PDF)
+
+One or more A5 pages per person with their own shifts: a time strip per day and a list with place and comment below. Open wishes are dashed. No other names appear on it. Choose a single person or "All persons" (one page each), optionally with a QR code to the plan.
+
+Participants without the admin password can load their own plan: the plan view shows the button "Download my plan as PDF" once you have signed up with your name. The plan is fetched by nickname only; there is no further protection.
+
+#### Coordination: Person List (PDF)
+
+One row per person with experience, target and actual hours, load, attendance, person fields, warnings and wishes. It is the "second screen" for the coordination and contains names, so do not hand it out. You choose the paper (A4 or A3 landscape; A3 has room for more person fields), the sorting (by name or load) and whether person fields are printed. The list always covers everybody; filters do not apply.
 
 ## API for Developers
 

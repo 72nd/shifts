@@ -39,13 +39,7 @@ Das Programm wurde entwickelt, weil bisherige Schichtplanungstools den Anforderu
     - Export: Die Daten des Schichtplans können in verschiedenen Formaten exportiert werden, wobei optional die aktuelle Filterkonfiguration berücksichtigt werden kann. Weitere Informationen zu den Exportformaten finden sich unten.
 - Koordination: Eine Seite für Admins, die bei schwierigen Entscheidungen hilft: wer eine beliebte Schicht bekommt (Erfahrung, Fairness, Konflikte) und wie eine Gruppe mit Arbeitsauftrag gerecht verteilt wird. Mit gereihten Vorschlägen samt Begründung, Auto-Verteilung mit Vorschau und Rückgängig, Personenfeldern, Anwesenheit und Arbeitszeitregeln. Im Lab probierst du Einteilungen aus und speicherst sie als benannte Varianten. Die Koordination lässt sich pro Plan ein- und ausschalten; neue Pläne haben sie zunächst aus.
 - Kollaborativer Planungsmodus: Ein optimierter Modus für die Schichtplanung in Teams und Crews. Weitere Informationen dazu finden sich weiter unten.
-- Export: Nach Eingabe des Adminpassworts stehen verschiedene Exportformate zur Verfügung. Auf Wunsch kann dabei die aktuelle Filterkonfiguration berücksichtigt werden. Verfügbare Formate:
-    - JSON: Exportiert alle Daten des Schichtplans im JSON-Format.
-    - Offene Schichten als Textdatei: Exportiert eine Übersicht der offenen Schichten als Textdatei. Dies ist besonders hilfreich, wenn die Übersicht beispielsweise in einem Chat geteilt werden soll.
-    - Timetable (PDF): Stellt die Schichten und deren Belegung pro Tag als Zeittafel (im Stil eines Stundenplans) dar. Dies unterstützt insbesondere die Planungsphase.
-    - Poster (PDF): Bei vielen kollektiven Veranstaltungen ist es sinnvoll, nach Beginn des Events auf einen papierbasierten Schichtplan umzusteigen, in den sich Personen vor Ort eintragen können. Dieser Export erstellt einen solchen Schichtplan. Pro Tag und Schichttyp wird eine DIN-A4-Seite erstellt, die ausgedruckt und aufgehängt werden kann.
-    - Report (PDF): Erstellt eine druckoptimierte Gesamtansicht des Schichtplans.
-    - Personal Overview (PDF): Ein Dokument im DIN-A5-Format, das die Schichten einer einzelnen Person übersichtlich aufführt.
+- Export: Nach Eingabe des Adminpassworts stehen verschiedene Exportformate zur Verfügung. Dateien (JSON, CSV, Textliste der offenen Schichten) und druckfertige PDFs (Poster, Aushang für offene Schichten, Schichtliste, persönlicher Plan, Personenliste). Die PDFs entstehen im Browser, in Deutsch oder Englisch. Weitere Informationen finden sich unten.
 
 
 ### Kollaborativer Planungsmodus
@@ -201,25 +195,42 @@ Datenschutz: Angaben, die Teilnehmende selbst machen, kann jede Person lesen, di
 
 
 ### Export
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+
+Über den Knopf „Export“ erzeugst Du Dateien und druckfertige PDFs. Dafür brauchst Du das Adminpasswort. Links wählst Du das Format, nach Zweck gruppiert; rechts stehen Beschreibung und Einstellungen (Sprache, QR-Code usw.). Das zuletzt benutzte Format und seine Einstellungen bleiben im Browser vorgewählt. Sind in der Planansicht Filter aktiv, kannst Du „Nur gefilterte Schichten exportieren“ einschalten, dann gelten diese Filter. Die PDFs entstehen direkt in Deinem Browser und lassen sich in Deutsch oder Englisch erzeugen (Voreinstellung: die Sprache der Seite). Sie sind für Schwarzweißdruck gedacht: Farben verstärken nur, nichts hängt allein an einer Farbe. Auf jeder Seite stehen unten der Dokumenttyp mit Veranstaltungstitel, die Seitenzahl und der Zeitpunkt des Exports.
 
 #### JSON
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+
+Alle Daten des Schichtplans als JSON-Datei, zum Weiterverarbeiten oder als Sicherung.
+
+#### CSV
+
+Alle Schichten als Tabelle mit Schichttyp, Zeiten und Teilnehmenden, für Tabellenkalkulationen.
 
 #### Offene Schichten als Textdatei
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
 
-#### Timetable (PDF)
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+Eine Übersicht der Schichten mit freien Plätzen als Text, praktisch zum Teilen in einem Chat.
 
 #### Poster (PDF)
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
 
-#### Report (PDF)
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+Ein DIN-A4-Blatt quer pro Schichttyp und Tag, nach Schichttypen sortiert. Die bereits Eingetragenen sind vorgedruckt, für weitere Namen gibt es Schreibzeilen. Gesperrte Plätze sind schraffiert. Hänge die Blätter als Matrix auf: Schichttypen als Spalten, Tage als Zeilen; die Position steht klein auf jedem Blatt. So kannst Du während des Events auf Papier umsteigen. Optional druckst Du einen QR-Code mit, der zum Plan führt (Voreinstellung: aus; wer das Poster sieht, kann den Plan öffnen).
 
-#### Personal Overview (PDF)
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+#### Offene Schichten (Aushang, PDF)
+
+Eine A4-Seite hoch für Aushang oder Chat: alle Schichten mit freien Plätzen nach Tagen gegliedert, mit den bereits Eingetragenen und einem QR-Code zum Plan (Voreinstellung: an). Volle, gesperrte und unbegrenzte Schichten fehlen.
+
+#### Schichtliste (PDF)
+
+Alle Schichten chronologisch als Tabelle mit Zeit, Bereich, Besetzung, Namen und Kommentar. Mit „Gruppierung“ wählst Du, ob nach Zeit (Tag für Tag) oder nach Schichttyp (danach nach Tag) gruppiert wird.
+
+#### Persönlicher Plan (PDF)
+
+Eine oder mehrere A5-Seiten pro Person mit den eigenen Schichten: ein Zeitstrahl pro Tag und darunter eine Liste mit Ort und Kommentar. Offene Wünsche sind gestrichelt. Andere Namen stehen nicht darauf. Wähle eine einzelne Person oder „Alle Personen“ (eine Seite je Person), optional mit QR-Code zum Plan.
+
+Teilnehmende ohne Adminpasswort können ihren eigenen Plan selbst laden: In der Planansicht erscheint der Knopf „Meinen Plan als PDF laden“, sobald Du Dich einmal mit Deinem Namen eingetragen hast. Der Plan wird nur über den Spitznamen abgerufen, es gibt dafür keinen weiteren Schutz.
+
+#### Koordination: Personenliste (PDF)
+
+Eine Zeile pro Person mit Erfahrung, Soll- und Ist-Stunden, Last, Anwesenheit, Personenfeldern, Warnungen und Wünschen. Sie ist die „zweite Bildschirmseite“ für die Koordination und enthält Namen, gib sie also nicht aus der Hand. Du wählst Papier (A4 oder A3 quer, A3 bietet Platz für mehr Personenfelder), Sortierung (nach Name oder Last) und ob Personenfelder gedruckt werden. Die Liste umfasst immer alle Personen, Filter gelten hier nicht.
 
 ## API für Entwickler:innen
 

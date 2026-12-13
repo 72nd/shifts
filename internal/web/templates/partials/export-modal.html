@@ -1,185 +1,187 @@
 {{ define "export-modal" }}
 <dialog id="export_modal" class="modal">
-    <div class="modal-box">
-        <h3 class="font-bold text-lg mb-4" x-text="$t('shift_plans.view.export_modal.title')"></h3>
-        
-        <!-- Error Display -->
-        {{ template "error-display" "exportModal" }}
-        
-        <!-- Format Selection -->
-        <div class="form-control w-full">
-            <label class="label">
-                <span class="label-text" x-text="$t('shift_plans.view.export_modal.format')"></span>
-            </label>
-            <select class="select select-bordered w-full" x-model="exportModal.exportFormat" @change="exportModal.onFormatChange()">
-                <option value="json" x-text="$t('shift_plans.view.export_modal.format_json')"></option>
-                <option value="csv" x-text="$t('shift_plans.view.export_modal.format_csv')"></option>
-                <option value="vacancies" x-text="$t('shift_plans.view.export_modal.format_vacancies')"></option>
-                <option value="timetable" x-text="$t('shift_plans.view.export_modal.format_timetable')"></option>
-                <option value="report" x-text="$t('shift_plans.view.export_modal.format_report')"></option>
-                <option value="open_pdf" x-text="$t('shift_plans.view.export_modal.format_open_pdf')"></option>
-                <option value="shift_list" x-text="$t('shift_plans.view.export_modal.format_shift_list')"></option>
-                <option value="personal_pdf" x-text="$t('shift_plans.view.export_modal.format_personal_pdf')"></option>
-                <option value="person_list" x-text="$t('shift_plans.view.export_modal.format_person_list')"></option>
-                <option value="poster" x-text="$t('shift_plans.view.export_modal.format_poster')"></option>
-            </select>
-        </div>
+    <div class="modal-box w-11/12 max-w-4xl p-0 flex flex-col overflow-hidden">
+        <h3 class="font-bold text-lg px-4 pt-4 sm:px-6 sm:pt-6" x-text="$t('shift_plans.view.export_modal.title')"></h3>
 
-        <!-- Format Description -->
-        <div class="mt-2">
-            <p x-show="exportModal.exportFormat === 'json'" 
-               class="text-sm text-base-content/70"
-               x-text="$t('shift_plans.view.export_modal.format_json_description')"></p>
-            <p x-show="exportModal.exportFormat === 'csv'" 
-               class="text-sm text-base-content/70"
-               x-text="$t('shift_plans.view.export_modal.format_csv_description')"></p>
-            <p x-show="exportModal.exportFormat === 'vacancies'" 
-               class="text-sm text-base-content/70"
-               x-text="$t('shift_plans.view.export_modal.format_vacancies_description')"></p>
-            <p x-show="exportModal.exportFormat === 'timetable'" 
-               class="text-sm text-base-content/70"
-               x-text="$t('shift_plans.view.export_modal.format_timetable_description')"></p>
-            <p x-show="exportModal.exportFormat === 'report'" 
-               class="text-sm text-base-content/70"
-               x-text="$t('shift_plans.view.export_modal.format_report_description')"></p>
-            <p x-show="exportModal.exportFormat === 'open_pdf'"
-               class="text-sm text-base-content/70"
-               x-text="$t('shift_plans.view.export_modal.format_open_pdf_description')"></p>
-            <p x-show="exportModal.exportFormat === 'shift_list'"
-               class="text-sm text-base-content/70"
-               x-text="$t('shift_plans.view.export_modal.format_shift_list_description')"></p>
-            <p x-show="exportModal.exportFormat === 'personal_pdf'"
-               class="text-sm text-base-content/70"
-               x-text="$t('shift_plans.view.export_modal.format_personal_pdf_description')"></p>
-            <p x-show="exportModal.exportFormat === 'person_list'"
-               class="text-sm text-base-content/70"
-               x-text="$t('shift_plans.view.export_modal.format_person_list_description')"></p>
-            <p x-show="exportModal.exportFormat === 'poster'" 
-               class="text-sm text-base-content/70"
-               x-text="$t('shift_plans.view.export_modal.format_poster_description')"></p>
-        </div>
+        <div class="flex-1 overflow-y-auto px-4 py-4 sm:px-6">
+            {{ template "error-display" "exportModal" }}
 
-        <!-- PDF options (browser PDFs) -->
-        <div x-show="exportModal.isBrowserPdf()" class="mt-2">
-            <div class="form-control w-full">
-                <label class="label" for="export_pdf_lang">
-                    <span class="label-text" x-text="$t('shift_plans.view.export_modal.pdf_language')"></span>
-                </label>
-                <select id="export_pdf_lang" class="select select-bordered w-full" x-model="exportModal.pdfLang">
-                    <option value="de" x-text="$t('shift_plans.view.export_modal.language_de')"></option>
-                    <option value="en" x-text="$t('shift_plans.view.export_modal.language_en')"></option>
-                </select>
-            </div>
-            <label class="label cursor-pointer justify-start gap-3" x-show="!['shift_list', 'person_list'].includes(exportModal.exportFormat)">
-                <input type="checkbox" class="checkbox" x-model="exportModal.withQr">
-                <span class="label-text" x-text="$t('shift_plans.view.export_modal.poster_qr')"></span>
-            </label>
-            <div class="form-control w-full" x-show="exportModal.exportFormat === 'personal_pdf'">
-                <label class="label" for="export_person">
-                    <span class="label-text" x-text="$t('shift_plans.view.export_modal.personal_person')"></span>
-                </label>
-                <div class="relative" @click.outside="exportModal.personOpen = false">
-                    <input id="export_person" type="text" class="input input-bordered w-full" autocomplete="off"
-                           role="combobox" aria-autocomplete="list" aria-controls="export_person_list"
-                           :aria-expanded="exportModal.personOpen"
-                           :aria-activedescendant="exportModal.personOpen ? 'export_person_opt_' + exportModal.personActive : null"
-                           :placeholder="$t('shift_plans.view.export_modal.personal_all')"
-                           x-model="exportModal.personQuery"
-                           @focus="exportModal.openPersonList(); $event.target.select()"
-                           @click="exportModal.openPersonList()"
-                           @input="exportModal.typePerson()"
-                           @keydown="exportModal.personKey($event)">
-                    <ul id="export_person_list" role="listbox" x-show="exportModal.personOpen" x-cloak
-                        :aria-label="$t('shift_plans.view.export_modal.personal_person')"
-                        class="menu bg-base-100 rounded-box border border-base-300 shadow w-full max-h-60 overflow-y-auto flex-nowrap absolute z-10 mt-1">
-                        <template x-for="(name, i) in exportModal.personOptions()" :key="name">
-                            <li role="presentation">
-                                <button type="button" role="option" tabindex="-1" class="min-h-11"
-                                        :id="'export_person_opt_' + i"
-                                        :aria-selected="name === exportModal.person"
-                                        :class="i === exportModal.personActive ? 'menu-active' : ''"
-                                        @click="exportModal.choosePerson(name)"
-                                        x-text="name === '' ? $t('shift_plans.view.export_modal.personal_all') : name"></button>
-                            </li>
+            <div class="grid gap-6 md:grid-cols-[16rem_minmax(0,1fr)]">
+                <!-- Format picker: radio group, grouped by purpose -->
+                <div role="radiogroup" :aria-label="$t('shift_plans.view.export_modal.radiogroup_label')" class="flex flex-col gap-3">
+                    <template x-for="group in exportModal.groups()" :key="group.id">
+                        <div role="presentation">
+                            <p class="text-sm font-semibold text-base-content/70 mb-1" x-text="$t('shift_plans.view.export_modal.' + group.label)"></p>
+                            <div role="presentation" class="grid grid-cols-2 gap-2 md:grid-cols-1 md:gap-1">
+                                <template x-for="fmt in group.formats" :key="fmt.id">
+                                    <button type="button" role="radio"
+                                            class="btn btn-ghost border-base-300 justify-between min-h-11 h-auto py-2 px-3 min-w-0 font-normal"
+                                            :id="'export_fmt_' + fmt.id"
+                                            :aria-checked="exportModal.exportFormat === fmt.id"
+                                            :tabindex="exportModal.exportFormat === fmt.id ? 0 : -1"
+                                            :class="exportModal.exportFormat === fmt.id ? 'btn-active border-primary font-semibold' : ''"
+                                            @click="exportModal.selectFormat(fmt.id)"
+                                            @keydown="exportModal.formatKey($event)">
+                                        <span class="truncate text-left" :title="$t('shift_plans.view.export_modal.format_' + fmt.id)"
+                                              x-text="$t('shift_plans.view.export_modal.format_' + fmt.id)"></span>
+                                        <span class="badge badge-ghost badge-sm shrink-0" x-text="fmt.badge"></span>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Detail: description and options of the chosen format -->
+                <section class="min-w-0 md:min-h-80" aria-live="polite">
+                    <h4 class="font-semibold flex items-center gap-2">
+                        <span x-text="$t('shift_plans.view.export_modal.format_' + exportModal.exportFormat)"></span>
+                        <span class="badge badge-ghost badge-sm" x-text="exportModal.current().badge"></span>
+                    </h4>
+                    <p class="text-sm text-base-content/70 mt-1"
+                       x-text="$t('shift_plans.view.export_modal.format_' + exportModal.exportFormat + '_description')"></p>
+
+                    <div class="grid gap-4 mt-4 sm:grid-cols-2">
+                        <template x-if="exportModal.has('lang')">
+                            <div class="form-control">
+                                <span class="text-sm mb-1" id="export_pdf_lang" x-text="$t('shift_plans.view.export_modal.pdf_language')"></span>
+                                <div class="join" role="group" aria-labelledby="export_pdf_lang">
+                                    <button type="button" class="btn join-item flex-1 h-auto min-h-11 sm:min-h-9 py-1 px-3 text-sm font-normal" :class="exportModal.pdfLang === 'de' ? 'btn-active' : ''"
+                                            :aria-pressed="exportModal.pdfLang === 'de'" @click="exportModal.pdfLang = 'de'"
+                                            x-text="$t('shift_plans.view.export_modal.language_de')"></button>
+                                    <button type="button" class="btn join-item flex-1 h-auto min-h-11 sm:min-h-9 py-1 px-3 text-sm font-normal" :class="exportModal.pdfLang === 'en' ? 'btn-active' : ''"
+                                            :aria-pressed="exportModal.pdfLang === 'en'" @click="exportModal.pdfLang = 'en'"
+                                            x-text="$t('shift_plans.view.export_modal.language_en')"></button>
+                                </div>
+                            </div>
                         </template>
-                        <li x-show="exportModal.personOptions().length === 1 && exportModal.personQuery.trim() !== '' && exportModal.personTyped" class="px-4 py-2 text-sm text-base-content/70"
-                            x-text="$t('shift_plans.view.export_modal.personal_no_match')"></li>
-                    </ul>
-                </div>
-                <div x-show="exportModal.personError" x-cloak role="alert" class="alert alert-error mt-2 text-sm">
-                    <span class="flex-1" x-text="exportModal.personError"></span>
-                    <button type="button" class="btn btn-sm" @click="exportModal.loadPersonNames()"
-                            x-text="$t('shift_plans.view.export_modal.personal_load_retry')"></button>
-                </div>
-            </div>
-            <div class="form-control w-full" x-show="exportModal.exportFormat === 'shift_list'">
-                <label class="label" for="export_shift_grouping">
-                    <span class="label-text" x-text="$t('shift_plans.view.export_modal.shift_grouping')"></span>
-                </label>
-                <select id="export_shift_grouping" class="select select-bordered w-full" x-model="exportModal.shiftGrouping">
-                    <option value="time" x-text="$t('shift_plans.view.export_modal.shift_grouping_time')"></option>
-                    <option value="type" x-text="$t('shift_plans.view.export_modal.shift_grouping_type')"></option>
-                </select>
-            </div>
-            <div class="form-control w-full" x-show="exportModal.exportFormat === 'person_list'">
-                <label class="label" for="export_person_sort">
-                    <span class="label-text" x-text="$t('shift_plans.view.export_modal.person_sort')"></span>
-                </label>
-                <select id="export_person_sort" class="select select-bordered w-full" x-model="exportModal.personSort">
-                    <option value="name" x-text="$t('shift_plans.view.export_modal.person_sort_name')"></option>
-                    <option value="load" x-text="$t('shift_plans.view.export_modal.person_sort_load')"></option>
-                </select>
-                <label class="label" for="export_person_paper">
-                    <span class="label-text" x-text="$t('shift_plans.view.export_modal.person_paper')"></span>
-                </label>
-                <select id="export_person_paper" class="select select-bordered w-full" x-model="exportModal.personPaper">
-                    <option value="A4" x-text="$t('shift_plans.view.export_modal.person_paper_a4')"></option>
-                    <option value="A3" x-text="$t('shift_plans.view.export_modal.person_paper_a3')"></option>
-                </select>
-                <label class="label cursor-pointer justify-start gap-3">
-                    <input type="checkbox" class="checkbox" x-model="exportModal.personFields">
-                    <span class="label-text" x-text="$t('shift_plans.view.export_modal.person_fields')"></span>
-                </label>
+
+                        <template x-if="exportModal.has('grouping')">
+                            <div class="form-control">
+                                <span class="text-sm mb-1" id="export_shift_grouping" x-text="$t('shift_plans.view.export_modal.shift_grouping')"></span>
+                                <div class="join" role="group" aria-labelledby="export_shift_grouping">
+                                    <button type="button" class="btn join-item flex-1 h-auto min-h-11 sm:min-h-9 py-1 px-3 text-sm font-normal" :class="exportModal.shiftGrouping === 'time' ? 'btn-active' : ''"
+                                            :aria-pressed="exportModal.shiftGrouping === 'time'" @click="exportModal.shiftGrouping = 'time'"
+                                            x-text="$t('shift_plans.view.export_modal.shift_grouping_time')"></button>
+                                    <button type="button" class="btn join-item flex-1 h-auto min-h-11 sm:min-h-9 py-1 px-3 text-sm font-normal" :class="exportModal.shiftGrouping === 'type' ? 'btn-active' : ''"
+                                            :aria-pressed="exportModal.shiftGrouping === 'type'" @click="exportModal.shiftGrouping = 'type'"
+                                            x-text="$t('shift_plans.view.export_modal.shift_grouping_type')"></button>
+                                </div>
+                            </div>
+                        </template>
+
+                        <template x-if="exportModal.has('sort')">
+                            <div class="form-control">
+                                <span class="text-sm mb-1" id="export_person_sort" x-text="$t('shift_plans.view.export_modal.person_sort')"></span>
+                                <div class="join" role="group" aria-labelledby="export_person_sort">
+                                    <button type="button" class="btn join-item flex-1 h-auto min-h-11 sm:min-h-9 py-1 px-3 text-sm font-normal" :class="exportModal.personSort === 'name' ? 'btn-active' : ''"
+                                            :aria-pressed="exportModal.personSort === 'name'" @click="exportModal.personSort = 'name'"
+                                            x-text="$t('shift_plans.view.export_modal.person_sort_name')"></button>
+                                    <button type="button" class="btn join-item flex-1 h-auto min-h-11 sm:min-h-9 py-1 px-3 text-sm font-normal" :class="exportModal.personSort === 'load' ? 'btn-active' : ''"
+                                            :aria-pressed="exportModal.personSort === 'load'" @click="exportModal.personSort = 'load'"
+                                            x-text="$t('shift_plans.view.export_modal.person_sort_load')"></button>
+                                </div>
+                            </div>
+                        </template>
+
+                        <template x-if="exportModal.has('paper')">
+                            <div class="form-control">
+                                <span class="text-sm mb-1" id="export_person_paper" x-text="$t('shift_plans.view.export_modal.person_paper')"></span>
+                                <div class="join" role="group" aria-labelledby="export_person_paper">
+                                    <button type="button" class="btn join-item flex-1 h-auto min-h-11 sm:min-h-9 py-1 px-3 text-sm font-normal" :class="exportModal.personPaper === 'A4' ? 'btn-active' : ''"
+                                            :aria-pressed="exportModal.personPaper === 'A4'" @click="exportModal.personPaper = 'A4'"
+                                            x-text="$t('shift_plans.view.export_modal.person_paper_a4')"></button>
+                                    <button type="button" class="btn join-item flex-1 h-auto min-h-11 sm:min-h-9 py-1 px-3 text-sm font-normal" :class="exportModal.personPaper === 'A3' ? 'btn-active' : ''"
+                                            :aria-pressed="exportModal.personPaper === 'A3'" @click="exportModal.personPaper = 'A3'"
+                                            x-text="$t('shift_plans.view.export_modal.person_paper_a3')"></button>
+                                </div>
+                            </div>
+                        </template>
+
+                        <template x-if="exportModal.has('person')">
+                            <div class="form-control sm:col-span-2">
+                                <label class="text-sm mb-1" for="export_person" x-text="$t('shift_plans.view.export_modal.personal_person')"></label>
+                                <div class="relative" @click.outside="exportModal.personOpen = false">
+                                    <input id="export_person" type="text" class="input input-bordered w-full" autocomplete="off"
+                                           role="combobox" aria-autocomplete="list" aria-controls="export_person_list"
+                                           :aria-expanded="exportModal.personOpen"
+                                           :aria-activedescendant="exportModal.personOpen ? 'export_person_opt_' + exportModal.personActive : null"
+                                           :placeholder="$t('shift_plans.view.export_modal.personal_all')"
+                                           x-model="exportModal.personQuery"
+                                           @focus="exportModal.openPersonList(); $event.target.select()"
+                                           @click="exportModal.openPersonList()"
+                                           @input="exportModal.typePerson()"
+                                           @keydown="exportModal.personKey($event)">
+                                    <span x-show="exportModal.personLoading" x-cloak class="loading loading-spinner loading-sm absolute right-3 top-3"></span>
+                                    <ul id="export_person_list" role="listbox" x-show="exportModal.personOpen" x-cloak
+                                        :aria-label="$t('shift_plans.view.export_modal.personal_person')"
+                                        class="menu bg-base-100 rounded-box border border-base-300 shadow w-full max-h-60 overflow-y-auto flex-nowrap absolute z-10 mt-1">
+                                        <template x-for="(name, i) in exportModal.personOptions()" :key="name">
+                                            <li role="presentation">
+                                                <button type="button" role="option" tabindex="-1" class="min-h-11"
+                                                        :id="'export_person_opt_' + i"
+                                                        :aria-selected="name === exportModal.person"
+                                                        :class="i === exportModal.personActive ? 'menu-active' : ''"
+                                                        @click="exportModal.choosePerson(name)"
+                                                        x-text="name === '' ? $t('shift_plans.view.export_modal.personal_all') : name"></button>
+                                            </li>
+                                        </template>
+                                        <li x-show="exportModal.personOptions().length === 1 && exportModal.personQuery.trim() !== '' && exportModal.personTyped" class="px-4 py-2 text-sm text-base-content/70"
+                                            x-text="$t('shift_plans.view.export_modal.personal_no_match')"></li>
+                                    </ul>
+                                </div>
+                                <div x-show="exportModal.personError" x-cloak role="alert" class="alert alert-error mt-2 text-sm">
+                                    <span class="flex-1" x-text="exportModal.personError"></span>
+                                    <button type="button" class="btn btn-sm" @click="exportModal.loadPersonNames(true)"
+                                            x-text="$t('shift_plans.view.export_modal.personal_load_retry')"></button>
+                                </div>
+                            </div>
+                        </template>
+
+                        <template x-if="exportModal.has('qr')">
+                            <label class="label cursor-pointer justify-start gap-3 min-h-11 py-0">
+                                <input type="checkbox" class="toggle toggle-sm" x-model="exportModal.withQr">
+                                <span class="text-sm" x-text="$t('shift_plans.view.export_modal.poster_qr')"></span>
+                            </label>
+                        </template>
+
+                        <template x-if="exportModal.has('fields')">
+                            <label class="label cursor-pointer justify-start gap-3 min-h-11 py-0">
+                                <input type="checkbox" class="toggle toggle-sm" x-model="exportModal.personFields">
+                                <span class="text-sm" x-text="$t('shift_plans.view.export_modal.person_fields')"></span>
+                            </label>
+                        </template>
+
+                        <!-- Scope: only offered while the plan view has active filters -->
+                        <template x-if="exportModal.canFilter()">
+                            <label class="label cursor-pointer justify-start gap-3 min-h-11 py-0 sm:col-span-2">
+                                <input type="checkbox" class="toggle toggle-sm" x-model="exportModal.useFilters">
+                                <span class="text-sm">
+                                    <span x-text="$t('shift_plans.view.export_modal.only_filtered')"></span>
+                                    <span class="badge badge-info badge-sm ml-1"
+                                          x-text="$t('shift_plans.view.export_modal.filter_count', { count: activeFilterCount() })"></span>
+                                </span>
+                            </label>
+                        </template>
+                    </div>
+                </section>
             </div>
         </div>
 
-        <!-- Filter Checkbox -->
-        <div class="form-control" x-show="!['personal_pdf', 'person_list'].includes(exportModal.exportFormat)">
-            <label class="label cursor-pointer justify-start gap-3">
-                <input type="checkbox" class="checkbox" x-model="exportModal.useFilters">
-                <span class="label-text" x-text="$t('shift_plans.view.export_modal.only_filtered')"></span>
-            </label>
-            <div x-show="exportModal.useFilters && activeFilterCount() > 0">
-                <label class="label">
-                    <span class="label-text-alt text-info">
-                        <span x-text="activeFilterCount()"></span>
-                        <span x-text="activeFilterCount() > 1 ? $t('shift_plans.view.export_modal.filters_active') : $t('shift_plans.view.export_modal.filter_active')"></span>
-                    </span>
-                </label>
-            </div>
-        </div>
-
-        <!-- Loading State -->
-        <div x-show="exportModal.isExporting" class="mt-4">
-            <div class="flex items-center gap-3">
-                <span class="loading loading-spinner"></span>
-                <span x-text="$t('shift_plans.view.export_modal.generating')"></span>
-            </div>
-        </div>
-
-        <!-- Action Buttons -->
-        <div class="modal-action">
-            <button class="btn" @click="closeExportModal()" x-text="$t('common.cancel')"></button>
-            <button class="btn"
+        <!-- Actions -->
+        <div class="flex flex-wrap items-center justify-end gap-2 border-t border-base-300 px-4 py-3 sm:px-6">
+            <button type="button" class="btn mr-auto" @click="closeExportModal()" x-text="$t('common.cancel')"></button>
+            <button type="button" class="btn"
                     x-show="exportModal.isBrowserPdf()"
                     @click="openExportInTab()"
                     :disabled="exportModal.isExporting"
                     x-text="$t('shift_plans.view.export_modal.open_in_tab')">
             </button>
-            <button class="btn btn-primary" 
-                    @click="downloadExport()" 
-                    :disabled="exportModal.isExporting"
-                    x-text="$t('shift_plans.view.export_modal.download')">
+            <button type="button" class="btn btn-primary"
+                    @click="downloadExport()"
+                    :disabled="exportModal.isExporting">
+                <span x-show="exportModal.isExporting" class="loading loading-spinner loading-sm"></span>
+                <span x-text="exportModal.isExporting ? $t('shift_plans.view.export_modal.generating') : $t('shift_plans.view.export_modal.download')"></span>
             </button>
         </div>
     </div>
@@ -187,4 +189,4 @@
         <button>close</button>
     </form>
 </dialog>
-{{ end }} 
+{{ end }}

@@ -10,6 +10,32 @@ const PDF_BUILDERS = {
     person_list: { module: './export/person-list.js', build: 'buildPersonList', prefix: 'person-list', needsPeople: true },
 };
 
+// Export formats shown in the picker, grouped by purpose. `options` lists the settings the format offers
+// (see the template), `filters` tells whether the plan filters can narrow it, `qr` is the QR default.
+const deepFreeze = (o) => Object.freeze(o);
+const GROUPS = deepFreeze([
+    { id: 'share', label: 'group_share', formats: deepFreeze([
+        { id: 'open_pdf', badge: 'PDF', filters: true, qr: true, options: ['lang', 'qr'] },
+        { id: 'poster', badge: 'PDF', filters: true, options: ['lang', 'qr'] },
+        { id: 'personal_pdf', badge: 'PDF', filters: false, qr: true, options: ['lang', 'qr', 'person'] },
+        { id: 'vacancies', badge: 'TXT', filters: true, options: [] },
+    ]) },
+    { id: 'coord', label: 'group_coord', formats: deepFreeze([
+        { id: 'shift_list', badge: 'PDF', filters: true, options: ['lang', 'grouping'] },
+        { id: 'person_list', badge: 'PDF', filters: false, options: ['lang', 'sort', 'paper', 'fields'] },
+    ]) },
+    { id: 'data', label: 'group_data', formats: deepFreeze([
+        { id: 'json', badge: 'JSON', filters: true, options: [] },
+        { id: 'csv', badge: 'CSV', filters: true, options: [] },
+    ]) },
+]);
+const FORMATS = Object.fromEntries(GROUPS.flatMap((g) => g.formats).map((f) => [f.id, f]));
+const DEFAULT_FORMAT = 'shift_list';
+const STORE_KEY = 'shifts.export';
+
+// Memo of the person combobox options (kept outside the reactive modal object so reading it does not trigger effects).
+let optionsMemo = { names: null, query: null, typed: null, result: [''] };
+
 export class ExportModal extends Modal {
     constructor(planToken, adminToken, filterManager) {
         super('export_modal');
@@ -21,19 +47,20 @@ export class ExportModal extends Modal {
 
     reset() {
         super.clearError();
-        this.exportFormat = 'json';
+        const saved = this.loadSaved();
+        this.exportFormat = Object.hasOwn(FORMATS, saved.format) ? saved.format : DEFAULT_FORMAT;
         this.isExporting = false;
         this.useFilters = false;
         // PDF options (poster)
         const locale = window.AlpineI18n && window.AlpineI18n.locale;
-        this.pdfLang = locale === 'en' ? 'en' : 'de';
-        this.withQr = false;
-        this.shiftGrouping = 'time';
-        this.personSort = 'name';
-        this.personFields = true;
-        this.personPaper = 'A4';
+        this.pdfLang = ['de', 'en'].includes(saved.pdfLang) ? saved.pdfLang : (locale === 'en' ? 'en' : 'de');
+        this.withQr = FORMATS[this.exportFormat].qr === true;
+        this.shiftGrouping = ['time', 'type'].includes(saved.shiftGrouping) ? saved.shiftGrouping : 'time';
+        this.personSort = ['name', 'load'].includes(saved.personSort) ? saved.personSort : 'name';
+        this.personFields = typeof saved.personFields === 'boolean' ? saved.personFields : true;
+        this.personPaper = ['A4', 'A3'].includes(saved.personPaper) ? saved.personPaper : 'A4';
         this.person = ''; // personal plan: '' = all persons
-        this.personNames = [];
+        this.personNames = Object.freeze([]);
         this.personQuery = '';
         this.personTyped = false;
         this.personOpen = false;
@@ -44,7 +71,44 @@ export class ExportModal extends Modal {
 
     open() {
         this.reset();
+        if (this.exportFormat === 'personal_pdf') this.loadPersonNames();
         super.open();
+    }
+
+    /** Settings of the last export (a per-viewer convenience, works without storage). */
+    loadSaved() {
+        try {
+            return JSON.parse(localStorage.getItem(STORE_KEY)) || {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    saveSettings() {
+        try {
+            localStorage.setItem(STORE_KEY, JSON.stringify({
+                format: this.exportFormat, pdfLang: this.pdfLang, shiftGrouping: this.shiftGrouping,
+                personSort: this.personSort, personFields: this.personFields, personPaper: this.personPaper,
+            }));
+        } catch (e) { /* storage unavailable */ }
+    }
+
+    groups() {
+        return GROUPS;
+    }
+
+    current() {
+        return FORMATS[this.exportFormat];
+    }
+
+    /** Whether the chosen format offers the setting (`lang`, `qr`, `person`, `grouping`, `sort`, `paper`, `fields`). */
+    has(option) {
+        return FORMATS[this.exportFormat].options.includes(option);
+    }
+
+    /** Filters apply to the chosen format, and the plan view has some active. */
+    canFilter() {
+        return FORMATS[this.exportFormat].filters && this.activeFilterCount() > 0;
     }
 
     activeFilterCount() {
@@ -57,18 +121,37 @@ export class ExportModal extends Modal {
         return Object.hasOwn(PDF_BUILDERS, this.exportFormat);
     }
 
-    /** The QR code is switched on when entering the format where the sheet is meant to get people to sign up. */
-    onFormatChange() {
-        if (this.exportFormat === 'person_list') this.useFilters = false; // the list always covers everybody
-        if (this.exportFormat === 'open_pdf' || this.exportFormat === 'personal_pdf') this.withQr = true;
-        if (this.exportFormat === 'personal_pdf') {
-            this.useFilters = false; // the person list is complete, filters do not apply
-            this.loadPersonNames();
-        }
+    /** Picks a format. The QR code is switched on for the sheets meant to get people to sign up. */
+    selectFormat(id) {
+        if (!Object.hasOwn(FORMATS, id) || id === this.exportFormat) return;
+        this.exportFormat = id;
+        if (FORMATS[id].qr !== undefined) this.withQr = FORMATS[id].qr;
+        if (id === 'personal_pdf') this.loadPersonNames();
+        if (Object.hasOwn(PDF_BUILDERS, id)) this.prefetch(id);
+    }
+
+    /** Arrow keys move through the formats like a radio group; the focus follows. */
+    formatKey(event) {
+        const keys = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+        if (!(event.key in keys)) return;
+        event.preventDefault();
+        const ids = GROUPS.flatMap((g) => g.formats.map((f) => f.id));
+        const next = ids[(ids.indexOf(this.exportFormat) + keys[event.key] + ids.length) % ids.length];
+        this.selectFormat(next);
+        document.getElementById('export_fmt_' + next)?.focus();
+    }
+
+    /** Warms up the PDF builder and pdfmake while the person reads the options. */
+    prefetch(id) {
+        setTimeout(() => {
+            import(PDF_BUILDERS[id].module).catch(() => {});
+            loadPdfMake().catch(() => {});
+        }, 200);
     }
 
     /** Fills the person selection of the personal plan from the plan's participants. */
-    async loadPersonNames() {
+    async loadPersonNames(force = false) {
+        if (this.personLoading || (!force && this.personNames.length > 0)) return;
         this.personLoading = true;
         this.personError = '';
         const tr = (key, params) => AlpineI18n.t('shift_plans.view.export_modal.' + key, params);
@@ -82,7 +165,7 @@ export class ExportModal extends Modal {
                 return;
             }
             const { personalPeople } = await import('./export/personal-people.js');
-            this.personNames = personalPeople(await response.json()).map((p) => p.name);
+            this.personNames = Object.freeze(personalPeople(await response.json()).map((p) => p.name));
         } catch (e) {
             this.personError = tr('personal_load_failed', { reason: e.message });
         } finally {
@@ -98,7 +181,11 @@ export class ExportModal extends Modal {
 
     /** Options of the combobox: "all persons" (value '') first, then the filtered names. */
     personOptions() {
-        return ['', ...this.filteredPersonNames()];
+        const { personNames: names, personQuery: query, personTyped: typed } = this;
+        if (optionsMemo.names !== names || optionsMemo.query !== query || optionsMemo.typed !== typed) {
+            optionsMemo = { names, query, typed, result: ['', ...this.filteredPersonNames()] };
+        }
+        return optionsMemo.result;
     }
 
     openPersonList() {
@@ -148,13 +235,14 @@ export class ExportModal extends Modal {
         try {
             this.isExporting = true;
             super.clearError();
+            this.saveSettings();
 
             // Browser PDFs are built from the JSON export
             const serverFormat = this.isBrowserPdf() ? 'json' : this.exportFormat;
             let url = `/api/plans/${this.planToken}/export?format=${serverFormat}`;
 
             // Add filter parameters if useFilters is enabled
-            if (this.useFilters && this.exportFormat !== 'person_list' && this.filterManager) {
+            if (this.useFilters && this.canFilter()) {
                 const filterParams = this.buildFilterParams();
                 if (filterParams) {
                     url += '&' + filterParams;
