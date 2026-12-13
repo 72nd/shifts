@@ -1,0 +1,148 @@
+<!doctype html>
+<!-- TEMPORARY SPIKE: checks whether pdfmake is a viable replacement for Typst. Not part of the product, remove after the decision. -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pdfmake Spike</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; margin: 16px; max-width: 40rem; }
+  button, a.btn { font: inherit; padding: .6rem 1rem; margin: .25rem .25rem .25rem 0; border: 1px solid #333; border-radius: 6px; background: #fff; color: #000; display: inline-block; text-decoration: none; }
+  pre { background: #eee; padding: .5rem; white-space: pre-wrap; }
+  label { display: block; margin: .25rem 0; }
+</style>
+</head>
+<body>
+<h1>pdfmake Spike</h1>
+<p>Erzeugt ein Poster-Blatt (A4 quer) im Browser. Zum Testen auf Smartphone und Desktop.</p>
+<label><input type="checkbox" id="qr"> QR-Code zum Plan</label>
+<label><input type="checkbox" id="long"> Testwörter (lange Wörter, Umlaute)</label>
+<button id="one">Poster-Blatt erzeugen</button>
+<button id="many">Last-Test (60 Blätter)</button>
+<div id="result"></div>
+<pre id="log">bereit</pre>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const log = (msg) => { $('log').textContent += '\n' + msg; };
+const ms = (t0) => Math.round(performance.now() - t0) + ' ms';
+
+// Lazy loading of the library, measured.
+let libPromise = null;
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = resolve; s.onerror = () => reject(new Error('load failed: ' + src));
+    document.head.appendChild(s);
+  });
+}
+function loadLib() {
+  if (!libPromise) {
+    const t0 = performance.now();
+    libPromise = loadScript('/static/vendor/pdfmake/pdfmake.min.js')
+      .then(() => loadScript('/static/vendor/pdfmake/vfs_fonts.js'))
+      .then(() => log('Bibliothek geladen: ' + ms(t0)));
+  }
+  return libPromise;
+}
+
+// Symbols as vector shapes (no font glyphs needed).
+const star = (x, y, r) => {
+  const pts = [];
+  for (let i = 0; i < 10; i++) {
+    const rad = i % 2 ? r * 0.4 : r, a = -Math.PI / 2 + i * Math.PI / 5;
+    pts.push({ x: x + rad * Math.cos(a), y: y + rad * Math.sin(a) });
+  }
+  return { type: 'polyline', closePath: true, points: pts, color: '#000' };
+};
+const symbols = () => ({ canvas: [star(6, 6, 6), { type: 'rect', x: 18, y: 5, w: 10, h: 8, color: '#000' }, { type: 'ellipse', x: 40, y: 6, r1: 6, r2: 3, lineWidth: 1.5 }] , width: 50 });
+
+function posterPage(i, opts, logo) {
+  const names = ['Anna', 'Bo', 'Çağla', 'Jörg', '', ''];
+  const rows = [];
+  for (let s = 0; s < 8; s++) {
+    const start = 8 + s * 2;
+    const comment = opts.long && s === 1 ? 'Donaudampfschifffahrtsgesellschaftskapitän' : (s % 3 === 0 ? 'Aufbau Küche' : '');
+    const row = [
+      { text: String(start).padStart(2, '0') + ':00–' + String(start + 2).padStart(2, '0') + ':00', fontSize: 12, bold: true, margin: [0, 8, 0, 0] },
+      { text: comment, fontSize: 8, margin: [0, 8, 0, 0] },
+    ];
+    for (let p = 0; p < 6; p++) {
+      const name = s % 2 === 0 && p < 3 ? names[(p + s) % 4] : '';
+      row.push({ text: name, fontSize: 13, margin: [2, 8, 0, 0] });
+    }
+    rows.push(row);
+  }
+  const head = ['Zeit', 'Kommentar', 1, 2, 3, 4, 5, 6].map((h) => ({ text: String(h), bold: true, fontSize: 8, fillColor: '#e5e5e5' }));
+  const content = [
+    {
+      columns: [
+        logo ? { svg: logo, width: 18 } : { text: '', width: 18 },
+        { text: 'Sommerfest Rentabel – Küche, Fr 12.07. (' + (i + 1) + ')', fontSize: 16, bold: true, margin: [6, 0, 0, 0] },
+        { text: 'Spalte 3, Zeile 2', fontSize: 8, alignment: 'right', width: 'auto' },
+        opts.qr ? { qr: location.origin + '/plans/EXAMPLE-TOKEN', fit: 42, alignment: 'right', width: 42, margin: [8, 0, 0, 0] } : { text: '', width: 0 },
+      ],
+      margin: [0, 0, 0, 6],
+    },
+    {
+      table: { headerRows: 1, widths: [62, 62, '*', '*', '*', '*', '*', '*'], heights: (r) => (r === 0 ? 14 : 28), body: [head, ...rows] },
+      layout: {
+        hLineWidth: () => 0.4, vLineWidth: () => 0.4, hLineColor: () => '#555', vLineColor: () => '#999',
+        paddingLeft: () => 2, paddingRight: () => 2, paddingTop: () => 1, paddingBottom: () => 1,
+      },
+    },
+    { columns: [symbols(), { text: 'Legende: Stern = beliebt, Rechteck = gesperrt, Ellipse = unbegrenzt', fontSize: 8, margin: [0, 2, 0, 0] }], margin: [0, 6, 0, 0] },
+  ];
+  if (opts.long) {
+    content.push({ text: 'Tests: ÄÖÜäöüß – Bindestrich-Wort: Küchen-Spül-Dienst – Soft­hyphen: Kaffee­maschinen­reinigungs­dienst – ZWSP: Geträn​ke​ausgabe​stand', fontSize: 9, margin: [0, 6, 0, 0] });
+  }
+  if (i > 0) content[0].pageBreak = 'before';
+  return content;
+}
+
+async function build(pages) {
+  const opts = { qr: $('qr').checked, long: $('long').checked };
+  let logo = null;
+  try { logo = await (await fetch('/static/img/favicon.svg')).text(); } catch (e) { log('Logo nicht geladen: ' + e); }
+  const content = [];
+  for (let i = 0; i < pages; i++) content.push(...posterPage(i, opts, logo));
+  return {
+    info: { title: 'Spike' },
+    pageSize: 'A4', pageOrientation: 'landscape', pageMargins: [28, 24, 28, 30],
+    defaultStyle: { font: 'Roboto', fontSize: 10 },
+    footer: (cur, total) => ({ columns: [{ text: 'Stand 12.07.2026 10:00', fontSize: 8 }, { text: 'Seite ' + cur + '/' + total, fontSize: 8, alignment: 'right' }], margin: [28, 8, 28, 0] }),
+    content,
+  };
+}
+
+async function run(pages) {
+  $('result').innerHTML = '';
+  try {
+    await loadLib();
+    const dd = await build(pages);
+    const t0 = performance.now();
+    const blob = await pdfMake.createPdf(dd).getBlob();
+    log(pages + ' Blätter erzeugt: ' + ms(t0) + ', ' + Math.round(blob.size / 1024) + ' KB');
+    const url = URL.createObjectURL(blob);
+    const file = new File([blob], 'spike.pdf', { type: 'application/pdf' });
+    $('result').innerHTML =
+      '<a class="btn" href="' + url + '" download="spike.pdf">Download</a>' +
+      '<a class="btn" href="' + url + '" target="_blank" rel="noopener">Neuer Tab</a>';
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      const b = document.createElement('button');
+      b.textContent = 'Teilen';
+      b.onclick = () => navigator.share({ files: [file], title: 'Spike' }).catch((e) => log('share: ' + e));
+      $('result').appendChild(b);
+    } else {
+      log('navigator.share mit Dateien: nicht verfügbar');
+    }
+  } catch (e) {
+    log('FEHLER: ' + e + (e && e.stack ? '\n' + e.stack : ''));
+  }
+}
+$('one').onclick = () => run(1);
+$('many').onclick = () => run(60);
+log('UA: ' + navigator.userAgent);
+</script>
+</body>
+</html>
