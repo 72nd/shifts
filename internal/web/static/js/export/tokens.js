@@ -7,5 +7,9 @@ export const MIN_SIZE = SIZE.small;
 export const GRAY = { fill: '#d4d4d4', line: '#666666' }; // fill: unavailable places, line: rules and secondary text
 export const LINE = 0.5;
 
+// Severity colours (Okabe-Ito based), only for reinforcing: amber = about half filled, orange = few, red = nobody.
+// Length of a bar, shape and text carry the same information in black and white.
+export const ALERT = { low: '#e69f00', mid: '#d55e00', high: '#b30000' };
+
 export const PAGE_MARGIN = [24, 20, 24, 28];
 export const CELL_PAD = 3; // equal padding on all four sides of a table cell

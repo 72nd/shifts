@@ -1,6 +1,12 @@
 import { Modal } from './modal.js';
 import { loadPdfMake, downloadBlob, slug } from './export/common.js';
 
+// Browser PDF formats: builder module, builder function and file name prefix.
+const PDF_BUILDERS = {
+    poster: { module: './export/poster.js', build: 'buildPoster', prefix: 'poster' },
+    open_pdf: { module: './export/open-shifts.js', build: 'buildOpenShifts', prefix: 'open-shifts' },
+};
+
 export class ExportModal extends Modal {
     constructor(planToken, adminToken, filterManager) {
         super('export_modal');
@@ -33,7 +39,12 @@ export class ExportModal extends Modal {
 
     /** Formats rendered in the browser with pdfmake (the others come from the server). */
     isBrowserPdf() {
-        return this.exportFormat === 'poster';
+        return Object.hasOwn(PDF_BUILDERS, this.exportFormat);
+    }
+
+    /** The QR code is switched on when entering the format where the sheet is meant to get people to sign up. */
+    onFormatChange() {
+        if (this.exportFormat === 'open_pdf') this.withQr = true;
     }
 
     async downloadExport(openInTab = false) {
@@ -79,7 +90,7 @@ export class ExportModal extends Modal {
             }
 
             if (this.isBrowserPdf()) {
-                await this.renderPoster(await response.json(), tab);
+                await this.renderPdf(await response.json(), tab);
                 this.close();
                 return true;
             }
@@ -110,7 +121,8 @@ export class ExportModal extends Modal {
         } catch (error) {
             console.error('Export error:', error);
             if (tab) tab.close();
-            const key = error.code === 'empty' ? 'error_empty' : 'error';
+            const emptyKey = this.exportFormat === 'open_pdf' ? 'error_empty_open' : 'error_empty';
+            const key = error.code === 'empty' ? emptyKey : 'error';
             this.setServerError(
                 AlpineI18n.t('shift_plans.view.export_modal.' + key),
                 {
@@ -125,8 +137,9 @@ export class ExportModal extends Modal {
         }
     }
 
-    async renderPoster(data, tab) {
-        const [{ buildPoster }] = await Promise.all([import('./export/poster.js'), loadPdfMake()]);
+    async renderPdf(data, tab) {
+        const spec = PDF_BUILDERS[this.exportFormat];
+        const [builders] = await Promise.all([import(spec.module), loadPdfMake()]);
         let logo = null;
         try {
             const response = await fetch('/static/img/favicon.svg');
@@ -135,7 +148,7 @@ export class ExportModal extends Modal {
             // the logo is optional
         }
         const messages = window.AlpineI18n.messages[this.pdfLang];
-        const doc = buildPoster(data, { lang: this.pdfLang, withQr: this.withQr }, messages, logo);
+        const doc = builders[spec.build](data, { lang: this.pdfLang, withQr: this.withQr }, messages, logo);
         if (doc.content.length === 0) {
             const err = new Error('nothing to export');
             err.code = 'empty';
@@ -147,7 +160,7 @@ export class ExportModal extends Modal {
             tab.location.href = url;
             setTimeout(() => URL.revokeObjectURL(url), 300000);
         } else {
-            downloadBlob(blob, `poster-${slug(data.plan.title_en || data.plan.title_de)}.pdf`);
+            downloadBlob(blob, `${spec.prefix}-${slug(data.plan.title_en || data.plan.title_de)}.pdf`);
         }
     }
 

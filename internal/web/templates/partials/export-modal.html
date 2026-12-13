@@ -11,12 +11,13 @@
             <label class="label">
                 <span class="label-text" x-text="$t('shift_plans.view.export_modal.format')"></span>
             </label>
-            <select class="select select-bordered w-full" x-model="exportModal.exportFormat">
+            <select class="select select-bordered w-full" x-model="exportModal.exportFormat" @change="exportModal.onFormatChange()">
                 <option value="json" x-text="$t('shift_plans.view.export_modal.format_json')"></option>
                 <option value="csv" x-text="$t('shift_plans.view.export_modal.format_csv')"></option>
                 <option value="vacancies" x-text="$t('shift_plans.view.export_modal.format_vacancies')"></option>
                 <option value="timetable" x-text="$t('shift_plans.view.export_modal.format_timetable')"></option>
                 <option value="report" x-text="$t('shift_plans.view.export_modal.format_report')"></option>
+                <option value="open_pdf" x-text="$t('shift_plans.view.export_modal.format_open_pdf')"></option>
                 <option value="poster" x-text="$t('shift_plans.view.export_modal.format_poster')"></option>
             </select>
         </div>
@@ -38,12 +39,15 @@
             <p x-show="exportModal.exportFormat === 'report'" 
                class="text-sm text-base-content/70"
                x-text="$t('shift_plans.view.export_modal.format_report_description')"></p>
+            <p x-show="exportModal.exportFormat === 'open_pdf'"
+               class="text-sm text-base-content/70"
+               x-text="$t('shift_plans.view.export_modal.format_open_pdf_description')"></p>
             <p x-show="exportModal.exportFormat === 'poster'" 
                class="text-sm text-base-content/70"
                x-text="$t('shift_plans.view.export_modal.format_poster_description')"></p>
         </div>
 
-        <!-- PDF options (poster) -->
+        <!-- PDF options (browser PDFs) -->
         <div x-show="exportModal.isBrowserPdf()" class="mt-2">
             <div class="form-control w-full">
                 <label class="label" for="export_pdf_lang">

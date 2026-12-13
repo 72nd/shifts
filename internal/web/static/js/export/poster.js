@@ -22,7 +22,7 @@
 import { formatDate, formatTime, parseDateTime, addMinutes } from '../datetime.js';
 import { pick, t } from './common.js';
 import { SIZE, MIN_SIZE, PAGE_MARGIN, GRAY, LINE, CELL_PAD } from './tokens.js';
-import { exportStamp, footer, tableLayout, headCell, COL_OVERHEAD } from './parts.js';
+import { exportStamp, footer, tableLayout, headCell, participantNames, COL_OVERHEAD } from './parts.js';
 
 const MARGIN = PAGE_MARGIN;
 const MAX_COLS = 8;       // person columns per row, more places wrap onto sub-rows
@@ -85,13 +85,9 @@ export function buildPoster(data, opts, messages, logoSvg) {
         pageOrientation: 'landscape',
         pageMargins: MARGIN,
         defaultStyle: { font: 'Roboto', fontSize: SIZE.body },
-        footer: footer(messages, stampText, { pageLabel: (current) => pagePositions[current - 1] || '' }),
+        footer: footer(messages, stampText, { docTitle: planTitle + ' – ' + t(messages, 'export_pdf.poster'), pageLabel: (current) => pagePositions[current - 1] || '' }),
         content,
     };
-}
-
-function participantNames(shift) {
-    return (shift.participants || []).filter((p) => p.status !== 'declined').map((p) => p.name);
 }
 
 /** Number of places printed for a shift (unlimited shifts get free lines for new entries). */

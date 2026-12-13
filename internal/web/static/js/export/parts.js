@@ -12,12 +12,21 @@ export function exportStamp(data, lang) {
         : '';
 }
 
-/** Page footer: export time left, optional page label (bold) and page counter right. */
-export function footer(messages, stampText, { pageLabel, pageKey = 'export_pdf.sheet', margin = PAGE_MARGIN } = {}) {
+/**
+ * Page footer on every page: left what the document is and for which event (`docTitle`, e.g. "Summer fest – Poster")
+ * and the export time, right an optional page label (bold) and the page counter.
+ */
+export function footer(messages, stampText, { docTitle, pageLabel, pageKey = 'export_pdf.sheet', margin = PAGE_MARGIN } = {}) {
     const small = { fontSize: SIZE.small };
     return (current, total) => ({
         columns: [
-            { text: t(messages, 'export_pdf.updated') + ' ' + stampText, ...small },
+            {
+                text: [
+                    docTitle ? { text: docTitle + '   ', bold: true } : '',
+                    t(messages, 'export_pdf.updated') + ' ' + stampText,
+                ],
+                ...small,
+            },
             {
                 text: [
                     pageLabel && pageLabel(current) ? { text: pageLabel(current) + '   ', bold: true } : '',
@@ -29,6 +38,11 @@ export function footer(messages, stampText, { pageLabel, pageKey = 'export_pdf.s
         ],
         margin: [margin[0], 8, margin[2], 0],
     });
+}
+
+/** Nicknames of the active participants of a shift (declined participations are never printed). */
+export function participantNames(shift) {
+    return (shift.participants || []).filter((p) => p.status !== 'declined').map((p) => p.name);
 }
 
 /** pdfmake column widths exclude padding and line: every column is this much wider than its `widths` entry. */

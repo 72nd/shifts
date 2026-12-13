@@ -15,11 +15,12 @@ PDFs are built in the browser with pdfmake (`internal/web/static/vendor/pdfmake/
 
 - Print on laser printers in black and white: colour only reinforces, never carries meaning alone (use hatching or text in addition to grey).
 - Use the page well: little empty space, much well-organised information.
+- Every page has a footer saying which document it is and for which event (`docTitle` of `footer()`, e.g. "Summer fest – Poster"), plus export time and page counter.
 - Table columns have fixed widths; `*` columns break on long words.
 - What a layout prints (nicknames, declined participations, notes, QR code) and how it looks is decided per layout. Those decisions live in the header comment of its builder file (`js/export/<name>.js`), not in this file. Update that comment with every decision.
 
 ## Working rules
 
-- Verify layouts with `scripts/export-preview/run.sh [case]` (fixed example cases, writes PDF and PNG to `out/`). Add a case for every new situation. One review pass per layout, no loops.
+- Verify layouts with `scripts/export-preview/run.sh [layout[/case] ...]` (fixed example cases; writes `out/<layout>/<case>.pdf` and one overview `.png` per case with all pages; only the named layouts are re-rendered). Add a case for every new situation. One review pass per layout, no loops.
 - Feedback that affects several layouts becomes a rule here and is checked in all layouts.
 - After every feedback round: write each point of the client into `prj/pdf-export/feedback-log.md` (number, layout, kind, status) and bring `prj/pdf-export/handover.md` up to date (state, open questions, next step) before the session ends. Both files are local and ignored by git, so the next session reads them from disk.
