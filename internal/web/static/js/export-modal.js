@@ -103,8 +103,9 @@ export class ExportModal extends Modal {
             return true;
         } catch (error) {
             console.error('Export error:', error);
+            const key = error.code === 'empty' ? 'error_empty' : 'error';
             this.setServerError(
-                AlpineI18n.t('shift_plans.view.export_modal.error'),
+                AlpineI18n.t('shift_plans.view.export_modal.' + key),
                 {
                     message: error.message,
                     stack: error.stack,
@@ -128,6 +129,11 @@ export class ExportModal extends Modal {
         }
         const messages = window.AlpineI18n.messages[this.pdfLang];
         const doc = buildPoster(data, { lang: this.pdfLang, withQr: this.withQr }, messages, logo);
+        if (doc.content.length === 0) {
+            const err = new Error('nothing to export');
+            err.code = 'empty';
+            throw err;
+        }
         const blob = await window.pdfMake.createPdf(doc).getBlob();
         downloadBlob(blob, `poster-${slug(data.plan.title_en || data.plan.title_de)}.pdf`);
     }

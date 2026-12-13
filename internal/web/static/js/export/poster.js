@@ -12,6 +12,10 @@ const MIN_ROW = 26;     // about 9 mm: enough to write by hand
 const MAX_ROW = 72;
 const TABLE_HEIGHT = 480; // usable height for the table on a sheet (A4 landscape)
 const GRAY_FILL = '#d4d4d4';
+const PAGE_WIDTH = 841.89;
+const NAME_SIZE = 13;
+const MIN_NAME_SIZE = 8;
+const CHAR_WIDTH = 0.52; // average Roboto character width in em
 
 /**
  * @param {object} data ExportData as delivered by the JSON export
@@ -75,6 +79,17 @@ function slotCount(shift, names) {
     return Math.max(shift.required, names.length);
 }
 
+/**
+ * A pre-printed nickname, bottom aligned like text on a line. Long names shrink down to
+ * MIN_NAME_SIZE and wrap onto a second line if they still do not fit.
+ */
+function nameCell(name, colWidth, rowHeight) {
+    if (!name) return { text: '' };
+    const size = Math.max(MIN_NAME_SIZE, Math.min(NAME_SIZE, colWidth / (CHAR_WIDTH * name.length)));
+    const lines = Math.ceil((CHAR_WIDTH * size * name.length) / colWidth);
+    return { text: name, fontSize: size, margin: [2, Math.max(1, rowHeight - 5 - lines * size * 1.2), 0, 0] };
+}
+
 function buildSheet(c) {
     const { type, day, typeIdx, rowIdx, plan, planTitle, lang, multi, messages, withQr, logoSvg } = c;
     const typeTitle = pick(type, 'title', lang, multi);
@@ -90,6 +105,7 @@ function buildSheet(c) {
     const totalRows = shifts.reduce((sum, s) => sum + Math.ceil(s.slots / nCols), 0);
     const rowHeight = Math.max(MIN_ROW, Math.min(MAX_ROW, Math.floor((TABLE_HEIGHT - 14) / totalRows)));
     const labelCols = hasComments ? 2 : 1;
+    const colWidth = (PAGE_WIDTH - MARGIN[0] - MARGIN[2] - (hasComments ? 188 : 78)) / nCols - 6;
 
     const head = [{ text: t(messages, 'export_pdf.time'), bold: true, fontSize: 8, fillColor: '#e5e5e5' }];
     if (hasComments) head.push({ text: t(messages, 'export_pdf.comment'), bold: true, fontSize: 8, fillColor: '#e5e5e5' });
@@ -116,15 +132,17 @@ function buildSheet(c) {
                 if (slot >= slots) {
                     row.push({ text: '', fillColor: GRAY_FILL });
                 } else {
-                    row.push({ text: names[slot] || '', fontSize: 13, margin: [2, rowHeight - 20, 0, 0] });
+                    row.push(nameCell(names[slot], colWidth, rowHeight));
                 }
             }
             body.push(row);
         }
     }
 
+    // Fixed widths: with '*' columns one very long word would stretch the table beyond the page.
     const widths = hasComments ? [78, 110] : [78];
-    for (let k = 0; k < nCols; k++) widths.push('*');
+    const personWidth = (PAGE_WIDTH - MARGIN[0] - MARGIN[2] - widths.reduce((a, b) => a + b, 0)) / nCols;
+    for (let k = 0; k < nCols; k++) widths.push(personWidth);
 
     const position = t(messages, 'export_pdf.column') + ' ' + (typeIdx + 1) + ' · ' + t(messages, 'export_pdf.row') + ' ' + (rowIdx + 1);
     const headerColumns = [
@@ -153,6 +171,7 @@ function buildSheet(c) {
         {
             table: {
                 headerRows: 1,
+                dontBreakRows: true,
                 widths,
                 heights: (r) => (r === 0 ? 14 : rowHeight),
                 body,

@@ -367,6 +367,7 @@
                 "poster_qr": "Print QR code linking to the plan",
                 "download": "Download",
                 "generating": "Generating...",
+                "error_empty": "No shifts to export. Check the filters.",
                 "error": "Error exporting shift plan",
                 "only_filtered": "Export filtered data only",
                 "filter_active": "filter active",

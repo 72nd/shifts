@@ -367,6 +367,7 @@
                 "poster_qr": "QR-Code zum Plan aufdrucken",
                 "download": "Herunterladen",
                 "generating": "Wird generiert...",
+                "error_empty": "Keine Schichten zum Exportieren. Prüfe die Filter.",
                 "error": "Fehler beim Exportieren des Schichtplans",
                 "only_filtered": "Nur gefilterte Daten exportieren",
                 "filter_active": "Filter aktiv",
