@@ -19,6 +19,7 @@ export class ExportModal extends Modal {
         const locale = window.AlpineI18n && window.AlpineI18n.locale;
         this.pdfLang = locale === 'en' ? 'en' : 'de';
         this.withQr = false;
+        this.openInTab = false;
     }
 
     open() {
@@ -37,6 +38,11 @@ export class ExportModal extends Modal {
     }
 
     async downloadExport() {
+        // A tab has to be opened right in the click, before any await, or the browser blocks it.
+        let tab = null;
+        if (this.isBrowserPdf() && this.openInTab) {
+            tab = window.open('', '_blank');
+        }
         try {
             this.isExporting = true;
             super.clearError();
@@ -64,6 +70,7 @@ export class ExportModal extends Modal {
             
             if (!response.ok) {
                 const errorMessage = AlpineI18n.t('shift_plans.view.export_modal.error');
+                if (tab) tab.close();
                 await this.handleResponseError(response, errorMessage, {
                     url,
                     method: options.method,
@@ -73,7 +80,7 @@ export class ExportModal extends Modal {
             }
 
             if (this.isBrowserPdf()) {
-                await this.renderPoster(await response.json());
+                await this.renderPoster(await response.json(), tab);
                 this.close();
                 return true;
             }
@@ -103,6 +110,7 @@ export class ExportModal extends Modal {
             return true;
         } catch (error) {
             console.error('Export error:', error);
+            if (tab) tab.close();
             const key = error.code === 'empty' ? 'error_empty' : 'error';
             this.setServerError(
                 AlpineI18n.t('shift_plans.view.export_modal.' + key),
@@ -118,7 +126,7 @@ export class ExportModal extends Modal {
         }
     }
 
-    async renderPoster(data) {
+    async renderPoster(data, tab) {
         const [{ buildPoster }] = await Promise.all([import('./export/poster.js'), loadPdfMake()]);
         let logo = null;
         try {
@@ -135,7 +143,13 @@ export class ExportModal extends Modal {
             throw err;
         }
         const blob = await window.pdfMake.createPdf(doc).getBlob();
-        downloadBlob(blob, `poster-${slug(data.plan.title_en || data.plan.title_de)}.pdf`);
+        if (tab) {
+            const url = URL.createObjectURL(blob);
+            tab.location.href = url;
+            setTimeout(() => URL.revokeObjectURL(url), 300000);
+        } else {
+            downloadBlob(blob, `poster-${slug(data.plan.title_en || data.plan.title_de)}.pdf`);
+        }
     }
 
     buildFilterParams() {

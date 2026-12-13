@@ -365,6 +365,7 @@
                 "language_de": "Deutsch",
                 "language_en": "English",
                 "poster_qr": "Print QR code linking to the plan",
+                "open_in_tab": "Open in a new tab instead of downloading",
                 "download": "Download",
                 "generating": "Generating...",
                 "error_empty": "No shifts to export. Check the filters.",
