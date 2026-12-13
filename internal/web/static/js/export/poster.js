@@ -80,11 +80,23 @@ function slotCount(shift, names) {
 }
 
 /**
+ * Cuts names that cannot sensibly be shown: a single word longer than one line and a whole
+ * name longer than two lines at the smallest size end with an ellipsis.
+ */
+function shortenName(name, colWidth) {
+    const perLine = Math.max(4, Math.floor(colWidth / (CHAR_WIDTH * MIN_NAME_SIZE)));
+    const cut = (text, max) => (text.length > max ? text.slice(0, max - 1) + '…' : text);
+    const words = name.split(/\s+/).map((word) => cut(word, perLine));
+    return cut(words.join(' '), perLine * 2);
+}
+
+/**
  * A pre-printed nickname, bottom aligned like text on a line. Long names shrink down to
  * MIN_NAME_SIZE and wrap onto a second line if they still do not fit.
  */
-function nameCell(name, colWidth, rowHeight) {
-    if (!name) return { text: '' };
+function nameCell(rawName, colWidth, rowHeight) {
+    if (!rawName) return { text: '' };
+    const name = shortenName(rawName, colWidth);
     const size = Math.max(MIN_NAME_SIZE, Math.min(NAME_SIZE, colWidth / (CHAR_WIDTH * name.length)));
     const lines = Math.ceil((CHAR_WIDTH * size * name.length) / colWidth);
     return { text: name, fontSize: size, margin: [2, Math.max(1, rowHeight - 5 - lines * size * 1.2), 0, 0] };

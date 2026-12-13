@@ -58,10 +58,6 @@
                 <input type="checkbox" class="checkbox" x-model="exportModal.withQr">
                 <span class="label-text" x-text="$t('shift_plans.view.export_modal.poster_qr')"></span>
             </label>
-            <label class="label cursor-pointer justify-start gap-3">
-                <input type="checkbox" class="checkbox" x-model="exportModal.openInTab">
-                <span class="label-text" x-text="$t('shift_plans.view.export_modal.open_in_tab')"></span>
-            </label>
         </div>
 
         <!-- Filter Checkbox -->
@@ -91,6 +87,12 @@
         <!-- Action Buttons -->
         <div class="modal-action">
             <button class="btn" @click="closeExportModal()" x-text="$t('common.cancel')"></button>
+            <button class="btn"
+                    x-show="exportModal.isBrowserPdf()"
+                    @click="openExportInTab()"
+                    :disabled="exportModal.isExporting"
+                    x-text="$t('shift_plans.view.export_modal.open_in_tab')">
+            </button>
             <button class="btn btn-primary" 
                     @click="downloadExport()" 
                     :disabled="exportModal.isExporting"

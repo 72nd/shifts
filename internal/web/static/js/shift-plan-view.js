@@ -1203,6 +1203,10 @@ document.addEventListener('alpine:init', () => {
             await this.exportModal.downloadExport();
         },
 
+        async openExportInTab() {
+            await this.exportModal.downloadExport(true);
+        },
+
         // Lock/Unlock shift functions
         async lockShift(shift, type) {
             if (!this.adminToken) {

@@ -19,7 +19,6 @@ export class ExportModal extends Modal {
         const locale = window.AlpineI18n && window.AlpineI18n.locale;
         this.pdfLang = locale === 'en' ? 'en' : 'de';
         this.withQr = false;
-        this.openInTab = false;
     }
 
     open() {
@@ -37,10 +36,10 @@ export class ExportModal extends Modal {
         return this.exportFormat === 'poster';
     }
 
-    async downloadExport() {
+    async downloadExport(openInTab = false) {
         // A tab has to be opened right in the click, before any await, or the browser blocks it.
         let tab = null;
-        if (this.isBrowserPdf() && this.openInTab) {
+        if (this.isBrowserPdf() && openInTab) {
             tab = window.open('', '_blank');
         }
         try {
