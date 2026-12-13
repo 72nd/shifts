@@ -22,3 +22,4 @@ PDFs are built in the browser with pdfmake (`internal/web/static/vendor/pdfmake/
 
 - Verify layouts with `scripts/export-preview/run.sh [case]` (fixed example cases, writes PDF and PNG to `out/`). Add a case for every new situation. One review pass per layout, no loops.
 - Feedback that affects several layouts becomes a rule here and is checked in all layouts.
+- After every feedback round: write each point of the client into `prj/pdf-export/feedback-log.md` (number, layout, kind, status) and bring `prj/pdf-export/handover.md` up to date (state, open questions, next step) before the session ends. Both files are local and ignored by git, so the next session reads them from disk.
