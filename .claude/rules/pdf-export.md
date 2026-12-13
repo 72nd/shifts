@@ -6,6 +6,7 @@ PDFs are built in the browser with pdfmake (`internal/web/static/vendor/pdfmake/
 
 - `js/export/common.js` loading, texts, download. One builder per document in `js/export/<name>.js`, a pure function `(data, opts, messages, logo) -> pdfmake document`. No DOM, no Alpine.
 - Shared parts (header, footer, table style, tokens) belong in `tokens.js`/`parts.js`, not copied into builders. Extract on the second use.
+- `tokens.js` holds the design tokens: four font sizes (`SIZE`: 20, 13, 10, 8), one line width, two grays (`GRAY.fill`, `GRAY.line`). Nothing below 8 pt. No literal font sizes or colours in builders, except the continuous name shrinking between `SIZE.large` and `MIN_SIZE`. `parts.js` holds footer, table layout, head and blocked cells, export stamp.
 - Labels come from `export_pdf.*` in `de.json`/`en.json` (chosen export language, not the UI language). Plan texts: `pick(obj, field, lang, multilingual)`.
 - Dates and times only through `datetime.js` (floating event time, see `datetime.md`); `exported_at` through `instantInZone`.
 - Symbols are drawn as vector shapes or written as text, never as font glyphs (Roboto lacks many).

@@ -3,18 +3,19 @@
 // sheet shows its matrix position. Signed-up nicknames are pre-printed, free places are
 // empty write lines for pen entries.
 
-import { formatDate, formatTime, parseDateTime, addMinutes, instantInZone } from '../datetime.js';
+import { formatDate, formatTime, parseDateTime, addMinutes } from '../datetime.js';
 import { pick, t } from './common.js';
+import { SIZE, MIN_SIZE, GRAY, PAGE_MARGIN } from './tokens.js';
+import { exportStamp, footer, tableLayout, headCell, blockedCell, COL_OVERHEAD } from './parts.js';
 
-const MARGIN = [24, 20, 24, 28];
+const MARGIN = PAGE_MARGIN;
 const MAX_COLS = 8;     // person columns per row, more places wrap onto sub-rows
 const MIN_ROW = 26;     // about 9 mm: enough to write by hand
 const MAX_ROW = 72;
 const TABLE_HEIGHT = 480; // usable height for the table on a sheet (A4 landscape)
-const GRAY_FILL = '#d4d4d4';
 const PAGE_WIDTH = 841.89;
-const NAME_SIZE = 13;
-const MIN_NAME_SIZE = 8;
+const NAME_SIZE = SIZE.large;
+const MIN_NAME_SIZE = MIN_SIZE;
 const CHAR_WIDTH = 0.52; // average Roboto character width in em
 
 /**
@@ -34,10 +35,7 @@ export function buildPoster(data, opts, messages, logoSvg) {
     const types = (data.shift_types || []).filter((type) => (type.shift_days || []).length > 0);
     const dates = [...new Set(types.flatMap((type) => type.shift_days.map((day) => day.date)))].sort();
 
-    const stamp = instantInZone(data.exported_at, plan.time_zone);
-    const stampText = stamp
-        ? formatDate(stamp, lang, { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + formatTime(stamp, lang)
-        : '';
+    const stampText = exportStamp(data, lang);
 
     const content = [];
     types.forEach((type, typeIdx) => {
@@ -56,15 +54,8 @@ export function buildPoster(data, opts, messages, logoSvg) {
         pageSize: 'A4',
         pageOrientation: 'landscape',
         pageMargins: MARGIN,
-        defaultStyle: { font: 'Roboto', fontSize: 10 },
-        footer: (current, total) => ({
-            columns: [
-                { text: t(messages, 'export_pdf.updated') + ' ' + stampText, fontSize: 7.5 },
-                { text: t(messages, 'export_pdf.legend_blocked'), fontSize: 7.5, alignment: 'center' },
-                { text: t(messages, 'export_pdf.sheet') + ' ' + current + '/' + total, fontSize: 7.5, alignment: 'right' },
-            ],
-            margin: [MARGIN[0], 8, MARGIN[2], 0],
-        }),
+        defaultStyle: { font: 'Roboto', fontSize: SIZE.body },
+        footer: footer(messages, stampText, { legendKey: 'export_pdf.legend_blocked' }),
         content,
     };
 }
@@ -124,9 +115,9 @@ function buildSheet(c) {
     const labelCols = hasComments ? 2 : 1;
     const colWidth = (PAGE_WIDTH - MARGIN[0] - MARGIN[2] - (hasComments ? 188 : 78)) / nCols - 6;
 
-    const head = [{ text: t(messages, 'export_pdf.time'), bold: true, fontSize: 8, fillColor: '#e5e5e5' }];
-    if (hasComments) head.push({ text: t(messages, 'export_pdf.comment'), bold: true, fontSize: 8, fillColor: '#e5e5e5' });
-    for (let k = 1; k <= nCols; k++) head.push({ text: String(k), bold: true, fontSize: 8, fillColor: '#e5e5e5' });
+    const head = [headCell(t(messages, 'export_pdf.time'))];
+    if (hasComments) head.push(headCell(t(messages, 'export_pdf.comment')));
+    for (let k = 1; k <= nCols; k++) head.push(headCell(String(k)));
 
     const body = [head];
     for (const { shift, names, slots, unlimited } of shifts) {
@@ -148,11 +139,11 @@ function buildSheet(c) {
                     rowSpan: subRows,
                     margin: [0, Math.max(1, (rowHeight * subRows - 14 - noteHeight) / 2), 0, 0],
                     stack: [
-                        { text: timeText, fontSize: 12, bold: true },
-                        ...(note ? [{ text: note, fontSize: 7.5, bold: !!shift.is_locked }] : []),
+                        { text: timeText, fontSize: SIZE.large, bold: true },
+                        ...(note ? [{ text: note, fontSize: MIN_SIZE, bold: !!shift.is_locked }] : []),
                     ],
                 });
-                if (hasComments) row.push({ text: comment, fontSize: 8, rowSpan: subRows, margin: [0, 3, 0, 0] });
+                if (hasComments) row.push({ text: comment, fontSize: MIN_SIZE, rowSpan: subRows, margin: [0, 3, 0, 0] });
             } else {
                 for (let i = 0; i < labelCols; i++) row.push({});
             }
@@ -160,7 +151,7 @@ function buildSheet(c) {
                 const slot = sub * nCols + k;
                 // Places beyond the required number, and free places of a fixed shift, are not available.
                 if (slot >= slots || (shift.is_locked && !names[slot])) {
-                    row.push({ text: '', fillColor: GRAY_FILL });
+                    row.push(blockedCell());
                 } else {
                     row.push(nameCell(names[slot], colWidth, rowHeight));
                 }
@@ -171,7 +162,8 @@ function buildSheet(c) {
 
     // Fixed widths: with '*' columns one very long word would stretch the table beyond the page.
     const widths = hasComments ? [78, 110] : [78];
-    const personWidth = (PAGE_WIDTH - MARGIN[0] - MARGIN[2] - widths.reduce((a, b) => a + b, 0)) / nCols;
+    const personWidth = (PAGE_WIDTH - MARGIN[0] - MARGIN[2] - widths.reduce((a, b) => a + b, 0)
+        - (widths.length + nCols) * COL_OVERHEAD) / nCols;
     for (let k = 0; k < nCols; k++) widths.push(personWidth);
 
     const position = t(messages, 'export_pdf.column') + ' ' + (typeIdx + 1) + ' · ' + t(messages, 'export_pdf.row') + ' ' + (rowIdx + 1);
@@ -180,17 +172,17 @@ function buildSheet(c) {
         {
             width: '*',
             stack: [
-                { text: planTitle, fontSize: 8, color: '#555' },
+                { text: planTitle, fontSize: SIZE.small, color: GRAY.line },
                 {
                     text: [
-                        { text: typeTitle, bold: true, fontSize: 20 },
-                        { text: '   ' + dayText, fontSize: 15 },
-                        location ? { text: '   @ ' + location, fontSize: 9, color: '#555' } : '',
+                        { text: typeTitle, bold: true, fontSize: SIZE.title },
+                        { text: '   ' + dayText, fontSize: SIZE.large },
+                        location ? { text: '   @ ' + location, fontSize: SIZE.small, color: GRAY.line } : '',
                     ],
                 },
             ],
         },
-        { text: position, fontSize: 8, alignment: 'right', width: 'auto' },
+        { text: position, fontSize: SIZE.small, alignment: 'right', width: 'auto' },
     ];
     if (withQr && plan.token) {
         headerColumns.push({ qr: location_origin() + '/plans/' + plan.token, fit: 40, width: 40, margin: [8, 0, 0, 0] });
@@ -206,16 +198,7 @@ function buildSheet(c) {
                 heights: (r) => (r === 0 ? 14 : rowHeight),
                 body,
             },
-            layout: {
-                hLineWidth: () => 0.5,
-                vLineWidth: () => 0.5,
-                hLineColor: () => '#666',
-                vLineColor: () => '#999',
-                paddingLeft: () => 2,
-                paddingRight: () => 2,
-                paddingTop: () => 1,
-                paddingBottom: () => 1,
-            },
+            layout: tableLayout,
         },
     ];
 }

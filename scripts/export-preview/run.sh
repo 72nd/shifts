@@ -14,7 +14,7 @@ cp -R "$static/js/export" "$static/js/datetime.js" "$work/js/"
 echo '{"type":"module"}' > "$work/package.json"
 cp "$here/cases.mjs" "$work/"
 cd "$work"
-cases=${*:-$(node cases.mjs --list)}
+cases=${*:-$(STATIC="$static" node cases.mjs --list)}
 for c in $cases; do
   STATIC="$static" node cases.mjs "$c" "$here/out/$c.pdf"
   [ -f "$here/out/$c.pdf" ] && pdftoppm -r 60 -png "$here/out/$c.pdf" "$here/out/$c"
