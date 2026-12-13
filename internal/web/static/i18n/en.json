@@ -2,12 +2,10 @@
     "export_pdf": {
         "poster": "Poster",
         "time": "Time",
-        "comment": "Comment",
         "column": "Column",
         "row": "Row",
         "sheet": "Sheet",
         "updated": "Updated:",
-        "legend_blocked": "Grey fields: not available",
         "unlimited": "Any number"
     },
     "common": {

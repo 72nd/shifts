@@ -25,6 +25,8 @@ const cases = {
   normal: { d: data([type('Küche', [mk(8, 3, ['Anna', 'Jörg']), mk(10, 2, ['Bo'], 'Aufbau Küche, bitte Schürze'), mk(12, 4, []), mk(14, 3, ['Çağla', 'Dan', 'Eva'])], ['2025-07-12', '2025-07-13']), type('Bar', [mk(18, 2, ['Fritz'])], ['2025-07-13'])]), qr: true },
   names: { d: data([type('Küche', [mk(8, 8, ['Maximilian-Alexander von Hohenzollern', 'Bo', 'Christopher', 'Wolfgang Amadeus Mozart', 'Supercalifragilisticexpialidocious_Nickname_ohne_Leerzeichen_lang', 'x'.repeat(100), 'Jörg', 'Anna']), mk(10, 3, ['Äöü Schmidt-Müller'])])]) },
   many: { d: data([type('Küche', [mk(8, 30, Array.from({ length: 12 }, (_, i) => 'Person' + i)), ...Array.from({ length: 16 }, (_, i) => mk(10 + i, 3, ['A' + i]))])]) },
+  overflow: { d: data([type('Küche', [mk(8, 30, ['Anna']), ...Array.from({ length: 16 }, (_, i) => mk(10 + i, 3, ['A' + i]))], ['2025-07-12', '2025-07-13']), type('Bar', [mk(18, 2, ['Fritz'])], ['2025-07-13'])]), qr: true },
+  unlimited: { d: data([type('Springer', [mk(8, -1, []), mk(10, -1, ['Anna', 'Bo', 'Cem']), mk(12, -1, Array.from({ length: 8 }, (_, i) => 'P' + i)), mk(14, -1, Array.from({ length: 11 }, (_, i) => 'Q' + i)), mk(16, 3, ['Eva'])])]) },
   special: { d: data([type('Küche', [mk(8, 3, ['Anna', 'Bo']), mk(10, 4, ['Jörg', 'Çağla'], '', { is_locked: true }), mk(12, -1, ['Max', 'Moritz', 'Lena']), mk(14, -1, []), mk(16, 6, ['A', 'B', 'C', 'D', 'E', 'F'], '', { is_locked: true })])]) },
   english: { d: data([type('Kitchen', [mk(8, 3, ['Anna']), mk(10, 2, [], 'Set-up')])]), lang: 'en' },
   empty: { d: data([type('Küche', [], [])]) },

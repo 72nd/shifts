@@ -1,22 +1,49 @@
-// Poster: one A4 landscape sheet per shift type and day, ordered type by type.
-// The sheets are hung up as a matrix (columns = shift types, rows = days), so every
-// sheet shows its matrix position. Signed-up nicknames are pre-printed, free places are
-// empty write lines for pen entries.
+// Poster: one A4 landscape sheet per shift type and day, ordered type by type, never A3.
+// The sheets are hung up as a matrix (columns = shift types, rows = days). The poster replaces
+// the app, so it shows the plan fully and leaves room to write by hand.
+//
+// Decisions:
+// - Header in one line: small logo, vertically centred on the title, type title (20 pt), day and place (13 pt),
+//   plan name at the right. Optional QR code (off by default), its bottom edge on the baseline of
+//   the title. The matrix position ("Column x,
+//   Row y") is in the footer, bold, next to the sheet counter.
+// - Rows at least 29 pt (about 10 mm). Equal cell padding on all sides.
+// - Time column: time, note and comment (at most 3 lines, then an ellipsis) at the top.
+//   Person columns: pre-printed nicknames at the top of the cell, free places are empty lines.
+// - Nicknames are printed independent of collaborative_mode. Declined participations are not printed.
+// - Names: 13 pt, shrink to 9 pt to fit the column, then wrap onto a second line. A single word
+//   longer than one line, or a name longer than two lines at 9 pt, ends with an ellipsis.
+// - Fixed shifts: note "Fixed", free places grey and hatched. Places beyond the required number
+//   are hatched too.
+// - Unlimited shifts: note with infinity sign, no hatching, free fields across the whole row. The names fill rows
+//   from the left; one full reserve row is always left free (at least two rows).
+// - Experience requirements are not printed.
 
 import { formatDate, formatTime, parseDateTime, addMinutes } from '../datetime.js';
 import { pick, t } from './common.js';
-import { SIZE, MIN_SIZE, GRAY, PAGE_MARGIN } from './tokens.js';
-import { exportStamp, footer, tableLayout, headCell, blockedCell, COL_OVERHEAD } from './parts.js';
+import { SIZE, MIN_SIZE, PAGE_MARGIN, GRAY, LINE, CELL_PAD } from './tokens.js';
+import { exportStamp, footer, tableLayout, headCell, COL_OVERHEAD } from './parts.js';
 
 const MARGIN = PAGE_MARGIN;
-const MAX_COLS = 8;     // person columns per row, more places wrap onto sub-rows
-const MIN_ROW = 26;     // about 9 mm: enough to write by hand
+const MAX_COLS = 8;       // person columns per row, more places wrap onto sub-rows
+const MIN_ROW = 29;       // outer height, about 10 mm: enough to write by hand, fits a two-line name
 const MAX_ROW = 72;
 const TABLE_HEIGHT = 480; // usable height for the table on a sheet (A4 landscape)
+const HEAD_ROW = 19;       // outer height of the table head row
 const PAGE_WIDTH = 841.89;
+const PAGE_HEIGHT = 595.28;
+const TIME_WIDTH = 80;    // time column without comments
+const TIME_WIDTH_COMMENTS = 112; // wider when comments are printed under the time
+const MAX_COMMENT_LINES = 3;
 const NAME_SIZE = SIZE.large;
-const MIN_NAME_SIZE = MIN_SIZE;
-const CHAR_WIDTH = 0.52; // average Roboto character width in em
+const MIN_NAME_SIZE = 9;  // pre-printed names stay readable from a distance, so above the general minimum
+const HEADER_HEIGHT = 30; // sheet header (one line of 20 pt), without QR code
+const QR_SIZE = 40;
+const QR_VISIBLE = 0.625; // the quiet zone of the code leaves this share of QR_SIZE visible (measured)
+const CHAR_WIDTH = 0.52;  // average Roboto character width in em
+const LINE_FACTOR = 1.2;  // line height in em
+const TITLE_BASELINE = 18.7; // baseline of the 20 pt title line from the top of the header (measured)
+const ROW_OVERHEAD = 2 * CELL_PAD + LINE; // padding and line of a row
 
 /**
  * @param {object} data ExportData as delivered by the JSON export
@@ -31,21 +58,23 @@ export function buildPoster(data, opts, messages, logoSvg) {
     const multi = !!plan.is_multilingual;
     const planTitle = pick(plan, 'title', lang, multi);
 
-    // Declined participations are never printed.
+    // Declined participations are not printed on the poster.
     const types = (data.shift_types || []).filter((type) => (type.shift_days || []).length > 0);
     const dates = [...new Set(types.flatMap((type) => type.shift_days.map((day) => day.date)))].sort();
 
     const stampText = exportStamp(data, lang);
 
     const content = [];
+    const pagePositions = []; // matrix position per page, shown in the footer
     types.forEach((type, typeIdx) => {
         type.shift_days.forEach((day) => {
-            const sheet = buildSheet({
+            const { nodes, pages, position } = buildSheet({
                 type, day, typeIdx, rowIdx: dates.indexOf(day.date),
                 plan, planTitle, lang, multi, messages, withQr, logoSvg,
             });
-            if (content.length > 0) sheet[0].pageBreak = 'before';
-            content.push(...sheet);
+            if (content.length > 0) nodes[0].pageBreak = 'before';
+            content.push(...nodes);
+            for (let i = 0; i < pages; i++) pagePositions.push(position);
         });
     });
 
@@ -55,7 +84,7 @@ export function buildPoster(data, opts, messages, logoSvg) {
         pageOrientation: 'landscape',
         pageMargins: MARGIN,
         defaultStyle: { font: 'Roboto', fontSize: SIZE.body },
-        footer: footer(messages, stampText, { legendKey: 'export_pdf.legend_blocked' }),
+        footer: footer(messages, stampText, { pageLabel: (current) => pagePositions[current - 1] || '' }),
         content,
     };
 }
@@ -70,27 +99,69 @@ function slotCount(shift, names) {
     return Math.max(shift.required, names.length);
 }
 
+const cut = (text, max) => (text.length > max ? text.slice(0, max - 1) + '…' : text);
+
 /**
  * Cuts names that cannot sensibly be shown: a single word longer than one line and a whole
- * name longer than two lines at the smallest size end with an ellipsis.
+ * name longer than two lines at the smallest name size end with an ellipsis.
  */
 function shortenName(name, colWidth) {
     const perLine = Math.max(4, Math.floor(colWidth / (CHAR_WIDTH * MIN_NAME_SIZE)));
-    const cut = (text, max) => (text.length > max ? text.slice(0, max - 1) + '…' : text);
     const words = name.split(/\s+/).map((word) => cut(word, perLine));
     return cut(words.join(' '), perLine * 2);
 }
 
+/** A comment longer than MAX_COMMENT_LINES lines of the time column ends with an ellipsis. */
+function shortenComment(comment, colWidth) {
+    const perLine = Math.floor(colWidth / (CHAR_WIDTH * MIN_SIZE));
+    return cut(comment, perLine * MAX_COMMENT_LINES);
+}
+
 /**
- * A pre-printed nickname, bottom aligned like text on a line. Long names shrink down to
- * MIN_NAME_SIZE and wrap onto a second line if they still do not fit.
+ * A pre-printed nickname at the top of its cell. Long names shrink down to MIN_NAME_SIZE
+ * and wrap onto a second line if they still do not fit.
  */
-function nameCell(rawName, colWidth, rowHeight) {
+function nameCell(rawName, colWidth) {
     if (!rawName) return { text: '' };
     const name = shortenName(rawName, colWidth);
     const size = Math.max(MIN_NAME_SIZE, Math.min(NAME_SIZE, colWidth / (CHAR_WIDTH * name.length)));
-    const lines = Math.ceil((CHAR_WIDTH * size * name.length) / colWidth);
-    return { text: name, fontSize: size, margin: [2, Math.max(1, rowHeight - 5 - lines * size * 1.2), 0, 0] };
+    return { text: name, fontSize: size };
+}
+
+/**
+ * Unavailable places are grey and hatched (diagonal lines), so they stay recognisable on a
+ * black and white print. The hatching bleeds over the cell padding up to the cell border.
+ */
+function hatchedCell(width, height) {
+    const w = width + 2 * CELL_PAD;
+    const h = height + 2 * CELL_PAD;
+    const step = 6;
+    const lines = [];
+    for (let d = -h; d < w; d += step) {
+        const x1 = Math.max(0, d);
+        const x2 = Math.min(w, d + h);
+        if (x2 > x1) lines.push({ type: 'line', x1, y1: x1 - d, x2, y2: x2 - d, lineWidth: LINE, lineColor: GRAY.line });
+    }
+    return { canvas: lines, fillColor: GRAY.fill, margin: [-CELL_PAD, -CELL_PAD, -CELL_PAD, -CELL_PAD] };
+}
+
+/** Infinity sign (lemniscate) as a vector shape, drawn at the size of the 8 pt note text. */
+function infinitySign() {
+    const a = 6;
+    const points = [];
+    for (let i = 0; i <= 40; i++) {
+        const th = (i / 40) * 2 * Math.PI;
+        const d = 1 + Math.sin(th) ** 2;
+        points.push({ x: a + 0.5 + (a * Math.cos(th)) / d, y: 2.2 + (a * Math.sin(th) * Math.cos(th)) / d });
+    }
+    // Stroke of a symbol, as strong as bold text: thicker than the table lines on purpose.
+    return { canvas: [{ type: 'polyline', points, lineWidth: 1, lineColor: '#000000' }], width: 16, margin: [0, 2.5, 0, 0] };
+}
+
+/** Note under the time. Unlimited shifts get the infinity sign in front of the text. */
+function noteNode(note, locked, unlimited) {
+    const text = { text: note, fontSize: MIN_SIZE, bold: !!locked };
+    return unlimited ? { columns: [infinitySign(), { ...text, width: '*' }], columnGap: 0 } : text;
 }
 
 function buildSheet(c) {
@@ -104,22 +175,22 @@ function buildSheet(c) {
         return { shift, names, slots: slotCount(shift, names) };
     });
     const nCols = Math.min(MAX_COLS, Math.max(1, ...shifts.map((s) => s.slots)));
-    // An unlimited shift has no grey fields: its rows are free all the way to the right edge.
+    // An unlimited shift has no hatched fields: its rows are free all the way to the right edge.
     for (const s of shifts) {
         s.unlimited = s.shift.required === -1;
-        if (s.unlimited) s.slots = Math.ceil(s.slots / nCols) * nCols;
+        if (s.unlimited) s.slots = Math.max(2, Math.ceil(s.names.length / nCols) + 1) * nCols;
     }
     const hasComments = shifts.some((s) => pick(s.shift, 'comment', lang, multi));
     const totalRows = shifts.reduce((sum, s) => sum + Math.ceil(s.slots / nCols), 0);
-    const rowHeight = Math.max(MIN_ROW, Math.min(MAX_ROW, Math.floor((TABLE_HEIGHT - 14) / totalRows)));
-    const labelCols = hasComments ? 2 : 1;
-    const colWidth = (PAGE_WIDTH - MARGIN[0] - MARGIN[2] - (hasComments ? 188 : 78)) / nCols - 6;
+    const baseRow = Math.max(MIN_ROW, Math.min(MAX_ROW, Math.floor((TABLE_HEIGHT - HEAD_ROW) / totalRows)));
 
-    const head = [headCell(t(messages, 'export_pdf.time'))];
-    if (hasComments) head.push(headCell(t(messages, 'export_pdf.comment')));
-    for (let k = 1; k <= nCols; k++) head.push(headCell(String(k)));
+    // Fixed widths: with '*' columns one very long word would stretch the table beyond the page.
+    const timeWidth = hasComments ? TIME_WIDTH_COMMENTS : TIME_WIDTH;
+    const personWidth = (PAGE_WIDTH - MARGIN[0] - MARGIN[2] - timeWidth - (1 + nCols) * COL_OVERHEAD) / nCols;
+    const widths = [timeWidth, ...Array(nCols).fill(personWidth)];
 
-    const body = [head];
+    const body = [[headCell(t(messages, 'export_pdf.time')), ...Array.from({ length: nCols }, (_, k) => headCell(String(k + 1)))]];
+    const rowHeights = [HEAD_ROW];
     for (const { shift, names, slots, unlimited } of shifts) {
         const start = parseDateTime(shift.start_time);
         const end = addMinutes(start, shift.duration);
@@ -129,78 +200,93 @@ function buildSheet(c) {
         const note = shift.is_locked
             ? t(messages, 'shift_plans.view.shift_locked')
             : unlimited ? t(messages, 'export_pdf.unlimited') : '';
-        const noteHeight = note ? 11 : 0;
-        const comment = pick(shift, 'comment', lang, multi);
+        const comment = shortenComment(pick(shift, 'comment', lang, multi), timeWidth);
+
+        // The time column stacks time, note and comment. If that is taller than the rows of the
+        // shift, the rows grow.
+        const commentLines = comment ? Math.ceil((CHAR_WIDTH * MIN_SIZE * comment.length) / timeWidth) : 0;
+        const labelHeight = SIZE.large * LINE_FACTOR + (note ? MIN_SIZE * LINE_FACTOR : 0)
+            + commentLines * MIN_SIZE * LINE_FACTOR + ROW_OVERHEAD;
+        const rowHeight = Math.max(baseRow, Math.ceil(labelHeight / subRows));
 
         for (let sub = 0; sub < subRows; sub++) {
             const row = [];
             if (sub === 0) {
                 row.push({
                     rowSpan: subRows,
-                    margin: [0, Math.max(1, (rowHeight * subRows - 14 - noteHeight) / 2), 0, 0],
                     stack: [
                         { text: timeText, fontSize: SIZE.large, bold: true },
-                        ...(note ? [{ text: note, fontSize: MIN_SIZE, bold: !!shift.is_locked }] : []),
+                        ...(note ? [noteNode(note, shift.is_locked, unlimited)] : []),
+                        ...(comment ? [{ text: comment, fontSize: MIN_SIZE }] : []),
                     ],
                 });
-                if (hasComments) row.push({ text: comment, fontSize: MIN_SIZE, rowSpan: subRows, margin: [0, 3, 0, 0] });
             } else {
-                for (let i = 0; i < labelCols; i++) row.push({});
+                row.push({});
             }
             for (let k = 0; k < nCols; k++) {
                 const slot = sub * nCols + k;
                 // Places beyond the required number, and free places of a fixed shift, are not available.
                 if (slot >= slots || (shift.is_locked && !names[slot])) {
-                    row.push(blockedCell());
+                    row.push(hatchedCell(personWidth, rowHeight - ROW_OVERHEAD));
                 } else {
-                    row.push(nameCell(names[slot], colWidth, rowHeight));
+                    row.push(nameCell(names[slot], personWidth));
                 }
             }
             body.push(row);
+            rowHeights.push(rowHeight);
         }
     }
 
-    // Fixed widths: with '*' columns one very long word would stretch the table beyond the page.
-    const widths = hasComments ? [78, 110] : [78];
-    const personWidth = (PAGE_WIDTH - MARGIN[0] - MARGIN[2] - widths.reduce((a, b) => a + b, 0)
-        - (widths.length + nCols) * COL_OVERHEAD) / nCols;
-    for (let k = 0; k < nCols; k++) widths.push(personWidth);
-
     const position = t(messages, 'export_pdf.column') + ' ' + (typeIdx + 1) + ' · ' + t(messages, 'export_pdf.row') + ' ' + (rowIdx + 1);
+    // One header line: logo as high as the title, title, day and place, plan name at the right.
     const headerColumns = [
-        logoSvg ? { svg: logoSvg, width: 22, margin: [0, 2, 8, 0] } : { text: '', width: 0 },
+        ...(logoSvg ? [{ svg: logoSvg, width: 18, margin: [0, 3, 0, 0] }, { text: '', width: 10 }] : []),
         {
             width: '*',
-            stack: [
-                { text: planTitle, fontSize: SIZE.small, color: GRAY.line },
-                {
-                    text: [
-                        { text: typeTitle, bold: true, fontSize: SIZE.title },
-                        { text: '   ' + dayText, fontSize: SIZE.large },
-                        location ? { text: '   @ ' + location, fontSize: SIZE.small, color: GRAY.line } : '',
-                    ],
-                },
+            text: [
+                { text: typeTitle, bold: true, fontSize: SIZE.title },
+                { text: '   ' + dayText, fontSize: SIZE.large },
+                location ? { text: '   @ ' + location, fontSize: SIZE.large } : '',
             ],
         },
-        { text: position, fontSize: SIZE.small, alignment: 'right', width: 'auto' },
+        { text: planTitle, fontSize: SIZE.large, alignment: 'right', width: 'auto', margin: [14, 6.5, 0, 0] },
     ];
-    if (withQr && plan.token) {
-        headerColumns.push({ qr: location_origin() + '/plans/' + plan.token, fit: 40, width: 40, margin: [8, 0, 0, 0] });
+    const hasQr = withQr && plan.token;
+    if (hasQr) {
+        // The QR code reaches up into the page margin: its bottom edge is the baseline of the title.
+        headerColumns.push(
+            { text: '', width: 10 },
+            { qr: location_origin() + '/plans/' + plan.token, fit: QR_SIZE, width: QR_SIZE, margin: [0, TITLE_BASELINE - QR_VISIBLE * QR_SIZE, 0, 0] },
+        );
     }
 
-    return [
+    // Pages the sheet takes: the first one has the header, later ones repeat only the table head row.
+    const usable = PAGE_HEIGHT - MARGIN[1] - MARGIN[3];
+    let free = usable - HEADER_HEIGHT - HEAD_ROW;
+    let pages = 1;
+    for (const h of rowHeights.slice(1)) {
+        if (h > free) {
+            pages++;
+            free = usable - HEAD_ROW;
+        }
+        free -= h;
+    }
+
+    const nodes = [
         { columns: headerColumns, margin: [0, 0, 0, 6] },
         {
             table: {
                 headerRows: 1,
                 dontBreakRows: true,
                 widths,
-                heights: (r) => (r === 0 ? 14 : rowHeight),
+                // pdfmake takes the content height here: padding and line come on top of it.
+                heights: (r) => rowHeights[r] - ROW_OVERHEAD,
                 body,
             },
             layout: tableLayout,
         },
     ];
+    return { nodes, pages, position };
 }
 
 function location_origin() {

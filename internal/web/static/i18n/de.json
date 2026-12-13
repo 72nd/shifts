@@ -2,12 +2,10 @@
     "export_pdf": {
         "poster": "Poster",
         "time": "Zeit",
-        "comment": "Kommentar",
         "column": "Spalte",
         "row": "Zeile",
         "sheet": "Blatt",
         "updated": "Stand:",
-        "legend_blocked": "Graue Felder: nicht (mehr) frei",
         "unlimited": "Beliebig viele"
     },
     "common": {
