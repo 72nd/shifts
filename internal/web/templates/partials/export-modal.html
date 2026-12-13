@@ -40,6 +40,9 @@
                     </h4>
                     <p class="text-sm text-base-content/70 mt-1"
                        x-text="$t('shift_plans.view.export_modal.format_' + exportModal.exportFormat + '_description')"></p>
+                    <div x-show="exportModal.coordinationOff()" x-cloak role="alert" class="alert alert-warning mt-3 text-sm">
+                        <span x-text="$t('shift_plans.view.export_modal.needs_coordination')"></span>
+                    </div>
 
                     <div class="grid gap-4 mt-4 sm:grid-cols-2">
                         <template x-if="exportModal.has('lang')">
@@ -145,6 +148,27 @@
                             </label>
                         </template>
 
+                        <template x-if="exportModal.has('names')">
+                            <label class="label cursor-pointer justify-start gap-3 min-h-11 py-0">
+                                <input type="checkbox" class="toggle toggle-sm" x-model="exportModal.timelineNames">
+                                <span class="text-sm" x-text="$t('shift_plans.view.export_modal.timeline_names')"></span>
+                            </label>
+                        </template>
+
+                        <template x-if="exportModal.has('axis')">
+                            <div>
+                                <span class="text-sm mb-1 block" id="export_timeline_axis" x-text="$t('shift_plans.view.export_modal.timeline_axis')"></span>
+                                <div class="join" role="group" aria-labelledby="export_timeline_axis">
+                                    <button type="button" class="btn join-item flex-1 h-auto min-h-11 sm:min-h-9 py-1 px-3 text-sm font-normal" :class="exportModal.timelineAxis === 'day' ? 'btn-active' : ''"
+                                            :aria-pressed="exportModal.timelineAxis === 'day'" @click="exportModal.timelineAxis = 'day'"
+                                            x-text="$t('shift_plans.view.export_modal.timeline_axis_day')"></button>
+                                    <button type="button" class="btn join-item flex-1 h-auto min-h-11 sm:min-h-9 py-1 px-3 text-sm font-normal" :class="exportModal.timelineAxis === 'common' ? 'btn-active' : ''"
+                                            :aria-pressed="exportModal.timelineAxis === 'common'" @click="exportModal.timelineAxis = 'common'"
+                                            x-text="$t('shift_plans.view.export_modal.timeline_axis_common')"></button>
+                                </div>
+                            </div>
+                        </template>
+
                         <template x-if="exportModal.has('fields')">
                             <label class="label cursor-pointer justify-start gap-3 min-h-11 py-0">
                                 <input type="checkbox" class="toggle toggle-sm" x-model="exportModal.personFields">
@@ -174,12 +198,12 @@
             <button type="button" class="btn"
                     x-show="exportModal.isBrowserPdf()"
                     @click="openExportInTab()"
-                    :disabled="exportModal.isExporting"
+                    :disabled="exportModal.isExporting || exportModal.coordinationOff()"
                     x-text="$t('shift_plans.view.export_modal.open_in_tab')">
             </button>
             <button type="button" class="btn btn-primary"
                     @click="downloadExport()"
-                    :disabled="exportModal.isExporting">
+                    :disabled="exportModal.isExporting || exportModal.coordinationOff()">
                 <span x-show="exportModal.isExporting" class="loading loading-spinner loading-sm"></span>
                 <span x-text="exportModal.isExporting ? $t('shift_plans.view.export_modal.generating') : $t('shift_plans.view.export_modal.download')"></span>
             </button>

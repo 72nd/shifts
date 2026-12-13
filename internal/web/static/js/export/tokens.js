@@ -1,11 +1,13 @@
-// Design tokens shared by all PDF layouts: at most 4 font sizes, 1 line width, 3 grays.
+// Design tokens shared by all PDF layouts: at most 4 font sizes, 1 hairline width plus 3 border widths, 3 grays.
 // Nothing below 8 pt. Colour only reinforces, it never carries meaning alone (black and white laser print).
 
 export const SIZE = { title: 20, large: 13, body: 10, small: 8 };
 export const MIN_SIZE = SIZE.small;
 
 export const GRAY = { fill: '#d4d4d4', line: '#666666', zebra: '#eeeeee' }; // fill: unavailable places, line: rules and secondary text, zebra: alternate table rows
-export const LINE = 0.5;
+export const LINE = 0.5; // hairline: table rules, thin outlines
+// Border widths of marks drawn on canvas (bar and cell frames, symbols, axis lines); always paired with a shape or text.
+export const BORDER = { thin: 1, mid: 1.5, thick: 2 }; // thin: dashed frame, symbols; mid: double frame, red 'empty' frame; thick: midnight line
 export const INK = '#000000';   // outlines and symbols
 export const PAPER = '#ffffff'; // white fill and text on dark grey bars
 

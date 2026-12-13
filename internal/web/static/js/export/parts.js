@@ -1,8 +1,8 @@
 // Building blocks shared by the PDF layouts: footer, table style, header cell, export time stamp.
 
-import { formatDate, formatTime, instantInZone } from '../datetime.js';
+import { formatDate, formatTime, instantInZone, parseDate, dateKey, addDays, daysBetween } from '../datetime.js';
 import { t } from './common.js';
-import { SIZE, GRAY, LINE, INK, ALERT, CELL_PAD, PAGE_MARGIN } from './tokens.js';
+import { SIZE, GRAY, LINE, BORDER, INK, ALERT, CELL_PAD, PAGE_MARGIN } from './tokens.js';
 
 /** "dd.mm.yyyy hh:mm" of the export instant in the plan's time zone. */
 export function exportStamp(data, lang) {
@@ -93,8 +93,42 @@ export function staffBar(filled, required, width) {
     const color = share >= 1 ? INK : share === 0 ? ALERT.high : share < 0.5 ? ALERT.mid : ALERT.low;
     return {
         canvas: [
-            { type: 'rect', x: 0, y: 0, w: width, h: 7, lineWidth: share === 0 ? 1 : LINE, lineColor: color },
+            { type: 'rect', x: 0, y: 0, w: width, h: 7, lineWidth: share === 0 ? BORDER.thin : LINE, lineColor: color },
             ...(share > 0 ? [{ type: 'rect', x: 0, y: 0, w: width * share, h: 7, color }] : []),
         ],
     };
+}
+
+/** Day keys from the plan's first to last day plus all `shiftDays` (day keys with shifts), sorted. */
+export function planDays(plan, shiftDays) {
+    const keys = new Set(shiftDays);
+    const from = (plan.start_date || '').slice(0, 10);
+    const to = (plan.end_date || '').slice(0, 10);
+    if (from && to) {
+        const start = parseDate(from);
+        const count = daysBetween(start, parseDate(to));
+        if (count >= 0 && count < 400) for (let i = 0; i <= count; i++) keys.add(dateKey(addDays(start, i)));
+    }
+    return [...keys].sort();
+}
+
+/** "12. July – 13. July 2025" of sorted day keys. */
+export function periodText(dates, lang) {
+    const full = { day: 'numeric', month: 'long', year: 'numeric' };
+    if (dates.length === 1) return formatDate(dates[0], lang, full);
+    const sameYear = dates[0].slice(0, 4) === dates[dates.length - 1].slice(0, 4);
+    return formatDate(dates[0], lang, sameYear ? { day: 'numeric', month: 'long' } : full) + ' \u2013 ' + formatDate(dates[dates.length - 1], lang, full);
+}
+
+/** Two ellipses side by side (unlimited), centred at (cx, cy); canvas items. */
+export function infinity(cx, cy, color) {
+    return [-3, 3].map((dx) => ({ type: 'ellipse', x: cx + dx, y: cy, color: null, lineWidth: BORDER.thin, lineColor: color, r1: 3.2, r2: 2.2 }));
+}
+
+/** Small padlock (5 x 6 pt) with its top left corner at (x, y); canvas items. */
+export function padlock(x, y, color) {
+    return [
+        { type: 'polyline', lineWidth: BORDER.thin, lineColor: color, points: [{ x: x + 1, y: y + 2 }, { x: x + 1, y }, { x: x + 4, y }, { x: x + 4, y: y + 2 }] },
+        { type: 'rect', x, y: y + 2, w: 5, h: 4, color },
+    ];
 }

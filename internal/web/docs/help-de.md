@@ -39,7 +39,7 @@ Das Programm wurde entwickelt, weil bisherige Schichtplanungstools den Anforderu
     - Export: Die Daten des Schichtplans können in verschiedenen Formaten exportiert werden, wobei optional die aktuelle Filterkonfiguration berücksichtigt werden kann. Weitere Informationen zu den Exportformaten finden sich unten.
 - Koordination: Eine Seite für Admins, die bei schwierigen Entscheidungen hilft: wer eine beliebte Schicht bekommt (Erfahrung, Fairness, Konflikte) und wie eine Gruppe mit Arbeitsauftrag gerecht verteilt wird. Mit gereihten Vorschlägen samt Begründung, Auto-Verteilung mit Vorschau und Rückgängig, Personenfeldern, Anwesenheit und Arbeitszeitregeln. Im Lab probierst du Einteilungen aus und speicherst sie als benannte Varianten. Die Koordination lässt sich pro Plan ein- und ausschalten; neue Pläne haben sie zunächst aus.
 - Kollaborativer Planungsmodus: Ein optimierter Modus für die Schichtplanung in Teams und Crews. Weitere Informationen dazu finden sich weiter unten.
-- Export: Nach Eingabe des Adminpassworts stehen verschiedene Exportformate zur Verfügung. Dateien (JSON, CSV, Textliste der offenen Schichten) und druckfertige PDFs (Poster, Aushang für offene Schichten, Schichtliste, persönlicher Plan, Personenliste). Die PDFs entstehen im Browser, in Deutsch oder Englisch. Weitere Informationen finden sich unten.
+- Export: Nach Eingabe des Adminpassworts stehen verschiedene Exportformate zur Verfügung. Dateien (JSON, CSV, Textliste der offenen Schichten) und druckfertige PDFs (Poster, Aushang für offene Schichten, Schichtliste, persönlicher Plan, Personenliste, Matrix Bereich × Tag, Besetzungs-Heatmap, Zeitstrahl-Übersicht). Die PDFs entstehen im Browser, in Deutsch oder Englisch. Weitere Informationen finden sich unten.
 
 
 ### Kollaborativer Planungsmodus
@@ -231,6 +231,18 @@ Teilnehmende ohne Adminpasswort können ihren eigenen Plan selbst laden: In der 
 #### Koordination: Personenliste (PDF)
 
 Eine Zeile pro Person mit Erfahrung, Soll- und Ist-Stunden, Last, Anwesenheit, Personenfeldern, Warnungen und Wünschen. Sie ist die „zweite Bildschirmseite“ für die Koordination und enthält Namen, gib sie also nicht aus der Hand. Du wählst Papier (A4 oder A3 quer, A3 bietet Platz für mehr Personenfelder), Sortierung (nach Name oder Last) und ob Personenfelder gedruckt werden. Die Liste umfasst immer alle Personen, Filter gelten hier nicht.
+
+#### Koordination: Matrix Bereich × Tag (PDF)
+
+Eine Übersicht, wo es klemmt: Schichttypen als Zeilen, Tage als Spalten. Jede Zelle zeigt belegte und benötigte Plätze mit Balken, Anzahl der Schichten, offene Plätze, fehlende Erfahrene und beliebte Schichten (Stern). Eine Spalte „Anforderungen“ nennt Beliebtheit und Mindesterfahrung je Typ, aber nur, wenn sie vom Normalfall abweichen; der Belastungsfaktor steht unter dem Namen des Typs. Eine Zeile und eine Spalte „Gesamt“ summieren je Tag und je Typ. Ohne Namen, nur bei eingeschalteter Koordination. Bei vielen Tagen wähle A3 oder lass die Tage gleichmäßig auf mehrere Blöcke untereinander verteilen (die Spalte „Gesamt“ steht in jedem Block). Das Papier (A4 oder A3) merkt sich der Dialog für jedes Format getrennt. Filter gelten hier nicht.
+
+#### Koordination: Besetzungs-Heatmap (PDF)
+
+Wann ist wo wie viel besetzt? Je Tag eine Übersicht: Schichttypen als Zeilen, Uhrzeiten als Spalten (Stunden-, bei halben oder Viertelstunden feineres Raster). Jede Zelle zeigt Eingetragene und Bedarf aller Schichten des Typs, die dann laufen: leer (roter Rahmen), teilweise (Blautöne mit Anzeige am linken Rand), voll (dunkel), überbucht (orange mit Doppelrahmen, die Zahl bleibt „Eingetragene/Bedarf“), beliebig viele (∞) und gesperrte Schichten (Schloss). Ist in einer Zelle eine Schicht überbucht, eine andere aber nicht voll, siehst Du die Zelle als teilweise besetzt, die Zahl zählt nur besetzte Plätze, und ein kleines orangenes Quadrat unten rechts zeigt die Überbuchung. Eine Schicht mit 0 Plätzen gilt als normale Schicht (jede Eintragung ist eine Überbuchung), nur „beliebig viele“ ist unbegrenzt. Schichten nach Mitternacht zählen bis zur Tagesgrenze des Plans zum Vortag. Ohne Namen, nur bei eingeschalteter Koordination; Papier A4 oder A3 quer. Filter gelten hier nicht.
+
+#### Zeitstrahl-Übersicht (PDF)
+
+Der Tag als Zeitstrahl: je Tag ein Block mit Schichttypen als Zeilen und der Uhrzeit waagerecht. Jede Schicht ist ein Balken mit Zeit und Besetzung (z. B. „2/3“), die Füllung zeigt den besetzten Anteil; niemand eingetragen (roter, dicker Rahmen), überbucht (Doppelrahmen und +), beliebig viele (gestrichelt, ∞) und gesperrte Schichten (Schloss) sind markiert. Überlappende Schichten eines Typs stehen untereinander. Sehr kurze Balken zeigen nur die Zahl oder gar keinen Text. Optional druckst Du die eingetragenen Namen in die Balken mit. Die Zeitachse ist wahlweise je Tag eigen (Standard) oder für alle Tage gleich (frühester Beginn bis spätestes Ende des ganzen Plans), damit sich Tage vergleichen lassen. Das Format braucht keine Koordination und ersetzt die frühere Zeittafel; Papier A4 oder A3 quer, Filter gelten hier nicht.
 
 ## API für Entwickler:innen
 

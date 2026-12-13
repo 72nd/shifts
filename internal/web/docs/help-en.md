@@ -39,7 +39,7 @@ The programme was developed because previous shift planning tools did not meet t
     - Export: The data of the shift plan can be exported in various formats, whereby the current filter configuration can optionally be taken into account. Further information on the export formats can be found below.
 - Coordination: A page for admins that helps with hard decisions: who gets a popular shift (experience, fairness, conflicts), and how a group with a work assignment is distributed fairly. Includes ranked suggestions with reasons, an auto-distribution with preview and undo, person fields, attendance and working time rules. In the Lab tab, you try out assignments and save them as named variants. Coordination can be switched on or off for each plan; new plans start with it off.
 - Collaborative planning mode: An optimised mode for shift planning in teams and crews. Further information on this can be found further below.
-- Export: After entering the admin password, various export formats are available: files (JSON, CSV, text list of open shifts) and print-ready PDFs (poster, open shifts notice, shift list, personal plan, person list). The PDFs are built in the browser, in German or English. Further information can be found below.
+- Export: After entering the admin password, various export formats are available: files (JSON, CSV, text list of open shifts) and print-ready PDFs (poster, open shifts notice, shift list, personal plan, person list, area × day matrix, occupancy heatmap, timeline overview). The PDFs are built in the browser, in German or English. Further information can be found below.
 
 
 ### Collaborative Planning Mode
@@ -232,6 +232,18 @@ Participants without the admin password can load their own plan: the plan view s
 #### Coordination: Person List (PDF)
 
 One row per person with experience, target and actual hours, load, attendance, person fields, warnings and wishes. It is the "second screen" for the coordination and contains names, so do not hand it out. You choose the paper (A4 or A3 landscape; A3 has room for more person fields), the sorting (by name or load) and whether person fields are printed. The list always covers everybody; filters do not apply.
+
+#### Coordination: Area × Day Matrix (PDF)
+
+An overview of where it gets tight: shift types as rows, days as columns. Each cell shows filled and required places with a bar, number of shifts, open places, missing experienced people and popular shifts (star). A "Requirements" column lists popularity and minimum experience per type, but only where they differ from the standard; the load factor is shown below the type name. A "Total" row and column add up per day and per type. No names; only available when the coordination is switched on. For many days choose A3, or let the days be spread evenly over several blocks below each other (the "Total" column appears in every block). The dialog remembers the paper (A4 or A3) separately for each format. Filters do not apply.
+
+#### Coordination: Occupancy Heatmap (PDF)
+
+When is how much covered where? One overview per day: shift types as rows, times as columns (hourly, or half or quarter hours when shifts start then). Each cell shows signed up and needed places of all shifts of the type running at that time: nobody (red frame), partial (blue steps with a gauge at the left edge), full (dark), overbooked (orange with double frame, the number stays "signed up/needed"), unlimited (∞) and locked shifts (padlock). If one shift in a cell is overbooked while another is not full, the cell shows as partly covered, the number counts only places taken, and a small orange square at the bottom right marks the overbooking. A shift with 0 places is a normal shift (every sign-up is an overbooking); only "any number" is unlimited. Shifts after midnight belong to the previous day until the plan's day boundary. No names; only available when the coordination is switched on; paper A4 or A3 landscape. Filters do not apply.
+
+#### Timeline Overview (PDF)
+
+The day as a timeline: one block per day with shift types as rows and the time running horizontally. Each shift is a bar with its time and staffing (e.g. "2/3"), the fill shows the share of places taken; nobody signed up (thick red frame), overbooked (double frame and +), unlimited (dashed, ∞) and locked shifts (padlock) are marked. Overlapping shifts of one type are stacked. Very short bars show only the number or no text at all. Optionally the signed-up names are printed in the bars. The time axis is either separate per day (default) or the same for all days (earliest start to latest end of the whole plan), so days can be compared. This format does not need the coordination and replaces the former timetable; paper A4 or A3 landscape. Filters do not apply.
 
 ## API for Developers
 

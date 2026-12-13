@@ -8,6 +8,9 @@ const PDF_BUILDERS = {
     open_pdf: { module: './export/open-shifts.js', build: 'buildOpenShifts', prefix: 'open-shifts' },
     personal_pdf: { module: './export/personal-plan.js', build: 'buildPersonalPlan', prefix: 'personal-plan', personal: true },
     person_list: { module: './export/person-list.js', build: 'buildPersonList', prefix: 'person-list', needsPeople: true },
+    matrix: { module: './export/matrix.js', build: 'buildMatrix', prefix: 'matrix', needsPeople: true },
+    heatmap: { module: './export/heatmap.js', build: 'buildHeatmap', prefix: 'heatmap' },
+    timeline: { module: './export/timeline.js', build: 'buildTimeline', prefix: 'timeline' },
 };
 
 // Export formats shown in the picker, grouped by purpose. `options` lists the settings the format offers
@@ -23,6 +26,9 @@ const GROUPS = deepFreeze([
     { id: 'coord', label: 'group_coord', formats: deepFreeze([
         { id: 'shift_list', badge: 'PDF', filters: true, options: ['lang', 'grouping'] },
         { id: 'person_list', badge: 'PDF', filters: false, options: ['lang', 'sort', 'paper', 'fields'] },
+        { id: 'matrix', badge: 'PDF', filters: false, needsCoordination: true, options: ['lang', 'paper'] },
+        { id: 'heatmap', badge: 'PDF', filters: false, needsCoordination: true, options: ['lang', 'paper'] },
+        { id: 'timeline', badge: 'PDF', filters: false, options: ['lang', 'paper', 'names', 'axis'] },
     ]) },
     { id: 'data', label: 'group_data', formats: deepFreeze([
         { id: 'json', badge: 'JSON', filters: true, options: [] },
@@ -42,6 +48,7 @@ export class ExportModal extends Modal {
         this.planToken = planToken;
         this.adminToken = adminToken;
         this.filterManager = filterManager;
+        this.coordinationEnabled = false; // set by the plan view before open()
         this.reset();
     }
 
@@ -58,7 +65,14 @@ export class ExportModal extends Modal {
         this.shiftGrouping = ['time', 'type'].includes(saved.shiftGrouping) ? saved.shiftGrouping : 'time';
         this.personSort = ['name', 'load'].includes(saved.personSort) ? saved.personSort : 'name';
         this.personFields = typeof saved.personFields === 'boolean' ? saved.personFields : true;
-        this.personPaper = ['A4', 'A3'].includes(saved.personPaper) ? saved.personPaper : 'A4';
+        // Paper A4/A3 is remembered separately per format (`papers[formatId]`), see the `personPaper` accessor.
+        const savedPapers = saved.papers || {};
+        this.papers = {};
+        for (const id of ['person_list', 'matrix', 'heatmap', 'timeline']) {
+            this.papers[id] = ['A4', 'A3'].includes(savedPapers[id]) ? savedPapers[id] : 'A4';
+        }
+        this.timelineNames = typeof saved.timelineNames === 'boolean' ? saved.timelineNames : false;
+        this.timelineAxis = ['day', 'common'].includes(saved.timelineAxis) ? saved.timelineAxis : 'day';
         this.person = ''; // personal plan: '' = all persons
         this.personNames = Object.freeze([]);
         this.personQuery = '';
@@ -88,13 +102,28 @@ export class ExportModal extends Modal {
         try {
             localStorage.setItem(STORE_KEY, JSON.stringify({
                 format: this.exportFormat, pdfLang: this.pdfLang, shiftGrouping: this.shiftGrouping,
-                personSort: this.personSort, personFields: this.personFields, personPaper: this.personPaper,
+                personSort: this.personSort, personFields: this.personFields, papers: this.papers,
+                timelineNames: this.timelineNames, timelineAxis: this.timelineAxis,
             }));
         } catch (e) { /* storage unavailable */ }
     }
 
+    /** Paper of the chosen format (A4 or A3), separate for every format. */
+    get personPaper() {
+        return (this.papers && this.papers[this.exportFormat]) || 'A4';
+    }
+
+    set personPaper(value) {
+        if (this.papers) this.papers[this.exportFormat] = value;
+    }
+
     groups() {
         return GROUPS;
+    }
+
+    /** The chosen format needs the coordination, which is switched off for this plan. */
+    coordinationOff() {
+        return FORMATS[this.exportFormat].needsCoordination === true && !this.coordinationEnabled;
     }
 
     current() {
@@ -304,7 +333,7 @@ export class ExportModal extends Modal {
         } catch (error) {
             console.error('Export error:', error);
             if (tab) tab.close();
-            const emptyKey = { open_pdf: 'error_empty_open', personal_pdf: 'error_empty_personal', person_list: 'error_empty_people' }[this.exportFormat] || 'error_empty';
+            const emptyKey = { open_pdf: 'error_empty_open', personal_pdf: 'error_empty_personal', person_list: 'error_empty_people', matrix: 'error_empty_matrix', heatmap: 'error_empty_heatmap', timeline: 'error_empty_timeline' }[this.exportFormat] || 'error_empty';
             const key = error.code === 'empty' ? emptyKey : error.code === 'people' ? 'error_people' : 'error';
             this.setServerError(
                 AlpineI18n.t('shift_plans.view.export_modal.' + key).replace('{detail}', error.message),
@@ -336,7 +365,7 @@ export class ExportModal extends Modal {
         }
         const logo = await loadLogo();
         const messages = window.AlpineI18n.messages[this.pdfLang];
-        const opts = { lang: this.pdfLang, withQr: this.withQr, sort: this.personSort, grouping: this.shiftGrouping, withFields: this.personFields, paper: this.personPaper };
+        const opts = { lang: this.pdfLang, withQr: this.withQr, sort: this.personSort, grouping: this.shiftGrouping, withFields: this.personFields, paper: this.personPaper, names: this.timelineNames, axis: this.timelineAxis };
         if (spec.personal) {
             const { personalPeople } = await import('./export/personal-people.js');
             opts.people = personalPeople(data);

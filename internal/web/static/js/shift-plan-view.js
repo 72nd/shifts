@@ -1221,6 +1221,7 @@ document.addEventListener('alpine:init', () => {
         },
 
         openExportModal() {
+            this.exportModal.coordinationEnabled = !!this.plan?.coordination_enabled;
             this.exportModal.open();
         },
 

@@ -11,6 +11,12 @@ const { buildPersonalPlan } = await import('./js/export/personal-plan.js');
 const { personalPlanCases } = await import('./personal-plan-cases.mjs');
 const { buildPersonList } = await import('./js/export/person-list.js');
 const { personListCases } = await import('./person-list-cases.mjs');
+const { buildMatrix } = await import('./js/export/matrix.js');
+const { matrixCases } = await import('./matrix-cases.mjs');
+const { buildHeatmap } = await import('./js/export/heatmap.js');
+const { heatmapCases } = await import('./heatmap-cases.mjs');
+const { buildTimeline } = await import('./js/export/timeline.js');
+const { timelineCases } = await import('./timeline-cases.mjs');
 const pdfMake = require(S + '/vendor/pdfmake/pdfmake.min.js');
 pdfMake.addVirtualFileSystem(require(S + '/vendor/pdfmake/vfs_fonts.js'));
 const messages = { de: JSON.parse(fs.readFileSync(S + '/i18n/de.json')), en: JSON.parse(fs.readFileSync(S + '/i18n/en.json')) };
@@ -87,6 +93,9 @@ const layouts = {
   'shift-list': { build: buildShiftList, cases: shiftListCases },
   'personal-plan': { build: buildPersonalPlan, cases: personalPlanCases },
   'person-list': { build: buildPersonList, cases: personListCases },
+  matrix: { build: buildMatrix, cases: matrixCases },
+  heatmap: { build: buildHeatmap, cases: heatmapCases },
+  timeline: { build: buildTimeline, cases: timelineCases },
 };
 
 // Usage: node cases.mjs --list | node cases.mjs <layout> <outdir> [case ...]
