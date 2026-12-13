@@ -171,3 +171,6 @@ This release was prepared for 39c3 and now contains (hopefully) all features nec
 - **Refactor: Typst Removed** The `timetable`, `report` and server-side `poster` export formats are gone, and so is the `typst` dependency: the server no longer needs the `typst` binary or fonts for exports. The shift list with grouping "by shift type" replaces the report. `GET /api/plans/{token}/export` now serves `json`, `csv` and `vacancies` only. Operators can uninstall Typst.
 - **Enhancement: Export Help** The in-app help describes every export format; the placeholder texts are gone.
 - **Enhancement: Redesigned Export Dialog** The export dialog is wider and replaces the format dropdown by a picker grouped by purpose (post & share, coordination, data) with a short description per format. Options sit in two columns, "only filtered shifts" appears only while filters are active, and the last used format and settings are remembered in the browser. The open shifts call is now called "Open shifts (notice)".
+
+
+## v0.14.0
