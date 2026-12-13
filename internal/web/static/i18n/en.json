@@ -7,7 +7,8 @@
         "row": "Row",
         "sheet": "Sheet",
         "updated": "Updated:",
-        "legend_blocked": "Grey fields: no place planned"
+        "legend_blocked": "Grey fields: not available",
+        "unlimited": "Any number"
     },
     "common": {
         "language": "English",

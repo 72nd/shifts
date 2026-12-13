@@ -7,7 +7,8 @@
         "row": "Zeile",
         "sheet": "Blatt",
         "updated": "Stand:",
-        "legend_blocked": "Graue Felder: kein Platz vorgesehen"
+        "legend_blocked": "Graue Felder: nicht (mehr) frei",
+        "unlimited": "Beliebig viele"
     },
     "common": {
         "language": "Deutsch",

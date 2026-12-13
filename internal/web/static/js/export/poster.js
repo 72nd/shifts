@@ -75,7 +75,7 @@ function participantNames(shift) {
 
 /** Number of places printed for a shift (unlimited shifts get free lines for new entries). */
 function slotCount(shift, names) {
-    if (shift.required === -1) return Math.max(names.length + 2, 3);
+    if (shift.required === -1) return Math.max(names.length + 2, 4);
     return Math.max(shift.required, names.length);
 }
 
@@ -113,6 +113,11 @@ function buildSheet(c) {
         return { shift, names, slots: slotCount(shift, names) };
     });
     const nCols = Math.min(MAX_COLS, Math.max(1, ...shifts.map((s) => s.slots)));
+    // An unlimited shift has no grey fields: its rows are free all the way to the right edge.
+    for (const s of shifts) {
+        s.unlimited = s.shift.required === -1;
+        if (s.unlimited) s.slots = Math.ceil(s.slots / nCols) * nCols;
+    }
     const hasComments = shifts.some((s) => pick(s.shift, 'comment', lang, multi));
     const totalRows = shifts.reduce((sum, s) => sum + Math.ceil(s.slots / nCols), 0);
     const rowHeight = Math.max(MIN_ROW, Math.min(MAX_ROW, Math.floor((TABLE_HEIGHT - 14) / totalRows)));
@@ -124,24 +129,37 @@ function buildSheet(c) {
     for (let k = 1; k <= nCols; k++) head.push({ text: String(k), bold: true, fontSize: 8, fillColor: '#e5e5e5' });
 
     const body = [head];
-    for (const { shift, names, slots } of shifts) {
+    for (const { shift, names, slots, unlimited } of shifts) {
         const start = parseDateTime(shift.start_time);
         const end = addMinutes(start, shift.duration);
         const subRows = Math.ceil(slots / nCols);
         const timeText = formatTime(start, lang) + '–' + formatTime(end, lang);
+        // Small note under the time: fixed shifts take no more entries, unlimited ones take any number.
+        const note = shift.is_locked
+            ? t(messages, 'shift_plans.view.shift_locked')
+            : unlimited ? t(messages, 'export_pdf.unlimited') : '';
+        const noteHeight = note ? 11 : 0;
         const comment = pick(shift, 'comment', lang, multi);
 
         for (let sub = 0; sub < subRows; sub++) {
             const row = [];
             if (sub === 0) {
-                row.push({ text: timeText, fontSize: 12, bold: true, rowSpan: subRows, margin: [0, (rowHeight * subRows - 14) / 2, 0, 0] });
+                row.push({
+                    rowSpan: subRows,
+                    margin: [0, Math.max(1, (rowHeight * subRows - 14 - noteHeight) / 2), 0, 0],
+                    stack: [
+                        { text: timeText, fontSize: 12, bold: true },
+                        ...(note ? [{ text: note, fontSize: 7.5, bold: !!shift.is_locked }] : []),
+                    ],
+                });
                 if (hasComments) row.push({ text: comment, fontSize: 8, rowSpan: subRows, margin: [0, 3, 0, 0] });
             } else {
                 for (let i = 0; i < labelCols; i++) row.push({});
             }
             for (let k = 0; k < nCols; k++) {
                 const slot = sub * nCols + k;
-                if (slot >= slots) {
+                // Places beyond the required number, and free places of a fixed shift, are not available.
+                if (slot >= slots || (shift.is_locked && !names[slot])) {
                     row.push({ text: '', fillColor: GRAY_FILL });
                 } else {
                     row.push(nameCell(names[slot], colWidth, rowHeight));
