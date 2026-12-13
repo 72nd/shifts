@@ -91,7 +91,7 @@ func (s *Server) setupRoutes() {
 	if err != nil {
 		s.logger.Error("failed to setup static file server", "error", err)
 	} else {
-		s.router.PathPrefix("/static/").Handler(http.StripPrefix("/static/", http.FileServer(http.FS(staticFS))))
+		s.router.PathPrefix("/static/").Handler(gzipMiddleware(http.StripPrefix("/static/", http.FileServer(http.FS(staticFS)))))
 	}
 
 	// HTML routes

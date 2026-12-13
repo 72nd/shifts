@@ -6,9 +6,9 @@ import (
 	"strings"
 )
 
-// gzipMiddleware compresses JSON responses for clients that accept gzip.
-// The event stream is never compressed (it must flush every event), and only
-// responses with a JSON content type are touched (exports etc. pass through).
+// gzipMiddleware compresses JSON, JavaScript and CSS responses for clients that
+// accept gzip. The event stream is never compressed (it must flush every event),
+// and all other content types (exports, images etc.) pass through.
 func gzipMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodHead || strings.HasSuffix(r.URL.Path, "/events") ||
@@ -35,13 +35,24 @@ func (g *gzipResponseWriter) WriteHeader(code int) {
 	}
 	g.wroteHeader = true
 	h := g.Header()
-	if strings.HasPrefix(h.Get("Content-Type"), "application/json") &&
-		h.Get("Content-Encoding") == "" && code != http.StatusNoContent && code != http.StatusNotModified {
+	if compressible(h.Get("Content-Type")) &&
+		h.Get("Content-Encoding") == "" && code != http.StatusNoContent && code != http.StatusNotModified &&
+		code != http.StatusPartialContent {
 		h.Set("Content-Encoding", "gzip")
 		h.Del("Content-Length")
 		g.gz = gzip.NewWriter(g.ResponseWriter)
 	}
 	g.ResponseWriter.WriteHeader(code)
+}
+
+// compressible reports whether a content type is text that gzip shrinks well.
+func compressible(contentType string) bool {
+	for _, prefix := range []string{"application/json", "text/javascript", "application/javascript", "text/css"} {
+		if strings.HasPrefix(contentType, prefix) {
+			return true
+		}
+	}
+	return false
 }
 
 func (g *gzipResponseWriter) Write(b []byte) (int, error) {
