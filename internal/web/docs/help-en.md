@@ -56,11 +56,21 @@ This makes it clear to all participants at all times which shifts are definitive
 
 ## For Users
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+All you need is the link to the shift plan, which you get from the organisers. You don't need an account; a name is enough to sign up.
 
 ### Signing Up for and Leaving Shifts
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+**Signing up:** In the row of a shift, click the plus, enter your name (at most 20 characters) and confirm with "Join". A nickname is fine. Next time your last used name is filled in. A name can appear only once in a shift. If the plan asks for more details, the step "Your details" follows the name; required fields are marked with *.
+
+If the shift has become full in the meantime, the dialog warns you. Choose another shift then. In collaborative planning mode you can also sign up for full shifts: that is a wish, and the assignment follows later.
+
+**Leaving:** In the shift, click the ✕ next to the name and confirm. Since there is no login, anyone can remove any name. So only remove yourself.
+
+**Locked shifts:** A shift with a lock is fixed. You can neither sign up nor leave there. Contact the organisers for changes.
+
+**Comment:** Shifts with a comment can be expanded with the arrow.
+
+**My plan:** As soon as you have signed up, the button "Download my plan as PDF" appears above the plan. It produces your shifts to take with you.
 
 ### Views
 
@@ -76,6 +86,15 @@ In the timetable, empty stretches of a day (four hours or more without a shift) 
 
 ### Filtering
 
+Above the plan you narrow down the shifts. The filters apply in all views and can be combined:
+
+- **Shift types:** one or more types.
+- **Days:** a single day.
+- **Status:** All Shifts, Completely Empty, Critical (< 50%), Not Fully Staffed, Fully Staffed or Overbooked (>100%).
+- **Search:** shows only shifts in which the name appears. Part of a name is enough.
+
+Active filters are highlighted. "Reset filters" removes all of them. On a smartphone the filter bar is collapsed; a number shows how many filters are active.
+
 ### Live updates
 
 Changes made by other people appear automatically in the open shift plan, without you having to reload the page. This applies to sign-ups and removals, new, changed and deleted shifts and shift types, changes to the plan settings, locking shifts and deleting the plan. Changes usually show up in less than a second.
@@ -90,23 +109,51 @@ The operators of the instance can switch live updates off. In that case, you onl
 
 ## For Admins
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+Organisers manage the plan with the admin password, which is assigned when the plan is created. Click "Admin login" in the control bar to sign in. The browser remembers the login until you sign out with "Logout". The control bar then shows the management functions: new shifts and shift types, sorting, settings, statistics, export and, if switched on, coordination. Admins can also change sign-ups in locked shifts.
 
 ### Creating a New Plan
 
-When you create a plan, you choose the time zone of the event. It is preset to the instance's time zone. Once the plan has been created, the time zone cannot be changed.
+You create the plan with "Create a new shift plan" at the bottom of the page. You need:
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+- a title and optionally a description (Markdown is supported). For a bilingual plan you fill in both in German and English.
+- a start and an end date.
+- the time zone of the event. It is preset to the instance's time zone. Once the plan has been created, the time zone cannot be changed.
+
+The page then shows the plan's address and the admin password. **Save both right away** ("Print" prints the page). Without the address and the password you can no longer reach the plan. Give the address to everyone who should sign up, and the password only to organisers. Anyone who knows the address can view the plan and sign up.
 
 ### Creating and Editing Shift Types and Shifts
 
 All times are local times of the event and are shown the same on every device.
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+**Creating a shift type:** Click "New shift type" in the control bar. Only the title is required. Description (Markdown) and location are optional and appear in the header of the type. In bilingual plans you fill in everything in German and English. "Sort shift types" sets the order. In the header of each type you edit or delete it, or add a new shift. If you delete a type, its shifts and their sign-ups disappear as well.
+
+**Creating a shift:** Click "New shift" in the control bar or in the type. You set:
+
+- Shift type, start time and duration in minutes. The field "Day (relative to start)" sets the date of the start time; 1 is the first day of the plan.
+- Required participants, or "Unlimited participants" for shifts without an upper limit.
+- A comment (optional, Markdown), for example for acts or notes.
+
+"Create multiple shifts" creates several identical shifts in a row in one go. Each begins when the previous one ends: with a duration of 120 minutes and a count of 4 you get four two-hour shifts. This works only when creating.
+
+**Editing, duplicating, deleting:** These actions are available on every shift. When duplicating, the dialog takes over the shift's values and moves the start time on by the duration. Deleting a shift also removes its sign-ups.
+
+In collaborative planning mode you can also lock and unlock shifts. The lock symbol on the shift toggles it.
 
 ### Settings
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+Open the settings with "Settings" in the control bar:
+
+- **Bilingual shift plan:** titles, descriptions, locations and comments then exist in German and English. When you switch it on, fill in the German fields afterwards.
+- **Collaborative planning:** switches on collaborative planning mode (see above).
+- **Hide not selected sign-ups from participants:** participants then only see who is assigned or signed up.
+- **Use coordination:** switches on coordination (see "Coordination").
+- **Title and description** of the plan.
+- **Start and end date.** A shift must begin on a day within this period.
+- **Day boundary:** shifts before this time belong to the previous day. With 04:00, a shift at 02:00 counts for the previous day. The default is 00:00.
+
+The time zone cannot be changed.
+
+**Deleting the plan:** "Delete shift plan" permanently removes the plan with all shifts and sign-ups. You confirm with the admin password. Export a backup (JSON) first.
 
 ### Statistics
 
@@ -114,7 +161,7 @@ You open the statistics via "Statistics" in the shift plan's control bar. They o
 
 The statistics have four tabs:
 
-- **Overview**: key figures (share filled, open spots, people, planned and done hours), staffing per day and per area as bars, and a heatmap across the day that shows how many spots are filled at each hour; where spots are missing, the cell shows the highest number missing at the same time (e.g. "−2"). "Rows: Days | Areas" switches the rows: with "Areas" each row is an area and one day is shown, which you change with ‹ ›. Clicking a bar sets the filter to that day or area; clicking a heatmap cell opens the shift plan at that point. For a list of all open spots, use the filter "Open places" in the shift plan.
+- **Overview**: key figures (share filled, open spots, people, planned and done hours), staffing per day and per area as bars, and a heatmap across the day that shows how many spots are filled at each hour; where spots are missing, the cell shows the highest number missing at the same time (e.g. "−2"). "Rows: Days | Areas" switches the rows: with "Areas" each row is an area and one day is shown, which you change with ‹ ›. Clicking a bar sets the filter to that day or area; clicking a heatmap cell opens the shift plan at that point. For a list of all open spots, use the status filter "Not Fully Staffed" in the shift plan.
 - **People**: a table of all participants with shifts, hours, days, areas, night hours and their busiest day. Columns can be sorted, the table can be searched and narrowed to people with warnings or with only one shift. Expanding a row shows all of the person's shifts and a "Show in plan" link. Warnings are given for:
     - Overlap: two shifts of the same person overlap.
     - Rest: less than 8 hours between the end of one shift and the start of the next.

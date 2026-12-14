@@ -56,11 +56,21 @@ Dadurch ist für alle Beteiligten jederzeit ersichtlich, welche Schichten defini
 
 ## Für Nutzende
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+Du brauchst nur den Link zum Schichtplan, den Du von den Organisator:innen bekommst. Ein Konto ist nicht nötig, zum Eintragen reicht ein Name.
 
 ### Ein- und Austragen in Schichten
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+**Eintragen:** Klicke in der Zeile einer Schicht auf das Plus, gib Deinen Namen ein (höchstens 20 Zeichen) und bestätige mit »Teilnehmen«. Ein Spitzname genügt. Beim nächsten Mal ist Dein zuletzt benutzter Name vorausgefüllt. In einer Schicht kann ein Name nur einmal vorkommen. Fragt der Plan weitere Angaben ab, folgt nach dem Namen der Schritt »Deine Angaben«; Pflichtfelder sind mit * markiert.
+
+Ist die Schicht inzwischen voll, warnt Dich der Dialog. Wähle dann eine andere Schicht. Im kollaborativen Planungsmodus kannst Du Dich auch in volle Schichten eintragen: Das ist dann ein Wunsch, die Einteilung folgt später.
+
+**Austragen:** Klicke in der Schicht auf das ✕ neben dem Namen und bestätige. Weil es keinen Login gibt, kann jede Person jeden Namen entfernen. Trage deshalb nur Dich selbst aus.
+
+**Fixierte Schichten:** Eine Schicht mit Schloss ist fixiert. Dort kannst Du Dich weder ein- noch austragen. Wende Dich bei Änderungen an die Organisator:innen.
+
+**Kommentar:** Schichten mit Kommentar lassen sich über den Pfeil aufklappen.
+
+**Mein Plan:** Sobald Du Dich eingetragen hast, erscheint über dem Plan der Knopf »Meinen Plan als PDF laden«. Er erzeugt Deine Schichten zum Mitnehmen.
 
 ### Ansichten
 
@@ -76,6 +86,15 @@ In der Zeittafel werden leere Abschnitte eines Tages (vier Stunden oder mehr ohn
 
 ### Filtern
 
+Über dem Plan grenzt Du die Schichten ein. Die Filter gelten in allen Ansichten und lassen sich kombinieren:
+
+- **Schichttypen:** ein oder mehrere Typen.
+- **Tage:** ein einzelner Tag.
+- **Status:** Alle Schichten, Komplett leer, Kritisch (unter 50 % besetzt), Nicht voll besetzt, Voll besetzt oder Überbucht.
+- **Suche:** zeigt nur Schichten, in denen der Name vorkommt. Ein Teil des Namens genügt.
+
+Aktive Filter sind farbig markiert. »Filter zurücksetzen« entfernt alle. Auf dem Smartphone ist die Filterleiste eingeklappt; eine Zahl zeigt, wie viele Filter aktiv sind.
+
 ### Live-Aktualisierung
 
 Änderungen anderer Personen erscheinen im geöffneten Schichtplan automatisch, ohne dass du die Seite neu laden musst. Das gilt für Ein- und Austragungen, neue, geänderte und gelöschte Schichten und Schichttypen, Änderungen an den Plan-Einstellungen, das Sperren von Schichten und das Löschen des Plans. Meist dauert es weniger als eine Sekunde, bis die Änderung sichtbar ist.
@@ -90,22 +109,50 @@ Die Live-Aktualisierung kann von den Betreiber:innen der Instanz abgeschaltet we
 
 ## Für Admins
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+Organisator:innen verwalten den Plan mit dem Adminpasswort, das beim Anlegen vergeben wird. Mit »Admin Login« in der Leiste meldest Du Dich an. Der Browser merkt sich die Anmeldung, bis Du Dich mit »Logout« abmeldest. Danach zeigt die Leiste die Verwaltungsfunktionen: neue Schichten und Schichttypen, Sortierung, Einstellungen, Statistiken, Export und, falls eingeschaltet, Koordination. Admins können außerdem Eintragungen in fixierten Schichten ändern.
 
 ### Neuer Plan anlegen
 
-Beim Anlegen eines Plans wählst du die Zeitzone der Veranstaltung. Vorbelegt ist die Zeitzone der Instanz. Nach dem Anlegen lässt sie sich nicht mehr ändern.
+Den Plan legst Du über »Neuer Schichtplan erstellen« am Seitenende an. Du brauchst:
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+- einen Titel und optional eine Beschreibung (Markdown wird unterstützt). Bei einem zweisprachigen Plan füllst Du beides auf Deutsch und Englisch aus.
+- Start- und Enddatum.
+- die Zeitzone der Veranstaltung. Vorbelegt ist die Zeitzone der Instanz. Nach dem Anlegen lässt sie sich nicht mehr ändern.
+
+Danach zeigt die Seite die Adresse des Plans und das Adminpasswort. **Speichere beides sofort** (»Drucken« druckt die Seite). Ohne Adresse und Passwort kommst Du nicht mehr an den Plan. Die Adresse gibst Du allen weiter, die sich eintragen sollen, das Passwort nur an Organisator:innen. Wer die Adresse kennt, kann den Plan sehen und sich eintragen.
 
 ### Schichttypen und Schichten anlegen und bearbeiten
 
 Alle Zeiten sind Ortszeit der Veranstaltung und werden auf allen Geräten gleich angezeigt.
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+**Schichttyp anlegen:** Klicke in der Leiste auf »Neuer Schichttyp«. Pflicht ist nur der Titel. Beschreibung (Markdown) und Ort sind optional und erscheinen im Kopf des Typs. In zweisprachigen Plänen füllst Du alles auf Deutsch und Englisch aus. Mit »Schichttypen sortieren« legst Du die Reihenfolge fest. Im Kopf jedes Typs bearbeitest und löschst Du ihn oder legst eine neue Schicht an. Löschst Du einen Typ, verschwinden auch seine Schichten und deren Eintragungen.
+
+**Schicht anlegen:** Klicke in der Leiste oder im Typ auf »Neue Schicht«. Du legst fest:
+
+- Schichttyp, Startzeit und Dauer in Minuten. Das Feld »Tag (relativ zum Start)« setzt das Datum der Startzeit, 1 ist der erste Tag des Plans.
+- Benötigte Helfende, oder »Unbegrenzte Helfende« für Schichten ohne Obergrenze.
+- Kommentar (optional, Markdown), zum Beispiel für Acts oder Hinweise.
+
+Mit »Mehrere Schichten erstellen« legst Du in einem Zug mehrere gleiche Schichten nacheinander an. Jede beginnt, wenn die vorherige endet: Bei 120 Minuten Dauer und Anzahl 4 entstehen vier Schichten à zwei Stunden. Das geht nur beim Neuanlegen.
+
+**Bearbeiten, Duplizieren, Löschen:** Diese Aktionen stehen bei jeder Schicht. Beim Duplizieren übernimmt der Dialog die Werte der Schicht und setzt die Startzeit um die Dauer weiter. Das Löschen einer Schicht entfernt auch ihre Eintragungen.
+
+Im kollaborativen Planungsmodus kannst Du Schichten außerdem fixieren und wieder entsperren. Das Schloss-Symbol bei der Schicht schaltet um.
 
 ### Einstellungen
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+Die Einstellungen öffnest Du über »Einstellungen« in der Leiste:
+
+- **Zweisprachiger Schichtplan:** Titel, Beschreibungen, Orte und Kommentare gibt es dann auf Deutsch und Englisch. Beim Einschalten füllst Du die deutschen Felder nach.
+- **Kollaborative Planung:** schaltet den kollaborativen Planungsmodus ein (siehe oben).
+- **Nicht berücksichtigte Teilnahmen ausblenden:** Teilnehmende sehen dann nur, wer eingeteilt oder angemeldet ist.
+- **Koordination verwenden:** schaltet die Koordination ein (siehe »Koordination«).
+- **Titel und Beschreibung** des Plans.
+- **Start- und Enddatum.** Eine Schicht muss an einem Tag innerhalb dieses Zeitraums beginnen.
+- **Tagesgrenze:** Schichten vor dieser Uhrzeit gehören zum Vortag. Bei 04:00 zählt eine Schicht um 02:00 zum Vortag. Standard ist 00:00.
+
+Die Zeitzone lässt sich nicht ändern.
+
+**Plan löschen:** »Schichtplan löschen« entfernt den Plan mit allen Schichten und Eintragungen endgültig. Zur Bestätigung gibst Du das Adminpasswort ein. Exportiere vorher eine Sicherung (JSON).
 
 ### Statistiken
 
@@ -113,7 +160,7 @@ Die Statistik öffnest du über »Statistik« in der Leiste des Schichtplans. Si
 
 Die Statistik hat vier Tabs:
 
-- **Überblick**: Kennzahlen (Besetzungsgrad, offene Plätze, Personen, geplante und geleistete Stunden), die Besetzung pro Tag und pro Bereich als Balken sowie eine Heatmap über den Tag. Sie zeigt, wie viele Plätze zu welcher Stunde besetzt sind; fehlen Plätze, steht die höchste Zahl gleichzeitig fehlender Plätze in der Zelle (z. B. »−2«). Mit »Zeilen: Tage | Bereiche« schaltest du um: Bei »Bereiche« ist jede Zeile ein Bereich, gezeigt wird ein Tag, den du mit ‹ › wechselst. Ein Klick auf einen Balken setzt den Filter auf diesen Tag bzw. Bereich, ein Klick auf eine Heatmap-Zelle öffnet den Schichtplan an dieser Stelle. Eine Liste aller offenen Plätze bekommst du im Schichtplan mit dem Filter »Offene Plätze«.
+- **Überblick**: Kennzahlen (Besetzungsgrad, offene Plätze, Personen, geplante und geleistete Stunden), die Besetzung pro Tag und pro Bereich als Balken sowie eine Heatmap über den Tag. Sie zeigt, wie viele Plätze zu welcher Stunde besetzt sind; fehlen Plätze, steht die höchste Zahl gleichzeitig fehlender Plätze in der Zelle (z. B. »−2«). Mit »Zeilen: Tage | Bereiche« schaltest du um: Bei »Bereiche« ist jede Zeile ein Bereich, gezeigt wird ein Tag, den du mit ‹ › wechselst. Ein Klick auf einen Balken setzt den Filter auf diesen Tag bzw. Bereich, ein Klick auf eine Heatmap-Zelle öffnet den Schichtplan an dieser Stelle. Eine Liste aller offenen Plätze bekommst du im Schichtplan mit dem Statusfilter »Nicht voll besetzt«.
 - **Personen**: eine Tabelle aller Teilnehmenden mit Schichten, Stunden, Tagen, Bereichen, Nachtstunden und dem stärksten Tag. Die Spalten lassen sich sortieren, die Tabelle durchsuchen und auf Personen mit Warnungen oder mit nur einer Schicht eingrenzen. Eine Zeile aufklappen zeigt alle Schichten der Person und den Link »Im Plan zeigen«. Warnungen gibt es für:
     - Überschneidung: zwei Schichten derselben Person überlappen sich.
     - Ruhezeit: weniger als 8 Stunden zwischen dem Ende einer Schicht und dem Beginn der nächsten.
