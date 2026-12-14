@@ -215,17 +215,25 @@ An overview of the shifts that still have free places as text, handy for sharing
 
 One A4 landscape sheet per shift type and day, ordered by shift type. The people already signed up are pre-printed, and write lines are left for further names. Locked places are hatched. Hang the sheets up as a matrix: shift types as columns, days as rows; the position is printed small on every sheet. This lets you switch to paper during the event. Optionally a QR code to the plan is printed (default: off; anyone who sees the poster can open the plan).
 
+[![Example poster: table with time slots as rows and columns for names, some places hatched](/images/export-poster-en.png)](/images/export-poster-en.png)
+
 #### Open Shifts Call (PDF)
 
 One A4 portrait page for a pin board or a chat: all shifts with free places grouped by day, with the people already signed up and a QR code to the plan (default: on). Full, locked and unlimited shifts are left out.
+
+[![Example call for open shifts: shifts with free places grouped by day, with a QR code](/images/export-open-en.png)](/images/export-open-en.png)
 
 #### Shift List (PDF)
 
 All shifts in chronological order as a table with time, area, staffing, names and comment. "Grouping" decides whether shifts are grouped by time (day by day) or by shift type (then by day).
 
+[![Example shift list: table with time, area, staffing, names and comment](/images/export-shift-list-en.png)](/images/export-shift-list-en.png)
+
 #### Personal Plan (PDF)
 
 One or more A5 pages per person with their own shifts: a time strip per day and a list with place and comment below. Open wishes are dashed. No other names appear on it. Choose a single person or "All persons" (one page each), optionally with a QR code to the plan.
+
+[![Example personal plan: a timeline per day and below it a list of the own shifts](/images/export-personal-plan-en.png)](/images/export-personal-plan-en.png)
 
 Participants without the admin password can load their own plan: the plan view shows the button "Download my plan as PDF" once you have signed up with your name. The plan is fetched by nickname only; there is no further protection.
 
@@ -233,17 +241,25 @@ Participants without the admin password can load their own plan: the plan view s
 
 One row per person with experience, target and actual hours, load, attendance, person fields, warnings and wishes. It is the "second screen" for the coordination and contains names, so do not hand it out. You choose the paper (A4 or A3 landscape; A3 has room for more person fields), the sorting (by name or load) and whether person fields are printed. The list always covers everybody; filters do not apply.
 
+[![Example person list: one row per person with target and actual hours and warnings](/images/export-person-list-en.png)](/images/export-person-list-en.png)
+
 #### Coordination: Area × Day Matrix (PDF)
 
 An overview of where it gets tight: shift types as rows, days as columns. Each cell shows filled and required places with a bar, number of shifts, open places, missing experienced people and popular shifts (star). A "Requirements" column lists popularity and minimum experience per type, but only where they differ from the standard; the load factor is shown below the type name. A "Total" row and column add up per day and per type. No names; only available when the coordination is switched on. For many days choose A3, or let the days be spread evenly over several blocks below each other (the "Total" column appears in every block). The dialog remembers the paper (A4 or A3) separately for each format. Filters do not apply.
+
+[![Example matrix: shift types as rows, days as columns, each cell showing filled and required places with a bar](/images/export-matrix-en.png)](/images/export-matrix-en.png)
 
 #### Coordination: Occupancy Heatmap (PDF)
 
 When is how much covered where? One overview per day: shift types as rows, times as columns (hourly, or half or quarter hours when shifts start then). Each cell shows signed up and needed places of all shifts of the type running at that time: nobody (red frame), partial (blue steps with a gauge at the left edge), full (dark), overbooked (orange with double frame, the number stays "signed up/needed"), unlimited (∞) and locked shifts (padlock). If one shift in a cell is overbooked while another is not full, the cell shows as partly covered, the number counts only places taken, and a small orange square at the bottom right marks the overbooking. A shift with 0 places is a normal shift (every sign-up is an overbooking); only "any number" is unlimited. Shifts after midnight belong to the previous day until the plan's day boundary. No names; only available when the coordination is switched on; paper A4 or A3 landscape. Filters do not apply.
 
+[![Example heatmap: shift types as rows, times of day as columns, cells with staffing and demand](/images/export-heatmap-en.png)](/images/export-heatmap-en.png)
+
 #### Timeline Overview (PDF)
 
 The day as a timeline: one block per day with shift types as rows and the time running horizontally. Each shift is a bar with its time and staffing (e.g. "2/3"), the fill shows the share of places taken; nobody signed up (thick red frame), overbooked (double frame and +), unlimited (dashed, ∞) and locked shifts (padlock) are marked. Overlapping shifts of one type are stacked. Very short bars show only the number or no text at all. Optionally the signed-up names are printed in the bars. The time axis is either separate per day (default) or the same for all days (earliest start to latest end of the whole plan), so days can be compared. This format does not need the coordination and replaces the former timetable; paper A4 or A3 landscape. Filters do not apply.
+
+[![Example timeline: shifts as bars on the time axis, one row per shift type](/images/export-timeline-en.png)](/images/export-timeline-en.png)
 
 ## API for Developers
 

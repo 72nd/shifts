@@ -24,5 +24,6 @@ PDFs are built in the browser with pdfmake (`internal/web/static/vendor/pdfmake/
 ## Working rules
 
 - Verify layouts with `scripts/export-preview/run.sh [layout[/case] ...]` (fixed example cases; writes `out/<layout>/<case>.pdf` and one overview `.png` per case with all pages; only the named layouts are re-rendered). Add a case for every new situation. One review pass per layout, no loops.
+- The help shows one example image per PDF layout (`internal/web/docs/images/export-<layout>-{de,en}.png`, first page of the cases `normal` and `english`). After visible layout changes run `scripts/export-preview/help-images.sh` and commit the images.
 - Feedback that affects several layouts becomes a rule here and is checked in all layouts.
 - After every feedback round: write each point of the client into `prj/pdf-export/feedback-log.md` (number, layout, kind, status) and bring `prj/pdf-export/handover.md` up to date (state, open questions, next step) before the session ends. Both files are local and ignored by git, so the next session reads them from disk.

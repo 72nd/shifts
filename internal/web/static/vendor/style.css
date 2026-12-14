@@ -169,3 +169,11 @@
   margin-bottom: 1rem;
   border-radius: 0.5rem;
 }
+
+/* Example PDF pages: white paper needs a visible edge on a white page */
+.md-content img[src*="/images/export-"] {
+  max-width: min(100%, 30rem);
+  border: 1px solid #c8ccd2;
+  border-radius: 0.25rem;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.15);
+}
