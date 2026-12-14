@@ -42,8 +42,8 @@ SECRET.txt
 # stuff
 .DS_Store
 
-# Generated swagger documentation
-docs/
+# Generated swagger documentation (repository root only; internal/web/docs holds the in-app help)
+/docs/
 # Tailwind standalone CLI downloaded by `task tailwind:install`
 bin/
 opt/tailwindcss-*
