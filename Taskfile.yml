@@ -12,7 +12,7 @@ vars:
   SWAG:
     sh: echo "$(go env GOPATH)/bin/swag"
   # Tailwind standalone CLI (no npm). Version 3 matches the former in-browser build.
-  TAILWIND_VERSION: v3.4.17
+  TAILWIND_VERSION: v3.4.19
   TAILWIND_BIN: bin/tailwindcss-{{.TAILWIND_VERSION}}
   CSS_INPUT: internal/web/static/css/tailwind-input.css
   CSS_OUTPUT: internal/web/static/css/tailwind.css
