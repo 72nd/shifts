@@ -120,7 +120,7 @@ Run the application:
 
 ### Requirements
 
-- [Go 1.24](https://go.dev/dl/) or higher
+- [Go 1.26](https://go.dev/dl/) or higher
 - SQLite3 development headers (required because the Go SQLite driver uses CGo)
 - The Swag CLI tool is also required to generate the API documentation. When building via the Taskfile it is installed automatically; for a manual build see Option B below.
 - [Task](https://taskfile.dev/installation/) (a Makefile alternative) for Option A. Option B works without it.

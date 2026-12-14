@@ -174,3 +174,5 @@ This release was prepared for 39c3 and now contains (hopefully) all features nec
 
 
 ## v0.14.0
+
+- **Development: Dependency Update** Updated `go-sqlite3` (1.14.24 to 1.14.55, includes a newer SQLite engine), `gomarkdown/markdown`, `BurntSushi/toml` and `golang.org/x/text`. The minimum Go version for building is now 1.26 (`go.mod`, `README.md`).
