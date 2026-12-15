@@ -27,10 +27,22 @@ func (s *Server) handleCoordinationPage(w http.ResponseWriter, r *http.Request) 
 	})
 }
 
+// requireCoordination answers 409 and returns false when the plan has the coordination switch off.
+func (s *Server) requireCoordination(w http.ResponseWriter, plan *db.ShiftPlan) bool {
+	if plan.CoordinationEnabled {
+		return true
+	}
+	s.RespondWithError(w, NewAppError(ErrCoordinationOff, "Coordination is switched off for this plan", http.StatusConflict, nil))
+	return false
+}
+
 // handleApplyCoordination applies participation status changes atomically
 func (s *Server) handleApplyCoordination(w http.ResponseWriter, r *http.Request) {
 	plan, ok := s.getPlanByToken(w, r)
 	if !ok {
+		return
+	}
+	if !s.requireCoordination(w, plan) {
 		return
 	}
 	var req model.CoordinationApplyRequest
@@ -71,6 +83,8 @@ func (s *Server) draftError(w http.ResponseWriter, err error, message string) {
 	switch {
 	case errors.Is(err, db.ErrNotFound):
 		s.RespondWithError(w, NewAppError(ErrResourceNotFound, "Variant not found", http.StatusNotFound, err))
+	case errors.Is(err, db.ErrInvalidShift):
+		s.RespondWithError(w, NewAppError(ErrInvalidInput, "An operation refers to a shift that is not part of this plan", http.StatusBadRequest, err))
 	case errors.Is(err, db.ErrLimitReached):
 		s.RespondWithError(w, NewAppError(ErrLimitReached, fmt.Sprintf("At most %d variants per plan", db.MaxDraftsPerPlan), http.StatusConflict, err))
 	default:
@@ -106,6 +120,9 @@ func (s *Server) handleListDrafts(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleCreateDraft(w http.ResponseWriter, r *http.Request) {
 	plan, ok := s.getPlanByToken(w, r)
 	if !ok {
+		return
+	}
+	if !s.requireCoordination(w, plan) {
 		return
 	}
 	var req model.CoordinationDraftRequest
@@ -146,6 +163,9 @@ func (s *Server) handleGetDraft(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleUpdateDraft(w http.ResponseWriter, r *http.Request) {
 	plan, ok := s.getPlanByToken(w, r)
 	if !ok {
+		return
+	}
+	if !s.requireCoordination(w, plan) {
 		return
 	}
 	id, ok := s.getDraftID(w, r)

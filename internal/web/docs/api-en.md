@@ -139,7 +139,7 @@ Nicknames are normalised before use: Unicode NFC, trimmed, runs of blanks collap
 
 ## Coordination
 
-Used by the coordination page. All endpoints need the admin token.
+Used by the coordination page. All endpoints need the admin token. While the plan's `coordination_enabled` switch is off, `apply`, saving a variant (`POST`) and replacing a variant (`PUT`) answer 409 `coordination_disabled`; listing, reading and deleting variants keep working. Operations of a variant must name shifts of the plan, otherwise the request answers 400 `invalid_input`.
 
 | Method and path | Description |
 |---|---|

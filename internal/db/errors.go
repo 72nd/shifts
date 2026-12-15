@@ -46,4 +46,7 @@ var (
 
 	// ErrLimitReached is returned when a per-plan limit (for example the number of lab variants) is reached
 	ErrLimitReached = errors.New("limit reached")
+
+	// ErrInvalidShift is returned when a lab variant refers to a shift that is not part of the plan
+	ErrInvalidShift = errors.New("shift is not part of this plan")
 )

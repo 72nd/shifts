@@ -86,7 +86,24 @@ func getDraft(tx *sql.Tx, planID, id int64) (*model.CoordinationDraft, error) {
 	return d, nil
 }
 
-// CreateDraft stores a new variant. ErrLimitReached is returned when the plan already holds MaxDraftsPerPlan.
+// checkOpShifts returns ErrInvalidShift if an operation refers to a shift outside the plan.
+func checkOpShifts(tx *sql.Tx, planID int64, ops []model.CoordinationOp) error {
+	for _, op := range ops {
+		var n int
+		err := tx.QueryRow(`SELECT COUNT(*) FROM shifts s JOIN shift_types st ON s.type_id = st.id
+			WHERE s.id = ? AND st.plan_id = ?`, op.ShiftID, planID).Scan(&n)
+		if err != nil {
+			return fmt.Errorf("failed to check shift %d: %w", op.ShiftID, err)
+		}
+		if n == 0 {
+			return fmt.Errorf("%w: shift %d", ErrInvalidShift, op.ShiftID)
+		}
+	}
+	return nil
+}
+
+// CreateDraft stores a new variant. ErrLimitReached is returned when the plan already holds MaxDraftsPerPlan,
+// ErrInvalidShift when an operation refers to a shift outside the plan.
 func (db *DB) CreateDraft(planID int64, name string, ops []model.CoordinationOp) (*model.CoordinationDraft, error) {
 	data, err := json.Marshal(ops)
 	if err != nil {
@@ -100,6 +117,9 @@ func (db *DB) CreateDraft(planID int64, name string, ops []model.CoordinationOp)
 		}
 		if count >= MaxDraftsPerPlan {
 			return ErrLimitReached
+		}
+		if err := checkOpShifts(tx, planID, ops); err != nil {
+			return err
 		}
 		now := time.Now().UTC().Format(time.RFC3339)
 		res, err := tx.Exec(`INSERT INTO coordination_drafts (plan_id, name, ops, created_at, updated_at)
@@ -115,7 +135,7 @@ func (db *DB) CreateDraft(planID int64, name string, ops []model.CoordinationOp)
 		return err
 	})
 	if err != nil {
-		if !errors.Is(err, ErrLimitReached) {
+		if !errors.Is(err, ErrLimitReached) && !errors.Is(err, ErrInvalidShift) {
 			db.logError("CreateDraft", err, planID)
 		}
 		return nil, err
@@ -132,6 +152,9 @@ func (db *DB) UpdateDraft(planID, id int64, name string, ops []model.Coordinatio
 	}
 	var d *model.CoordinationDraft
 	err = db.transaction(func(tx *sql.Tx) error {
+		if err := checkOpShifts(tx, planID, ops); err != nil {
+			return err
+		}
 		now := time.Now().UTC().Format(time.RFC3339)
 		query := `UPDATE coordination_drafts SET name = ?, ops = ?, updated_at = ? WHERE id = ? AND plan_id = ?`
 		args := []any{name, string(data), now, id, planID}
@@ -152,7 +175,7 @@ func (db *DB) UpdateDraft(planID, id int64, name string, ops []model.Coordinatio
 		return err
 	})
 	if err != nil {
-		if !errors.Is(err, ErrNotFound) {
+		if !errors.Is(err, ErrNotFound) && !errors.Is(err, ErrInvalidShift) {
 			db.logError("UpdateDraft", err, planID, id)
 		}
 		return nil, err

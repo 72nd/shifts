@@ -89,6 +89,7 @@ const (
 	ErrParticipantDeclined = "participant_declined"
 	ErrPersonExists        = "person_exists"
 	ErrLimitReached        = "limit_reached"
+	ErrCoordinationOff     = "coordination_disabled"
 
 	// Validierungsfehler
 	ErrInvalidInput = "invalid_input"
