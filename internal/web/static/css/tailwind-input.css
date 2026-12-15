@@ -104,8 +104,9 @@
     }
 
     /* x-for renders its items behind a <template>, so daisyUI's :first-child never matches in a join:
-       round the left end of the first rendered item ourselves. */
-    .join > template + .join-item {
+       round the left end of the first rendered item ourselves.
+       The doubled classes outrank daisyUI's `:not(:first-child):not(:last-child)` reset. */
+    .join.join > template + .join-item.join-item {
         border-start-start-radius: var(--rounded-btn, 0.5rem);
         border-end-start-radius: var(--rounded-btn, 0.5rem);
     }
