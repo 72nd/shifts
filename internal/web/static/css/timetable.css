@@ -768,6 +768,7 @@
 
 .timeline-scroll {
   overflow-x: auto;
+  max-width: 100%;
   border: 1px solid oklch(var(--bc) / 0.2);
   border-radius: 0.5rem;
   background: oklch(var(--b1));

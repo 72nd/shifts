@@ -2,7 +2,7 @@
 <!-- Timeline view: one continuous time axis over all days, one row per shift type.
      Built from the timetable model (days, segments, lanes). Shifts open the toolbox popover. -->
 <template x-if="isTimelineView">
-    <!-- timetable-container: same full-width breakout as the timetable, so the scroll area has a definite width -->
+    <!-- timetable-container: same full-width breakout as the timetable; only .timeline-scroll scrolls horizontally -->
     <div class="timeline timetable-container" x-init="initTimeline()">
         <template x-if="!timetableModel.hasAnyShifts">
             <div class="card card-bordered border-base-content/10 shadow">
@@ -17,12 +17,12 @@
         </template>
 
         <template x-if="timetableModel.hasAnyShifts">
-            <div class="flex flex-col gap-2">
+            <div class="flex min-w-0 flex-col gap-2">
                 <!-- Jump to a day; the active one follows the scroll position -->
-                <nav x-ref="timelineNav" class="flex gap-1 overflow-x-auto" :aria-label="$t('shift_plans.view.timeline_days')">
+                <nav x-ref="timelineNav" class="flex max-w-full gap-1 overflow-x-auto" :aria-label="$t('shift_plans.view.timeline_days')">
                     <template x-for="day in timetableModel.days" :key="`jump-${day.dateKey}`">
                         <button type="button" class="btn btn-sm min-h-11 shrink-0 whitespace-nowrap"
-                            :class="timelineActiveDayKey === day.dateKey ? 'btn-active' : 'btn-ghost'"
+                            :class="timelineActiveDayKey === day.dateKey ? 'btn-neutral' : 'btn-outline border-base-content/20'"
                             :aria-current="timelineActiveDayKey === day.dateKey ? 'true' : null"
                             @click="scrollToTimelineDay(day.dateKey)"
                             x-text="timelineDayShort(day)"></button>
