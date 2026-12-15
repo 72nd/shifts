@@ -1,0 +1,20 @@
+services:
+  shifts:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      SHIFTS_LOG_LEVEL: info
+      SHIFTS_TIMEZONE: Europe/Berlin
+      # SHIFTS_DEFAULT_VIEW: timetable
+      # SHIFTS_REALTIME_ENABLED: "true"
+      # Prometheus metrics: reachable from other containers only, do not publish the port
+      # SHIFTS_METRICS_ENABLED: "true"
+      # SHIFTS_METRICS_HOST: 0.0.0.0
+    volumes:
+      - shifts-data:/data
+    stop_grace_period: 15s
+
+volumes:
+  shifts-data:

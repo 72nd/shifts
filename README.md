@@ -59,6 +59,7 @@ A full list of features can be found [below](#features).
 
 ### Deployment
 
+- **Docker:** A `Dockerfile` and a `docker-compose.yml` are included; the whole configuration works via environment variables (see [Docker](#docker)).
 - **Single binary deployment:** Written in Go, with SQLite as the database backend. Deployment requires just a single binary — no external services or runtime dependencies.
 - **Unlimited shift plans per instance:** A single Shifts instance manages any number of independent shift schedules. No login is required to create them.
 
@@ -115,6 +116,16 @@ Run the application:
 ./shifts
 ```
 
+
+## Docker
+
+```bash
+docker compose up -d
+```
+
+builds the image and starts the app on port 8080. The database lives in the volume `shifts-data` (mounted at `/data`); back it up with the volume snapshot or `sqlite3 shifts.db ".backup ..."`, not by copying the file while the app runs. Run exactly one instance per database.
+
+Configure through the `environment:` block of `docker-compose.yml`; all options and the `SHIFTS_*` naming are described under [Configuration](#configuration). The image presets `SHIFTS_HOST=0.0.0.0` and `SHIFTS_DB_PATH=/data/shifts.db`. The app does not speak TLS itself, so put a reverse proxy with TLS in front; what it has to pass through unbuffered is described under [Live Updates: Notes for Operators](#live-updates-notes-for-operators). Do not publish the metrics port; set `SHIFTS_METRICS_ENABLED=true` and `SHIFTS_METRICS_HOST=0.0.0.0` and let Prometheus scrape it inside the Docker network.
 
 ## Build
 
@@ -229,7 +240,9 @@ The database schema is upgraded automatically on startup. Before the first migra
 
 ## Configuration
 
-The application uses a TOML configuration file for its settings. By default, it looks for a `config.toml` file in the current working directory. You can specify a different configuration file location using the `--config` flag.
+The application is configured through a TOML file, environment variables, or both. By default, it looks for a `config.toml` file in the current working directory; if there is none, the defaults apply. You can specify a different file with the `--config` flag (that file must exist).
+
+Every option can also be set with an environment variable named `SHIFTS_` plus the upper-cased option name (`db_path` becomes `SHIFTS_DB_PATH`, `metrics_port` becomes `SHIFTS_METRICS_PORT`). The environment overrides the file. Invalid values (e.g. `SHIFTS_PORT=abc`) stop the start with an error.
 
 ### Configuration File
 
@@ -245,6 +258,7 @@ Available configuration options:
 - `db_path`: Path to the SQLite database file (default: "data/shifts.db")
 - `log_level`: Logging level (default: "info")
 - `metrics_enabled`: Enable Prometheus metrics endpoint (default: false)
+- `metrics_host`: Address the metrics endpoint listens on (default: "localhost"; use "0.0.0.0" inside a container)
 - `metrics_port`: Port for the Prometheus metrics endpoint (default: 9090)
 - `default_view`: Default view for shift plans when the visitor has no `?view=` or saved preference (`"timetable"`, `"chrono"`, `"timeline"` or `"list"`) (default: "timetable")
 - `timezone`: IANA time zone preselected when creating a shift plan. Existing plans are converted with this zone during the database migration to v0.6.0. Each plan stores its own zone afterwards, so this option does not change existing plans (default: "Europe/Berlin")

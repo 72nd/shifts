@@ -1,13 +1,17 @@
 package web
 
 import (
+	"context"
 	"embed"
 	"encoding/json"
 	"fmt"
 	"io/fs"
 	"log/slog"
 	"net/http"
+	"os"
+	"os/signal"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/72nd/shifts/internal/db"
@@ -202,17 +206,37 @@ func (s *Server) Start(host string, port int) error {
 
 	// Start server
 	s.logger.Info("starting server", "addr", srv.Addr)
-	return srv.ListenAndServe()
+
+	// Shut down gracefully on SIGINT/SIGTERM (docker stop) so running requests and DB transactions finish
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	errCh := make(chan error, 1)
+	go func() { errCh <- srv.ListenAndServe() }()
+
+	select {
+	case err := <-errCh:
+		return err
+	case <-ctx.Done():
+		s.logger.Info("shutting down")
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if err := srv.Shutdown(shutdownCtx); err != nil {
+			// Open SSE connections can outlast the timeout; close them hard
+			s.logger.Warn("graceful shutdown incomplete", "error", err)
+			return srv.Close()
+		}
+		return nil
+	}
 }
 
 // StartMetricsServer starts a separate HTTP server for Prometheus metrics
 // This server runs on a different port and only exposes /metrics endpoint
-func (s *Server) StartMetricsServer(port int) error {
+func (s *Server) StartMetricsServer(host string, port int) error {
 	metricsRouter := http.NewServeMux()
 	metricsRouter.Handle("/metrics", promhttp.Handler())
 
 	metricsServer := &http.Server{
-		Addr:         fmt.Sprintf("localhost:%d", port),
+		Addr:         fmt.Sprintf("%s:%d", host, port),
 		Handler:      metricsRouter,
 		ReadTimeout:  5 * time.Second,
 		WriteTimeout: 10 * time.Second,

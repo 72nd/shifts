@@ -1,8 +1,12 @@
 package config
 
 import (
+	"errors"
 	"fmt"
 	"os"
+	"reflect"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/BurntSushi/toml"
@@ -21,8 +25,9 @@ type Config struct {
 	LogLevel string `toml:"log_level"`
 
 	// Metrics configuration
-	MetricsEnabled bool `toml:"metrics_enabled"`
-	MetricsPort    int  `toml:"metrics_port"`
+	MetricsEnabled bool   `toml:"metrics_enabled"`
+	MetricsHost    string `toml:"metrics_host"`
+	MetricsPort    int    `toml:"metrics_port"`
 
 	// UI: default shift plan view when URL and localStorage do not specify one ("list" or "timetable")
 	DefaultView string `toml:"default_view"`
@@ -47,6 +52,7 @@ func DefaultConfig() Config {
 		DBPath:         "data/shifts.db",
 		LogLevel:       "info",
 		MetricsEnabled: false,
+		MetricsHost:    "localhost",
 		MetricsPort:    9090,
 		DefaultView:    "timetable",
 		Timezone:       "Europe/Berlin",
@@ -77,21 +83,75 @@ func (c *Config) NormalizeTimezone() (*time.Location, error) {
 	return loc, nil
 }
 
-// LoadConfig loads the configuration from a TOML file
-func LoadConfig(path string) (Config, error) {
-	var config Config
+// EnvPrefix is prepended to the upper-cased TOML key to form the environment variable name
+// (e.g. db_path -> SHIFTS_DB_PATH).
+const EnvPrefix = "SHIFTS_"
 
-	// If no config file is specified, try to find it in the current directory
-	if path == "" {
+// LoadConfig builds the configuration from defaults, the optional TOML file and the
+// environment (later sources win). With an empty path, "config.toml" in the current
+// directory is used if it exists; a missing file is then not an error. An explicitly
+// given path must exist.
+func LoadConfig(path string) (Config, error) {
+	config := DefaultConfig()
+
+	explicit := path != ""
+	if !explicit {
 		path = "config.toml"
 	}
-
-	// Try to read the config file
 	if _, err := toml.DecodeFile(path, &config); err != nil {
-		return config, fmt.Errorf("failed to read config file: %w", err)
+		if explicit || !errors.Is(err, os.ErrNotExist) {
+			return config, fmt.Errorf("failed to read config file: %w", err)
+		}
 	}
 
+	if err := applyEnv(&config); err != nil {
+		return config, err
+	}
 	return config, nil
+}
+
+// applyEnv overrides every field of c whose SHIFTS_<TOML KEY> variable is set.
+// Supported field types: string, int, bool and *bool. Unparsable values are an error.
+func applyEnv(c *Config) error {
+	v := reflect.ValueOf(c).Elem()
+	t := v.Type()
+	for i := 0; i < t.NumField(); i++ {
+		key := t.Field(i).Tag.Get("toml")
+		name := EnvPrefix + strings.ToUpper(key)
+		raw, ok := os.LookupEnv(name)
+		if !ok || raw == "" {
+			continue
+		}
+		f := v.Field(i)
+		switch f.Kind() {
+		case reflect.String:
+			f.SetString(raw)
+		case reflect.Int:
+			n, err := strconv.Atoi(raw)
+			if err != nil {
+				return fmt.Errorf("invalid %s %q: not an integer", name, raw)
+			}
+			f.SetInt(int64(n))
+		case reflect.Bool:
+			b, err := strconv.ParseBool(raw)
+			if err != nil {
+				return fmt.Errorf("invalid %s %q: not a boolean", name, raw)
+			}
+			f.SetBool(b)
+		case reflect.Ptr:
+			if f.Type().Elem().Kind() != reflect.Bool {
+				return fmt.Errorf("unsupported config type for %s", key)
+			}
+			b, err := strconv.ParseBool(raw)
+			if err != nil {
+				return fmt.Errorf("invalid %s %q: not a boolean", name, raw)
+			}
+			f.Set(reflect.ValueOf(&b))
+		default:
+			return fmt.Errorf("unsupported config type for %s", key)
+		}
+	}
+	return nil
 }
 
 // SaveConfig saves the configuration to a TOML file

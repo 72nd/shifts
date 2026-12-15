@@ -218,3 +218,8 @@ This release was prepared for 39c3 and now contains (hopefully) all features nec
 
 
 ## v0.16.0
+
+- **Feature: Docker deployment** The repository contains a `Dockerfile` and a `docker-compose.yml`. The image runs as a non-root user and keeps the database in the volume `/data`.
+- **Enhancement: Configuration via environment variables** Every `config.toml` key can be set with `SHIFTS_<KEY>` (e.g. `SHIFTS_DB_PATH`); the environment wins over the file. `config.toml` is now optional: without `--config` and without a file in the working directory, defaults and environment are used. An explicitly given `--config` file must exist.
+- **Enhancement: Metrics host** The new key `metrics_host` (default `localhost`) sets the address of the metrics endpoint, so it can be reached from other containers.
+- **Enhancement: Graceful shutdown** On SIGINT/SIGTERM (e.g. `docker stop`) the server finishes running requests (up to 10 seconds) before it exits.

@@ -1,3 +1,6 @@
+# Every key can also be set via an environment variable SHIFTS_<KEY> (e.g. SHIFTS_DB_PATH);
+# the environment overrides this file, and this file is optional.
+
 # Server configuration
 host = "localhost"
 port = 8080
@@ -10,6 +13,7 @@ log_level = "info"
 
 # Metrics configuration (separate port, not exposed publicly)
 metrics_enabled = true
+metrics_host = "localhost"
 metrics_port = 9090
 
 # Default view for shift plans when the visitor has no ?view= or saved preference ("timetable", "chrono", "timeline" or "list")

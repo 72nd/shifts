@@ -94,7 +94,7 @@ func main() {
 	// Start metrics server on separate port if enabled
 	if cfg.MetricsEnabled {
 		go func() {
-			if err := server.StartMetricsServer(cfg.MetricsPort); err != nil {
+			if err := server.StartMetricsServer(cfg.MetricsHost, cfg.MetricsPort); err != nil {
 				logger.Error("metrics server error", "error", err)
 			}
 		}()
