@@ -85,9 +85,9 @@ export function timetableViewState() {
             this.expandedTimetableGaps = next;
         },
 
-        /** Weekday only ("Fr."), the label of a day in the time rail. */
+        /** Weekday only ("Fr."), the label of a day in the time rail (with the event day if switched on). */
         timetableDayWeekday(day) {
-            return new Intl.DateTimeFormat(this.$locale() === 'de' ? 'de-DE' : 'en-GB', { timeZone: 'UTC', weekday: 'short' }).format(day.date);
+            return this.withEventDay(new Intl.DateTimeFormat(this.$locale() === 'de' ? 'de-DE' : 'en-GB', { timeZone: 'UTC', weekday: 'short' }).format(day.date), day.date);
         },
 
         /** Position of the current-time line within a visible segment. */

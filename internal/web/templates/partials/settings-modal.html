@@ -133,6 +133,15 @@
                     <p class="text-xs text-base-content/60" x-text="$t('shift_plans.settings.hide_declined_help')"></p>
                 </div>
 
+                <!-- Event day next to dates -->
+                <div class="flex flex-col gap-1">
+                    <label class="cursor-pointer flex items-center gap-2 text-sm">
+                        <input type="checkbox" x-model="settingsModal.show_event_day" class="checkbox checkbox-primary checkbox-sm" />
+                        <span x-text="$t('shift_plans.settings.show_event_day')"></span>
+                    </label>
+                    <p class="text-xs text-base-content/60" x-text="$t('shift_plans.settings.show_event_day_help')"></p>
+                </div>
+
                 <!-- Coordination -->
                 <div class="flex flex-col gap-1">
                     <label class="cursor-pointer flex items-center gap-2 text-sm">

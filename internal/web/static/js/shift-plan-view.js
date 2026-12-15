@@ -15,7 +15,7 @@ import { timelineViewState } from './timeline-view-state.js';
 import { shiftPopoverState } from './shift-popover-state.js';
 import {
     parseDateTime, serializeDateTime, addMinutes as addWallMinutes, dateKey as toDateKey, logicalDay,
-    formatTime as formatWallTime, formatDate as formatWallDate
+    formatTime as formatWallTime, formatDate as formatWallDate, parseDate, daysBetween
 } from './datetime.js';
 import { parseBoundaryTime } from './timetable-view-layout.js';
 import { fillState } from './timetable-view-model.js';
@@ -745,8 +745,26 @@ document.addEventListener('alpine:init', () => {
             return part(start, !sameYear) + ' \u2013 ' + part(end, true);
         },
 
+        /**
+         * Prefixes a date label with the event day ("Day 3 · Saturday, ...") when the plan setting
+         * show_event_day is on. `date` is a floating Date or a "YYYY-MM-DD" key; day 1 is plan.start_date.
+         * Days before the start get no prefix.
+         */
+        withEventDay(text, date) {
+            if (!text || !this.plan?.show_event_day || !this.plan.start_date) return text;
+            const day = typeof date === 'string' ? parseDate(date.slice(0, 10)) : date;
+            const start = parseDate(this.plan.start_date);
+            if (!(day instanceof Date) || !start) return text;
+            const n = daysBetween(start, day) + 1;
+            return n >= 1 ? `${this.$t('shift_plans.view.event_day', { n })} \u00B7 ${text}` : text;
+        },
+
         formatDate(dateStr) {
             if (!dateStr) return '';
+            return this.withEventDay(this.formatPlainDate(dateStr), dateStr);
+        },
+
+        formatPlainDate(dateStr) {
             const formatted = formatWallDate(dateStr, this.$locale(), {
                 weekday: 'long',
                 year: 'numeric',

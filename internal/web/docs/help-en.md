@@ -148,6 +148,7 @@ Open the settings with "Manage" → "Settings":
 - **Bilingual shift plan:** titles, descriptions, locations and comments then exist in German and English. When you switch it on, fill in the German fields afterwards.
 - **Collaborative planning:** switches on collaborative planning mode (see above).
 - **Hide not selected sign-ups from participants:** participants then only see who is assigned or signed up.
+- **Show the event day next to dates:** the plan views put the day of the event in front of each date, e.g. "Day 3 · Saturday, December 20". Day 1 is the plan's start date.
 - **Use coordination:** switches on coordination (see "Coordination").
 - **Title and description** of the plan.
 - **Start and end date.** A shift must begin on a day within this period.

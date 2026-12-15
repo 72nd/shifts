@@ -110,9 +110,9 @@ export function timelineViewState() {
 
         /** Short label of a day for the jump buttons, e.g. "Sa., 20.12." */
         timelineDayShort(day) {
-            return new Intl.DateTimeFormat(this.$locale() === 'de' ? 'de-DE' : 'en-GB', {
+            return this.withEventDay(new Intl.DateTimeFormat(this.$locale() === 'de' ? 'de-DE' : 'en-GB', {
                 timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'numeric'
-            }).format(day.date);
+            }).format(day.date), day.date);
         },
 
         scrollToTimelineDay(dateKey) {

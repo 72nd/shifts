@@ -15,6 +15,7 @@ export class SettingsModal extends Modal {
         this.collaborative_mode = false;
         this.hide_declined = true; // shown as "hide not selected sign-ups"; the API stores show_declined
         this.coordination_enabled = false;
+        this.show_event_day = false;
         this.coordination = {}; // coordination settings of the plan, sent back unchanged
         this.title_de = '';
         this.title_en = '';
@@ -37,6 +38,7 @@ export class SettingsModal extends Modal {
         this.collaborative_mode = plan.collaborative_mode || false;
         this.hide_declined = !plan.show_declined;
         this.coordination_enabled = !!plan.coordination_enabled;
+        this.show_event_day = !!plan.show_event_day;
         this.coordination = {
             experience_field_id: plan.experience_field_id ?? null,
             attendance_mode: plan.attendance_mode || 'off',
@@ -124,6 +126,7 @@ export class SettingsModal extends Modal {
                 is_multilingual: this.is_multilingual,
                 collaborative_mode: this.collaborative_mode,
                 coordination_enabled: this.coordination_enabled,
+                show_event_day: this.show_event_day,
                 title_de: this.is_multilingual ? this.title_de : null,
                 title_en: this.title_en,
                 description_de: this.is_multilingual ? this.description_de : null,

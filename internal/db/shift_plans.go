@@ -42,6 +42,8 @@ type ShiftPlan struct {
 	ShowDeclined      bool   `json:"show_declined"` // show declined participations to non-admins
 	// CoordinationEnabled switches the coordination tools (person fields, attendance) on for the plan.
 	CoordinationEnabled bool `json:"coordination_enabled"`
+	// ShowEventDay shows the event day number ("Day 3") next to the dates in the plan views.
+	ShowEventDay bool `json:"show_event_day"`
 
 	// Fields are the person fields of the plan (loaded by GetShiftPlanByToken only).
 	Fields []PlanField `json:"-"`
@@ -51,7 +53,7 @@ type ShiftPlan struct {
 const planColumns = `id, token, admin_password, start_date, end_date, created_at,
 	is_multilingual, title_de, title_en, description_de, description_en,
 	day_boundary_time, collaborative_mode, time_zone,
-	experience_field_id, attendance_mode, default_target_minutes, min_rest_minutes, max_day_minutes, show_declined, coordination_enabled`
+	experience_field_id, attendance_mode, default_target_minutes, min_rest_minutes, max_day_minutes, show_declined, coordination_enabled, show_event_day`
 
 // scanPlan reads a row selected with planColumns.
 func scanPlan(row rowScanner) (ShiftPlan, error) {
@@ -80,6 +82,7 @@ func scanPlan(row rowScanner) (ShiftPlan, error) {
 		&maxDay,
 		&plan.ShowDeclined,
 		&plan.CoordinationEnabled,
+		&plan.ShowEventDay,
 	)
 	if err != nil {
 		return plan, err
@@ -142,6 +145,8 @@ type NewShiftPlan struct {
 	ShowDeclined      bool   `json:"-"`
 	// CoordinationEnabled is the coordination switch on update; nil leaves it unchanged.
 	CoordinationEnabled *bool `json:"-"`
+	// ShowEventDay is the event day switch on update; nil leaves it unchanged.
+	ShowEventDay *bool `json:"-"`
 	// KeepCoordination leaves the coordination settings unchanged on update.
 	KeepCoordination bool `json:"-"`
 }
@@ -579,6 +584,13 @@ func (db *DB) UpdateShiftPlan(token string, plan NewShiftPlan) (*ShiftPlan, erro
 			if _, err := tx.Exec(`UPDATE shift_plans SET coordination_enabled = ? WHERE token = ?`,
 				*plan.CoordinationEnabled, token); err != nil {
 				return fmt.Errorf("failed to update coordination switch: %w", err)
+			}
+		}
+
+		if plan.ShowEventDay != nil {
+			if _, err := tx.Exec(`UPDATE shift_plans SET show_event_day = ? WHERE token = ?`,
+				*plan.ShowEventDay, token); err != nil {
+				return fmt.Errorf("failed to update event day switch: %w", err)
 			}
 		}
 

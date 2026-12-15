@@ -66,6 +66,8 @@ type ShiftPlanUpdateRequest struct {
 	ShowDeclined bool `json:"show_declined" example:"false"`
 	// Coordination switch (omitted or null = unchanged)
 	CoordinationEnabled *bool `json:"coordination_enabled,omitempty" example:"false"`
+	// Show the event day number next to dates in the plan views (omitted or null = unchanged)
+	ShowEventDay *bool `json:"show_event_day,omitempty" example:"false"`
 } // @name ShiftPlanUpdateRequest
 
 // ShiftTypeOrderRequest represents a request to update shift type order
@@ -126,6 +128,8 @@ type ShiftPlanResponse struct {
 	ShowDeclined bool `json:"show_declined" example:"false"`
 	// Whether the coordination tools are switched on for this plan
 	CoordinationEnabled bool `json:"coordination_enabled" example:"false"`
+	// Whether the plan views show the event day number next to dates
+	ShowEventDay bool `json:"show_event_day" example:"false"`
 	// Person fields of the plan (definitions only, no values)
 	Fields []PlanFieldResponse `json:"fields"`
 } // @name ShiftPlanResponse

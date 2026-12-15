@@ -37,6 +37,7 @@ func ShiftPlanToResponse(plan *db.ShiftPlan) model.ShiftPlanResponse {
 		MaxDayMinutes:        plan.MaxDayMinutes,
 		ShowDeclined:         plan.ShowDeclined,
 		CoordinationEnabled:  plan.CoordinationEnabled,
+		ShowEventDay:         plan.ShowEventDay,
 		Fields:               PlanFieldsToResponse(plan.Fields),
 	}
 }
@@ -126,6 +127,7 @@ func UpdateShiftPlanRequestToNew(req *model.ShiftPlanUpdateRequest) db.NewShiftP
 		MaxDayMinutes:       req.MaxDayMinutes,
 		ShowDeclined:        req.ShowDeclined,
 		CoordinationEnabled: req.CoordinationEnabled,
+		ShowEventDay:        req.ShowEventDay,
 		TitleDE:             req.TitleDE,
 		TitleEN:             req.TitleEN,
 		DescriptionDE:       req.DescriptionDE,

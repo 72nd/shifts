@@ -269,6 +269,8 @@
             "delete_error": "Fehler beim Löschen des Schichtplans",
             "hide_declined": "Nicht berücksichtigte Teilnahmen für Teilnehmende ausblenden",
             "hide_declined_help": "Teilnehmende sehen dann nur, wer eingeteilt oder angemeldet ist.",
+            "show_event_day": "Veranstaltungstag bei Datumsangaben anzeigen",
+            "show_event_day_help": "In den Planansichten steht vor jedem Datum der Tag der Veranstaltung, z. B. „Tag 3 · Samstag, 20. Dezember“.",
             "coordination": "Koordination verwenden",
             "coordination_help": "Personenfelder, Erfahrung, Arbeitszeitregeln und Vorschläge zum Einteilen. Ausschalten blendet alles aus; gespeicherte Angaben bleiben erhalten."
         },
@@ -538,6 +540,7 @@
             "status_assigned": "eingeteilt",
             "status_declined": "nicht berücksichtigt",
             "show_declined": "Nicht berücksichtigte anzeigen",
+            "event_day": "Tag {n}",
             "join_your_details": "Deine Angaben",
             "join_edit_details": "Angaben ändern",
             "join_declined": "Du bist für diese Schicht bereits als nicht berücksichtigt eingetragen. Wende Dich an die Koordination.",

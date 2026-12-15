@@ -269,6 +269,8 @@
             "delete_error": "Error deleting shift plan",
             "hide_declined": "Hide not selected sign-ups from participants",
             "hide_declined_help": "Participants then only see who is assigned or signed up.",
+            "show_event_day": "Show the event day next to dates",
+            "show_event_day_help": "The plan views put the day of the event in front of each date, e.g. \"Day 3 · Saturday, December 20\".",
             "coordination": "Use coordination",
             "coordination_help": "Person fields, experience, working time rules and suggestions for assigning people. Switching it off hides everything; stored details are kept."
         },
@@ -538,6 +540,7 @@
             "status_assigned": "assigned",
             "status_declined": "not selected",
             "show_declined": "Show not selected",
+            "event_day": "Day {n}",
             "join_your_details": "Your details",
             "join_edit_details": "Change details",
             "join_declined": "You are already listed as not selected for this shift. Please contact the coordination team.",

@@ -147,6 +147,7 @@ Die Einstellungen öffnest Du über »Verwaltung« → »Einstellungen«:
 - **Zweisprachiger Schichtplan:** Titel, Beschreibungen, Orte und Kommentare gibt es dann auf Deutsch und Englisch. Beim Einschalten füllst Du die deutschen Felder nach.
 - **Kollaborative Planung:** schaltet den kollaborativen Planungsmodus ein (siehe oben).
 - **Nicht berücksichtigte Teilnahmen ausblenden:** Teilnehmende sehen dann nur, wer eingeteilt oder angemeldet ist.
+- **Veranstaltungstag anzeigen:** Die Planansichten zeigen vor jedem Datum den Tag der Veranstaltung, z. B. »Tag 3 · Samstag, 20. Dezember«. Tag 1 ist das Startdatum des Plans.
 - **Koordination verwenden:** schaltet die Koordination ein (siehe »Koordination«).
 - **Titel und Beschreibung** des Plans.
 - **Start- und Enddatum.** Eine Schicht muss an einem Tag innerhalb dieses Zeitraums beginnen.

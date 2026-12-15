@@ -30,7 +30,7 @@
                         <div class="timeline-head">
                             <template x-for="day in timetableModel.days" :key="`head-${day.dateKey}`">
                                 <div class="timeline-head-day" :data-day-key="day.dateKey" :style="timelineDayStyle(day)">
-                                    <div class="timeline-day-label" x-text="day.dateLabel"></div>
+                                    <div class="timeline-day-label" x-text="withEventDay(day.dateLabel, day.date)"></div>
                                     <div class="timeline-ruler">
                                         <template x-for="segment in day.segments" :key="`ruler-${day.dateKey}-${segment.key}`">
                                             <div :class="segment.kind === 'gap' ? 'timeline-gap' : 'timeline-seg'"
