@@ -526,6 +526,7 @@
             "timetable_gap_short": "{hours} h",
             "timetable_gap_show": "Show empty time {from}–{to}",
             "timetable_gap_hide": "Hide empty time {from}–{to}",
+            "timetable_empty": "No shifts in this plan yet",
             "timetable_empty_column": "No shifts of this type yet",
             "timetable_add_here": "Add shift at {time}",
             "timetable_click_add": "Add shifts by click",

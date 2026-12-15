@@ -123,6 +123,9 @@
     @click="openShiftPopover(shift)">
     <span class="flex items-center gap-1 font-semibold">
         {{ template "fill-pill" "shift" }}
+    </span>
+    <!-- Markers sit in the corner so narrow bars do not cut them off -->
+    <span class="timeline-bar-marks" x-show="shift.isLocked || shiftHasCollision(shift.id)">
         <span x-show="shift.isLocked" class="text-info">{{ template "lock-icon" }}</span>
         <span class="inline-flex text-warning" x-show="shiftHasCollision(shift.id)">{{ template "icon-warning" "" }}</span>
     </span>

@@ -207,3 +207,6 @@ This release was prepared for 39c3 and now contains (hopefully) all features nec
 - **Enhancement: One toolbar for all views** The plan page has a flat header and one sticky toolbar with view switch, search, filter and a management menu. Filters for days and status allow several values, a focus mode hides the page chrome, and a shift row offers join, edit and a menu with the other actions.
 - **Enhancement: Uniform dialogs** All dialogs share one layout for titles, fields, footer and width. The settings are grouped, and "Delete plan" is separated from "Save".
 - **Enhancement: Neutral light theme** The light theme now uses white surfaces with thin borders on cards, dialogs and the top bar instead of grey fills. The brand colour and the dark theme are unchanged.
+- **Enhancement: Timeline markers and collision edge** Lock and collision icons of a timeline bar sit in its corner and are no longer cut off on short shifts. The fill pill stays at the top left, also on shifts without participants. Shifts with a collision get an orange edge in the timetable and the timeline, in addition to the warning icon.
+- **Enhancement: Shift type menu with icons** The menu in the timetable column header shows an icon per entry and no longer wraps or leaves extra space.
+- **Fix: Empty timetable text** The message for a plan without shifts was missing in both languages.

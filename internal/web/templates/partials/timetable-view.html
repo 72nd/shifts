@@ -6,11 +6,7 @@
             <div class="card card-bordered border-base-content/10 shadow">
                 <div class="card-body p-4 text-sm text-base-content/70">
                     <div class="flex items-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M13 16h-1v-4h-1m1-4h.01M12 8v.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
+                        {{ template "icon-info" "" }}
                         <span x-text="$t('shift_plans.view.timetable_empty')"></span>
                     </div>
                 </div>
@@ -57,19 +53,23 @@
                             <h3 class="min-w-0 flex-1 truncate text-sm font-medium" :title="type.title" x-text="type.title"></h3>
                             <!-- Admin menu: add a shift of this type, edit the type -->
                             <div class="dropdown dropdown-end shrink-0" x-show="isAdmin">
-                                <button type="button" tabindex="0" class="btn btn-ghost btn-sm btn-square min-h-11 min-w-11"
+                                <button type="button" tabindex="0" class="btn btn-ghost btn-square"
                                     :aria-label="$t('shift_plans.view.type_options', { title: type.title })">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                        <circle cx="12" cy="5" r="1.75" /><circle cx="12" cy="12" r="1.75" /><circle cx="12" cy="19" r="1.75" />
-                                    </svg>
+                                    {{ template "icon-dots-vertical" "" }}
                                 </button>
-                                <ul tabindex="0" class="dropdown-content menu z-10 w-52 rounded-box border border-base-content/10 bg-base-100 p-1 shadow">
-                                    <li><button type="button" class="min-h-11"
-                                        @click="document.activeElement.blur(); openShiftModal(null, shiftTypes.find(t => t.id === type.id))"
-                                        x-text="$t('shift_plans.view.add_shift')"></button></li>
-                                    <li><button type="button" class="min-h-11"
-                                        @click="document.activeElement.blur(); openShiftTypeModal(shiftTypes.find(t => t.id === type.id))"
-                                        x-text="$t('shift_plans.view.edit_shift_type')"></button></li>
+                                <ul tabindex="0" class="dropdown-content menu z-10 w-max min-w-52 whitespace-nowrap rounded-box bg-base-100 p-2 shadow">
+                                    <li>
+                                        <a @click.stop="document.activeElement.blur(); openShiftModal(null, shiftTypes.find(t => t.id === type.id))">
+                                            {{ template "icon-plus" "" }}
+                                            <span x-text="$t('shift_plans.view.add_shift')"></span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a @click.stop="document.activeElement.blur(); openShiftTypeModal(shiftTypes.find(t => t.id === type.id))">
+                                            {{ template "icon-pencil" "" }}
+                                            <span x-text="$t('shift_plans.view.edit_shift_type')"></span>
+                                        </a>
+                                    </li>
                                 </ul>
                             </div>
                         </div>
