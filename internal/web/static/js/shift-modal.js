@@ -1,4 +1,5 @@
 import { Modal } from './modal.js';
+import { ShiftMultiModal } from './shift-multi-modal.js';
 import {
     parseDate, parseDateTime, serializeDateTime, toInputValue, fromInputValue,
     addMinutes, addDays, logicalDay, daysBetween, minutesOfDay,
@@ -20,6 +21,7 @@ export class ShiftModal extends Modal {
         this.adminToken = adminToken;
         this.onSuccess = onSuccess;
         this.planDayBoundary = boundaryToMinutes(planDayBoundary);
+        this.multi = new ShiftMultiModal(this);
         this.reset();
     }
 
@@ -35,7 +37,6 @@ export class ShiftModal extends Modal {
         this.required = 1;
         this.comment_de = '';
         this.comment_en = '';
-        this.consecutive_shifts = 1;
         this.relative_day = 1;
         this.isUnlimited = false;
         // Coordination overrides; empty = as the shift type (only editable for an existing shift)
@@ -145,7 +146,7 @@ export class ShiftModal extends Modal {
         if (this.currentShift) {
             success = await this.updateShift(type);
         } else {
-            success = await this.createShifts(type);
+            success = await this.createShift(type);
         }
 
         if (success) {
@@ -233,72 +234,52 @@ export class ShiftModal extends Modal {
         return false;
     }
 
-    async createShifts(type) {
-        const numShifts = parseInt(this.consecutive_shifts) || 1;
-        const baseStartTime = fromInputValue(this.start_time);
-
-        // Validate the base start time
-        if (!baseStartTime) {
+    async createShift(type) {
+        const startTime = fromInputValue(this.start_time);
+        if (!startTime) {
             console.error('Invalid start time for shift creation:', this.start_time);
             this.setServerError('Invalid start time format');
             return false;
         }
-        
-        const duration = parseInt(this.duration);
-        const createdShifts = [];
 
-        try {
-            // Create all shifts in sequence
-            for (let i = 0; i < numShifts; i++) {
-                const shiftStartTime = addMinutes(baseStartTime, i * duration);
+        const url = `/api/plans/${this.planToken}/shifts`;
+        const options = {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Admin-Token': this.adminToken
+            },
+            body: JSON.stringify({
+                type_id: type.id,
+                start_time: serializeDateTime(startTime),
+                duration: parseInt(this.duration),
+                required: this.isUnlimited ? -1 : parseInt(this.required),
+                comment_de: this.comment_de,
+                comment_en: this.comment_en
+            })
+        };
 
-                const url = `/api/plans/${this.planToken}/shifts`;
-                const options = {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-Admin-Token': this.adminToken
-                    },
-                    body: JSON.stringify({
-                        type_id: type.id,
-                        start_time: serializeDateTime(shiftStartTime),
-                        duration: duration,
-                        required: this.isUnlimited ? -1 : parseInt(this.required),
-                        comment_de: this.comment_de,
-                        comment_en: this.comment_en
-                    })
-                };
-                
-                const errorMessage = AlpineI18n.t('shift_plans.view.error_creating_shift');
-                
-                const { data } = await this.sendRequest(url, options, errorMessage);
-                
-                if (data === null) {
-                    // If any shift creation fails, return false
-                    return false;
-                }
-                
-                createdShifts.push(data);
-            }
+        const { data } = await this.sendRequest(url, options, AlpineI18n.t('shift_plans.view.error_creating_shift'));
+        if (data === null) return false;
 
-            // Notify about successful creation
-            if (this.onSuccess) {
-                this.onSuccess(createdShifts);
-            }
-            
-            return true;
-        } catch (error) {
-            this.setServerError(
-                AlpineI18n.t('shift_plans.view.error_creating_shift'),
-                { 
-                    message: error.message,
-                    stack: error.stack,
-                    type: 'batch_creation_error',
-                    createdShifts: createdShifts.length
-                }
-            );
-            return false;
+        if (this.onSuccess) {
+            this.onSuccess([data]);
         }
+        return true;
+    }
+
+    /** Hands the entered values over to the "several shifts" dialog (type, start, duration, participants). */
+    openMulti() {
+        const [date, time] = (this.start_time || '').split('T');
+        const duration = parseInt(this.duration);
+        const required = this.isUnlimited ? -1 : parseInt(this.required);
+        this.close();
+        this.multi.openWith(this.type_id, {
+            date: date || '',
+            time: time || '',
+            duration: duration >= 1 ? duration : 60,
+            required: required >= 1 || required === -1 ? required : 1
+        });
     }
 
     getRelativeDayFromDate(date) {

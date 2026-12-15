@@ -165,22 +165,10 @@
                 </div>
             </details>
 
-            <!-- Batch creation (new shift only) -->
-            <div x-show="!shiftModal.currentShift" class="border-t border-base-content/20 pt-4">
-                <h4 class="text-sm font-medium" x-text="$t('shift_plans.view.consecutive_shifts')"></h4>
-                <p class="text-xs text-base-content/60 mb-2" x-text="$t('shift_plans.view.consecutive_shifts_help')"></p>
-                <div class="flex flex-col gap-1 w-32">
-                    <label for="shift_consecutive" class="text-sm font-medium" x-text="$t('shift_plans.view.consecutive_count')"></label>
-                    <input id="shift_consecutive" type="number"
-                           x-model="shiftModal.consecutive_shifts"
-                           min="1"
-                           class="input input-bordered w-full"
-                           :class="{ 'input-error': shiftModal.errors.consecutive_shifts }" />
-                </div>
-            </div>
-
             <!-- Footer -->
             <div class="modal-action border-t border-base-content/20 pt-4 mt-0 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <button type="button" x-show="!shiftModal.currentShift" @click="shiftModal.openMulti()"
+                        class="btn sm:mr-auto" x-text="$t('shift_plans.view.multi_open')"></button>
                 <button type="button" @click="shiftModal.close()" class="btn" x-text="$t('common.cancel')"></button>
                 <button type="submit" class="btn btn-primary"
                         x-text="shiftModal.currentShift ? $t('common.save') : $t('common.create')"></button>
@@ -191,4 +179,5 @@
         <button>close</button>
     </form>
 </dialog>
-{{ end }} 
+{{ template "shift-multi-modal" . }}
+{{ end }}

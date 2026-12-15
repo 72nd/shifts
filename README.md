@@ -78,6 +78,7 @@ A full list of features can be found [below](#features).
 - **Flexible shift configuration with Markdown support:** Each shift schedule comprises a description (Markdown supported), shift types, and individual shifts. The number of required participants is configurable per shift; an unlimited headcount is also supported.
 - **Collaborative and controlled planning mode:** Designed for scenarios where a significantly larger number of people are interested in shifts, or where organisers wish to retain control over the final allocation. Participants *apply* for shifts; organisers then confirm selections and lock the shift against further changes by non-admins.
 - **Time zone per shift plan:** Each plan has its own time zone, chosen when the plan is created and fixed afterwards. Shift times are local times of the event and look the same on every device, regardless of the browser's time zone.
+- **Create several shifts at once:** One dialog creates many shifts of one type in a single step: a list of rows with date, time, duration and number of participants, or one shift per line pasted as text (`23.5. 10:00 - 12:00 3`, with the syntax shown in the dialog). All or nothing, up to 100 shifts.
 - **Easy application for multiple shifts:** The interface is designed to make signing up for several shifts as effortless as possible.
 
 ### Organiser Tools
