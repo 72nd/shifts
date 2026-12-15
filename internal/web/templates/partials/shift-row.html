@@ -38,8 +38,9 @@
             </div>
         </td>
         {{ if . }}
-        <td class="type-mark hidden md:table-cell align-middle max-w-28 lg:max-w-40 truncate pl-4"
-            :data-tone="typeTone(type)" :title="typeTitle(type)" x-text="typeTitle(type)"></td>
+        <td class="hidden md:table-cell align-middle max-w-28 lg:max-w-40" :title="typeTitle(type)">
+            <div class="flex items-center gap-1.5"><span class="type-swatch shrink-0" :data-tone="typeTone(type)" aria-hidden="true"></span><span class="truncate" x-text="typeTitle(type)"></span></div>
+        </td>
         {{ end }}
         <td class="whitespace-nowrap hidden md:table-cell align-middle"
             x-text="formatDuration(shift.duration)">

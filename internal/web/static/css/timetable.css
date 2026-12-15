@@ -341,10 +341,7 @@ body.view-fill .timeline-head {
   box-shadow: inset 0.375rem 0 0 var(--tone);
 }
 
-/* Quiet type colour in the list views: a bar at the edge of the chrono type cell, the type card and the type modal. */
-:root .type-mark[data-tone] { /* :root outranks the card border of theme-light.css */
-  border-left: 0.25rem solid var(--tone);
-}
+/* Quiet type colour in the list views: a dot next to the type name (chrono view, type card, type modal, statistics). */
 .type-swatch {
   display: inline-block;
   width: 0.75rem;
