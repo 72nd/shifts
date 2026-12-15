@@ -8,9 +8,6 @@ COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
 
-# swag (same version as in go.mod) generates docs/ (gitignored), which internal/web imports
-RUN go install github.com/swaggo/swag/cmd/swag@$(go list -m -f '{{.Version}}' github.com/swaggo/swag) \
-    && "$(go env GOPATH)/bin/swag" init -g cmd/shifts/main.go -o docs --parseDependency --parseInternal
 RUN CGO_ENABLED=1 go build -trimpath -o /shifts ./cmd/shifts
 
 
