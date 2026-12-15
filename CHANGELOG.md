@@ -261,3 +261,6 @@ This release was prepared for 39c3 and now contains (hopefully) all features nec
 - **Enhancement: Clearer refusal messages** The sign-up dialog explains rate limits, a shift locked in the meantime and unusable name characters; plan creation explains its limit.
 - **Refactor: Shift type password removed** The password of a shift type was never enforced and is gone.
 - **Enhancement: Start page feature overview** The "Good to know" card on the start page is replaced by a feature overview with the poster export, name chips, language badges and the statistics heat map.
+
+
+## v0.17.0
