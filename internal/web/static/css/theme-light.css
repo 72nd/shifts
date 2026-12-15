@@ -1,0 +1,17 @@
+/* Light theme overrides for daisyUI's "light" (package 6, prj/ui-refinement-plan.md). The brand colour
+   (--p, #422ad5) stays. Neutral white surfaces; separation comes from 1 px lines instead of grey fills. */
+[data-theme="light"] {
+  --b1: 1 0 0;
+  --b2: 0.978 0 0;
+  --b3: 0.94 0 0;
+  --bc: 0.24 0 0;
+  --n: 0.3 0 0;
+}
+[data-theme="light"] .navbar.bg-base-300 {
+  background: oklch(var(--b1));
+  border-bottom: 1px solid oklch(var(--bc) / 0.15);
+}
+[data-theme="light"] .card,
+[data-theme="light"] .modal-box {
+  border: 1px solid oklch(var(--bc) / 0.15);
+}
