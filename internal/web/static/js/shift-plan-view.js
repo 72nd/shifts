@@ -186,6 +186,12 @@ document.addEventListener('alpine:init', () => {
             return this.plan?.is_multilingual && this.$locale() === 'de' ? type.title_de : type.title_en;
         },
 
+        /** Colour tone (0-7) of a shift type: its position in the plan; a type not yet saved gets the next one. */
+        typeTone(type) {
+            const index = type ? this.shiftTypes.findIndex(t => t.id === type.id) : -1;
+            return (index >= 0 ? index : this.shiftTypes.length) % 8;
+        },
+
         /** The (unfiltered) shift type a shift belongs to. */
         typeOfShift(shift) {
             return this.shiftTypes.find(t => t.id === shift.type_id);

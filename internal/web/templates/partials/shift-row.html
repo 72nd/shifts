@@ -38,8 +38,8 @@
             </div>
         </td>
         {{ if . }}
-        <td class="hidden md:table-cell align-middle max-w-28 lg:max-w-40 truncate"
-            :title="typeTitle(type)" x-text="typeTitle(type)"></td>
+        <td class="type-mark hidden md:table-cell align-middle max-w-28 lg:max-w-40 truncate pl-4"
+            :data-tone="typeTone(type)" :title="typeTitle(type)" x-text="typeTitle(type)"></td>
         {{ end }}
         <td class="whitespace-nowrap hidden md:table-cell align-middle"
             x-text="formatDuration(shift.duration)">
@@ -50,7 +50,7 @@
         <td class="py-1 md:py-2 px-2 md:px-4 align-middle">
             <div class="space-y-1 md:space-y-2">
                 {{ if . }}
-                <div class="md:hidden text-xs text-base-content/70 truncate" :title="typeTitle(type)" x-text="typeTitle(type)"></div>
+                <div class="md:hidden text-xs text-base-content/70 truncate flex items-center gap-1.5" :title="typeTitle(type)" ><span class="type-swatch shrink-0" :data-tone="typeTone(type)" aria-hidden="true"></span><span class="truncate" x-text="typeTitle(type)"></span></div>
                 {{ end }}
                 <div class="flex flex-wrap gap-0.5 md:gap-1.5">
                     <template x-for="participant in shift.participants || []" :key="participant.id">

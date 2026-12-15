@@ -1,7 +1,8 @@
 {{ define "shift-type-modal" }}
 <dialog id="shift_type_modal" class="modal">
     <div class="modal-box max-w-4xl">
-        <h3 class="text-lg font-semibold mb-4">
+        <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+            <span class="type-swatch shrink-0" :data-tone="typeTone(shiftTypeModal.currentType)" aria-hidden="true"></span>
             <span x-text="shiftTypeModal.currentType ? $t('shift_plans.view.edit_shift_type') : $t('shift_plans.view.add_shift_type')"></span>
             <template x-if="shiftTypeModal.currentType">
                 <span x-text="` [${shiftTypeModal.currentType.id}]`"></span>
