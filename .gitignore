@@ -50,3 +50,6 @@ opt/tailwindcss-*
 
 # Task runner cache
 .task/
+
+# Python bytecode cache (scripts/)
+__pycache__/
