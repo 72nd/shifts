@@ -61,7 +61,7 @@ A full list of features can be found [below](#features).
 
 - **Docker:** A `Dockerfile` and a `docker-compose.yml` are included; the whole configuration works via environment variables (see [Docker](#docker)).
 - **Behind a login proxy:** The whole app can run behind oauth2-proxy (or a similar proxy). The user name is suggested as nickname, and the navigation offers a logout (see [Behind oauth2-proxy](#behind-oauth2-proxy)).
-- **Single binary deployment:** Written in Go, with SQLite as the database backend. Deployment requires just a single binary — no external services or runtime dependencies.
+- **Single binary deployment:** Written in Go, with SQLite as the database backend. Deployment requires just a single binary.
 - **Unlimited shift plans per instance:** A single Shifts instance manages any number of independent shift schedules. No login is required to create them.
 
 ### Participant Experience

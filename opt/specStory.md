@@ -5892,7 +5892,7 @@ _****_
 +         },
 +         "success": {
 +             "title": "Schichtplan erstellt",
-+             "hero_title": "Schichtplan erfolgreich erstellt!",
++             "hero_title": "Schichtplan erfolgreich erstellt",
 +             "hero_subtitle": "Bitte speichere die folgenden Informationen sicher ab",
 +             "warning": "WICHTIG: Notiere dir die URL und das Passwort! Ohne diese Informationen kannst du nicht mehr auf den Schichtplan zugreifen.",
 +             "plan_url": "Schichtplan URL",
@@ -11558,4 +11558,3 @@ _****_
 
 
 ---
-
