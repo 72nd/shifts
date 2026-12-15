@@ -117,6 +117,15 @@ tasks:
     cmds:
       - go test ./...
 
+  test-js:
+    desc: Run the datetime.js tests with Node (no npm) in four process time zones
+    silent: true
+    cmds:
+      - |
+        for tz in UTC Europe/Berlin America/Los_Angeles Pacific/Auckland; do
+          echo "TZ=$tz"; TZ=$tz node --test scripts/js-tests/ || exit 1
+        done
+
   build:
     desc: Compile the binary (CGO_ENABLED=1 required for SQLite)
     deps: [check-version]

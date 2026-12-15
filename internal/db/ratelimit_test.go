@@ -57,13 +57,12 @@ func TestPasswordRateLimitPerPlan(t *testing.T) {
 	d := newTestDB(t)
 	plan := newTestPlan(t, d)
 
-	// Spread the failures over distinct clients so that only the plan limit is reached
+	// Spread the failures over distinct clients so that only the plan limit is reached. They are
+	// recorded directly: 100 real bcrypt checks take longer than the one minute window under -race.
 	for c := 0; c < maxFailedPerPlan/maxFailedPerClient; c++ {
 		client := fmt.Sprintf("client-%d", c)
 		for i := 0; i < maxFailedPerClient; i++ {
-			if _, err := d.ValidateShiftPlanPassword(plan.ID, "wrong", client); err != nil {
-				t.Fatalf("%s attempt %d: unexpected error %v", client, i+1, err)
-			}
+			d.failed.fail(plan.ID, client)
 		}
 	}
 
