@@ -3,9 +3,6 @@ Shifts ist ein kollaboratives Schichtplanungstool, das auf größtmögliche Zug�
 
 **Für Nutzende** Du willst nur eine Erklärung haben, wie du dich in Schichten eintragen kannst? Dann springe direkt zu [für Nutzende](#für-nutzende).
 
-![Beispiel eines Schichtplans](/images/intro.png)
-
-
 ## Einführung
 
 ### Hintergrund und Ziele
@@ -246,41 +243,41 @@ Wer die Schicht nicht übernehmen kann, steht unter »Nicht verfügbar« mit Gru
 Datenschutz: Angaben, die Teilnehmende selbst machen, kann jede Person lesen, die den Namen kennt, weil es keinen Login gibt. Felder, die nur die Koordination ausfüllt, sehen nur Admins.
 
 
-### Export
+## Export
 
 Über den Eintrag „Export“ im Menü „Verwaltung“ erzeugst Du Dateien und druckfertige PDFs. Dafür brauchst Du das Adminpasswort. Links wählst Du das Format, nach Zweck gruppiert; rechts stehen Beschreibung und Einstellungen (Sprache, QR-Code usw.). Das zuletzt benutzte Format und seine Einstellungen bleiben im Browser vorgewählt. Sind in der Planansicht Filter aktiv, kannst Du „Nur gefilterte Schichten exportieren“ einschalten, dann gelten diese Filter. Die PDFs entstehen direkt in Deinem Browser und lassen sich in Deutsch oder Englisch erzeugen (Voreinstellung: die Sprache der Seite). Sie sind für Schwarzweißdruck gedacht: Farben verstärken nur, nichts hängt allein an einer Farbe. Auf jeder Seite stehen unten der Dokumenttyp mit Veranstaltungstitel, die Seitenzahl und der Zeitpunkt des Exports.
 
-#### JSON
+### JSON
 
 Alle Daten des Schichtplans als JSON-Datei, zum Weiterverarbeiten oder als Sicherung.
 
-#### CSV
+### CSV
 
 Alle Schichten als Tabelle mit Schichttyp, Zeiten und Teilnehmenden, für Tabellenkalkulationen.
 
-#### Offene Schichten als Textdatei
+### Offene Schichten als Textdatei
 
 Eine Übersicht der Schichten mit freien Plätzen als Text, praktisch zum Teilen in einem Chat.
 
-#### Poster (PDF)
+### Poster (PDF)
 
 Ein DIN-A4-Blatt quer pro Schichttyp und Tag, nach Schichttypen sortiert. Die bereits Eingetragenen sind vorgedruckt, für weitere Namen gibt es Schreibzeilen. Gesperrte Plätze sind schraffiert. Hänge die Blätter als Matrix auf: Schichttypen als Spalten, Tage als Zeilen; die Position steht klein auf jedem Blatt. So kannst Du während des Events auf Papier umsteigen. Optional druckst Du einen QR-Code mit, der zum Plan führt (Voreinstellung: aus; wer das Poster sieht, kann den Plan öffnen).
 
 [![Beispiel-Poster: Tabelle mit Zeitfenstern als Zeilen und Spalten für Namen, einige Plätze schraffiert](/images/export-poster-de.png)](/images/export-poster-de.png)
 
-#### Offene Schichten (Aushang, PDF)
+### Offene Schichten (Aushang, PDF)
 
 Eine A4-Seite hoch für Aushang oder Chat: alle Schichten mit freien Plätzen nach Tagen gegliedert, mit den bereits Eingetragenen und einem QR-Code zum Plan (Voreinstellung: an). Volle, gesperrte und unbegrenzte Schichten fehlen.
 
 [![Beispiel-Aushang: Schichten mit freien Plätzen nach Tagen gegliedert, mit QR-Code](/images/export-open-de.png)](/images/export-open-de.png)
 
-#### Schichtliste (PDF)
+### Schichtliste (PDF)
 
 Alle Schichten chronologisch als Tabelle mit Zeit, Bereich, Besetzung, Namen und Kommentar. Mit „Gruppierung“ wählst Du, ob nach Zeit (Tag für Tag) oder nach Schichttyp (danach nach Tag) gruppiert wird.
 
 [![Beispiel-Schichtliste: Tabelle mit Zeit, Bereich, Besetzung, Namen und Kommentar](/images/export-shift-list-de.png)](/images/export-shift-list-de.png)
 
-#### Persönlicher Plan (PDF)
+### Persönlicher Plan (PDF)
 
 Eine oder mehrere A5-Seiten pro Person mit den eigenen Schichten: ein Zeitstrahl pro Tag und darunter eine Liste mit Ort und Kommentar. Offene Wünsche sind gestrichelt. Andere Namen stehen nicht darauf. Wähle eine einzelne Person oder „Alle Personen“ (eine Seite je Person), optional mit QR-Code zum Plan.
 
@@ -288,25 +285,25 @@ Eine oder mehrere A5-Seiten pro Person mit den eigenen Schichten: ein Zeitstrahl
 
 Teilnehmende ohne Adminpasswort können ihren eigenen Plan selbst laden: In der Kopfzeile des Plans erscheint die Zeile „Dein Name: n Schichten“ mit dem Knopf „Als PDF laden“, sobald Du Dich einmal mit Deinem Namen eingetragen hast. Der Plan wird nur über den Spitznamen abgerufen, es gibt dafür keinen weiteren Schutz.
 
-#### Koordination: Personenliste (PDF)
+### Koordination: Personenliste (PDF)
 
 Eine Zeile pro Person mit Erfahrung, Soll- und Ist-Stunden, Last, Anwesenheit, Personenfeldern, Warnungen und Wünschen. Sie ist die „zweite Bildschirmseite“ für die Koordination und enthält Namen, gib sie also nicht aus der Hand. Du wählst Papier (A4 oder A3 quer, A3 bietet Platz für mehr Personenfelder), Sortierung (nach Name oder Last) und ob Personenfelder gedruckt werden. Die Liste umfasst immer alle Personen, Filter gelten hier nicht.
 
 [![Beispiel-Personenliste: eine Zeile pro Person mit Soll- und Ist-Stunden und Warnungen](/images/export-person-list-de.png)](/images/export-person-list-de.png)
 
-#### Koordination: Matrix Bereich × Tag (PDF)
+### Koordination: Matrix Bereich × Tag (PDF)
 
 Eine Übersicht, wo es klemmt: Schichttypen als Zeilen, Tage als Spalten. Jede Zelle zeigt belegte und benötigte Plätze mit Balken, Anzahl der Schichten, offene Plätze, fehlende Erfahrene und beliebte Schichten (Stern). Eine Spalte „Anforderungen“ nennt Beliebtheit und Mindesterfahrung je Typ, aber nur, wenn sie vom Normalfall abweichen; der Belastungsfaktor steht unter dem Namen des Typs. Eine Zeile und eine Spalte „Gesamt“ summieren je Tag und je Typ. Ohne Namen, nur bei eingeschalteter Koordination. Bei vielen Tagen wähle A3 oder lass die Tage gleichmäßig auf mehrere Blöcke untereinander verteilen (die Spalte „Gesamt“ steht in jedem Block). Das Papier (A4 oder A3) merkt sich der Dialog für jedes Format getrennt. Filter gelten hier nicht.
 
 [![Beispiel-Matrix: Schichttypen als Zeilen, Tage als Spalten, in jeder Zelle belegte und benötigte Plätze mit Balken](/images/export-matrix-de.png)](/images/export-matrix-de.png)
 
-#### Koordination: Besetzungs-Heatmap (PDF)
+### Koordination: Besetzungs-Heatmap (PDF)
 
 Wann ist wo wie viel besetzt? Je Tag eine Übersicht: Schichttypen als Zeilen, Uhrzeiten als Spalten (Stunden-, bei halben oder Viertelstunden feineres Raster). Jede Zelle zeigt Eingetragene und Bedarf aller Schichten des Typs, die dann laufen: leer (roter Rahmen), teilweise (Blautöne mit Anzeige am linken Rand), voll (dunkel), überbucht (orange mit Doppelrahmen, die Zahl bleibt „Eingetragene/Bedarf“), beliebig viele (∞) und gesperrte Schichten (Schloss). Ist in einer Zelle eine Schicht überbucht, eine andere aber nicht voll, siehst Du die Zelle als teilweise besetzt, die Zahl zählt nur besetzte Plätze, und ein kleines orangenes Quadrat unten rechts zeigt die Überbuchung. Eine Schicht mit 0 Plätzen gilt als normale Schicht (jede Eintragung ist eine Überbuchung), nur „beliebig viele“ ist unbegrenzt. Schichten nach Mitternacht zählen bis zur Tagesgrenze des Plans zum Vortag. Ohne Namen, nur bei eingeschalteter Koordination; Papier A4 oder A3 quer. Filter gelten hier nicht.
 
 [![Beispiel-Heatmap: Schichttypen als Zeilen, Uhrzeiten als Spalten, Zellen mit Besetzung und Bedarf](/images/export-heatmap-de.png)](/images/export-heatmap-de.png)
 
-#### Zeitstrahl-Übersicht (PDF)
+### Zeitstrahl-Übersicht (PDF)
 
 Der Tag als Zeitstrahl: je Tag ein Block mit Schichttypen als Zeilen und der Uhrzeit waagerecht. Jede Schicht ist ein Balken mit Zeit und Besetzung (z. B. „2/3“), die Füllung zeigt den besetzten Anteil; niemand eingetragen (roter, dicker Rahmen), überbucht (Doppelrahmen und +), beliebig viele (gestrichelt, ∞) und gesperrte Schichten (Schloss) sind markiert. Überlappende Schichten eines Typs stehen untereinander. Sehr kurze Balken zeigen nur die Zahl oder gar keinen Text. Optional druckst Du die eingetragenen Namen in die Balken mit. Die Zeitachse ist wahlweise je Tag eigen (Standard) oder für alle Tage gleich (frühester Beginn bis spätestes Ende des ganzen Plans), damit sich Tage vergleichen lassen. Das Format braucht keine Koordination und ersetzt die frühere Zeittafel; Papier A4 oder A3 quer, Filter gelten hier nicht.
 

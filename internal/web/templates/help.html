@@ -1,105 +1,24 @@
 {{ template "base.html" . }}
 
 {{ define "meta" }}
-<title>{{ if eq .Data.Lang "de" }}Hilfe - Shifts{{ else }}Help - Shifts{{ end }}</title>
-<meta property="og:title" content="{{ if eq .Data.Lang "de" }}Hilfe - Shifts{{ else }}Help - Shifts{{ end }}">
-<meta property="og:description" content="{{ if eq .Data.Lang "de" }}Lernen Sie, wie Sie Shifts effektiv nutzen können. Vollständige Anleitung für Benutzer und Administratoren.{{ else }}Learn how to use Shifts effectively. Complete guide for users and administrators.{{ end }}">
-<meta name="description" content="{{ if eq .Data.Lang "de" }}Lernen Sie, wie Sie Shifts effektiv nutzen können. Vollständige Anleitung für Benutzer und Administratoren.{{ else }}Learn how to use Shifts effectively. Complete guide for users and administrators.{{ end }}">
+<title>Help - Shifts</title>
+<meta property="og:title" content="Help - Shifts">
+<meta property="og:description" content="Learn how to use Shifts effectively. Complete guide for users and administrators.">
+<meta name="description" content="Learn how to use Shifts effectively. Complete guide for users and administrators.">
 {{ end }}
 
+{{ define "nav-class" }}sticky top-0 z-30{{ end }}
+
 {{ define "content" }}
-<div class="drawer lg:drawer-open">
-    <input id="toc-drawer" type="checkbox" class="drawer-toggle" />
-    <div class="drawer-content flex flex-col px-4 lg:px-8">
-        <!-- Page header with mobile menu button -->
-        <div class="flex items-center justify-between mb-6 lg:mb-8">
-            <h1 class="text-3xl font-bold">{{ if eq .Data.Lang "de" }}Hilfe{{ else }}Help{{ end }}</h1>
-            <label for="toc-drawer" class="btn btn-primary drawer-button lg:hidden">
-                {{ template "icon-menu" "icon-lg" }}
-                {{ if eq .Data.Lang "de" }}Inhaltsverzeichnis{{ else }}Table of Contents{{ end }}
-            </label>
-        </div>
+{{/* Both languages are in the page, only the one selected in the navbar menu is inserted (keeps heading IDs unique). */}}
+<template x-if="$locale() === 'en'">
+    <div>{{ template "help-doc" .Data.En }}</div>
+</template>
+<template x-if="$locale() !== 'en'">
+    <div>{{ template "help-doc" .Data.De }}</div>
+</template>
+{{ end }}
 
-        <!-- Language switcher -->
-        <div class="mb-6">
-            <div class="btn-group">
-                <a href="/help?lang=de" class="btn {{ if eq .Data.Lang "de" }}btn-active{{ end }}">Deutsch</a>
-                <a href="/help?lang=en" class="btn {{ if eq .Data.Lang "en" }}btn-active{{ end }}">English</a>
-            </div>
-        </div>
-
-        <!-- Main content with markdown styling -->
-        <article class="md-content">
-            {{ .Data.Content }}
-        </article>
-    </div>
-
-    <!-- Sidebar with table of contents -->
-    <div class="drawer-side">
-        <label for="toc-drawer" :aria-label="$t('common.close')" class="drawer-overlay"></label>
-        <div class="menu bg-base-200 min-h-full w-80 p-4">
-            <div class="mb-4">
-                <h2 class="text-xl font-bold px-4 mb-2">
-                    {{ if eq .Data.Lang "de" }}Inhaltsverzeichnis{{ else }}Table of Contents{{ end }}
-                </h2>
-            </div>
-            <ul class="space-y-1">
-                {{ range .Data.TOC }}
-                    {{ if eq .Level 2 }}
-                        <li><a href="#{{ .ID }}" class="font-semibold">{{ .Title }}</a></li>
-                    {{ else if eq .Level 3 }}
-                        <li class="ml-4"><a href="#{{ .ID }}" class="text-sm">{{ .Title }}</a></li>
-                    {{ else if eq .Level 4 }}
-                        <li class="ml-8"><a href="#{{ .ID }}" class="text-xs opacity-80">{{ .Title }}</a></li>
-                    {{ end }}
-                {{ end }}
-            </ul>
-        </div>
-    </div>
-</div>
-
-<style>
-    /* Smooth scrolling for anchor links */
-    html {
-        scroll-behavior: smooth;
-    }
-
-    /* Add padding to anchor targets to account for fixed header */
-    article :target::before {
-        content: "";
-        display: block;
-        height: 80px;
-        margin-top: -80px;
-        visibility: hidden;
-    }
-
-    /* Ensure drawer sidebar scrolls independently */
-    .drawer-side .menu {
-        overflow-y: auto;
-    }
-
-    /* Close drawer on link click on mobile */
-    @media (max-width: 1023px) {
-        .drawer-side a {
-            cursor: pointer;
-        }
-    }
-</style>
-
-<script>
-    // Auto-close drawer when clicking a TOC link on mobile
-    document.addEventListener('DOMContentLoaded', () => {
-        const drawer = document.getElementById('toc-drawer');
-        const tocLinks = document.querySelectorAll('.drawer-side a[href^="#"]');
-        
-        tocLinks.forEach(link => {
-            link.addEventListener('click', () => {
-                // Only close on mobile (when drawer toggle is visible)
-                if (window.innerWidth < 1024) {
-                    drawer.checked = false;
-                }
-            });
-        });
-    });
-</script>
+{{ define "scripts" }}
+<script type="module" src="/static/js/help.js"></script>
 {{ end }}

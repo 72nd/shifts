@@ -16,6 +16,8 @@ type TOCEntry struct {
 	ID    string
 	Title string
 	Level int
+	// Parent is the ID of the enclosing level 2 heading (set for level 3 and below)
+	Parent string
 }
 
 // DocumentContent holds rendered markdown and its TOC
@@ -64,6 +66,7 @@ func renderMarkdownWithTOC(text string) DocumentContent {
 // extractTOC walks the markdown AST and extracts headings for the table of contents
 func extractTOC(doc ast.Node) []TOCEntry {
 	var toc []TOCEntry
+	var section string
 
 	ast.WalkFunc(doc, func(node ast.Node, entering bool) ast.WalkStatus {
 		if !entering {
@@ -82,11 +85,13 @@ func extractTOC(doc ast.Node) []TOCEntry {
 				}
 			}
 
-			toc = append(toc, TOCEntry{
-				ID:    id,
-				Title: buf.String(),
-				Level: heading.Level,
-			})
+			entry := TOCEntry{ID: id, Title: buf.String(), Level: heading.Level}
+			if heading.Level == 2 {
+				section = id
+			} else {
+				entry.Parent = section
+			}
+			toc = append(toc, entry)
 		}
 
 		return ast.GoToNext

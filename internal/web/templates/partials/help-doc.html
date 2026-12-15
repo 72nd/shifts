@@ -1,0 +1,37 @@
+{{ define "help-doc" }}
+{{/* One language version of the help: contents (side column on desktop, bar with menu on phones) and article. Expects a helpDoc. */}}
+<div x-data="helpDoc()" class="lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10">
+    <!-- Phone: bar with the section being read, opens the contents -->
+    <div class="sticky top-16 z-20 -mx-3 border-b border-base-300 bg-base-100 px-3 lg:hidden" @click.away="open = false">
+        <button type="button" class="btn btn-ghost w-full justify-between px-1" :aria-expanded="open"
+            :aria-label="$t('help.toc_open')" @click="open = !open">
+            <span class="truncate" x-text="titles[section] || $t('help.toc')"></span>
+            {{ template "icon-chevron-down" "" }}
+        </button>
+        <div x-show="open" class="max-h-[70vh] overflow-y-auto pb-3">
+            {{ template "help-toc" . }}
+        </div>
+    </div>
+
+    <!-- Desktop: contents stay in view -->
+    <aside class="hidden lg:block">
+        <div class="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto">
+            {{ template "help-toc" . }}
+        </div>
+    </aside>
+
+    <div class="min-w-0 max-w-3xl">
+        <h1 class="mb-4 mt-4 text-3xl font-bold lg:mt-0" x-text="$t('help.title')"></h1>
+        <a href="/images/intro-{{ .Lang }}.png" target="_blank" rel="noopener">
+            <picture>
+                <source media="(max-width: 639px)" srcset="/images/intro-mobile-{{ .Lang }}.png">
+                <img src="/images/intro-{{ .Lang }}.png" :alt="$t('help.intro_alt')"
+                    class="w-full rounded-box border border-base-300">
+            </picture>
+        </a>
+        <article class="md-content mt-6" lang="{{ .Lang }}">
+            {{ .HTML }}
+        </article>
+    </div>
+</div>
+{{ end }}

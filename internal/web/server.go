@@ -330,25 +330,18 @@ func (s *Server) RespondWithError(w http.ResponseWriter, err *AppError) {
 }
 
 func (s *Server) handleHelp(w http.ResponseWriter, r *http.Request) {
-	// Get language from query parameter or default to English
-	lang := r.URL.Query().Get("lang")
-	if lang != "de" && lang != "en" {
-		lang = "en"
-	}
-
-	// Get documentation for the specified language
-	doc, ok := s.docs.getDocumentation(lang)
-	if !ok {
-		s.logger.Error("documentation not found", "lang", lang)
+	// Both languages are delivered; the page shows the one selected in the navbar menu.
+	de, okDe := s.docs.getDocumentation("de")
+	en, okEn := s.docs.getDocumentation("en")
+	if !okDe || !okEn {
+		s.logger.Error("documentation not found")
 		http.Error(w, "Documentation not found", http.StatusInternalServerError)
 		return
 	}
 
-	// Prepare data for template
 	data := map[string]interface{}{
-		"Lang":    lang,
-		"Content": doc.HTML,
-		"TOC":     doc.TOC,
+		"De": helpDoc{Lang: "de", DocumentContent: de},
+		"En": helpDoc{Lang: "en", DocumentContent: en},
 	}
 
 	s.templates.render(w, r, "help.html", data)

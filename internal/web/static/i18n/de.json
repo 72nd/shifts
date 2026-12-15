@@ -219,6 +219,12 @@
         },
         "language": "Sprache"
     },
+    "help": {
+        "title": "Hilfe",
+        "toc": "Auf dieser Seite",
+        "toc_open": "Inhalt anzeigen",
+        "intro_alt": "Screenshot eines Schichtplans in der Zeitplan-Ansicht"
+    },
     "home": {
         "title": "Schichtplanung für Veranstaltungen.",
         "subtitle": "Ein kostenloses Tool, um zu planen, wer welche Schicht übernimmt - ohne Accounts für Teilnehmende.",

@@ -219,6 +219,12 @@
         },
         "language": "Language"
     },
+    "help": {
+        "title": "Help",
+        "toc": "On this page",
+        "toc_open": "Show contents",
+        "intro_alt": "Screenshot of a shift plan in the timetable view"
+    },
     "home": {
         "title": "Shift planning for events.",
         "subtitle": "A free tool to coordinate who covers which shift - no accounts needed for participants.",

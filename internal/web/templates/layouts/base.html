@@ -129,7 +129,7 @@
 
 <body class="min-h-screen bg-base-100" x-data>
     <!-- Navigation -->
-    <nav class="navbar bg-base-300">
+    <nav class="navbar bg-base-300 {{ block "nav-class" . }}{{ end }}">
         <div class="container">
             <div class="flex-1">
                 <a href="/" class="flex items-center text-xl font-semibold text-base-content">

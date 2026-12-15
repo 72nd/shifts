@@ -1,0 +1,22 @@
+{{ define "help-toc" }}
+{{/* Table of contents of the help: level 2 always, level 3 only inside the section being read. Expects a helpDoc; needs the helpDoc Alpine model around it. */}}
+<nav :aria-label="$t('help.toc')">
+    <ul class="text-sm">
+        {{ range .TOC }}
+        {{ if eq .Level 2 }}
+        <li>
+            <a href="#{{ .ID }}" data-toc="{{ .ID }}" title="{{ .Title }}" @click="open = false"
+                :aria-current="section === $el.dataset.toc ? 'location' : null"
+                class="block truncate border-l-2 border-base-300 py-1 pl-3 hover:border-base-content/40 aria-[current=location]:border-primary aria-[current=location]:font-medium">{{ .Title }}</a>
+        </li>
+        {{ else if eq .Level 3 }}
+        <li x-show="section === $el.dataset.parent" data-parent="{{ .Parent }}">
+            <a href="#{{ .ID }}" data-toc="{{ .ID }}" data-parent="{{ .Parent }}" title="{{ .Title }}" @click="open = false"
+                :aria-current="current === $el.dataset.toc ? 'location' : null"
+                class="block truncate border-l-2 border-base-300 py-0.5 pl-6 text-xs opacity-80 hover:border-base-content/40 aria-[current=location]:border-primary aria-[current=location]:font-medium aria-[current=location]:opacity-100">{{ .Title }}</a>
+        </li>
+        {{ end }}
+        {{ end }}
+    </ul>
+</nav>
+{{ end }}

@@ -177,3 +177,19 @@
   border-radius: 0.25rem;
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.15);
 }
+/* Help: smooth jumps to sections, headings stay clear of the sticky contents bar */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+.md-content :is(h2, h3, h4) {
+  scroll-margin-top: 8rem; /* sticky navbar (4rem) and contents bar (3rem) on phones */
+}
+
+@media (min-width: 1024px) {
+  .md-content :is(h2, h3, h4) {
+    scroll-margin-top: 5.5rem; /* sticky navbar only */
+  }
+}

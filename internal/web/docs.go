@@ -47,3 +47,9 @@ func (dm *documentationManager) getDocumentation(lang string) (DocumentContent, 
 	doc, ok := dm.documentation[lang]
 	return doc, ok
 }
+
+// helpDoc is one language version of the help as the help template receives it
+type helpDoc struct {
+	Lang string
+	DocumentContent
+}
