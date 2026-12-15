@@ -7,10 +7,7 @@
                 :aria-expanded="isFilterExpanded">
             <h2 class="text-base font-semibold" x-text="$t('shift_plans.view.filter.title')"></h2>
             <span x-show="filterManager.hasActiveFilters()" class="badge badge-primary badge-sm" x-text="filterManager.getActiveFilterCount()"></span>
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-auto transition-transform duration-200"
-                 :class="{ 'rotate-180': isFilterExpanded }" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-            </svg>
+            <span class="inline-flex ml-auto transition-transform duration-200" :class="{ 'rotate-180': isFilterExpanded }">{{ template "icon-chevron-down" "icon-lg" }}</span>
         </button>
         <button type="button" class="btn btn-ghost"
                 x-show="filterManager.hasActiveFilters()"
@@ -97,9 +94,7 @@
                         x-show="filterManager.searchQuery.trim()"
                         @click="filterManager.searchQuery = ''"
                         :aria-label="$t('shift_plans.view.filter.clear')">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
+                    {{ template "icon-close" "" }}
                 </button>
             </div>
 

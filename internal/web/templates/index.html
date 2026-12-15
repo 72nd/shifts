@@ -29,11 +29,7 @@
                 coordinate who covers which shift - no accounts needed for participants.</p>
             <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
                 <button @click="createNewPlan" class="btn btn-primary btn-lg gap-2 min-w-[200px]">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                    </svg>
+                    {{ template "icon-plus" "icon-lg" }}
                     <span x-text="$t('home.create_plan')">Create New Plan</span>
                 </button>
             </div>

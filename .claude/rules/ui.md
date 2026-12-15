@@ -54,6 +54,10 @@ Every view and component considers: empty (say what belongs here and offer the a
 
 Cards in cards · one radius and shadow everywhere · gradients · fade-ins and hover effects on surfaces · uppercase labels and eyebrows above self-explanatory content · middle-dot chains and `→` in button text as decoration · colour as the only signal · hard-coded texts · raw colours · explanatory sentences where a clear label would do · permanent "all fine" indicators.
 
+## Icons
+
+Icons are partials in `partials/icons.html`: `{{ template "icon-check" "" }}`; the argument is extra classes (always pass it). 1 rem by default, `icon-lg` (1.25 rem) for stand-alone icons and alerts, stroke width 2. Need `x-show`, `:class` or an aria label: wrap in `<span class="inline-flex" …>`. A symbol needed a second time becomes an icon partial; never paste an SVG twice.
+
 ## Building blocks
 
 Reusable pieces are Go partials in `internal/web/templates/partials/`: `control-bar`, `filters`, `error-display`, `shift-row`, `timetable-view`, `type-card` and the `*-modal` partials. A pattern needed a second time becomes a partial. If a block is missing, propose it instead of copy-pasting markup.

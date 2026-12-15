@@ -4,9 +4,7 @@
 <div x-show="{{ . }}.hasError" class="mb-4">
     <!-- User-friendly error message -->
     <div role="alert" class="alert alert-error mb-2">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
+        {{ template "icon-x-circle" "icon-lg shrink-0" }}
         <div>
             <h3 class="font-bold" x-text="{{ . }}.errorTitle"></h3>
             <div class="text-xs" x-text="$t('common.error_report_instruction')"></div>
@@ -17,18 +15,12 @@
     <div role="alert" class="alert alert-warning flex flex-col items-start">
         <!-- Header row with toggle and copy buttons -->
         <div class="flex w-full items-center">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
+            {{ template "icon-warning" "icon-lg shrink-0" }}
             <div class="flex-1 ml-2">
                 <button type="button" @click.prevent="{{ . }}.showTechnicalDetails = !{{ . }}.showTechnicalDetails" class="font-bold flex items-center">
                     <span x-text="$t('common.technical_details')"></span>
-                    <svg x-show="!{{ . }}.showTechnicalDetails" class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                    </svg>
-                    <svg x-show="{{ . }}.showTechnicalDetails" class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
-                    </svg>
+                    <span class="inline-flex ml-1" x-show="!{{ . }}.showTechnicalDetails">{{ template "icon-chevron-down" "" }}</span>
+                    <span class="inline-flex ml-1" x-show="{{ . }}.showTechnicalDetails">{{ template "icon-chevron-up" "" }}</span>
                 </button>
             </div>
             <button type="button" @click.prevent="{{ . }}.copyErrorDetails()" class="btn btn-warning error-copy-button">

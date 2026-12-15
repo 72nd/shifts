@@ -74,13 +74,13 @@
                                                             :aria-label="$t('coord.lab_chip_assign', { name: c.name, shift: shiftLabel(b.cs) })"
                                                             :title="$t('coord.lab_chip_assign', { name: c.name, shift: shiftLabel(b.cs) })"
                                                             @click="assign(c.key, c.name, b.cs.id)">
-                                                            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" /></svg>
+                                                            {{ template "icon-check" "" }}
                                                         </button>
                                                         <button type="button" class="btn btn-ghost btn-xs h-full min-h-0 px-1"
                                                             :aria-label="$t('coord.lab_chip_remove', { name: c.name, shift: shiftLabel(b.cs) })"
                                                             :title="$t('coord.lab_chip_remove', { name: c.name, shift: shiftLabel(b.cs) })"
                                                             @click="remove(c, b.cs.id)">
-                                                            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12" /></svg>
+                                                            {{ template "icon-close" "" }}
                                                         </button>
                                                     </span>
                                                 </span>

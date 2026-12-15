@@ -12,15 +12,7 @@
                     <div class="whitespace-nowrap font-medium"
                         x-text="formatTime(shift.start_time, shift.duration)"></div>
                     <!-- Lock icon for locked shifts -->
-                    <svg x-show="shift.is_locked" 
-                         xmlns="http://www.w3.org/2000/svg" 
-                         class="h-3.5 w-3.5 text-info" 
-                         fill="none" 
-                         viewBox="0 0 24 24" 
-                         stroke="currentColor"
-                         :title="$t('shift_plans.view.shift_locked')">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                    </svg>
+                    <span class="inline-flex text-info" x-show="shift.is_locked" :title="$t('shift_plans.view.shift_locked')">{{ template "icon-lock" "" }}</span>
                 </div>
                 <!-- Comment preview -->
                 <div x-show="!isExpanded && (plan.is_multilingual ? (shift.comment_de || shift.comment_en) : shift.comment_en)"
@@ -39,14 +31,7 @@
                         <div class="flex items-center gap-1">
                             <span class="text-base-content/70" x-text="formatTimeOnly(addMinutes(shift.start_time, shift.duration))"></span>
                             <!-- Lock icon for locked shifts (mobile) - rechts neben End-Zeit -->
-                            <svg x-show="shift.is_locked" 
-                                 xmlns="http://www.w3.org/2000/svg" 
-                                 class="h-3 w-3 text-info flex-shrink-0" 
-                                 fill="none" 
-                                 viewBox="0 0 24 24" 
-                                 stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                            </svg>
+                            <span class="inline-flex text-info flex-shrink-0" x-show="shift.is_locked">{{ template "icon-lock" "" }}</span>
                         </div>
                     </div>
                 </div>
@@ -82,28 +67,16 @@
                              :class="hasCollision(participant.name, shift.id) ? 'border-warning' : 'border-base-content/20'">
                             <span x-show="planHasStatuses && participant.status === 'assigned'" role="img" class="inline-flex text-success"
                                   :aria-label="$t('shift_plans.view.status_assigned')" :title="$t('shift_plans.view.status_assigned')">
-                                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                                {{ template "icon-check" "" }}
                             </span>
                             <span x-text="participant.name" class="font-medium"></span>
                             <!-- Collision warning icon -->
-                            <svg x-show="hasCollision(participant.name, shift.id)"
-                                 xmlns="http://www.w3.org/2000/svg"
-                                 class="h-2.5 w-2.5 md:h-3 md:w-3 text-warning flex-shrink-0"
-                                 fill="none"
-                                 viewBox="0 0 24 24"
-                                 stroke="currentColor"
-                                 role="img"
-                                 :aria-label="$t('shift_plans.view.participant_collision')"
-                                 :title="$t('shift_plans.view.participant_collision')">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                            </svg>
+                            <span class="inline-flex text-warning flex-shrink-0" x-show="hasCollision(participant.name, shift.id)" role="img" :aria-label="$t('shift_plans.view.participant_collision')" :title="$t('shift_plans.view.participant_collision')">{{ template "icon-warning" "" }}</span>
                             <button @click.stop="openRemoveModal(shift, participant)"
                                     x-show="!shift.is_locked || isAdmin"
                                     class="inline-flex items-center justify-center h-3.5 w-3.5 md:h-4 md:w-4 rounded-inner hover:bg-base-content/10 text-base-content/70 hover:text-error transition-colors"
                                     :aria-label="$t('shift_plans.view.remove_participant')">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-2.5 w-2.5 md:h-3 md:w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                                </svg>
+                                {{ template "icon-close" "" }}
                             </button>
                         </div>
                     </template>
@@ -119,9 +92,7 @@
                                         x-show="isAdmin"
                                         class="inline-flex items-center justify-center h-3.5 w-3.5 md:h-4 md:w-4 rounded-inner hover:bg-base-content/10 text-base-content/70 hover:text-error transition-colors"
                                         :aria-label="$t('shift_plans.view.remove_participant')">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-2.5 w-2.5 md:h-3 md:w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                                    </svg>
+                                    {{ template "icon-close" "" }}
                                 </button>
                             </div>
                         </template>
@@ -136,16 +107,12 @@
                     <button x-show="isAdmin"
                             @click.stop="openShiftModal(shift, type)"
                             class="btn btn-square btn-outline btn-xs md:btn-sm">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 md:h-4 md:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                        </svg>
+                        {{ template "icon-pencil" "" }}
                     </button>
                     <button x-show="isAdmin"
                             @click.stop="openDeleteShiftModal(shift, type)"
                             class="btn btn-square btn-outline btn-xs md:btn-sm btn-error">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 md:h-4 md:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m4-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                        </svg>
+                        {{ template "icon-trash" "" }}
                     </button>
                     <!-- Lock/Unlock button (only in collaborative mode) -->
                     <button x-show="isAdmin && plan.collaborative_mode"
@@ -154,30 +121,22 @@
                             :class="shift.is_locked ? 'btn-info' : ''"
                             :aria-label="shift.is_locked ? $t('shift_plans.view.unlock_shift') : $t('shift_plans.view.lock_shift')"
                             :title="shift.is_locked ? $t('shift_plans.view.unlock_shift') : $t('shift_plans.view.lock_shift')">
-                        <svg x-show="!shift.is_locked" xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 md:h-4 md:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
-                        </svg>
-                        <svg x-show="shift.is_locked" xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 md:h-4 md:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                        </svg>
+                        <span class="inline-flex" x-show="!shift.is_locked">{{ template "icon-lock-open" "" }}</span>
+                        <span class="inline-flex" x-show="shift.is_locked">{{ template "icon-lock" "" }}</span>
                     </button>
                     <button @click.stop="openJoinModal(shift)"
                         :disabled="(shift.is_locked && !isAdmin) || (!plan.collaborative_mode && shift.required !== -1 && shift.participants?.length >= shift.required)"
                         class="btn btn-square btn-outline btn-success btn-xs md:btn-sm"
                         :class="{ 'btn-disabled': (shift.is_locked && !isAdmin) || (!plan.collaborative_mode && shift.required !== -1 && shift.participants?.length >= shift.required) }"
                         :aria-label="$t('shift_plans.view.join')">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 md:h-5 md:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                        </svg>
+                        {{ template "icon-plus" "icon-lg" }}
                     </button>
                     <button x-show="isAdmin"
                             @click.stop="openShiftModal(shift, type, true)"
                             class="btn btn-square btn-outline btn-xs md:btn-sm"
                             :aria-label="$t('shift_plans.view.duplicate_shift')"
                             :title="$t('shift_plans.view.duplicate_shift')">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 md:h-4 md:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
-                        </svg>
+                        {{ template "icon-copy" "" }}
                     </button>
                 </div>
                 <!-- Desktop Toggle Button or Placeholder -->
@@ -187,13 +146,7 @@
                         class="btn btn-ghost btn-xs p-0 h-auto"
                         :aria-expanded="isExpanded"
                         :aria-label="$t(isExpanded ? 'shift_plans.view.collapse_details' : 'shift_plans.view.expand_details')">
-                        <svg xmlns="http://www.w3.org/2000/svg"
-                            class="h-3 w-3 md:h-4 md:w-4 transition-transform duration-200"
-                            :class="{ 'rotate-180': isExpanded }" fill="none"
-                            viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                stroke-width="2" d="M19 9l-7 7-7-7" />
-                        </svg>
+                        <span class="inline-flex transition-transform duration-200" :class="{ 'rotate-180': isExpanded }">{{ template "icon-chevron-down" "" }}</span>
                     </button>
                 </div>
             </div>
@@ -207,52 +160,38 @@
                         class="btn btn-square btn-outline btn-success btn-xs"
                         :class="{ 'btn-disabled': (shift.is_locked && !isAdmin) || (!plan.collaborative_mode && shift.required !== -1 && shift.participants?.length >= shift.required) }"
                         :aria-label="$t('shift_plans.view.join')">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                        </svg>
+                        {{ template "icon-plus" "" }}
                     </button>
                     
                     <!-- Admin Actions Dropdown -->
                     <div x-show="isAdmin" class="join-item dropdown dropdown-end">
                         <label tabindex="0" class="btn btn-xs btn-outline btn-square" @click.stop>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
-                            </svg>
+                            {{ template "icon-dots-vertical" "" }}
                         </label>
                         <ul tabindex="0" class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-52" @click.stop>
                             <li>
                                 <a @click.stop="openShiftModal(shift, type)">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                                    </svg>
+                                    {{ template "icon-pencil" "" }}
                                     <span x-text="$t('shift_plans.view.edit_shift')"></span>
                                 </a>
                             </li>
                             <li>
                                 <a @click.stop="openShiftModal(shift, type, true)">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
-                                    </svg>
+                                    {{ template "icon-copy" "" }}
                                     <span x-text="$t('shift_plans.view.duplicate_shift')"></span>
                                 </a>
                             </li>
                             <!-- Lock/Unlock option (only in collaborative mode) -->
                             <li x-show="plan.collaborative_mode">
                                 <a @click.stop="shift.is_locked ? unlockShift(shift, type) : lockShift(shift, type)" :class="shift.is_locked ? 'text-info' : ''">
-                                    <svg x-show="!shift.is_locked" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
-                                    </svg>
-                                    <svg x-show="shift.is_locked" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                                    </svg>
+                                    <span class="inline-flex" x-show="!shift.is_locked">{{ template "icon-lock-open" "" }}</span>
+                                    <span class="inline-flex" x-show="shift.is_locked">{{ template "icon-lock" "" }}</span>
                                     <span x-text="shift.is_locked ? $t('shift_plans.view.unlock_shift') : $t('shift_plans.view.lock_shift')"></span>
                                 </a>
                             </li>
                             <li>
                                 <a @click.stop="openDeleteShiftModal(shift, type)" class="text-error">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m4-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                    </svg>
+                                    {{ template "icon-trash" "" }}
                                     <span x-text="$t('shift_plans.view.delete_shift')"></span>
                                 </a>
                             </li>
@@ -267,13 +206,7 @@
                         class="btn btn-ghost btn-xs p-0 h-auto"
                         :aria-expanded="isExpanded"
                         :aria-label="$t(isExpanded ? 'shift_plans.view.collapse_details' : 'shift_plans.view.expand_details')">
-                        <svg xmlns="http://www.w3.org/2000/svg"
-                            class="h-3 w-3 transition-transform duration-200"
-                            :class="{ 'rotate-180': isExpanded }" fill="none"
-                            viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                stroke-width="2" d="M19 9l-7 7-7-7" />
-                        </svg>
+                        <span class="inline-flex transition-transform duration-200" :class="{ 'rotate-180': isExpanded }">{{ template "icon-chevron-down" "" }}</span>
                     </button>
                 </div>
             </div>

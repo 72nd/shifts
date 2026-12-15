@@ -38,68 +38,40 @@
                 <div x-show="isAdmin" class="hidden md:flex btn-group mr-2">
                     <button @click.stop="openShiftModal(null, type); $event.stopPropagation();"
                         class="btn btn-square btn-outline btn-xs md:btn-sm btn-success mr-1">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 md:h-4 md:w-4" fill="none"
-                            viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                        </svg>
+                        {{ template "icon-plus" "" }}
                     </button>
                     <button @click.stop="openShiftTypeModal(type); $event.stopPropagation();"
                         class="btn btn-square btn-outline btn-xs md:btn-sm mr-1">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 md:h-4 md:w-4" fill="none"
-                            viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                        </svg>
+                        {{ template "icon-pencil" "" }}
                     </button>
                     <button @click.stop="openDeleteShiftTypeModal(type); $event.stopPropagation();"
                         class="btn btn-square btn-outline btn-xs md:btn-sm text-error">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 md:h-4 md:w-4" fill="none"
-                            viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m4-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                        </svg>
+                        {{ template "icon-trash" "" }}
                     </button>
                 </div>
 
                 <!-- Admin buttons (mobile dropdown) - positioned to the left of the toggle -->
                 <div x-show="isAdmin" class="md:hidden dropdown dropdown-end mr-2">
                     <label tabindex="0" class="btn btn-sm btn-outline btn-square">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
-                        </svg>
+                        {{ template "icon-dots-vertical" "" }}
                     </label>
                     <ul tabindex="0" class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-52">
                         <li>
                             <a @click.stop="openShiftModal(null, type); $event.stopPropagation();" class="text-success">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
-                                    stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                                </svg>
+                                {{ template "icon-plus" "" }}
                                 <span x-text="$t('shift_plans.view.add_shift')"></span>
                             </a>
                         </li>
                         <li>
                             <a @click.stop="openShiftTypeModal(type); $event.stopPropagation();">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
-                                    stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                                </svg>
+                                {{ template "icon-pencil" "" }}
                                 <span x-text="$t('shift_plans.view.edit_shift_type')"></span>
                             </a>
                         </li>
                         <li>
                             <a @click.stop="openDeleteShiftTypeModal(type); $event.stopPropagation();"
                                 class="text-error">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
-                                    stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m4-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
+                                {{ template "icon-trash" "" }}
                                 <span x-text="$t('shift_plans.view.delete_shift_type')"></span>
                             </a>
                         </li>
@@ -108,10 +80,7 @@
 
                 <!-- Toggle Button for Type Card (always at the right edge) -->
                 <button @click.stop="isTypeExpanded = !isTypeExpanded" class="btn btn-ghost btn-xs p-0 h-auto">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 transition-transform duration-200"
-                        :class="{ 'rotate-180': isTypeExpanded }" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                    </svg>
+                    <span class="inline-flex transition-transform duration-200" :class="{ 'rotate-180': isTypeExpanded }">{{ template "icon-chevron-down" "icon-lg" }}</span>
                 </button>
             </div>
         </div>
@@ -137,11 +106,7 @@
                         x-show="isDescriptionLong">
                         <span x-text="isDescriptionExpanded ? $t('common.show_less') : $t('common.show_more')">Mehr
                             anzeigen</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 transition-transform duration-200"
-                            :class="{ 'rotate-180': isDescriptionExpanded }" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                        </svg>
+                        <span class="inline-flex transition-transform duration-200" :class="{ 'rotate-180': isDescriptionExpanded }">{{ template "icon-chevron-down" "" }}</span>
                     </button>
                 </div>
             </div>

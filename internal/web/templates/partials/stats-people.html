@@ -75,9 +75,7 @@
                                         :aria-label="$t('stats.expand_person', { name: p.name })"
                                         :title="p.name"
                                         @click="toggle(p.key)">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 transition-transform motion-reduce:transition-none" :class="{ 'rotate-90': isOpen(p.key) }" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                                        </svg>
+                                        <span class="inline-flex shrink-0 transition-transform motion-reduce:transition-none" :class="{ 'rotate-90': isOpen(p.key) }">{{ template "icon-chevron-right" "" }}</span>
                                         <span class="truncate font-medium" x-text="p.name"></span>
                                     </button>
                                 </td>
@@ -91,14 +89,10 @@
                                 <td>
                                     <div class="flex flex-wrap items-center gap-1">
                                         <template x-if="p.warnings.length > 0 && hasError(p)">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-error md:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" role="img" :aria-label="kinds(p).map(k => warnText(k)).join(', ')">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                            </svg>
+                                            <span class="inline-flex text-error md:hidden" role="img" :aria-label="kinds(p).map(k => warnText(k)).join(', ')">{{ template "icon-alert-circle" "icon-lg" }}</span>
                                         </template>
                                         <template x-if="p.warnings.length > 0 && !hasError(p)">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-warning md:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" role="img" :aria-label="kinds(p).map(k => warnText(k)).join(', ')">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
-                                            </svg>
+                                            <span class="inline-flex text-warning md:hidden" role="img" :aria-label="kinds(p).map(k => warnText(k)).join(', ')">{{ template "icon-warning" "icon-lg" }}</span>
                                         </template>
                                         <template x-for="k in kinds(p)" :key="k">
                                             <span class="badge badge-sm gap-1 hidden md:inline-flex whitespace-nowrap" :class="k === 'overlap' ? 'badge-error' : 'badge-warning'" x-text="warnText(k)"></span>
@@ -155,14 +149,10 @@
                                         <template x-for="(w, i) in p.warnings" :key="i">
                                             <li class="flex items-start gap-2" :class="w.kind === 'overlap' ? 'text-error' : 'text-warning-content'">
                                                 <template x-if="w.kind === 'overlap'">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 text-error" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                    </svg>
+                                                    {{ template "icon-alert-circle" "icon-lg shrink-0 text-error" }}
                                                 </template>
                                                 <template x-if="w.kind !== 'overlap'">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 text-warning" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
-                                                    </svg>
+                                                    {{ template "icon-warning" "icon-lg shrink-0 text-warning" }}
                                                 </template>
                                                 <span class="text-base-content">
                                                     <span x-text="warnText(w.kind)"></span>

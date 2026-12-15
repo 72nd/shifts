@@ -19,11 +19,7 @@
     <!-- Error State -->
     <template x-if="error">
         <div class="alert alert-error">
-            <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none"
-                viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
+            {{ template "icon-x-circle" "icon-lg shrink-0" }}
             <span x-text="error"></span>
         </div>
     </template>
@@ -45,13 +41,7 @@
                                 class="btn btn-ghost btn-circle btn-sm shrink-0 border border-base-content/20"
                                 :aria-label="$t('shift_plans.view.toggle_description')" :aria-expanded="isDescriptionExpanded"
                                 x-show="plan.description_en?.length > 100 || plan.description_de?.length > 100">
-                                <svg xmlns="http://www.w3.org/2000/svg"
-                                    class="h-5 w-5 transition-transform duration-200"
-                                    :class="{ 'rotate-180': isDescriptionExpanded }" fill="none" viewBox="0 0 24 24"
-                                    stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M19 9l-7 7-7-7" />
-                                </svg>
+                                <span class="inline-flex transition-transform duration-200" :class="{ 'rotate-180': isDescriptionExpanded }">{{ template "icon-chevron-down" "icon-lg" }}</span>
                             </button>
                         </div>
 

@@ -58,7 +58,7 @@
                 <li class="flex items-center gap-1">
                     <span class="min-w-0 flex-1 truncate" :title="opText(op)" x-text="opText(op)"></span>
                     <button type="button" class="btn btn-ghost btn-xs btn-square shrink-0" :aria-label="$t('coord.lab_change_revert')" :title="$t('coord.lab_change_revert')" @click="revertAt(i)">
-                        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12" /></svg>
+                        {{ template "icon-close" "" }}
                     </button>
                 </li>
             </template>

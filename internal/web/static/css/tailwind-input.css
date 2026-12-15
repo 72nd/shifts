@@ -24,6 +24,19 @@
 }
 
 @layer components {
+    /* Icons (templates/partials/icons.html): 1rem everywhere, icon-lg (1.25rem) for stand-alone icons and
+       alerts. Stroke width 2 for all. */
+    .icon {
+        width: 1rem;
+        height: 1rem;
+        flex-shrink: 0;
+        stroke-width: 2;
+    }
+    .icon.icon-lg {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
     /* Specificity 0,1,0 on purpose: later than daisyUI, so it wins over .btn/.input/.select, while Tailwind
        utilities (h-auto, min-h-0, px-*) come after components and still win over it. */
     .input:where(:not(.input-xs)),

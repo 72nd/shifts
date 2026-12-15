@@ -15,18 +15,14 @@
     <span class="timetable-shift-header">
         <span class="timetable-shift-time">
             <span x-text="shift.displayTime"></span>
-            <svg x-show="shift.isLocked" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-info shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
+            <span class="inline-flex text-info shrink-0" x-show="shift.isLocked">{{ template "icon-lock" "" }}</span>
             <span x-show="shift.isLocked" class="sr-only" x-text="$t('shift_plans.view.shift_locked')"></span>
             <!-- Short cards have no room for the comment line: an icon says that there is one -->
             <svg x-show="shift.comment && shift.durationMinutes < 90" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 shrink-0 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h8M8 14h5m-9 6l2.5-3H18a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v14z" />
             </svg>
             <!-- Overlap of at least one participant (the person is marked in the names, too) -->
-            <svg x-show="shiftHasCollision(shift.id)" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-warning shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
+            <span class="inline-flex text-warning shrink-0" x-show="shiftHasCollision(shift.id)">{{ template "icon-warning" "" }}</span>
             <span x-show="shiftHasCollision(shift.id)" class="sr-only" x-text="$t('shift_plans.view.participant_collision')"></span>
         </span>
         <span class="timetable-shift-fill" x-text="shift.fillText"></span>
@@ -36,13 +32,7 @@
         x-show="shift.participants.length > 0"
         :class="{ 'hidden': shift.durationMinutes < 45, 'max-md:hidden': shift.durationMinutes < 60 }">
         <template x-for="participant in shift.participants" :key="participant.id">
-            <span class="timetable-shift-name"><span x-text="participant.name"></span><svg x-show="planHasStatuses && participant.status === 'assigned'" aria-hidden="true"
-                    xmlns="http://www.w3.org/2000/svg" class="ml-1 h-3 w-3 inline-block align-[-0.1em] text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                </svg><svg x-show="hasCollision(participant.name, shift.id)" aria-hidden="true"
-                    xmlns="http://www.w3.org/2000/svg" class="ml-1 h-3 w-3 inline-block align-[-0.1em] text-warning" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg></span>
+            <span class="timetable-shift-name"><span x-text="participant.name"></span><span class="inline-flex ml-1 align-[-0.1em] text-success" x-show="planHasStatuses && participant.status === 'assigned'">{{ template "icon-check" "" }}</span><span class="inline-flex ml-1 align-[-0.1em] text-warning" x-show="hasCollision(participant.name, shift.id)">{{ template "icon-warning" "" }}</span></span>
         </template>
     </span>
     <!-- One line of the comment from 90 minutes on (same threshold as the timeline) -->

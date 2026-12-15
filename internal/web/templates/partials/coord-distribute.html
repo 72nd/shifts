@@ -146,7 +146,7 @@
                     <ul class="divide-y divide-base-300">
                         <template x-for="key in selectedShift.assigned" :key="key">
                             <li class="min-h-11 lg:min-h-8 py-1 lg:py-0 flex flex-wrap lg:flex-nowrap items-center gap-x-2 gap-y-1" :class="{ 'bg-base-200': highlightKey === key }">
-                                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                                {{ template "icon-check" "shrink-0 text-success" }}
                                 <span class="sr-only" x-text="$t('shift_plans.view.status_assigned')"></span>
                                 <button type="button" class="font-medium min-w-24 min-h-11 lg:min-h-8 flex-1 lg:flex-none lg:max-w-56 truncate text-left" :title="model.persons.get(key).name"
                                     :aria-pressed="highlightKey === key ? 'true' : 'false'"
