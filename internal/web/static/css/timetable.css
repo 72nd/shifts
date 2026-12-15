@@ -179,11 +179,6 @@
   contain-intrinsic-size: auto 1000px; /* exact height is set inline per day */
 }
 
-/* content-visibility implies paint containment and would clip an expanded cell at the end of its day */
-.timetable-day-section:has(.timetable-shift.is-expanded) {
-  content-visibility: visible;
-}
-
 .timetable-day-section:last-child {
   border-bottom: none;
 }
@@ -316,315 +311,87 @@
   text-align: center;
 }
 
-/* Shift card - positioned absolutely based on time */
+/* Shift card: a compact, read-only button, positioned by time. Details, registering and the admin tools
+   are in the shift popover (top layer), so cards never need to grow or to sit above their neighbours. */
 .timetable-shift {
   position: absolute;
   right: 2px;
-  background: oklch(var(--b1));
-  border: 1px solid oklch(var(--bc) / 0.2);
-  border-radius: 0.375rem;
-  padding: 0.375rem;
-  transition: all 0.15s ease;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 1px 3px oklch(var(--bc) / 0.1);
-}
-
-/* Cells with overflow get expand hint space and pointer cursor */
-.timetable-shift.has-overflow {
-  padding-bottom: 1.25rem;
+  gap: 1px;
+  min-width: 0;
+  padding: 0.125rem 0.25rem;
+  overflow: hidden;
+  text-align: left;
+  font-size: 0.75rem;
+  line-height: 15px;
+  color: oklch(var(--bc));
+  background: oklch(var(--b1));
+  border: 1px solid oklch(var(--bc) / 0.25);
+  border-radius: 0.375rem;
   cursor: pointer;
 }
 
-/* Hover must never change the size or content flow of a cell: ring via box-shadow, no border width or transform */
-.timetable-shift:hover,
-.timetable-shift:focus-within {
-  box-shadow: 0 0 0 1px oklch(var(--bc) / 0.35), 0 4px 12px oklch(var(--bc) / 0.2);
-  z-index: 5;
-}
-
-/* Expanded state - overlays other cells */
-.timetable-shift.is-expanded {
-  height: auto !important;
-  min-height: auto;
-  padding-bottom: 0.375rem;
-  z-index: 20;
-  overflow: visible;
-  box-shadow: 0 8px 24px oklch(var(--bc) / 0.3);
-  border-width: 2px;
-  border-color: oklch(var(--p) / 0.5);
-}
-
-.timetable-shift.is-expanded:hover {
-  z-index: 20;
-}
-
-/* Content wrapper */
-.timetable-shift-content {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  overflow: hidden;
+/* Nobody signed up: dashed frame in addition to the red count */
+.timetable-shift[data-fill-status="empty"] {
+  border-style: dashed;
 }
 
 .timetable-shift.is-locked {
-  border-style: solid;
-  border-color: oklch(var(--in));
-  background: oklch(var(--b1));
-}
-
-.timetable-shift.is-locked:hover {
   border-color: oklch(var(--in));
 }
 
 /* Real overlap for at least one participant (theme token, works in light and dark) */
 .timetable-shift.has-collision {
-  border-style: solid;
   border-color: oklch(var(--wa));
   background: color-mix(in oklch, oklch(var(--wa)) 12%, oklch(var(--b1)));
 }
 
-.timetable-shift.has-collision:hover {
-  border-color: oklch(var(--wa));
-}
-
-/* Locked keeps its info border colour */
-.timetable-shift.is-locked.has-collision,
-.timetable-shift.is-locked.has-collision:hover {
+.timetable-shift.is-locked.has-collision {
   border-color: oklch(var(--in));
 }
 
-.timetable-shift-participant.has-collision {
-  outline: 1px solid oklch(var(--wa));
+/* The card whose popover is open */
+.timetable-shift[aria-expanded="true"] {
+  outline: 2px solid oklch(var(--p));
   outline-offset: -1px;
 }
 
-/* Admin actions - overlay in the bottom right corner, shown on hover/focus without taking space in the layout */
-.timetable-shift-admin-actions {
-  position: absolute;
-  right: 0.25rem;
-  bottom: 0.25rem;
-  z-index: 6;
-  display: flex;
-  gap: 0.125rem;
-  padding: 0.125rem;
-  background: oklch(var(--b1));
-  border-radius: 0.25rem;
-  box-shadow: 0 1px 4px oklch(var(--bc) / 0.3);
-  opacity: 0;
-  visibility: hidden;
+.timetable-shift:focus-visible {
+  outline: 2px solid oklch(var(--bc));
+  outline-offset: -1px;
 }
 
-.timetable-shift:hover .timetable-shift-admin-actions,
-.timetable-shift:focus-within .timetable-shift-admin-actions {
-  opacity: 1;
-  visibility: visible;
-}
-
-.timetable-shift-admin-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.125rem;
-  height: 1.125rem;
-  padding: 0;
-  background: oklch(var(--b2));
-  border: 1px solid oklch(var(--bc) / 0.15);
-  border-radius: 0.125rem;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  color: oklch(var(--bc) / 0.6);
-}
-
-.timetable-shift-admin-btn:hover {
-  background: oklch(var(--p));
-  border-color: oklch(var(--p));
-  color: oklch(var(--pc));
-}
-
-.timetable-shift-admin-btn-danger:hover {
-  background: oklch(var(--er));
-  border-color: oklch(var(--er));
-  color: oklch(var(--erc));
-}
-
-/* Shift header - time and fill status */
+/* Time and fill count */
 .timetable-shift-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 0.375rem;
-  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem;
   min-width: 0;
-  font-size: 0.7rem;
-  font-weight: 600;
-  line-height: 1.2;
   flex-shrink: 0;
 }
 
 .timetable-shift-time {
-  color: oklch(var(--bc) / 0.9);
-  white-space: nowrap;
-}
-
-.timetable-shift-header-actions {
-  display: flex;
-  flex-wrap: wrap;
-  min-width: 0;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.timetable-shift-fill {
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.125rem 0.375rem;
-  border-radius: 0.25rem;
-  background: var(--shift-color, oklch(var(--p)));
-  color: oklch(var(--pc));
-  font-size: 0.65rem;
-  white-space: nowrap;
-}
-
-/* Participants list */
-.timetable-shift-participants {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  font-size: 0.7rem;
-  line-height: 1.2;
-  min-height: 1rem;
   min-width: 0;
-  flex-shrink: 0;
-}
-
-.timetable-shift-participants-empty {
-  color: oklch(var(--bc) / 0.4);
-  font-style: italic;
-}
-
-.timetable-shift-participant {
-  padding: 0.125rem 0.375rem;
-  background: oklch(var(--b2));
-  border-radius: 0.25rem;
-  color: oklch(var(--bc) / 0.8);
-  white-space: nowrap;
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  border: 1px solid oklch(var(--bc) / 0.1);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.125rem;
-}
-
-.timetable-shift-participant > span:first-child {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.timetable-shift-participant.has-remove {
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.timetable-shift-participant.has-remove:hover {
-  background: oklch(var(--er) / 0.2);
-  border-color: oklch(var(--er) / 0.3);
-  color: oklch(var(--er));
-}
-
-/* Shift comment */
-.timetable-shift-comment {
-  font-size: 0.7rem;
-  line-height: 1.3;
-  color: oklch(var(--bc) / 0.7);
-  flex-shrink: 0;
-  margin-top: 0.125rem;
-}
-
-.timetable-locked-shift-comment {
-  font-size: 0.7rem;
-}
-
-.timetable-shift-comment-truncated {
-  margin: 0;
-}
-
-.timetable-shift-comment-full {
-  margin: 0;
-}
-
-/* Expand hint - small arrow at bottom of cell */
-.timetable-shift-expand-hint {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: center;
-  padding: 0.125rem;
-  background: linear-gradient(to top, oklch(var(--b1)) 60%, transparent);
-  color: oklch(var(--bc) / 0.4);
-  cursor: pointer;
-}
-
-.timetable-shift:hover .timetable-shift-expand-hint {
-  color: oklch(var(--bc) / 0.7);
-}
-
-/* Collapse hint when expanded */
-.timetable-shift-collapse-hint {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  margin-top: 0.25rem;
-  border-top: 1px solid oklch(var(--bc) / 0.1);
-  font-size: 0.6rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.025em;
-  color: oklch(var(--bc) / 0.5);
-  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.timetable-shift-collapse-hint:hover {
-  color: oklch(var(--bc) / 0.8);
-}
-
-/* Register button - compact icon button in header */
-.timetable-shift-register-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  padding: 0;
-  color: oklch(var(--pc));
-  background: oklch(var(--p));
-  border: none;
-  border-radius: 0.25rem;
-  cursor: pointer;
-  transition: all 0.15s ease;
+/* The number is the signal; only an empty (red) or partly filled (yellow) shift gets a colour */
+.timetable-shift-fill {
   flex-shrink: 0;
+  padding: 0 0.25rem;
+  border-radius: 0.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.timetable-shift-register-btn:hover {
-  background: oklch(var(--p) / 0.85);
-  transform: scale(1.1);
-}
-
-.timetable-shift-register-btn:active {
-  transform: scale(0.95);
-}
-
-/* Fill status colors */
 .timetable-shift[data-fill-status="empty"] .timetable-shift-fill {
   background: oklch(var(--er));
   color: oklch(var(--erc));
@@ -635,14 +402,34 @@
   color: oklch(var(--wac));
 }
 
-.timetable-shift[data-fill-status="full"] .timetable-shift-fill {
-  background: oklch(var(--su));
-  color: oklch(var(--suc));
+/* Names: running text, cut with an ellipsis; the line count is set per card (see timetable-view-state.js) */
+.timetable-shift-names {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--names-wide, 1);
+  line-clamp: var(--names-wide, 1);
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 
-.timetable-shift[data-fill-status="unlimited"] .timetable-shift-fill {
-  background: oklch(var(--in));
-  color: oklch(var(--inc));
+.timetable-shift-name:not(:last-child)::after {
+  content: ", ";
+}
+
+/* One line of the comment, markdown flattened to inline text */
+.timetable-shift-comment {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: oklch(var(--bc) / 0.7);
+}
+
+.timetable-shift-comment * {
+  display: inline;
+  margin: 0;
 }
 
 /* Mobile optimizations */
@@ -652,64 +439,33 @@
   }
 
   .timetable-time-header {
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     padding: 0.375rem;
     min-height: 36px;
   }
 
   .timetable-column-header {
-    position: sticky;
-    top: 0;
-    z-index: 10; /* ensures it stays above grid content */
-    background: white; /* or your theme background */
-    padding: 8px;
     padding: 0.375rem 0.5rem;
     font-size: 0.75rem;
     min-height: 36px;
   }
 
-  .timetable-shift {
-    padding: 0.25rem;
-    gap: 0.125rem;
-  }
-
-  .timetable-shift-header {
-    font-size: 0.65rem;
-    gap: 0.25rem;
-  }
-
-  .timetable-shift-fill {
-    font-size: 0.6rem;
-    padding: 0.125rem 0.25rem;
-  }
-
-  .timetable-shift-participants,
-  .timetable-shift-comment {
-    font-size: 0.65rem;
-  }
-
-  /* Touch-friendly register button on mobile */
-  .timetable-shift-register-btn {
-    width: 1.5rem;
-    height: 1.5rem;
+  .timetable-shift-names {
+    -webkit-line-clamp: var(--names-narrow, 1);
+    line-clamp: var(--names-narrow, 1);
   }
 
   .timetable-time-slot {
-    font-size: 0.6rem;
+    font-size: 0.75rem;
   }
 
-  /* Reduce slot height on mobile for better overview */
+  /* Reduce slot height on mobile for better overview (the line counts of the cards mirror this) */
   .timetable-unified {
     --timetable-slot-height: 0.75rem;
   }
 }
 
-/* Very small screens */
 @media (max-width: 480px) {
-  .timetable-columns {
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) !important;
-  }
-
   .timetable-time-rail {
     min-width: 45px;
   }

@@ -60,15 +60,15 @@ Du brauchst nur den Link zum Schichtplan, den Du von den Organisator:innen bekom
 
 ### Ein- und Austragen in Schichten
 
-**Eintragen:** Klicke in der Zeile einer Schicht auf das Plus, gib Deinen Namen ein (höchstens 20 Zeichen) und bestätige mit »Teilnehmen«. Ein Spitzname genügt. Beim nächsten Mal ist Dein zuletzt benutzter Name vorausgefüllt. In einer Schicht kann ein Name nur einmal vorkommen. Fragt der Plan weitere Angaben ab, folgt nach dem Namen der Schritt »Deine Angaben«; Pflichtfelder sind mit * markiert.
+**Eintragen:** Tippe in der Liste auf das Plus. In der Zeittafel und im Zeitstrahl tippst Du auf die Schicht und dann im Fenster auf »Eintragen«. Gib Deinen Namen ein (höchstens 20 Zeichen) und bestätige mit »Teilnehmen«. Ein Spitzname genügt. Beim nächsten Mal ist Dein zuletzt benutzter Name vorausgefüllt. In einer Schicht kann ein Name nur einmal vorkommen. Fragt der Plan weitere Angaben ab, folgt nach dem Namen der Schritt »Deine Angaben«; Pflichtfelder sind mit * markiert.
 
 Ist die Schicht inzwischen voll, warnt Dich der Dialog. Wähle dann eine andere Schicht. Im kollaborativen Planungsmodus kannst Du Dich auch in volle Schichten eintragen: Das ist dann ein Wunsch, die Einteilung folgt später.
 
-**Austragen:** Klicke in der Schicht auf das ✕ neben dem Namen und bestätige. Weil es keinen Login gibt, kann jede Person jeden Namen entfernen. Trage deshalb nur Dich selbst aus.
+**Austragen:** Klicke in der Schicht (in Zeittafel und Zeitstrahl: im Fenster der Schicht) auf das ✕ neben dem Namen und bestätige. Weil es keinen Login gibt, kann jede Person jeden Namen entfernen. Trage deshalb nur Dich selbst aus.
 
 **Fixierte Schichten:** Eine Schicht mit Schloss ist fixiert. Dort kannst Du Dich weder ein- noch austragen. Wende Dich bei Änderungen an die Organisator:innen.
 
-**Kommentar:** Schichten mit Kommentar lassen sich über den Pfeil aufklappen.
+**Kommentar:** In der Liste lassen sich Schichten mit Kommentar über den Pfeil aufklappen. In Zeittafel und Zeitstrahl steht der ganze Kommentar im Fenster der Schicht.
 
 **Mein Plan:** Sobald Du Dich eingetragen hast, erscheint über dem Plan der Knopf »Meinen Plan als PDF laden«. Er erzeugt Deine Schichten zum Mitnehmen.
 
@@ -77,7 +77,7 @@ Ist die Schicht inzwischen voll, warnt Dich der Dialog. Wähle dann eine andere 
 Über das Auswahlmenü „Ansicht“ über dem Plan wechselst Du zwischen vier Ansichten.
 
 - **Gruppierte Liste:** Die Schichten stehen je Schichttyp zusammen, darunter nach Tag.
-- **Zeitstrahl:** Alle Tage liegen auf einer durchgehenden Zeitachse, jeder Schichttyp hat eine Zeile. Ein Balken ist eine Schicht, seine Länge die Dauer, „2/3“ steht für besetzte von benötigten Plätzen (rot gestrichelt = noch leer, gelb = teilweise besetzt, grau = voll; Schloss und Warnsymbol zeigen fixierte Schichten und Kollisionen). Eine rote Linie markiert die aktuelle Zeit. Über die Tage oben springst Du zu einem Tag, der aktuelle ist hervorgehoben. Leere Stunden sind zu einem schmalen Band zusammengefasst (anklicken zum Aufklappen). Tippe auf einen Balken: Direkt daneben öffnet sich eine kleine Toolbox, in der Du alle Namen siehst und Dich eintragen oder austragen kannst. Admins bearbeiten, duplizieren, fixieren und löschen dort die Schicht. Ein Klick daneben oder Esc schließt sie.
+- **Zeitstrahl:** Alle Tage liegen auf einer durchgehenden Zeitachse, jeder Schichttyp hat eine Zeile. Ein Balken ist eine Schicht, seine Länge die Dauer, „2/3“ steht für besetzte von benötigten Plätzen (rot gestrichelt = noch leer, gelb = teilweise besetzt, grau = voll; Schloss und Warnsymbol zeigen fixierte Schichten und Kollisionen). Eine rote Linie markiert die aktuelle Zeit. Über die Tage oben springst Du zu einem Tag, der aktuelle ist hervorgehoben. Leere Stunden sind zu einem schmalen Band zusammengefasst (anklicken zum Aufklappen). Tippe auf einen Balken: Direkt daneben öffnet sich ein kleines Fenster, in dem Du alle Namen siehst und Dich eintragen oder austragen kannst. Admins bearbeiten, duplizieren, fixieren und löschen dort die Schicht. Ein Klick daneben oder Esc schließt es. Auf dem Smartphone erscheint es am unteren Bildrand. In der Zeittafel funktionieren die Schichtkarten genauso: Sie zeigen Zeit, Besetzung und Namen, alles Weitere steht im Fenster.
 - **Chronologisch:** Alle Schichten aller Typen stehen nach Startzeit sortiert untereinander, mit einem Tageskopf je Tag. Der Schichttyp steht in jeder Zeile. Eintragen, Austragen und die Admin-Aktionen funktionieren wie in der Gruppierten Liste.
 - **Zeittafel:** Alle Schichten maßstabsgetreu als Raster.
 

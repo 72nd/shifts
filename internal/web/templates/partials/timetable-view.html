@@ -20,7 +20,7 @@
         <template x-if="timetableModel.hasAnyShifts">
             <div class="timetable-unified" 
                  x-ref="timetableContainer"
-                 x-init="initTimetableActiveDay(); observeTimetableLayout()"
+                 x-init="initTimetableActiveDay()"
                  @scroll="handleTimetableScroll()">
                 <!-- Day navigation bar (top, spans full width) -->
                 <div class="timetable-day-navigation"

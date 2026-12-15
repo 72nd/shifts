@@ -12,15 +12,25 @@ const EMPTY_MODEL = Object.freeze({ days: [], allColumns: [], normalizedTypes: [
 const DAY_NAV_HEIGHT_FALLBACK = 40;
 const TYPE_HEADERS_HEIGHT_FALLBACK = 36;
 
+// Line count of the names on a card, from the duration alone (no DOM measuring). The numbers mirror
+// timetable.css: slot height 16 px (12 px up to 768 px), line 15 px, card chrome and the time row 23 px.
+const SLOT_PX_WIDE = 16;
+const SLOT_PX_NARROW = 12;
+const NAME_LINE_PX = 15;
+const CARD_CHROME_PX = 23;
+const COMMENT_MINUTES = 90; // from here a card also shows one line of its comment
+
+function nameLines(shift, slotPx) {
+    const height = (shift.durationMinutes || 15) / 15 * slotPx;
+    const comment = shift.comment && shift.durationMinutes >= COMMENT_MINUTES ? 1 : 0;
+    return Math.max(1, Math.floor((height - CARD_CHROME_PX) / NAME_LINE_PX) - comment);
+}
+
 /** Returns a fresh object per component: state must not be shared between instances. */
 export function timetableViewState() {
     return {
         // State
         timetableModel: EMPTY_MODEL, // rebuilt by initTimetableModel whenever its inputs change
-        timetableLayoutObserver: null, // ResizeObserver: font size / width changes
-        timetableSlotPx: 0, // resolved slot height in px (from CSS --timetable-slot-height)
-        expandedTimetableShifts: {}, // { cellKey: true }, per drawn box
-        shiftOverflowState: {}, // { cellKey: true } for boxes whose content is cut off
         expandedTimetableGaps: {}, // collapsed empty stretches the user opened: { 'dateKey|start-end': true }
         activeDayKey: null,
         scrollTimeout: null,
@@ -51,7 +61,6 @@ export function timetableViewState() {
                 next[key] = true;
             }
             this.expandedTimetableGaps = next;
-            this.$nextTick(() => this.detectAllShiftOverflows());
         },
 
         getTimetableShiftStyle(shift) {
@@ -72,90 +81,9 @@ export function timetableViewState() {
                 height,
                 left: `calc(${leftPercent}% + 2px)`,
                 width: `calc(${widthPercent}% - ${horizontalPadding}px)`,
-                '--shift-color': shift.typeColor || 'oklch(var(--p))'
+                '--names-wide': nameLines(shift, SLOT_PX_WIDE),
+                '--names-narrow': nameLines(shift, SLOT_PX_NARROW)
             };
-        },
-
-        isTimetableShiftExpanded(cellKey) {
-            return Boolean(this.expandedTimetableShifts?.[cellKey]);
-        },
-
-        toggleTimetableShift(cellKey) {
-            if (!cellKey) return;
-            // Only toggle if there's overflow
-            if (!this.hasShiftOverflow(cellKey)) return;
-            this.expandedTimetableShifts = {
-                ...this.expandedTimetableShifts,
-                [cellKey]: !this.expandedTimetableShifts[cellKey]
-            };
-            this.$nextTick(() => this.detectAllShiftOverflows());
-        },
-
-        hasShiftOverflow(cellKey) {
-            return Boolean(this.shiftOverflowState?.[cellKey]);
-        },
-
-        /** Resolve --timetable-slot-height (rem or px) to pixels. */
-        readTimetableSlotPx() {
-            const container = this.$refs.timetableContainer;
-            if (!container) return 0;
-            const raw = getComputedStyle(container).getPropertyValue('--timetable-slot-height').trim();
-            const value = parseFloat(raw) || 0;
-            if (raw.endsWith('rem')) {
-                return value * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
-            }
-            return value;
-        },
-
-        /**
-         * Re-detect card overflow when the slot height (browser font size) or the
-         * container width changes; `resize` does not fire for font size changes.
-         */
-        observeTimetableLayout() {
-            this.$nextTick(() => {
-                const container = this.$refs.timetableContainer;
-                if (!container || typeof ResizeObserver === 'undefined') return;
-                if (this.timetableLayoutObserver) this.timetableLayoutObserver.disconnect();
-                this.timetableSlotPx = this.readTimetableSlotPx();
-                let lastWidth = container.clientWidth;
-                this.timetableLayoutObserver = new ResizeObserver(() => {
-                    const slotPx = this.readTimetableSlotPx();
-                    const width = container.clientWidth;
-                    // Only react to real changes: overflow state changes never resize these
-                    if (slotPx === this.timetableSlotPx && width === lastWidth) return;
-                    this.timetableSlotPx = slotPx;
-                    lastWidth = width;
-                    this.detectAllShiftOverflows();
-                });
-                this.timetableLayoutObserver.observe(container);
-                // The slot element resizes with the font size even if the container (max-height) does not
-                const slotEl = container.querySelector('.timetable-time-slot');
-                if (slotEl) this.timetableLayoutObserver.observe(slotEl);
-            });
-        },
-
-        /** One RAF pass over all timetable shift cells — single reactivity update (performance). */
-        detectAllShiftOverflows() {
-            requestAnimationFrame(() => {
-                const container = this.$refs.timetableContainer;
-                if (!container) return;
-                const newState = {};
-                container.querySelectorAll('[data-cell-key]').forEach(el => {
-                    const cellKey = el.dataset.cellKey;
-                    if (!cellKey) return;
-                    const contentEl = el.querySelector('.timetable-shift-content');
-                    if (!contentEl) return;
-                    const style = getComputedStyle(el);
-                    const paddingTop = parseFloat(style.paddingTop) || 0;
-                    const paddingBottom = parseFloat(style.paddingBottom) || 0;
-                    const availableHeight = el.clientHeight - paddingTop - paddingBottom;
-                    newState[cellKey] = contentEl.scrollHeight > (availableHeight - 3);
-                });
-                const old = this.shiftOverflowState || {};
-                const keys = Object.keys(newState);
-                const same = keys.length === Object.keys(old).length && keys.every(k => old[k] === newState[k]);
-                if (!same) this.shiftOverflowState = newState;
-            });
         },
 
         /** Height in px of the sticky bars above the day sections (day navigation + type headers). */

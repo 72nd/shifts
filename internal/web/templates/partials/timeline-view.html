@@ -1,6 +1,6 @@
 {{ define "timeline-view" }}
 <!-- Timeline view: one continuous time axis over all days, one row per shift type.
-     Built from the timetable model (days, segments, lanes). Shifts open the toolbox popover. -->
+     Built from the timetable model (days, segments, lanes). Shifts open the shift popover. -->
 <template x-if="isTimelineView">
     <!-- timetable-container: same full-width breakout as the timetable; only .timeline-scroll scrolls horizontally -->
     <div class="timeline timetable-container" x-init="initTimeline()">
@@ -116,25 +116,25 @@
 {{ end }}
 
 {{ define "timeline-bar" }}
-<!-- One shift bar. Alpine scope: `shift` (a box of the timetable model). Opens the toolbox popover. -->
+<!-- One shift bar. Alpine scope: `shift` (a box of the timetable model). Opens the shift popover. -->
 <button type="button" class="timeline-bar"
     :style="timelineBarStyle(shift)"
     :data-fill-status="shift.fillStatus"
     :data-shift-id="shift.id"
     :data-cell-key="shift.cellKey"
-    aria-haspopup="true"
-    :aria-expanded="timelineDetailId === shift.id ? 'true' : 'false'"
-    :title="timelineBarLabel(shift)"
-    :aria-label="timelineBarLabel(shift)"
+    aria-haspopup="dialog"
+    :aria-expanded="shiftPopoverId === shift.id ? 'true' : 'false'"
+    :title="shiftLabel(shift)"
+    :aria-label="shiftLabel(shift)"
     :class="{
         'is-locked': shift.isLocked,
         'has-collision': shiftHasCollision(shift.id),
         'shift-changed': isRecentlyChanged(shift.id),
-        'is-selected': timelineDetailId === shift.id,
+        'is-selected': shiftPopoverId === shift.id,
         'is-continuation': shift.isContinuation,
         'is-continued': shift.overflowMinutes > 0
     }"
-    @click="openTimelineShift(shift)">
+    @click="openShiftPopover(shift)">
     <span class="flex items-center gap-1 font-semibold">
         <span x-text="shift.fillText"></span>
         <span x-show="shift.isLocked" class="text-info">{{ template "lock-icon" }}</span>

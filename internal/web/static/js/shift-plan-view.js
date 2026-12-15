@@ -12,6 +12,7 @@ import { FilterManager } from './filter-manager.js';
 import { ExportModal } from './export-modal.js';
 import { timetableViewState } from './timetable-view-state.js';
 import { timelineViewState } from './timeline-view-state.js';
+import { shiftPopoverState } from './shift-popover-state.js';
 import {
     parseDateTime, serializeDateTime, addMinutes as addWallMinutes, dateKey as toDateKey, logicalDay,
     formatTime as formatWallTime, formatDate as formatWallDate
@@ -231,6 +232,7 @@ document.addEventListener('alpine:init', () => {
             this.filterManager = new FilterManager();
             this.initTimetableModel();
             this.initTimelineModel();
+            this.initShiftPopover();
 
             // Filters and target shift from the URL, read once; the URL is not written back
             const urlParams = new URLSearchParams(window.location.search);
@@ -328,7 +330,6 @@ document.addEventListener('alpine:init', () => {
                 // Initialize active day when switching to timetable view
                 if (mode === 'timetable') {
                     this.initTimetableActiveDay();
-                    this.detectAllShiftOverflows();
                 }
             });
         },
@@ -422,7 +423,6 @@ document.addEventListener('alpine:init', () => {
             this.markChangedShifts(before);
             this.rebindShiftDialogs();
             this.detectCollisions();
-            this.$nextTick(() => this.detectAllShiftOverflows());
         },
 
         findShift(shiftId) {
@@ -657,7 +657,6 @@ document.addEventListener('alpine:init', () => {
                 this.shiftTypes = [];
             } finally {
                 this.isLoading = false;
-                this.$nextTick(() => this.detectAllShiftOverflows());
                 if (this.pendingUrlShiftId && !this.error) {
                     this.$nextTick(() => this.focusUrlShift());
                 }
@@ -1140,7 +1139,6 @@ document.addEventListener('alpine:init', () => {
             // Recalculate collisions after shift update (participants may have changed)
             this.detectCollisions();
             
-            this.$nextTick(() => this.detectAllShiftOverflows());
         },
 
         // Add new method to handle shift updates
@@ -1176,7 +1174,6 @@ document.addEventListener('alpine:init', () => {
             // Recalculate collisions after shifts are updated
             this.detectCollisions();
 
-            this.$nextTick(() => this.detectAllShiftOverflows());
         },
 
         // Open sort types modal
@@ -1310,5 +1307,5 @@ document.addEventListener('alpine:init', () => {
                 alert(AlpineI18n.t('shift_plans.view.error_unlocking_shift'));
             }
         }
-    }, composeView(timetableViewState(), timelineViewState())));
+    }, composeView(composeView(timetableViewState(), timelineViewState()), shiftPopoverState())));
 }); 

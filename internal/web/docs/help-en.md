@@ -60,15 +60,15 @@ All you need is the link to the shift plan, which you get from the organisers. Y
 
 ### Signing Up for and Leaving Shifts
 
-**Signing up:** In the row of a shift, click the plus, enter your name (at most 20 characters) and confirm with "Join". A nickname is fine. Next time your last used name is filled in. A name can appear only once in a shift. If the plan asks for more details, the step "Your details" follows the name; required fields are marked with *.
+**Signing up:** In the list, tap the plus. In the timetable and the timeline, tap the shift and then "Join" in the window. Enter your name (at most 20 characters) and confirm with "Join". A nickname is fine. Next time your last used name is filled in. A name can appear only once in a shift. If the plan asks for more details, the step "Your details" follows the name; required fields are marked with *.
 
 If the shift has become full in the meantime, the dialog warns you. Choose another shift then. In collaborative planning mode you can also sign up for full shifts: that is a wish, and the assignment follows later.
 
-**Leaving:** In the shift, click the ✕ next to the name and confirm. Since there is no login, anyone can remove any name. So only remove yourself.
+**Leaving:** In the shift (in the timetable and the timeline: in the shift's window), click the ✕ next to the name and confirm. Since there is no login, anyone can remove any name. So only remove yourself.
 
 **Locked shifts:** A shift with a lock is fixed. You can neither sign up nor leave there. Contact the organisers for changes.
 
-**Comment:** Shifts with a comment can be expanded with the arrow.
+**Comment:** In the list, shifts with a comment can be expanded with the arrow. In the timetable and the timeline the whole comment is in the shift's window.
 
 **My plan:** As soon as you have signed up, the button "Download my plan as PDF" appears above the plan. It produces your shifts to take with you.
 
@@ -77,7 +77,7 @@ If the shift has become full in the meantime, the dialog warns you. Choose anoth
 Use the "View" menu above the plan to change between four views.
 
 - **Grouped list:** Shifts are grouped by shift type, then by day.
-- **Timeline:** All days sit on one continuous time axis, with one row per shift type. A bar is a shift, its length is the duration, "2/3" means filled of required places (red dashed = still empty, yellow = partly filled, grey = full; a lock and a warning icon mark locked shifts and collisions). A red line marks the current time. Use the days at the top to jump to a day; the current one is highlighted. Empty hours are collapsed to a thin band (click to expand). Tap a bar: a small toolbox opens right next to it, showing all names and letting you sign up or leave. Admins edit, duplicate, lock and delete the shift there. Click elsewhere or press Esc to close it.
+- **Timeline:** All days sit on one continuous time axis, with one row per shift type. A bar is a shift, its length is the duration, "2/3" means filled of required places (red dashed = still empty, yellow = partly filled, grey = full; a lock and a warning icon mark locked shifts and collisions). A red line marks the current time. Use the days at the top to jump to a day; the current one is highlighted. Empty hours are collapsed to a thin band (click to expand). Tap a bar: a small window opens right next to it, showing all names and letting you sign up or leave. Admins edit, duplicate, lock and delete the shift there. Click elsewhere or press Esc to close it. On a smartphone it appears at the bottom of the screen. Shift cards in the timetable work the same way: they show time, staffing and names, everything else is in the window.
 - **Chronological:** All shifts of all types are listed one below the other by start time, with a heading for each day. The shift type is shown in every row. Signing up, leaving and the admin actions work as in the grouped list.
 - **Timetable:** All shifts drawn to scale in a grid.
 
