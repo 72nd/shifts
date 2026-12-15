@@ -6,7 +6,6 @@
     :data-fill-status="shift.fillStatus"
     :data-shift-id="shift.id"
     :data-cell-key="shift.cellKey"
-    :data-tone="shift.tone"
     aria-haspopup="dialog"
     :aria-expanded="shiftPopoverId === shift.id ? 'true' : 'false'"
     :aria-label="shiftLabel(shift)"
@@ -25,7 +24,7 @@
             <span class="inline-flex text-warning shrink-0" x-show="shiftHasCollision(shift.id)">{{ template "icon-warning" "" }}</span>
             <span x-show="shiftHasCollision(shift.id)" class="sr-only" x-text="$t('shift_plans.view.participant_collision')"></span>
         </span>
-        <span class="timetable-shift-fill" x-text="shift.fillText"></span>
+        {{ template "fill-pill" "shift" }}
     </span>
     <!-- Names as running text; the line count follows the card height (--names-wide / --names-narrow), the full list is in the popover -->
     <span class="timetable-shift-names"

@@ -45,16 +45,7 @@
             x-text="formatDuration(shift.duration)">
         </td>
         <td class="align-middle text-center px-1 md:px-2 py-1 md:py-2">
-            <div x-show="shift.required !== -1" 
-                 class="radial-progress text-[10px] border-4" 
-                 :class="[ getProgressStyles(shift).background, getProgressStyles(shift).text, `border-${getProgressStyles(shift).background.split('-')[1]}` ]"
-                 x-bind:style="{ '--value': Math.round((shift.participants?.length || 0) / shift.required * 100), '--size': '1.8rem'}">
-                <span x-text="(shift.participants?.length || 0) + '/' + shift.required"></span>
-            </div>
-            <div x-show="shift.required === -1"
-                 class="flex items-center justify-center w-[2.3rem] h-[2.3rem] rounded-full bg-accent/70 text-accent-content">
-                <span class="text-[10px] font-medium" x-text="(shift.participants?.length || 0) + '/∞'"></span>
-            </div>
+            {{ template "fill-pill" "shift" }}
         </td>
         <td class="py-1 md:py-2 px-2 md:px-4 align-middle">
             <div class="space-y-1 md:space-y-2">
@@ -106,18 +97,18 @@
                 <div class="flex items-center gap-1 md:gap-2">
                     <button x-show="isAdmin"
                             @click.stop="openShiftModal(shift, type)"
-                            class="btn btn-square btn-outline btn-xs md:btn-sm">
+                            class="btn btn-square btn-outline">
                         {{ template "icon-pencil" "" }}
                     </button>
                     <button x-show="isAdmin"
                             @click.stop="openDeleteShiftModal(shift, type)"
-                            class="btn btn-square btn-outline btn-xs md:btn-sm btn-error">
+                            class="btn btn-square btn-outline btn-error">
                         {{ template "icon-trash" "" }}
                     </button>
                     <!-- Lock/Unlock button (only in collaborative mode) -->
                     <button x-show="isAdmin && plan.collaborative_mode"
                             @click.stop="shift.is_locked ? unlockShift(shift, type) : lockShift(shift, type)"
-                            class="btn btn-square btn-outline btn-xs md:btn-sm"
+                            class="btn btn-square btn-outline"
                             :class="shift.is_locked ? 'btn-info' : ''"
                             :aria-label="shift.is_locked ? $t('shift_plans.view.unlock_shift') : $t('shift_plans.view.lock_shift')"
                             :title="shift.is_locked ? $t('shift_plans.view.unlock_shift') : $t('shift_plans.view.lock_shift')">
@@ -126,24 +117,24 @@
                     </button>
                     <button @click.stop="openJoinModal(shift)"
                         :disabled="(shift.is_locked && !isAdmin) || (!plan.collaborative_mode && shift.required !== -1 && shift.participants?.length >= shift.required)"
-                        class="btn btn-square btn-outline btn-success btn-xs md:btn-sm"
+                        class="btn btn-square btn-outline btn-success"
                         :class="{ 'btn-disabled': (shift.is_locked && !isAdmin) || (!plan.collaborative_mode && shift.required !== -1 && shift.participants?.length >= shift.required) }"
                         :aria-label="$t('shift_plans.view.join')">
                         {{ template "icon-plus" "icon-lg" }}
                     </button>
                     <button x-show="isAdmin"
                             @click.stop="openShiftModal(shift, type, true)"
-                            class="btn btn-square btn-outline btn-xs md:btn-sm"
+                            class="btn btn-square btn-outline"
                             :aria-label="$t('shift_plans.view.duplicate_shift')"
                             :title="$t('shift_plans.view.duplicate_shift')">
                         {{ template "icon-copy" "" }}
                     </button>
                 </div>
                 <!-- Desktop Toggle Button or Placeholder -->
-                <div class="flex items-center h-[26px] md:h-[32px] w-3 md:w-4">
+                <div class="flex items-center justify-center shrink-0 w-[var(--ctl-h)]">
                     <button @click.stop="isExpanded = !isExpanded"
                         x-show="(plan.is_multilingual ? (shift.comment_de || shift.comment_en) : shift.comment_en) || shift.is_locked"
-                        class="btn btn-ghost btn-xs p-0 h-auto"
+                        class="btn btn-ghost btn-square"
                         :aria-expanded="isExpanded"
                         :aria-label="$t(isExpanded ? 'shift_plans.view.collapse_details' : 'shift_plans.view.expand_details')">
                         <span class="inline-flex transition-transform duration-200" :class="{ 'rotate-180': isExpanded }">{{ template "icon-chevron-down" "" }}</span>
@@ -157,7 +148,7 @@
                     <!-- Join Button (always visible) -->
                     <button @click.stop="openJoinModal(shift)"
                         :disabled="(shift.is_locked && !isAdmin) || (!plan.collaborative_mode && shift.required !== -1 && shift.participants?.length >= shift.required)"
-                        class="btn btn-square btn-outline btn-success btn-xs"
+                        class="btn btn-square btn-outline btn-success"
                         :class="{ 'btn-disabled': (shift.is_locked && !isAdmin) || (!plan.collaborative_mode && shift.required !== -1 && shift.participants?.length >= shift.required) }"
                         :aria-label="$t('shift_plans.view.join')">
                         {{ template "icon-plus" "" }}
@@ -165,7 +156,7 @@
                     
                     <!-- Admin Actions Dropdown -->
                     <div x-show="isAdmin" class="join-item dropdown dropdown-end">
-                        <label tabindex="0" class="btn btn-xs btn-outline btn-square" @click.stop>
+                        <label tabindex="0" class="btn btn-outline btn-square" @click.stop>
                             {{ template "icon-dots-vertical" "" }}
                         </label>
                         <ul tabindex="0" class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-52" @click.stop>
@@ -200,10 +191,10 @@
                 </div>
 
                 <!-- Mobile Toggle Button or Placeholder -->
-                <div class="join-item w-3">
+                <div class="join-item shrink-0 w-[var(--ctl-h)]">
                     <button @click.stop="isExpanded = !isExpanded"
                         x-show="(plan.is_multilingual ? (shift.comment_de || shift.comment_en) : shift.comment_en) || shift.is_locked"
-                        class="btn btn-ghost btn-xs p-0 h-auto"
+                        class="btn btn-ghost btn-square"
                         :aria-expanded="isExpanded"
                         :aria-label="$t(isExpanded ? 'shift_plans.view.collapse_details' : 'shift_plans.view.expand_details')">
                         <span class="inline-flex transition-transform duration-200" :class="{ 'rotate-180': isExpanded }">{{ template "icon-chevron-down" "" }}</span>

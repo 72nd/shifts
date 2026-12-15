@@ -75,7 +75,7 @@
                         <!-- One row per shift type: caption, then the track over all days -->
                         <template x-for="row in timelineRows" :key="`row-${row.id}`">
                             <section class="timeline-row">
-                                <div class="timeline-caption">
+                                <div class="timeline-caption" :data-tone="row.tone">
                                     <h3 class="min-w-0 truncate text-sm font-medium" :title="row.title" x-text="row.title"></h3>
                                     <button type="button" x-show="isAdmin"
                                         @click="openShiftTypeModal(shiftTypes.find(t => t.id === row.id))"
@@ -127,7 +127,7 @@
     :class="{ 'is-locked': shift.isLocked, 'has-collision': shiftHasCollision(shift.id), 'shift-changed': isRecentlyChanged(shift.id), 'is-selected': shiftPopoverId === shift.id, 'is-continuation': shift.isContinuation, 'is-continued': shift.overflowMinutes > 0 }"
     @click="openShiftPopover(shift)">
     <span class="flex items-center gap-1 font-semibold">
-        <span x-text="shift.fillText"></span>
+        {{ template "fill-pill" "shift" }}
         <span x-show="shift.isLocked" class="text-info">{{ template "lock-icon" }}</span>
         <span class="inline-flex text-warning" x-show="shiftHasCollision(shift.id)">{{ template "icon-warning" "" }}</span>
     </span>

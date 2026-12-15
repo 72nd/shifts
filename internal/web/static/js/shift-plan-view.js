@@ -18,6 +18,7 @@ import {
     formatTime as formatWallTime, formatDate as formatWallDate
 } from './datetime.js';
 import { parseBoundaryTime } from './timetable-view-layout.js';
+import { fillState } from './timetable-view-model.js';
 import { downloadPersonalPlan } from './export/personal-download.js';
 import { PlanRealtime } from './realtime.js';
 
@@ -752,47 +753,9 @@ document.addEventListener('alpine:init', () => {
             return date ? serializeDateTime(addWallMinutes(date, minutes)) : '';
         },
 
-        // Helper for radial progress styling
-        getProgressStyles(shift) {
-            if (!shift.participants) {
-                return {
-                    background: 'bg-error',
-                    text: 'text-error-content'
-                };
-            }
-            
-            // For unlimited shifts, always return primary style
-            if (shift.required === -1) {
-                return {
-                    background: 'bg-primary',
-                    text: 'text-primary-content'
-                };
-            }
-            
-            const ratio = shift.participants.length / shift.required;
-            
-            if (shift.participants.length === 0) {
-                return {
-                    background: 'bg-error',
-                    text: 'text-error-content'
-                };
-            }
-            if (shift.participants.length === shift.required) {
-                return {
-                    background: 'bg-success',
-                    text: 'text-success-content'
-                };
-            }
-            if (ratio < 0.5) {
-                return {
-                    background: 'bg-warning',
-                    text: 'text-warning-content'
-                };
-            }
-            return {
-                background: 'bg-primary',
-                text: 'text-primary-content'
-            };
+        // Fill state ({ status, text }) of a shift or timetable box for the fill pill (partials/fill-pill.html)
+        fillOf(shift) {
+            return fillState(shift.participants?.length || 0, shift.required);
         },
 
         // Collision detection functions

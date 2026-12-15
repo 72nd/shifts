@@ -37,22 +37,22 @@
             <div class="flex items-center">
                 <div x-show="isAdmin" class="hidden md:flex btn-group mr-2">
                     <button @click.stop="openShiftModal(null, type); $event.stopPropagation();"
-                        class="btn btn-square btn-outline btn-xs md:btn-sm btn-success mr-1">
+                        class="btn btn-square btn-outline btn-success mr-1">
                         {{ template "icon-plus" "" }}
                     </button>
                     <button @click.stop="openShiftTypeModal(type); $event.stopPropagation();"
-                        class="btn btn-square btn-outline btn-xs md:btn-sm mr-1">
+                        class="btn btn-square btn-outline mr-1">
                         {{ template "icon-pencil" "" }}
                     </button>
                     <button @click.stop="openDeleteShiftTypeModal(type); $event.stopPropagation();"
-                        class="btn btn-square btn-outline btn-xs md:btn-sm text-error">
+                        class="btn btn-square btn-outline text-error">
                         {{ template "icon-trash" "" }}
                     </button>
                 </div>
 
                 <!-- Admin buttons (mobile dropdown) - positioned to the left of the toggle -->
                 <div x-show="isAdmin" class="md:hidden dropdown dropdown-end mr-2">
-                    <label tabindex="0" class="btn btn-sm btn-outline btn-square">
+                    <label tabindex="0" class="btn btn-outline btn-square">
                         {{ template "icon-dots-vertical" "" }}
                     </label>
                     <ul tabindex="0" class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-52">
@@ -79,7 +79,7 @@
                 </div>
 
                 <!-- Toggle Button for Type Card (always at the right edge) -->
-                <button @click.stop="isTypeExpanded = !isTypeExpanded" class="btn btn-ghost btn-xs p-0 h-auto">
+                <button @click.stop="isTypeExpanded = !isTypeExpanded" class="btn btn-ghost btn-square">
                     <span class="inline-flex transition-transform duration-200" :class="{ 'rotate-180': isTypeExpanded }">{{ template "icon-chevron-down" "icon-lg" }}</span>
                 </button>
             </div>

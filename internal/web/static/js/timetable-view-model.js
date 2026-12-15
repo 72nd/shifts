@@ -10,8 +10,25 @@ import {
 } from './timetable-view-layout.js';
 import { parseDateTime, parseDate, addMinutes, addDays, dateKey as toDateKey, daysBetween, logicalDay } from './datetime.js';
 
-// Number of theme colours the cards and headers rotate through (see [data-tone] in timetable.css)
-const TYPE_TONES = 5;
+// Number of type colours the headers rotate through (see --type-N in timetable.css)
+const TYPE_TONES = 8;
+
+/**
+ * Fill state of a shift for the fill pill: status `empty`, `partial`, `full` or `unlimited` and the
+ * text "n/m" ("n/∞" without limit). The single source for all views.
+ */
+export function fillState(count, required) {
+    if (required === -1) {
+        return { status: 'unlimited', text: `${count}/∞` };
+    }
+    let status = 'partial';
+    if (count === 0) {
+        status = 'empty';
+    } else if (count >= required) {
+        status = 'full';
+    }
+    return { status, text: `${count}/${required}` };
+}
 
 function getLocalizedValue({ de, en }, isMultilingual, locale) {
     if (!isMultilingual) {
@@ -106,17 +123,7 @@ function normalizeShift({
     const durationMinutes = Math.min(fullDuration, MINUTES_PER_DAY - startMinutes);
     const endMinutes = startMinutes + durationMinutes;
 
-    // Determine fill status for visual styling
-    let fillStatus = 'empty';
-    if (required === -1) {
-        fillStatus = 'unlimited';
-    } else if (participants.length === 0) {
-        fillStatus = 'empty';
-    } else if (participants.length >= required) {
-        fillStatus = 'full';
-    } else {
-        fillStatus = 'partial';
-    }
+    const { status: fillStatus, text: fillText } = fillState(participants.length, required);
 
     // Determine if user can register for this shift
     // In collaborative mode, users can register even if the shift is full
@@ -141,7 +148,7 @@ function normalizeShift({
         required,
         unlimited: required === -1,
         fillRatio: required > 0 ? Math.min(participants.length / required, 1) : 1,
-        fillText: required === -1 ? `${participants.length}/∞` : `${participants.length}/${required}`,
+        fillText,
         fillStatus,
         canRegister,
         comment: getLocalizedValue({
@@ -209,7 +216,7 @@ export function buildTimetableModel({
         return {
             id: type.id,
             title,
-            tone: index % TYPE_TONES, // picks one of the theme colours in timetable.css ([data-tone])
+            tone: index % TYPE_TONES, // picks one of the type colours in timetable.css ([data-tone])
             shiftCount: Array.isArray(type.shifts) ? type.shifts.length : 0
         };
     });
