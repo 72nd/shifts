@@ -280,3 +280,4 @@ This release was prepared for 39c3 and now contains (hopefully) all features nec
 ## v0.18.0
 
 - **Enhancement: First-visit hint for the views** When someone opens a plan for the first time, the page dims and a bubble points at the view switcher with the available views as buttons to try right away. It closes with a click, the ✕ or Esc and does not return in that browser.
+- **Fix: Green pill for full shifts** The fill pill ("n/m") of a shift that has all its participants is green again in the list, chronological, timetable and timeline views. It had turned neutral grey.

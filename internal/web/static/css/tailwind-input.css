@@ -95,6 +95,10 @@
         background: oklch(var(--wa));
         color: oklch(var(--wac));
     }
+    .fill-pill[data-fill-status="full"] {
+        background: oklch(var(--su));
+        color: oklch(var(--suc));
+    }
 
     /* Square icon buttons follow the control height (44 px on touch). */
     .btn-square:where(:not(.btn-xs)) {
