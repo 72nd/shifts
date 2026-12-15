@@ -9,8 +9,6 @@ vars:
   MODE: '{{.MODE | default "tag"}}'
   GO_OUTPUT: shifts
   GO_MAIN: cmd/shifts/main.go
-  SWAG:
-    sh: echo "$(go env GOPATH)/bin/swag"
   # Tailwind standalone CLI (no npm). Version 3 matches the former in-browser build.
   TAILWIND_VERSION: v3.4.19
   TAILWIND_BIN: bin/tailwindcss-{{.TAILWIND_VERSION}}
@@ -31,9 +29,8 @@ tasks:
       - task: install
 
   install:
-    desc: Generate Swagger docs and compile the binary
+    desc: Compile the binary (same as build)
     cmds:
-      - task: docs
       - task: build
 
   update:
@@ -56,32 +53,6 @@ tasks:
           echo "Switching to latest tag ($LATEST_TAG)..."
           git checkout $LATEST_TAG
         fi
-
-  # swag parses the standard library with the go/parser it was built with, so a
-  # binary built by an older Go fails on newer stdlib syntax. Reinstall whenever
-  # the swag version or the Go version of the binary differs.
-  tools:
-    desc: Install the Swag CLI in the version from go.mod, built with the current Go toolchain
-    cmds:
-      - |
-        WANT_SWAG=$(go list -m -f '{{"{{.Version}}"}}' github.com/swaggo/swag)
-        WANT_GO=$(go env GOVERSION)
-        HAVE=$( [ -x "{{.SWAG}}" ] && go version -m "{{.SWAG}}" 2>/dev/null )
-        HAVE_GO=$(echo "$HAVE" | head -1 | awk '{print $2}')
-        HAVE_SWAG=$(echo "$HAVE" | awk '$1=="mod" && $2=="github.com/swaggo/swag" {print $3}')
-        if [ "$HAVE_SWAG" != "$WANT_SWAG" ] || [ "$HAVE_GO" != "$WANT_GO" ]; then
-          echo "Installing swag $WANT_SWAG with $WANT_GO..."
-          go install github.com/swaggo/swag/cmd/swag@$WANT_SWAG
-        else
-          echo "swag $HAVE_SWAG ($HAVE_GO) already installed"
-        fi
-
-  docs:
-    desc: Generate Swagger API documentation (runs tools first)
-    deps: [tools]
-    cmds:
-      - echo "Generating Swagger docs..."
-      - '{{.SWAG}} init -g {{.GO_MAIN}} -o docs --parseDependency --parseInternal'
 
   tailwind:install:
     desc: Download the Tailwind standalone CLI (pinned version) into bin/
@@ -126,6 +97,11 @@ tasks:
         V=$(grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' internal/web/version.go)
         if [ "$CL" != "$V" ]; then echo "Version mismatch: version.go=$V, CHANGELOG.md=$CL"; exit 1; fi
 
+  vuln:
+    desc: Check dependencies and the Go standard library for known vulnerabilities (needs network; run before a release)
+    cmds:
+      - go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
   build:
     desc: Compile the binary (CGO_ENABLED=1 required for SQLite)
     deps: [check-version]
@@ -163,8 +139,8 @@ tasks:
       - git --no-pager branch --show-current
 
   clean:
-    desc: Remove the compiled binary, generated docs/ folder, and dist/
+    desc: Remove the compiled binary and dist/
     cmds:
       - echo "Cleaning up..."
       - rm -f {{.GO_OUTPUT}}
-      - rm -rf docs dist
+      - rm -rf dist

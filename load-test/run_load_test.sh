@@ -19,7 +19,7 @@ set -e
 
 # Default values
 MODE="${1:-web}"
-HOST="${2:-https://shifts.c3shoc.de}"
+HOST="${2:-http://localhost:8080}"   # never default to a production host: the test creates plans and fires many requests
 USERS=208
 SPAWN_RATE=10
 
@@ -28,25 +28,14 @@ echo "  Shift Planning Application - Load Testing"
 echo "═══════════════════════════════════════════════════════════"
 echo ""
 
-# Check if locust is installed
-if ! command -v uvx locust &> /dev/null; then
-    echo "Error: Locust is not installed"
+# Locust is started through uvx (uv)
+LOCUST_CMD="uvx locust"
+
+# Check if locust can be started
+if ! command -v uvx &> /dev/null; then
+    echo "Error: uvx is not installed (it runs Locust without a separate install)"
     echo ""
-    echo "To install, choose one of the following methods:"
-    echo ""
-    echo "1. Using pip with requirements file (recommended):"
-    echo "   pip install -r requirements-locust.txt"
-    echo ""
-    echo "2. Using pip directly:"
-    echo "   pip install locust"
-    echo ""
-    echo "3. Using pip with user install (no sudo required):"
-    echo "   pip install --user locust"
-    echo ""
-    echo "4. Using a virtual environment (isolated install):"
-    echo "   python3 -m venv venv"
-    echo "   source venv/bin/activate"
-    echo "   pip install locust"
+    echo "Install uv: https://docs.astral.sh/uv/getting-started/installation/"
     echo ""
     exit 1
 fi
@@ -100,7 +89,7 @@ case "$MODE" in
         echo ""
         echo "Press Ctrl+C to stop"
         echo ""
-        uvx locust -f locustfile.py --host="$HOST"
+        $LOCUST_CMD -f locustfile.py --host="$HOST"
         ;;
     
     quick)

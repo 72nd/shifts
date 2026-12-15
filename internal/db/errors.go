@@ -29,6 +29,9 @@ var (
 	// ErrInvalidRequired is returned when the required field has an invalid value
 	ErrInvalidRequired = errors.New("required participants must be either -1 for unlimited or a positive number")
 
+	// ErrShiftLocked is returned when a sign-up or removal hits a shift that was locked in the meantime
+	ErrShiftLocked = errors.New("shift is locked")
+
 	// ErrParticipantDeclined is returned when a person tries to sign up for a shift where they are already listed as declined
 	ErrParticipantDeclined = errors.New("participant is listed as declined in this shift")
 

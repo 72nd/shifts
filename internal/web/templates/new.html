@@ -62,7 +62,7 @@
                 }
                 
                 const data = await response.json();
-                window.location.href = `/plans/success?url=${encodeURIComponent(data.url)}&password=${encodeURIComponent(data.password)}`;
+                window.location.href = `/plans/success#url=${encodeURIComponent(data.url)}&password=${encodeURIComponent(data.password)}`;
             } catch (error) {
                 console.error('Error:', error);
                 alert($t('shift_plans.new.error_creating'));

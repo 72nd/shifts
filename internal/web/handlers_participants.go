@@ -12,23 +12,11 @@ import (
 )
 
 // handleAddParticipant adds a participant to a shift
-// @Summary Add participant to shift
-// @Description Adds a participant to a shift. Admin token required if shift is locked.
-// @Tags Participants
-// @Accept json
-// @Produce json
-// @Param token path string true "Plan token"
-// @Param shiftId path int true "Shift ID"
-// @Param X-Admin-Token header string false "Admin token (required if shift is locked)"
-// @Param data body AddParticipantRequest true "Participant name and optional person details"
-// @Success 200 {object} ParticipantResponse "Added participant"
-// @Failure 400 {string} string "Invalid input"
-// @Failure 403 {string} string "Shift is locked - admin access required"
-// @Failure 404 {string} string "Plan or shift not found"
-// @Failure 409 {string} string "Shift full, duplicate name, or the person was declined for this shift"
-// @Failure 500 {string} string "Internal server error"
-// @Router /plans/{token}/shifts/{shiftId}/participants [post]
 func (s *Server) handleAddParticipant(w http.ResponseWriter, r *http.Request) {
+	if !s.allowJoin(w, r) {
+		return
+	}
+
 	// Get plan and shift ID
 	plan, ok := s.getPlanByToken(w, r)
 	if !ok {
@@ -75,11 +63,11 @@ func (s *Server) handleAddParticipant(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Add participant
-	participant, err := s.db.AddParticipant(shiftID, name, personInput)
+	participant, err := s.db.AddParticipant(shiftID, name, personInput, shift.IsLocked)
 	if err != nil {
 		if errors.Is(err, db.ErrParticipantDeclined) {
-			participantJoinsTotal.WithLabelValues(plan.Token, "failure").Inc()
-			participantJoinsFailedTotal.WithLabelValues(plan.Token, "declined").Inc()
+			participantJoinsTotal.WithLabelValues(planLabel(plan), "failure").Inc()
+			participantJoinsFailedTotal.WithLabelValues(planLabel(plan), "declined").Inc()
 
 			s.RespondWithError(w, NewAppError(
 				ErrParticipantDeclined,
@@ -90,11 +78,24 @@ func (s *Server) handleAddParticipant(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+		if errors.Is(err, db.ErrShiftLocked) {
+			participantJoinsTotal.WithLabelValues(planLabel(plan), "failure").Inc()
+			participantJoinsFailedTotal.WithLabelValues(planLabel(plan), "locked").Inc()
+
+			s.RespondWithError(w, NewAppError(
+				ErrUnauthorized,
+				"Shift is locked - admin access required",
+				http.StatusForbidden,
+				err,
+			))
+			return
+		}
+
 		// Handle specific errors
 		if errors.Is(err, db.ErrShiftFull) {
 			// Track failed join due to capacity
-			participantJoinsTotal.WithLabelValues(plan.Token, "failure").Inc()
-			participantJoinsFailedTotal.WithLabelValues(plan.Token, "capacity").Inc()
+			participantJoinsTotal.WithLabelValues(planLabel(plan), "failure").Inc()
+			participantJoinsFailedTotal.WithLabelValues(planLabel(plan), "capacity").Inc()
 
 			s.RespondWithError(w, NewAppError(
 				ErrShiftFull,
@@ -107,8 +108,8 @@ func (s *Server) handleAddParticipant(w http.ResponseWriter, r *http.Request) {
 
 		if errors.Is(err, db.ErrParticipantExists) {
 			// Track failed join due to duplicate name
-			participantJoinsTotal.WithLabelValues(plan.Token, "failure").Inc()
-			participantJoinsFailedTotal.WithLabelValues(plan.Token, "duplicate").Inc()
+			participantJoinsTotal.WithLabelValues(planLabel(plan), "failure").Inc()
+			participantJoinsFailedTotal.WithLabelValues(planLabel(plan), "duplicate").Inc()
 
 			s.RespondWithError(w, NewAppError(
 				ErrDuplicateName,
@@ -120,8 +121,8 @@ func (s *Server) handleAddParticipant(w http.ResponseWriter, r *http.Request) {
 		}
 
 		// Track other failures
-		participantJoinsTotal.WithLabelValues(plan.Token, "failure").Inc()
-		participantJoinsFailedTotal.WithLabelValues(plan.Token, "error").Inc()
+		participantJoinsTotal.WithLabelValues(planLabel(plan), "failure").Inc()
+		participantJoinsFailedTotal.WithLabelValues(planLabel(plan), "error").Inc()
 
 		s.RespondWithError(w, NewAppError(
 			ErrInternalError,
@@ -133,28 +134,13 @@ func (s *Server) handleAddParticipant(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Track successful join
-	participantJoinsTotal.WithLabelValues(plan.Token, "success").Inc()
+	participantJoinsTotal.WithLabelValues(planLabel(plan), "success").Inc()
 	s.notifyPlanChanged(plan.ID, scopeParticipants)
 
 	s.respondJSON(w, participant)
 }
 
 // handleRemoveParticipant removes a participant from a shift
-// @Summary Remove participant from shift
-// @Description Removes a participant from a shift. Admin token required if shift is locked.
-// @Tags Participants
-// @Accept json
-// @Produce json
-// @Param token path string true "Plan token"
-// @Param shiftId path int true "Shift ID"
-// @Param participantId path int true "Participant ID"
-// @Param X-Admin-Token header string false "Admin token (required if shift is locked)"
-// @Success 204 "Participant removed successfully"
-// @Failure 400 {string} string "Invalid input"
-// @Failure 403 {string} string "Shift is locked - admin access required"
-// @Failure 404 {string} string "Plan, shift, or participant not found"
-// @Failure 500 {string} string "Internal server error"
-// @Router /plans/{token}/shifts/{shiftId}/participants/{participantId} [delete]
 func (s *Server) handleRemoveParticipant(w http.ResponseWriter, r *http.Request) {
 	// Get plan and shift ID
 	plan, ok := s.getPlanByToken(w, r)
@@ -236,7 +222,16 @@ func (s *Server) handleRemoveParticipant(w http.ResponseWriter, r *http.Request)
 	}
 
 	// Remove the participant
-	if err := s.db.RemoveParticipant(shiftID, participantName); err != nil {
+	if err := s.db.RemoveParticipant(shiftID, participantName, shift.IsLocked); err != nil {
+		if errors.Is(err, db.ErrShiftLocked) {
+			s.RespondWithError(w, NewAppError(
+				ErrUnauthorized,
+				"Shift is locked - admin access required",
+				http.StatusForbidden,
+				err,
+			))
+			return
+		}
 		s.RespondWithError(w, NewAppError(
 			ErrInternalError,
 			"Failed to remove participant",
@@ -247,7 +242,7 @@ func (s *Server) handleRemoveParticipant(w http.ResponseWriter, r *http.Request)
 	}
 
 	// Track metrics
-	participantRemovalsTotal.WithLabelValues(plan.Token).Inc()
+	participantRemovalsTotal.WithLabelValues(planLabel(plan)).Inc()
 	s.notifyPlanChanged(plan.ID, scopeParticipants)
 
 	s.respondNoContent(w)

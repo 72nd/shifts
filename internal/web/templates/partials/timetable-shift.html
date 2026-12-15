@@ -36,6 +36,6 @@
     </span>
     <!-- One line of the comment from 90 minutes on (same threshold as the timeline) -->
     <span class="timetable-shift-comment md-content" x-show="shift.comment && shift.durationMinutes >= 90"
-        x-html="shift.commentHtml || shift.comment"></span>
+        x-html="shift.commentHtml || ''"></span>
 </button>
 {{ end }}

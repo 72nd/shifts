@@ -3,9 +3,13 @@
 package validation
 
 import (
+	"html"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/microcosm-cc/bluemonday"
+	"golang.org/x/text/unicode/norm"
 )
 
 // Common validation limits
@@ -14,6 +18,11 @@ const (
 	MaxNameLength        = 20
 	MaxDescriptionLength = 5000
 	MaxLocationLength    = 200
+	MaxCommentLength     = 2000
+
+	// MaxShiftDuration is the longest shift in minutes (31 days); MaxRequired the highest number of people per shift.
+	MaxShiftDuration = 31 * 24 * 60
+	MaxRequired      = 10000
 )
 
 // Common validation error codes
@@ -171,4 +180,37 @@ func itoa(n int) string {
 		n /= 10
 	}
 	return string(digits)
+}
+
+// canonicalName brings a nickname into one form: Unicode NFC, trimmed, runs of whitespace
+// (including tabs and line breaks) collapsed to one space.
+func canonicalName(s string) string {
+	return strings.Join(strings.Fields(norm.NFC.String(s)), " ")
+}
+
+// hasHiddenRune reports whether s contains a character that is invisible or changes the
+// text direction: control characters, line and paragraph separators, format characters
+// (zero width space, bidi overrides, soft hyphen, ...) and a few blank-looking letters.
+// The zero width joiner and non-joiner stay allowed: emoji sequences and several scripts
+// (for example Persian) need them.
+func hasHiddenRune(s string) bool {
+	for _, c := range s {
+		if c == '\u200c' || c == '\u200d' {
+			continue
+		}
+		if unicode.In(c, unicode.Cc, unicode.Cf, unicode.Zl, unicode.Zp) {
+			return true
+		}
+		switch c {
+		case '\u034f', '\u115f', '\u1160', '\u2800', '\u3164', '\uffa0':
+			return true
+		}
+	}
+	return false
+}
+
+// lengthOfText counts the characters of a sanitised text as the user typed them: SanitizeText stores
+// HTML-escaped text ("&amp;"), which must not count as five characters.
+func lengthOfText(s string) int {
+	return utf8.RuneCountInString(html.UnescapeString(s))
 }

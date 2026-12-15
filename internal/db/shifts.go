@@ -92,7 +92,7 @@ func renderShiftComments(s *Shift) {
 // NewShift contains the data needed to create a new shift
 type NewShift struct {
 	TypeID    int64          `json:"type_id"`
-	StartTime model.DateTime `json:"start_time" swaggertype:"string" example:"2024-12-20T09:00:00"`
+	StartTime model.DateTime `json:"start_time"`
 	Duration  int            `json:"duration"`
 	Required  int            `json:"required"`
 	CommentDE string         `json:"comment_de"`

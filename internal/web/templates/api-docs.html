@@ -1,0 +1,15 @@
+{{ template "base.html" . }}
+
+{{ define "meta" }}
+<title>API - Shifts</title>
+<meta name="description" content="Reference of the Shifts JSON API.">
+{{ end }}
+
+{{ define "content" }}
+<div class="mx-auto max-w-3xl">
+    <h1 class="mb-4 mt-4 text-3xl font-bold">API</h1>
+    <article class="md-content mt-6" lang="en">
+        {{ .Data.HTML }}
+    </article>
+</div>
+{{ end }}

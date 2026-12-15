@@ -18,16 +18,16 @@ func ValidateCreateShiftTypeRequest(st *model.CreateShiftTypeRequest, isMultilin
 	if isMultilingual {
 		st.TitleDE = ValidateRequiredMaxLength(st.TitleDE, "title_de", "German title", MaxTitleLength, r)
 	} else {
-		st.TitleDE = ValidateOptional(st.TitleDE)
+		st.TitleDE = ValidateMaxLength(st.TitleDE, "title_de", "German title", MaxTitleLength, r)
 	}
 
 	// Descriptions are optional
-	st.DescriptionEN = ValidateOptional(st.DescriptionEN)
-	st.DescriptionDE = ValidateOptional(st.DescriptionDE)
+	st.DescriptionEN = ValidateMaxLength(st.DescriptionEN, "description_en", "English description", MaxDescriptionLength, r)
+	st.DescriptionDE = ValidateMaxLength(st.DescriptionDE, "description_de", "German description", MaxDescriptionLength, r)
 
 	// Locations are optional
-	st.LocationEN = ValidateOptional(st.LocationEN)
-	st.LocationDE = ValidateOptional(st.LocationDE)
+	st.LocationEN = ValidateMaxLength(st.LocationEN, "location_en", "English location", MaxLocationLength, r)
+	st.LocationDE = ValidateMaxLength(st.LocationDE, "location_de", "German location", MaxLocationLength, r)
 
 	return r
 }
@@ -44,16 +44,16 @@ func ValidateNewShiftType(st *db.NewShiftType, isMultilingual bool) *Result {
 	if isMultilingual {
 		st.TitleDE = ValidateRequiredMaxLength(st.TitleDE, "title_de", "German title", MaxTitleLength, r)
 	} else {
-		st.TitleDE = ValidateOptional(st.TitleDE)
+		st.TitleDE = ValidateMaxLength(st.TitleDE, "title_de", "German title", MaxTitleLength, r)
 	}
 
 	// Descriptions are optional
-	st.DescriptionEN = ValidateOptional(st.DescriptionEN)
-	st.DescriptionDE = ValidateOptional(st.DescriptionDE)
+	st.DescriptionEN = ValidateMaxLength(st.DescriptionEN, "description_en", "English description", MaxDescriptionLength, r)
+	st.DescriptionDE = ValidateMaxLength(st.DescriptionDE, "description_de", "German description", MaxDescriptionLength, r)
 
 	// Locations are optional
-	st.LocationEN = ValidateOptional(st.LocationEN)
-	st.LocationDE = ValidateOptional(st.LocationDE)
+	st.LocationEN = ValidateMaxLength(st.LocationEN, "location_en", "English location", MaxLocationLength, r)
+	st.LocationDE = ValidateMaxLength(st.LocationDE, "location_de", "German location", MaxLocationLength, r)
 
 	return r
 }
@@ -70,16 +70,16 @@ func ValidateShiftTypeUpdate(st *model.ShiftTypeUpdateRequest, isMultilingual bo
 	if isMultilingual {
 		st.TitleDE = ValidateRequiredMaxLength(st.TitleDE, "title_de", "German title", MaxTitleLength, r)
 	} else {
-		st.TitleDE = ValidateOptional(st.TitleDE)
+		st.TitleDE = ValidateMaxLength(st.TitleDE, "title_de", "German title", MaxTitleLength, r)
 	}
 
 	// Descriptions are optional
-	st.DescriptionEN = ValidateOptional(st.DescriptionEN)
-	st.DescriptionDE = ValidateOptional(st.DescriptionDE)
+	st.DescriptionEN = ValidateMaxLength(st.DescriptionEN, "description_en", "English description", MaxDescriptionLength, r)
+	st.DescriptionDE = ValidateMaxLength(st.DescriptionDE, "description_de", "German description", MaxDescriptionLength, r)
 
 	// Locations are optional
-	st.LocationEN = ValidateOptional(st.LocationEN)
-	st.LocationDE = ValidateOptional(st.LocationDE)
+	st.LocationEN = ValidateMaxLength(st.LocationEN, "location_en", "English location", MaxLocationLength, r)
+	st.LocationDE = ValidateMaxLength(st.LocationDE, "location_de", "German location", MaxLocationLength, r)
 
 	return r
 }

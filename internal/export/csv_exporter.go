@@ -5,6 +5,7 @@ import (
 	"encoding/csv"
 	"fmt"
 	"strconv"
+	"strings"
 
 	"github.com/72nd/shifts/internal/db"
 )
@@ -73,18 +74,18 @@ func (e *CSVExporter) Export(data *ExportData) ([]byte, error) {
 				row := []string{
 					strconv.FormatInt(shift.ID, 10),
 					strconv.FormatInt(shift.TypeID, 10),
-					shiftType.TitleDE,
-					shiftType.TitleEN,
+					csvText(shiftType.TitleDE),
+					csvText(shiftType.TitleEN),
 					startTimeStr,
 					strconv.Itoa(shift.Duration),
 					strconv.Itoa(shift.Required),
-					shift.CommentDE,
-					shift.CommentEN,
+					csvText(shift.CommentDE),
+					csvText(shift.CommentEN),
 					isLockedStr,
 					// The count only includes participations that occupy a place (not declined)
 					strconv.Itoa(len(db.ActiveParticipants(shift.Participants))),
-					participantsStr,
-					joinWithSemicolon(participantStatuses),
+					csvText(participantsStr),
+					csvText(joinWithSemicolon(participantStatuses)),
 				}
 				if err := writer.Write(row); err != nil {
 					return nil, fmt.Errorf("failed to write CSV row: %w", err)
@@ -131,4 +132,13 @@ func (e *CSVExporter) FileExtension() string {
 // Format returns the format identifier
 func (e *CSVExporter) Format() string {
 	return "csv"
+}
+
+// csvText neutralises user text for spreadsheet programs: a cell that starts with = + - @ (or a tab or
+// carriage return) would be evaluated as a formula when the file is opened, so a single quote is put in front.
+func csvText(s string) string {
+	if s != "" && strings.ContainsRune("=+-@\t\r", rune(s[0])) {
+		return "'" + s
+	}
+	return s
 }

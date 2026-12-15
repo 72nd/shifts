@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 	"io"
+	"strings"
 	"time"
 
 	"github.com/72nd/shifts/internal/model"
@@ -128,10 +129,10 @@ type NewShiftPlan struct {
 	TitleEN           string     `json:"title_en" validate:"required" maxLength:"150"`
 	DescriptionDE     *string    `json:"description_de"`
 	DescriptionEN     string     `json:"description_en"`
-	StartDate         model.Date `json:"start_date" swaggertype:"string" example:"2024-12-20"`
-	EndDate           model.Date `json:"end_date" swaggertype:"string" example:"2024-12-22"`
+	StartDate         model.Date `json:"start_date"`
+	EndDate           model.Date `json:"end_date"`
 	IsMultilingual    bool       `json:"is_multilingual"`
-	Password          string     `json:"password" swaggerignore:"true"`
+	Password          string     `json:"password"`
 	DayBoundaryTime   string     `json:"day_boundary_time"`
 	CollaborativeMode bool       `json:"collaborative_mode"`
 	TimeZone          string     `json:"time_zone"` // only used on create; empty = default zone
@@ -387,7 +388,7 @@ func renderMarkdown(text string) string {
 		RenderNodeHook: func(w io.Writer, node ast.Node, entering bool) (ast.WalkStatus, bool) {
 			if link, ok := node.(*ast.Link); ok && entering {
 				io.WriteString(w, "<a href=\"")
-				html.EscapeHTML(w, link.Destination)
+				html.EscapeHTML(w, safeLinkDestination(link.Destination))
 				io.WriteString(w, "\" rel=\"nofollow\" target=\"_blank\">")
 				return ast.GoToNext, true
 			}
@@ -455,9 +456,10 @@ func (db *DB) getShiftPlanByToken(tx *sql.Tx, token string) (ShiftPlan, error) {
 
 // ValidateShiftPlanPassword checks if the provided password matches the plan's admin password.
 // A legacy SHA-256 hash is replaced by a bcrypt hash after a successful check. After too many
-// wrong passwords the plan is blocked for a while and ErrTooManyAttempts is returned.
-func (db *DB) ValidateShiftPlanPassword(planID int64, password string) (bool, error) {
-	if db.failed.blocked(planID) {
+// wrong passwords the client (and, with many clients, the plan as a whole) is blocked for a while and
+// ErrTooManyAttempts is returned. client identifies the caller for that count (see ratelimit.go).
+func (db *DB) ValidateShiftPlanPassword(planID int64, password, client string) (bool, error) {
+	if db.failed.blocked(planID, client) {
 		return false, ErrTooManyAttempts
 	}
 	var storedHash string
@@ -474,7 +476,7 @@ func (db *DB) ValidateShiftPlanPassword(planID int64, password string) (bool, er
 
 	ok, legacy := util.CheckPassword(storedHash, password)
 	if !ok {
-		db.failed.fail(planID)
+		db.failed.fail(planID, client)
 		db.logger.Warn("wrong admin password", "plan_id", planID)
 	}
 	if ok && legacy {
@@ -630,7 +632,8 @@ func (db *DB) DeleteShiftPlan(token string, password string) error {
 			return fmt.Errorf("failed to get shift plan: %w", err)
 		}
 
-		// Verify password
+		// Verify password. This check is independent of the failed-attempt count on purpose: the route is
+		// behind adminMiddleware, which has already counted and limited wrong passwords.
 		if ok, _ := util.CheckPassword(storedHash, password); !ok {
 			return ErrInvalidPassword
 		}
@@ -656,6 +659,13 @@ func (db *DB) DeleteShiftPlan(token string, password string) error {
 			return fmt.Errorf("failed to delete shift types: %w", err)
 		}
 
+		// Coordination data (also removed by ON DELETE CASCADE; explicit so it does not depend on the pragma)
+		for _, table := range []string{"coordination_drafts", "plan_people", "plan_fields"} {
+			if _, err := tx.Exec("DELETE FROM "+table+" WHERE plan_id = ?", planID); err != nil {
+				return fmt.Errorf("failed to delete %s: %w", table, err)
+			}
+		}
+
 		// Finally delete the plan itself
 		if _, err := tx.Exec("DELETE FROM shift_plans WHERE id = ?", planID); err != nil {
 			return fmt.Errorf("failed to delete shift plan: %w", err)
@@ -669,4 +679,30 @@ func (db *DB) DeleteShiftPlan(token string, password string) error {
 	}
 
 	return err
+}
+
+// safeLinkDestination returns dest if it is a link a browser may follow without running code: http(s),
+// mailto, tel, or a relative or fragment link. Anything else, in particular javascript: and data:, becomes "#".
+// The Markdown renderer does not filter schemes itself.
+func safeLinkDestination(dest []byte) []byte {
+	// Browsers ignore tabs and line breaks inside a scheme and leading control characters or blanks
+	cleaned := strings.Map(func(r rune) rune {
+		if r == '\t' || r == '\n' || r == '\r' {
+			return -1
+		}
+		return r
+	}, strings.TrimLeftFunc(string(dest), func(r rune) bool { return r <= ' ' }))
+	colon := strings.IndexByte(cleaned, ':')
+	if colon < 0 {
+		return dest
+	}
+	// A colon after a slash, question mark or hash is not a scheme separator
+	if i := strings.IndexAny(cleaned, "/?#"); i >= 0 && i < colon {
+		return dest
+	}
+	switch strings.ToLower(cleaned[:colon]) {
+	case "http", "https", "mailto", "tel":
+		return dest
+	}
+	return []byte("#")
 }

@@ -25,6 +25,22 @@ timezone = "Europe/Berlin"
 # Live updates via Server-Sent Events (GET /api/plans/{token}/events). false = endpoint returns 404.
 realtime_enabled = true
 
+# Abuse protection of the open endpoints (plan creation, sign-ups, wrong admin passwords).
+# Behind a reverse proxy name the header that carries the client address (e.g. "X-Real-IP" or
+# "X-Forwarded-For", last entry is used); only if the app is reachable exclusively through that proxy.
+# Empty: the connection address is used, so behind a proxy all visitors count as one client.
+client_ip_header = ""
+# Plans one client address may create per hour (0 = unlimited)
+plans_per_hour = 30
+# Sign-ups one client address may make per minute (0 = unlimited)
+joins_per_minute = 120
+
+# API reference under /api-docs (false = not served)
+api_docs_enabled = true
+# Access-Control-Allow-Origin of the API ("*" or one origin); empty = no CORS headers.
+# Only needed for browser based API clients on another origin, the web UI is same-origin.
+cors_allow_origin = ""
+
 # Operation behind an authenticating reverse proxy such as oauth2-proxy (the whole app sits behind the login).
 # The app must then only be reachable through the proxy. The user name from the header is suggested as nickname
 # in the join form; the navigation shows a logout link. Behind oauth2-proxy the header can also be

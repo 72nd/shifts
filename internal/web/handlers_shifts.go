@@ -1,7 +1,6 @@
 package web
 
 import (
-	"encoding/json"
 	"net/http"
 	"strings"
 
@@ -14,7 +13,7 @@ import (
 // date or time field is malformed (e.g. carries an offset or "Z"), so the user
 // gets a readable 400 instead of a generic "Invalid request body".
 func (s *Server) parseJSONTimes(w http.ResponseWriter, r *http.Request, target interface{}) bool {
-	if err := json.NewDecoder(r.Body).Decode(target); err != nil {
+	if err := decodeJSONBody(r.Body, target); err != nil {
 		msg := "Invalid request body"
 		if strings.Contains(err.Error(), "invalid date") {
 			msg = "Invalid request body: " + err.Error() + " (times are local to the plan and must not carry an offset or Z; reload the page if it is outdated)"
@@ -26,21 +25,6 @@ func (s *Server) parseJSONTimes(w http.ResponseWriter, r *http.Request, target i
 }
 
 // handleCreateShift creates a new shift
-// @Summary Create shift
-// @Description Creates a new shift for a shift type. Requires admin authentication.
-// @Tags Shifts
-// @Accept json
-// @Produce json
-// @Param token path string true "Plan token"
-// @Param X-Admin-Token header string true "Admin token"
-// @Param shift body model.ShiftCreateRequest true "Shift details"
-// @Success 200 {object} model.ShiftResponse "Created shift"
-// @Failure 400 {string} string "Invalid input"
-// @Failure 401 {string} string "Unauthorized"
-// @Failure 404 {string} string "Plan or type not found"
-// @Failure 500 {string} string "Internal server error"
-// @Security AdminToken
-// @Router /plans/{token}/shifts [post]
 func (s *Server) handleCreateShift(w http.ResponseWriter, r *http.Request) {
 	var shift db.NewShift
 	if !s.parseJSONTimes(w, r, &shift) {
@@ -109,7 +93,7 @@ func (s *Server) handleCreateShift(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Track metrics
-	shiftsCreatedTotal.WithLabelValues(plan.Token).Inc()
+	shiftsCreatedTotal.WithLabelValues(planLabel(plan)).Inc()
 	s.notifyPlanChanged(plan.ID, scopeShifts)
 
 	// Convert to response DTO
@@ -118,22 +102,6 @@ func (s *Server) handleCreateShift(w http.ResponseWriter, r *http.Request) {
 }
 
 // handleUpdateShift updates an existing shift
-// @Summary Update shift
-// @Description Updates an existing shift. Requires admin authentication.
-// @Tags Shifts
-// @Accept json
-// @Produce json
-// @Param token path string true "Plan token"
-// @Param shiftId path int true "Shift ID"
-// @Param X-Admin-Token header string true "Admin token"
-// @Param shift body ShiftUpdateRequest true "Updated shift details"
-// @Success 204 "Shift updated successfully"
-// @Failure 400 {string} string "Invalid input"
-// @Failure 401 {string} string "Unauthorized"
-// @Failure 404 {string} string "Plan or shift not found"
-// @Failure 500 {string} string "Internal server error"
-// @Security AdminToken
-// @Router /plans/{token}/shifts/{shiftId} [put]
 func (s *Server) handleUpdateShift(w http.ResponseWriter, r *http.Request) {
 	// Get plan and shift ID
 	plan, ok := s.getPlanByToken(w, r)
@@ -205,21 +173,6 @@ func (s *Server) handleUpdateShift(w http.ResponseWriter, r *http.Request) {
 }
 
 // handleDeleteShift deletes an existing shift
-// @Summary Delete shift
-// @Description Deletes a shift and all its participants. Requires admin authentication.
-// @Tags Shifts
-// @Accept json
-// @Produce json
-// @Param token path string true "Plan token"
-// @Param shiftId path int true "Shift ID"
-// @Param X-Admin-Token header string true "Admin token"
-// @Success 204 "Shift deleted successfully"
-// @Failure 400 {string} string "Invalid input"
-// @Failure 401 {string} string "Unauthorized"
-// @Failure 404 {string} string "Plan or shift not found"
-// @Failure 500 {string} string "Internal server error"
-// @Security AdminToken
-// @Router /plans/{token}/shifts/{shiftId} [delete]
 func (s *Server) handleDeleteShift(w http.ResponseWriter, r *http.Request) {
 	// Get plan and shift ID
 	plan, ok := s.getPlanByToken(w, r)
@@ -251,27 +204,12 @@ func (s *Server) handleDeleteShift(w http.ResponseWriter, r *http.Request) {
 	s.notifyPlanChanged(plan.ID, scopeShifts)
 
 	// Track metrics
-	shiftsDeletedTotal.WithLabelValues(plan.Token).Inc()
+	shiftsDeletedTotal.WithLabelValues(planLabel(plan)).Inc()
 
 	s.respondNoContent(w)
 }
 
 // handleLockShift locks a shift
-// @Summary Lock shift
-// @Description Locks a shift, preventing non-admin users from joining or leaving. Requires admin authentication.
-// @Tags Shifts
-// @Accept json
-// @Produce json
-// @Param token path string true "Plan token"
-// @Param shiftId path int true "Shift ID"
-// @Param X-Admin-Token header string true "Admin token"
-// @Success 204 "Shift locked successfully"
-// @Failure 400 {string} string "Invalid input"
-// @Failure 401 {string} string "Unauthorized"
-// @Failure 404 {string} string "Plan or shift not found"
-// @Failure 500 {string} string "Internal server error"
-// @Security AdminToken
-// @Router /plans/{token}/shifts/{shiftId}/lock [post]
 func (s *Server) handleLockShift(w http.ResponseWriter, r *http.Request) {
 	// Get plan and shift ID
 	plan, ok := s.getPlanByToken(w, r)
@@ -305,21 +243,6 @@ func (s *Server) handleLockShift(w http.ResponseWriter, r *http.Request) {
 }
 
 // handleUnlockShift unlocks a shift
-// @Summary Unlock shift
-// @Description Unlocks a shift, allowing all users to join or leave. Requires admin authentication.
-// @Tags Shifts
-// @Accept json
-// @Produce json
-// @Param token path string true "Plan token"
-// @Param shiftId path int true "Shift ID"
-// @Param X-Admin-Token header string true "Admin token"
-// @Success 204 "Shift unlocked successfully"
-// @Failure 400 {string} string "Invalid input"
-// @Failure 401 {string} string "Unauthorized"
-// @Failure 404 {string} string "Plan or shift not found"
-// @Failure 500 {string} string "Internal server error"
-// @Security AdminToken
-// @Router /plans/{token}/shifts/{shiftId}/unlock [post]
 func (s *Server) handleUnlockShift(w http.ResponseWriter, r *http.Request) {
 	// Get plan and shift ID
 	plan, ok := s.getPlanByToken(w, r)
@@ -353,21 +276,6 @@ func (s *Server) handleUnlockShift(w http.ResponseWriter, r *http.Request) {
 }
 
 // handleBatchCreateShifts creates multiple shifts in a single operation
-// @Summary Batch create shifts
-// @Description Creates multiple shifts in a single transaction. All shifts are validated first, then created. Requires admin authentication.
-// @Tags Shifts
-// @Accept json
-// @Produce json
-// @Param token path string true "Plan token"
-// @Param X-Admin-Token header string true "Admin token"
-// @Param request body model.BatchShiftCreateRequest true "Batch create request with array of shifts"
-// @Success 200 {object} model.BatchCreateResponse "Batch create result with created shifts and any failures"
-// @Failure 400 {string} string "Invalid input"
-// @Failure 401 {string} string "Unauthorized"
-// @Failure 404 {string} string "Plan not found"
-// @Failure 500 {string} string "Internal server error"
-// @Security AdminToken
-// @Router /plans/{token}/shifts/batch [post]
 func (s *Server) handleBatchCreateShifts(w http.ResponseWriter, r *http.Request) {
 	// Get plan
 	plan, ok := s.getPlanByToken(w, r)
@@ -403,7 +311,7 @@ func (s *Server) handleBatchCreateShifts(w http.ResponseWriter, r *http.Request)
 	}
 
 	// Track metrics for successful creations
-	shiftsCreatedTotal.WithLabelValues(plan.Token).Add(float64(len(result.Success)))
+	shiftsCreatedTotal.WithLabelValues(planLabel(plan)).Add(float64(len(result.Success)))
 	s.notifyPlanChanged(plan.ID, scopeShifts)
 
 	// Map response
@@ -412,21 +320,6 @@ func (s *Server) handleBatchCreateShifts(w http.ResponseWriter, r *http.Request)
 }
 
 // handleBatchUpdateShifts updates multiple shifts in a single operation
-// @Summary Batch update shifts
-// @Description Updates multiple shifts in a single transaction. All updates are validated first, then applied. Requires admin authentication.
-// @Tags Shifts
-// @Accept json
-// @Produce json
-// @Param token path string true "Plan token"
-// @Param X-Admin-Token header string true "Admin token"
-// @Param request body model.BatchShiftUpdateRequest true "Batch update request with array of shift updates"
-// @Success 200 {object} model.BatchUpdateResponse "Batch update result with updated shift IDs and any failures"
-// @Failure 400 {string} string "Invalid input"
-// @Failure 401 {string} string "Unauthorized"
-// @Failure 404 {string} string "Plan not found"
-// @Failure 500 {string} string "Internal server error"
-// @Security AdminToken
-// @Router /plans/{token}/shifts/batch [put]
 func (s *Server) handleBatchUpdateShifts(w http.ResponseWriter, r *http.Request) {
 	// Get plan
 	plan, ok := s.getPlanByToken(w, r)
@@ -469,21 +362,6 @@ func (s *Server) handleBatchUpdateShifts(w http.ResponseWriter, r *http.Request)
 }
 
 // handleBatchDeleteShifts deletes multiple shifts in a single operation
-// @Summary Batch delete shifts
-// @Description Deletes multiple shifts in a single transaction. All shift IDs are validated first, then deleted. Requires admin authentication.
-// @Tags Shifts
-// @Accept json
-// @Produce json
-// @Param token path string true "Plan token"
-// @Param X-Admin-Token header string true "Admin token"
-// @Param request body model.BatchShiftDeleteRequest true "Batch delete request with array of shift IDs"
-// @Success 200 {object} model.BatchDeleteResponse "Batch delete result with deleted shift IDs and any failures"
-// @Failure 400 {string} string "Invalid input"
-// @Failure 401 {string} string "Unauthorized"
-// @Failure 404 {string} string "Plan not found"
-// @Failure 500 {string} string "Internal server error"
-// @Security AdminToken
-// @Router /plans/{token}/shifts/batch [delete]
 func (s *Server) handleBatchDeleteShifts(w http.ResponseWriter, r *http.Request) {
 	// Get plan
 	plan, ok := s.getPlanByToken(w, r)
@@ -516,7 +394,7 @@ func (s *Server) handleBatchDeleteShifts(w http.ResponseWriter, r *http.Request)
 	}
 
 	// Track metrics for successful deletions
-	shiftsDeletedTotal.WithLabelValues(plan.Token).Add(float64(len(result.Success)))
+	shiftsDeletedTotal.WithLabelValues(planLabel(plan)).Add(float64(len(result.Success)))
 	s.notifyPlanChanged(plan.ID, scopeShifts)
 
 	// Map response

@@ -110,8 +110,10 @@ func (n *nullableParticipant) scanDest() []any {
 // where two users could simultaneously take the last available spot.
 // Declined participations do not count against the capacity. If person is not
 // nil, the person's row in plan_people is created or updated in the same
-// transaction.
-func (db *DB) AddParticipant(shiftID int64, name string, person *PersonInput) (*Participant, error) {
+// transaction. A locked shift only accepts the sign-up when allowLocked is true (the caller
+// has checked the admin token); the lock is checked inside the transaction, so a lock set
+// while the request was running is respected.
+func (db *DB) AddParticipant(shiftID int64, name string, person *PersonInput, allowLocked bool) (*Participant, error) {
 	start := time.Now()
 	defer func() {
 		db.recordQuery("insert", "participants", start)
@@ -124,8 +126,11 @@ func (db *DB) AddParticipant(shiftID int64, name string, person *PersonInput) (*
 	err := db.transactionImmediate(func(tx *sql.Tx) error {
 		createdAt := time.Now().UTC().Format(time.RFC3339)
 
+		// Names are compared by normalised name (util.PersonKey), like the person identity
+		// everywhere else: "Anna" and "anna" are one person. This runs inside the immediate
+		// transaction, so no second sign-up can slip in between check and insert.
 		// A person who was declined for this shift cannot sign up again; only the
-		// coordination can change that. Compared by normalised name.
+		// coordination can change that.
 		existing, err := db.getParticipantsByShift(tx, shiftID)
 		if err != nil {
 			return err
@@ -136,6 +141,11 @@ func (db *DB) AddParticipant(shiftID int64, name string, person *PersonInput) (*
 				return ErrParticipantDeclined
 			}
 		}
+		for _, e := range existing {
+			if util.PersonKey(e.Name) == key {
+				return ErrParticipantExists
+			}
+		}
 
 		// Atomic INSERT with all checks in a single query.
 		// This prevents TOCTOU race conditions by making the check and insert atomic.
@@ -143,6 +153,7 @@ func (db *DB) AddParticipant(shiftID int64, name string, person *PersonInput) (*
 		// 1. No participant with same name exists for this shift
 		// 2. Either collaborative_mode is enabled, OR required is -1 (unlimited), OR current count < required
 		//    (declined participations do not count)
+		// 3. The shift is not locked, unless the caller may sign up for locked shifts
 		query := `
             INSERT INTO participants (shift_id, name, created_at)
             SELECT ?, ?, ?
@@ -161,8 +172,9 @@ func (db *DB) AddParticipant(shiftID int64, name string, person *PersonInput) (*
                 JOIN shift_plans sp ON st.plan_id = sp.id
                 WHERE s.id = ?
             ) = 1
+            AND (? = 1 OR NOT EXISTS (SELECT 1 FROM shifts WHERE id = ? AND is_locked = 1))
         `
-		res, err := tx.Exec(query, shiftID, name, createdAt, shiftID, name, shiftID, shiftID)
+		res, err := tx.Exec(query, shiftID, name, createdAt, shiftID, name, shiftID, shiftID, allowLocked, shiftID)
 		if err != nil {
 			return fmt.Errorf("failed to insert participant: %w", err)
 		}
@@ -185,6 +197,15 @@ func (db *DB) AddParticipant(shiftID int64, name string, person *PersonInput) (*
 			}
 			if exists {
 				return ErrParticipantExists
+			}
+
+			// Locked in the meantime?
+			var locked bool
+			if err := tx.QueryRow("SELECT is_locked FROM shifts WHERE id = ?", shiftID).Scan(&locked); err != nil {
+				return fmt.Errorf("failed to check shift lock: %w", err)
+			}
+			if locked && !allowLocked {
+				return ErrShiftLocked
 			}
 
 			// Otherwise the shift must be full
@@ -223,15 +244,17 @@ func (db *DB) AddParticipant(shiftID int64, name string, person *PersonInput) (*
 	return &result, nil
 }
 
-// RemoveParticipant removes a participant from a shift
-func (db *DB) RemoveParticipant(shiftID int64, name string) error {
+// RemoveParticipant removes a participant from a shift. A locked shift only allows it when
+// allowLocked is true (the caller has checked the admin token); the lock is checked in the same statement.
+func (db *DB) RemoveParticipant(shiftID int64, name string, allowLocked bool) error {
 	start := time.Now()
 	defer func() {
 		db.recordQuery("delete", "participants", start)
 	}()
 
-	query := `DELETE FROM participants WHERE shift_id = ? AND name = ?`
-	result, err := db.Exec(query, shiftID, name)
+	query := `DELETE FROM participants WHERE shift_id = ? AND name = ?
+        AND (? = 1 OR NOT EXISTS (SELECT 1 FROM shifts WHERE id = ? AND is_locked = 1))`
+	result, err := db.Exec(query, shiftID, name, allowLocked, shiftID)
 	if err != nil {
 		db.logError("RemoveParticipant", err, shiftID, name)
 		db.recordError("delete", err)
@@ -243,6 +266,11 @@ func (db *DB) RemoveParticipant(shiftID int64, name string) error {
 		return fmt.Errorf("failed to get rows affected: %w", err)
 	}
 	if rows == 0 {
+		// Either the participant does not exist or the shift is locked
+		var exists bool
+		if err := db.QueryRow("SELECT EXISTS(SELECT 1 FROM participants WHERE shift_id = ? AND name = ?)", shiftID, name).Scan(&exists); err == nil && exists {
+			return ErrShiftLocked
+		}
 		return ErrNotFound
 	}
 

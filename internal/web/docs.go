@@ -38,6 +38,13 @@ func (dm *documentationManager) parseDocumentation() error {
 	}
 	dm.documentation["de"] = renderMarkdownWithTOC(string(deContent))
 
+	// API reference (English only)
+	apiContent, err := docsFS.ReadFile("docs/api-en.md")
+	if err != nil {
+		return err
+	}
+	dm.documentation["api"] = renderMarkdownWithTOC(string(apiContent))
+
 	dm.logger.Info("documentation loaded", "languages", []string{"en", "de"})
 	return nil
 }

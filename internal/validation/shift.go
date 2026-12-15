@@ -21,18 +21,18 @@ func ValidateNewShift(s *db.NewShift) *Result {
 	}
 
 	// Duration must be positive
-	if s.Duration <= 0 {
-		r.AddInvalid("duration", "Duration must be a positive number of minutes")
+	if s.Duration <= 0 || s.Duration > MaxShiftDuration {
+		r.AddInvalid("duration", "Duration must be a positive number of minutes, at most 31 days")
 	}
 
 	// Required must be -1 (unlimited) or positive
-	if s.Required != -1 && s.Required < 1 {
-		r.AddInvalid("required", "Required participants must be either -1 for unlimited or a positive number")
+	if s.Required != -1 && (s.Required < 1 || s.Required > MaxRequired) {
+		r.AddInvalid("required", "Required participants must be either -1 for unlimited or a positive number, at most 10000")
 	}
 
 	// Comments are optional, just sanitize them
-	s.CommentDE = ValidateOptional(s.CommentDE)
-	s.CommentEN = ValidateOptional(s.CommentEN)
+	s.CommentDE = ValidateMaxLength(s.CommentDE, "comment_de", "German comment", MaxCommentLength, r)
+	s.CommentEN = ValidateMaxLength(s.CommentEN, "comment_en", "English comment", MaxCommentLength, r)
 
 	return r
 }
@@ -61,18 +61,18 @@ func ValidateShiftUpdate(s *model.ShiftUpdateRequest) *Result {
 	}
 
 	// Duration must be positive
-	if s.Duration <= 0 {
-		r.AddInvalid("duration", "Duration must be a positive number of minutes")
+	if s.Duration <= 0 || s.Duration > MaxShiftDuration {
+		r.AddInvalid("duration", "Duration must be a positive number of minutes, at most 31 days")
 	}
 
 	// Required must be -1 (unlimited) or positive
-	if s.Required != -1 && s.Required < 1 {
-		r.AddInvalid("required", "Required participants must be either -1 for unlimited or a positive number")
+	if s.Required != -1 && (s.Required < 1 || s.Required > MaxRequired) {
+		r.AddInvalid("required", "Required participants must be either -1 for unlimited or a positive number, at most 10000")
 	}
 
 	// Comments are optional, just sanitize them
-	s.CommentDE = ValidateOptional(s.CommentDE)
-	s.CommentEN = ValidateOptional(s.CommentEN)
+	s.CommentDE = ValidateMaxLength(s.CommentDE, "comment_de", "German comment", MaxCommentLength, r)
+	s.CommentEN = ValidateMaxLength(s.CommentEN, "comment_en", "English comment", MaxCommentLength, r)
 
 	return r
 }
@@ -108,7 +108,19 @@ func checkShiftInPlan(r *Result, field string, start model.DateTime, planStart, 
 func ValidateParticipantName(name string) (string, *Result) {
 	r := NewResult()
 
-	name = ValidateRequiredMaxLength(name, "name", "Name", MaxNameLength, r)
+	name = canonicalName(name)
+	if hasHiddenRune(name) {
+		r.AddInvalid("name", "Name contains invalid characters")
+		return "", r
+	}
+	// Sanitising can leave new blanks at the edges (for example "Anna<b> </b>")
+	name = canonicalName(SanitizeText(name))
+	switch {
+	case name == "":
+		r.AddRequired("name", "Name")
+	case lengthOfText(name) > MaxNameLength:
+		r.AddTooLong("name", "Name", MaxNameLength)
+	}
 
 	return name, r
 }
@@ -246,22 +258,22 @@ func ValidateBatchShiftUpdateRequest(req *model.BatchShiftUpdateRequest) *Result
 		}
 
 		// Validate Duration is positive (if provided)
-		if item.Duration != nil && *item.Duration <= 0 {
-			r.Add(prefix+"duration", CodeInvalidValue, "Duration must be a positive number of minutes")
+		if item.Duration != nil && (*item.Duration <= 0 || *item.Duration > MaxShiftDuration) {
+			r.Add(prefix+"duration", CodeInvalidValue, "Duration must be a positive number of minutes, at most 31 days")
 		}
 
 		// Validate Required is -1 or positive (if provided)
-		if item.Required != nil && *item.Required != -1 && *item.Required < 1 {
-			r.Add(prefix+"required", CodeInvalidValue, "Required participants must be either -1 for unlimited or a positive number")
+		if item.Required != nil && *item.Required != -1 && (*item.Required < 1 || *item.Required > MaxRequired) {
+			r.Add(prefix+"required", CodeInvalidValue, "Required participants must be either -1 for unlimited or a positive number, at most 10000")
 		}
 
 		// Sanitize comments if provided
 		if item.CommentDE != nil {
-			sanitized := ValidateOptional(*item.CommentDE)
+			sanitized := ValidateMaxLength(*item.CommentDE, prefix+"comment_de", "German comment", MaxCommentLength, r)
 			item.CommentDE = &sanitized
 		}
 		if item.CommentEN != nil {
-			sanitized := ValidateOptional(*item.CommentEN)
+			sanitized := ValidateMaxLength(*item.CommentEN, prefix+"comment_en", "English comment", MaxCommentLength, r)
 			item.CommentEN = &sanitized
 		}
 	}

@@ -12,8 +12,21 @@
 
 <div class="container mx-auto px-4 mt-6">
     <div class="max-w-2xl mx-auto space-y-6" x-data="{
-        planUrl: window.location.origin + '{{ .Data.url }}',
-        adminPassword: '{{ .Data.password }}',
+        planUrl: '',
+        adminPassword: '',
+
+        init() {
+            // Values come from the URL fragment (not sent to the server); only a relative plan path is accepted
+            const params = new URLSearchParams(window.location.hash.slice(1));
+            const url = params.get('url') || '';
+            const password = params.get('password') || '';
+            if (!/^\/plans\/[A-Za-z0-9]+$/.test(url) || !password) {
+                window.location.replace('/');
+                return;
+            }
+            this.planUrl = window.location.origin + url;
+            this.adminPassword = password;
+        },
 
         async copyToClipboard(text) {
             try {

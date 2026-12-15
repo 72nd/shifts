@@ -27,7 +27,7 @@ Shift times are the wall-clock time at the event ("Saturday 09:00"). They are st
 - Creation and parsing: `NewDateTime`, `NewDate`, `NowIn`, `ParseDateTime`, `ParseDate`, `ParseBoundary`.
 - Methods: `String`, `AddMinutes`, `AddDays`, `At`, `LogicalDay`.
 - Default zone: `SetDefaultLocation`, `DefaultLocation`.
-- JSON, SQL (`Value`, `Scan`) and swag: use `swaggertype:"string"` with an example in the layout of the type.
+- JSON and SQL: `Value`, `Scan`, `MarshalJSON`, `UnmarshalJSON` use the layout of the type.
 - `LogicalDay` is the only implementation of the day boundary. Exports, statistics and validation call it.
 - Legacy conversion (RFC3339 with offset, the UTC+12h rule for plan dates) lives only in `internal/db/legacy_time.go` and the migration step, never in `model`.
 

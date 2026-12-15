@@ -3,7 +3,9 @@ package db
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -29,12 +31,15 @@ type DB struct {
 // New creates a new database connection and ensures the schema is up to date
 func New(dbPath string, logger *slog.Logger) (*DB, error) {
 	// Ensure directory exists
-	if err := os.MkdirAll(filepath.Dir(dbPath), 0755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(dbPath), 0700); err != nil {
 		return nil, fmt.Errorf("failed to create database directory: %w", err)
 	}
 
-	// Open database connection
-	sqlDB, err := sql.Open("sqlite3", "file:"+dbPath+"?_txlock=immediate")
+	// Open database connection. The pragmas are part of the DSN because they are per connection:
+	// a connection the pool opens later (after an error) must have foreign_keys on as well, or
+	// ON DELETE CASCADE would silently stop working.
+	sqlDB, err := sql.Open("sqlite3", "file:"+dbPath+"?_txlock=immediate"+
+		"&_foreign_keys=1&_journal_mode=WAL&_synchronous=NORMAL&_busy_timeout=5000&_cache_size=-64000")
 	if err != nil {
 		return nil, fmt.Errorf("failed to open database: %w", err)
 	}
@@ -45,16 +50,9 @@ func New(dbPath string, logger *slog.Logger) (*DB, error) {
 	sqlDB.SetMaxIdleConns(1)
 	sqlDB.SetConnMaxLifetime(0) // Connections don't expire
 
-	// Set pragmas for better performance, safety, and concurrency handling
-	if _, err := sqlDB.Exec(`
-        PRAGMA foreign_keys = ON;
-        PRAGMA journal_mode = WAL;
-        PRAGMA synchronous = NORMAL;
-        PRAGMA busy_timeout = 5000;
-        PRAGMA cache_size = -64000;
-    `); err != nil {
+	if err := sqlDB.Ping(); err != nil {
 		sqlDB.Close()
-		return nil, fmt.Errorf("failed to set database pragmas: %w", err)
+		return nil, fmt.Errorf("failed to open database: %w", err)
 	}
 
 	db := &DB{
@@ -66,6 +64,11 @@ func New(dbPath string, logger *slog.Logger) (*DB, error) {
 	if err := db.migrate(dbPath); err != nil {
 		sqlDB.Close()
 		return nil, fmt.Errorf("failed to migrate database schema: %w", err)
+	}
+
+	// The files hold nicknames and admin password hashes: readable for the owner only
+	for _, suffix := range []string{"", "-wal", "-shm"} {
+		restrictFile(logger, dbPath+suffix)
 	}
 
 	// Open the read pool only now: the file exists, is in WAL mode and has its schema.
@@ -150,4 +153,12 @@ func (db *DB) logError(operation string, err error, args ...any) {
 		"error", err,
 		"args", args,
 	)
+}
+
+// restrictFile makes a file readable and writable for its owner only. A missing file is fine; other
+// failures are only logged, because a read-only mount must not stop the start.
+func restrictFile(logger *slog.Logger, path string) {
+	if err := os.Chmod(path, 0o600); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		logger.Warn("could not restrict file permissions", "file", path, "error", err)
+	}
 }

@@ -3,11 +3,11 @@ package export
 import (
 	"fmt"
 	"sort"
-	"strings"
 	"time"
 
 	"github.com/72nd/shifts/internal/db"
 	"github.com/72nd/shifts/internal/model"
+	"github.com/72nd/shifts/internal/util"
 )
 
 // Service handles the export functionality for shift plans
@@ -165,7 +165,7 @@ func (s *Service) ExportPlanWithFilter(token string, adminToken string, filter *
 	}
 
 	// Verify admin token
-	if ok, err := s.db.ValidateShiftPlanPassword(plan.ID, adminToken); !ok || err != nil {
+	if ok, err := s.db.ValidateShiftPlanPassword(plan.ID, adminToken, "export"); !ok || err != nil {
 		return nil, NewError(ErrUnauthorized, "Invalid admin token", err)
 	}
 
@@ -201,7 +201,7 @@ func (s *Service) loadExportData(plan *db.ShiftPlan) (*ExportData, error) {
 }
 
 // ExportPersonal returns the export data reduced to one person for the personal plan. It needs no admin
-// token: the person is identified by nickname only (matched case-insensitively). Only shifts with a
+// token: the person is identified by nickname only (matched by util.PersonKey, like everywhere else). Only shifts with a
 // non-declined participation of that person remain, and each of them lists only that person's entry,
 // so no other names leave the server. An unknown name yields no shifts.
 func (s *Service) ExportPersonal(plan *db.ShiftPlan, name string) (*ExportData, error) {
@@ -220,6 +220,7 @@ func (e *ExportData) onlyPerson(name string) *ExportData {
 		ExportedAt: e.ExportedAt,
 		ShiftTypes: make([]*ShiftTypeWithDays, len(e.ShiftTypes)),
 	}
+	key := util.PersonKey(name)
 	for i, t := range e.ShiftTypes {
 		days := []ShiftsByDay{}
 		for _, d := range t.ShiftDays {
@@ -227,7 +228,7 @@ func (e *ExportData) onlyPerson(name string) *ExportData {
 			for _, s := range d.Shifts {
 				var own []db.Participant
 				for _, p := range db.ActiveParticipants(s.Participants) {
-					if strings.EqualFold(p.Name, name) {
+					if util.PersonKey(p.Name) == key {
 						own = append(own, p)
 					}
 				}

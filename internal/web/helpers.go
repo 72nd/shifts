@@ -3,6 +3,7 @@ package web
 import (
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"strconv"
 
@@ -154,7 +155,7 @@ func (s *Server) verifyAdminForLockedShift(w http.ResponseWriter, r *http.Reques
 		return false
 	}
 
-	isValid, err := s.db.ValidateShiftPlanPassword(plan.ID, adminToken)
+	isValid, err := s.db.ValidateShiftPlanPassword(plan.ID, adminToken, s.clientIP(r))
 	if err != nil {
 		s.RespondWithError(w, passwordCheckError(err))
 		return false
@@ -197,7 +198,7 @@ func (s *Server) verifyAdminToken(w http.ResponseWriter, r *http.Request, plan *
 		return false
 	}
 
-	isValid, err := s.db.ValidateShiftPlanPassword(plan.ID, adminToken)
+	isValid, err := s.db.ValidateShiftPlanPassword(plan.ID, adminToken, s.clientIP(r))
 	if err != nil {
 		s.RespondWithError(w, passwordCheckError(err))
 		return false
@@ -219,7 +220,7 @@ func (s *Server) verifyAdminToken(w http.ResponseWriter, r *http.Request, plan *
 // parseJSON decodes JSON from the request body into the target struct.
 // Returns true if successful, or writes an error response and returns false.
 func (s *Server) parseJSON(w http.ResponseWriter, r *http.Request, target interface{}) bool {
-	if err := json.NewDecoder(r.Body).Decode(target); err != nil {
+	if err := decodeJSONBody(r.Body, target); err != nil {
 		s.RespondWithError(w, NewAppError(
 			ErrInvalidInput,
 			"Invalid request body",
@@ -264,7 +265,7 @@ func (s *Server) isAdminRequest(r *http.Request, plan *db.ShiftPlan) bool {
 	if token == "" {
 		return false
 	}
-	ok, err := s.db.ValidateShiftPlanPassword(plan.ID, token)
+	ok, err := s.db.ValidateShiftPlanPassword(plan.ID, token, s.clientIP(r))
 	return err == nil && ok
 }
 
@@ -314,4 +315,16 @@ func passwordCheckError(err error) *AppError {
 		http.StatusInternalServerError,
 		err,
 	)
+}
+
+// decodeJSONBody decodes exactly one JSON value from r and rejects anything after it.
+func decodeJSONBody(r io.Reader, target interface{}) error {
+	dec := json.NewDecoder(r)
+	if err := dec.Decode(target); err != nil {
+		return err
+	}
+	if _, err := dec.Token(); err != io.EOF {
+		return errors.New("unexpected data after the JSON value")
+	}
+	return nil
 }

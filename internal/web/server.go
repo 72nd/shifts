@@ -18,9 +18,7 @@ import (
 	"github.com/72nd/shifts/internal/export"
 	"github.com/gorilla/mux"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
-	httpSwagger "github.com/swaggo/http-swagger"
 
-	_ "github.com/72nd/shifts/docs" // Import generated swagger docs
 )
 
 //go:embed templates/* static/* docs/*.md docs/images/*
@@ -40,10 +38,14 @@ type Server struct {
 
 	hub             *realtimeHub
 	realtimeEnabled bool
+
+	limits        Limits
+	createLimiter rateLimiter // plan creation per client address
+	joinLimiter   rateLimiter // participant sign-ups per client address
 }
 
 // NewServer creates a new server instance. defaultView must be "list", "chrono", "timetable" or "timeline".
-func NewServer(db *db.DB, logger *slog.Logger, defaultView, defaultZone string, realtimeEnabled bool, auth AuthProxyConfig) (*Server, error) {
+func NewServer(db *db.DB, logger *slog.Logger, defaultView, defaultZone string, realtimeEnabled bool, auth AuthProxyConfig, limits Limits) (*Server, error) {
 	// Create export service
 	exportService := export.NewService(db)
 
@@ -65,7 +67,10 @@ func NewServer(db *db.DB, logger *slog.Logger, defaultView, defaultZone string, 
 
 		hub:             newRealtimeHub(),
 		realtimeEnabled: realtimeEnabled,
+		limits:          limits,
 	}
+	s.middleware.clientIP = s.clientIP
+	s.middleware.corsAllowOrigin = limits.CORSAllowOrigin
 
 	// Parse templates
 	if err := s.templates.parseTemplates(); err != nil {
@@ -101,13 +106,18 @@ func (s *Server) setupRoutes() {
 	s.router.HandleFunc("/plans/{token}/stats", s.handleShiftPlanStats).Methods("GET")
 	s.router.HandleFunc("/plans/{token}/coordinate", s.handleCoordinationPage).Methods("GET")
 	s.router.HandleFunc("/help", s.handleHelp).Methods("GET")
+	if s.limits.APIDocsEnabled {
+		s.router.HandleFunc("/api-docs", s.handleAPIDocs).Methods("GET")
+	}
 	s.router.HandleFunc("/images/{filename}", s.handleHelpImage).Methods("GET")
 	s.router.HandleFunc("/plan-deleted", s.handlePlanDeleted()).Methods("GET")
 
 	// API routes
 	api := s.router.PathPrefix("/api").Subrouter()
-	// Apply CORS middleware only to API routes (needed for Swagger UI and external API clients)
-	api.Use(s.middleware.corsMiddleware)
+	// CORS only on API routes and only when configured (browser based external API clients)
+	if s.limits.CORSAllowOrigin != "" {
+		api.Use(s.middleware.corsMiddleware)
+	}
 	// gzip runs inside the logging/metrics middleware (added on the root router); skips /events
 	api.Use(gzipMiddleware)
 	// Handle OPTIONS preflight requests for all API routes (catch-all)
@@ -175,15 +185,15 @@ func (s *Server) setupRoutes() {
 	api.HandleFunc("/plans/{token}/coordination/drafts/{id}", s.middleware.adminMiddleware(s.handleUpdateDraft)).Methods("PUT")
 	api.HandleFunc("/plans/{token}/coordination/drafts/{id}", s.middleware.adminMiddleware(s.handleDeleteDraft)).Methods("DELETE")
 
-	// Swagger documentation - also needs CORS for cross-origin requests
-	swaggerRouter := s.router.PathPrefix("/swagger/").Subrouter()
-	swaggerRouter.Use(s.middleware.corsMiddleware)
-	swaggerRouter.PathPrefix("/").Handler(httpSwagger.Handler(
-		httpSwagger.URL("/swagger/doc.json"),
-	))
+	// Panic recovery runs first so it also covers the other middleware
+	s.router.Use(s.middleware.recoverMiddleware)
 
 	// Add logging middleware to all routes
 	s.router.Use(s.middleware.loggingMiddleware)
+
+	// Security headers and request body cap on all routes
+	s.router.Use(securityHeadersMiddleware)
+	s.router.Use(limitBodyMiddleware)
 
 	// Add metrics middleware to all routes
 	s.router.Use(s.middleware.metricsMiddleware)
@@ -197,11 +207,13 @@ func (s *Server) Start(host string, port int) error {
 	// Create server with timeouts
 	// WriteTimeout of 120s leaves room for large exports and long-running API calls
 	srv := &http.Server{
-		Handler:      s.router,
-		Addr:         fmt.Sprintf("%s:%d", host, port),
-		WriteTimeout: 120 * time.Second,
-		ReadTimeout:  15 * time.Second,
-		IdleTimeout:  60 * time.Second,
+		Handler:           s.router,
+		Addr:              fmt.Sprintf("%s:%d", host, port),
+		WriteTimeout:      120 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		ReadHeaderTimeout: 5 * time.Second,
+		IdleTimeout:       60 * time.Second,
+		MaxHeaderBytes:    32 << 10,
 	}
 
 	// Start server
@@ -250,19 +262,6 @@ func (s *Server) StartMetricsServer(host string, port int) error {
 }
 
 // handleVerifyAdmin verifies the admin password for a shift plan
-// @Summary Verify admin password
-// @Description Verifies the admin password for a shift plan and returns the token if valid
-// @Tags Plans
-// @Accept json
-// @Produce json
-// @Param token path string true "Plan token"
-// @Param data body VerifyAdminRequest true "Password to verify"
-// @Success 200 {object} VerifyAdminResponse "Token if password is valid"
-// @Failure 400 {string} string "Invalid input"
-// @Failure 401 {string} string "Invalid password"
-// @Failure 404 {string} string "Plan not found"
-// @Failure 500 {string} string "Internal server error"
-// @Router /plans/{token}/verify-admin [post]
 func (s *Server) handleVerifyAdmin(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 	token := vars["token"]
@@ -271,7 +270,7 @@ func (s *Server) handleVerifyAdmin(w http.ResponseWriter, r *http.Request) {
 		Password string `json:"password"`
 	}
 
-	if err := json.NewDecoder(r.Body).Decode(&data); err != nil {
+	if err := decodeJSONBody(r.Body, &data); err != nil {
 		s.RespondWithError(w, NewAppError(
 			ErrInvalidInput,
 			"Invalid request body",
@@ -302,7 +301,7 @@ func (s *Server) handleVerifyAdmin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	valid, err := s.db.ValidateShiftPlanPassword(plan.ID, data.Password)
+	valid, err := s.db.ValidateShiftPlanPassword(plan.ID, data.Password, s.clientIP(r))
 	if err != nil {
 		s.RespondWithError(w, passwordCheckError(err))
 		return
@@ -345,6 +344,17 @@ func (s *Server) handleHelp(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.templates.render(w, r, "help.html", data)
+}
+
+// handleAPIDocs shows the API reference (English only).
+func (s *Server) handleAPIDocs(w http.ResponseWriter, r *http.Request) {
+	doc, ok := s.docs.getDocumentation("api")
+	if !ok {
+		s.logger.Error("API documentation not found")
+		http.Error(w, "Documentation not found", http.StatusInternalServerError)
+		return
+	}
+	s.templates.render(w, r, "api-docs.html", doc)
 }
 
 func (s *Server) handleHelpImage(w http.ResponseWriter, r *http.Request) {

@@ -44,7 +44,7 @@ func (e *VacanciesExporter) Export(data *ExportData) ([]byte, error) {
 					endTime := shift.StartTime.Time.Add(time.Duration(shift.Duration) * time.Minute)
 
 					vacantShift := VacantShift{
-						Title:     shiftType.TitleEN,
+						Title:     strings.Join(strings.Fields(shiftType.TitleEN), " "), // no line breaks: one shift, one line
 						StartTime: shift.StartTime.Time,
 						EndTime:   endTime,
 						Needed:    needed,

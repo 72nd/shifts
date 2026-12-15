@@ -274,6 +274,7 @@ func (db *DB) backup(dbPath string) error {
 	if _, err := db.Exec("VACUUM INTO ?", target); err != nil {
 		return fmt.Errorf("failed to back up database before migration: %w", err)
 	}
+	restrictFile(db.logger, target)
 	db.logger.Info("database backup created before migration", "file", target)
 	return nil
 }

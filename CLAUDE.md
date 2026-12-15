@@ -20,7 +20,7 @@ The original design brief is `opt/v2-grundprompt.txt` (German). Read it before m
 - Schema changes only via a new numbered file in `internal/db/migrations/sqlite/` (never edit existing ones, no inline `CREATE TABLE`); rules in `.claude/rules/db-migrations.md`.
 - Dates and times: floating local event time, see `.claude/rules/datetime.md`.
 - Validation is centralised in `internal/validation`. Shared HTTP handler logic belongs in `internal/web/helpers.go`.
-- API is documented with swag annotations on handlers.
+- The API is documented by hand in `internal/web/docs/api-en.md` (served at `/api-docs`); update it with every endpoint change.
 - PDF exports are built in the browser with pdfmake, rules in `.claude/rules/pdf-export.md`; `scripts/export-preview/` renders the layouts with fixed example data (`./run.sh`).
 - `scripts/scenarios/`: creates test plans on a running instance via the API (`./scenario.py NAME --start DATE`), see its README.
 - `scripts/import-export/`: creates a new plan from a JSON export (`./import.py export.json [--shift-days N]`), see its README.
@@ -30,13 +30,12 @@ The original design brief is `opt/v2-grundprompt.txt` (German). Read it before m
 
 ## Commands
 
-- `task` lists tasks (`Taskfile.yml`). `task install` generates Swagger docs and builds; `task build` only builds (`CGO_ENABLED=1`); `task run` starts the app from the sources; `task css` regenerates the Tailwind stylesheet; `task dist` cross-compiles Linux binaries (needs cross compilers).
+- `task` lists tasks (`Taskfile.yml`). `task install` and `task build` build (`CGO_ENABLED=1`); `task run` starts the app from the sources; `task css` regenerates the Tailwind stylesheet; `task dist` cross-compiles Linux binaries (needs cross compilers).
 - `go vet ./...` for static checks.
 - There are **no Go tests**. `load-test/` holds a Locust script. Verify changes with `go vet ./...`, `task build` and by running `./shifts` (port from `config.toml`) and exercising the feature.
 
 ## Do not touch / do not read
 
-- `docs/` (Swagger output, gitignored and generated): never edit by hand; change handler annotations and run `task docs`.
 - `v1/`: legacy implementation, reference only.
 - `data/`, `local/`, `SECRET.txt`, `12w-deploy.md`: private runtime data, secrets and deployment notes. Do not read or print them.
 - `opt/`: design assets and notes. `opt/specStory.md` is a ~400 KB chat log; do not read it.

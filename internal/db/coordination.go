@@ -69,9 +69,10 @@ func (db *DB) ApplyCoordinationOps(planID int64, ops []CoordinationOp, lock []in
 			}
 		}
 
-		// participation id by shift and person key; loaded lazily per shift
-		byShift := map[int64]map[string]int64{}
-		load := func(shiftID int64) (map[string]int64, error) {
+		// participation ids by shift and person key; loaded lazily per shift. Older data can hold
+		// several rows with the same key ("Anna" and "anna"); an operation then applies to all of them.
+		byShift := map[int64]map[string][]int64{}
+		load := func(shiftID int64) (map[string][]int64, error) {
 			if m, ok := byShift[shiftID]; ok {
 				return m, nil
 			}
@@ -79,9 +80,10 @@ func (db *DB) ApplyCoordinationOps(planID int64, ops []CoordinationOp, lock []in
 			if err != nil {
 				return nil, err
 			}
-			m := map[string]int64{}
+			m := map[string][]int64{}
 			for _, p := range ps {
-				m[util.PersonKey(p.Name)] = p.ID
+				k := util.PersonKey(p.Name)
+				m[k] = append(m[k], p.ID)
 			}
 			byShift[shiftID] = m
 			return m, nil
@@ -94,16 +96,21 @@ func (db *DB) ApplyCoordinationOps(planID int64, ops []CoordinationOp, lock []in
 				return err
 			}
 			key := util.PersonKey(op.Name)
-			id, exists := m[key]
+			ids := m[key]
+			exists := len(ids) > 0
 			switch {
 			case exists && op.Status == StatusRemove:
-				if _, err := tx.Exec(`DELETE FROM participants WHERE id = ?`, id); err != nil {
-					return fmt.Errorf("failed to remove participation: %w", err)
+				for _, id := range ids {
+					if _, err := tx.Exec(`DELETE FROM participants WHERE id = ?`, id); err != nil {
+						return fmt.Errorf("failed to remove participation: %w", err)
+					}
 				}
 				delete(m, key)
 			case exists:
-				if _, err := tx.Exec(`UPDATE participants SET status = ?, status_changed_at = ? WHERE id = ?`, op.Status, now, id); err != nil {
-					return fmt.Errorf("failed to set status: %w", err)
+				for _, id := range ids {
+					if _, err := tx.Exec(`UPDATE participants SET status = ?, status_changed_at = ? WHERE id = ?`, op.Status, now, id); err != nil {
+						return fmt.Errorf("failed to set status: %w", err)
+					}
 				}
 			case op.Status == StatusRemove:
 				// nothing to remove
@@ -117,7 +124,7 @@ func (db *DB) ApplyCoordinationOps(planID int64, ops []CoordinationOp, lock []in
 				if err != nil {
 					return fmt.Errorf("failed to get last insert ID: %w", err)
 				}
-				m[key] = newID
+				m[key] = []int64{newID}
 				result.Created = append(result.Created, CreatedParticipation{ShiftID: op.ShiftID, ParticipantID: newID, Name: op.Name})
 			}
 			result.Applied++

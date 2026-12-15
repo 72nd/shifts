@@ -312,5 +312,5 @@ Der Tag als Zeitstrahl: je Tag ein Block mit Schichttypen als Zeilen und der Uhr
 
 ## API für Entwickler:innen
 
-Alle Funktionen des Frontends stehen auch als API zur Verfügung. Die Dokumentation findet sich unter [swagger/index.html](/swagger/index.html), die maschinenlesbare Swagger/OpenAPI-Spezifikation unter [swagger/doc.json](/swagger/doc.json).
+Alle Funktionen des Frontends stehen auch als API zur Verfügung. Die Referenz (auf Englisch) findet sich unter [api-docs](/api-docs).
 

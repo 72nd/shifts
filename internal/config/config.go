@@ -38,6 +38,15 @@ type Config struct {
 	// Live updates via Server-Sent Events; nil (key missing) means enabled
 	RealtimeEnabled *bool `toml:"realtime_enabled"`
 
+	// Abuse protection of the open endpoints (see README)
+	ClientIPHeader string `toml:"client_ip_header"` // header with the client address behind a reverse proxy; empty = connection address
+	PlansPerHour   int    `toml:"plans_per_hour"`   // plan creations per client address and hour; 0 = unlimited
+	JoinsPerMinute int    `toml:"joins_per_minute"` // participant sign-ups per client address and minute; 0 = unlimited
+
+	// Exposed interfaces
+	APIDocsEnabled  bool   `toml:"api_docs_enabled"`  // API reference under /api-docs
+	CORSAllowOrigin string `toml:"cors_allow_origin"` // Access-Control-Allow-Origin of the API; empty = no CORS headers
+
 	// Operation behind an authenticating reverse proxy such as oauth2-proxy (see README)
 	AuthProxyEnabled    bool   `toml:"auth_proxy_enabled"`
 	AuthProxyUserHeader string `toml:"auth_proxy_user_header"` // request header with the user name
@@ -61,6 +70,10 @@ func DefaultConfig() Config {
 		MetricsPort:    9090,
 		DefaultView:    "timetable",
 		Timezone:       "Europe/Berlin",
+
+		PlansPerHour:   30,
+		JoinsPerMinute: 120,
+		APIDocsEnabled: true,
 
 		AuthProxyUserHeader: "X-Forwarded-Preferred-Username",
 		AuthProxyLogoutURL:  "/oauth2/sign_out",

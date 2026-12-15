@@ -28,35 +28,18 @@ func (s *Server) handleNewShiftPlan(w http.ResponseWriter, r *http.Request) {
 	s.templates.render(w, r, "new.html", newShiftPlanPageData{DefaultTimeZone: s.defaultZone})
 }
 
+// handleShiftPlanSuccess shows the plan link and admin password after creation. Both values arrive in the
+// URL fragment (#url=...&password=...), which browsers do not send to the server, so the password does not
+// end up in access logs or in a Referer header. The page script reads and checks them.
 func (s *Server) handleShiftPlanSuccess(w http.ResponseWriter, r *http.Request) {
-	url := r.URL.Query().Get("url")
-	password := r.URL.Query().Get("password")
-
-	if url == "" || password == "" {
-		http.Redirect(w, r, "/", http.StatusFound)
-		return
-	}
-
-	data := map[string]string{
-		"url":      url,
-		"password": password,
-	}
-
-	s.templates.render(w, r, "success.html", data)
+	s.templates.render(w, r, "success.html", nil)
 }
 
 // handleCreateShiftPlan creates a new shift plan
-// @Summary Create a new shift plan
-// @Description Creates a new shift plan with the provided details. Returns the plan token, URL, and admin password.
-// @Tags Plans
-// @Accept json
-// @Produce json
-// @Param plan body model.CreateShiftPlanRequest true "Shift plan details"
-// @Success 200 {object} model.CreateShiftPlanResponse "Created plan with token, URL, and password"
-// @Failure 400 {string} string "Invalid input"
-// @Failure 500 {string} string "Internal server error"
-// @Router /plans [post]
 func (s *Server) handleCreateShiftPlan(w http.ResponseWriter, r *http.Request) {
+	if !s.allowPlanCreate(w, r) {
+		return
+	}
 	var req model.CreateShiftPlanRequest
 	if !s.parseJSONTimes(w, r, &req) {
 		return
@@ -97,16 +80,6 @@ func (s *Server) handleCreateShiftPlan(w http.ResponseWriter, r *http.Request) {
 }
 
 // handleGetShiftPlan retrieves a shift plan by token
-// @Summary Get shift plan details
-// @Description Retrieves the details of a shift plan by its token
-// @Tags Plans
-// @Accept json
-// @Produce json
-// @Param token path string true "Plan token"
-// @Success 200 {object} model.ShiftPlanResponse "Shift plan details"
-// @Failure 404 {string} string "Plan not found"
-// @Failure 500 {string} string "Internal server error"
-// @Router /plans/{token} [get]
 func (s *Server) handleGetShiftPlan(w http.ResponseWriter, r *http.Request) {
 	plan, ok := s.getPlanByToken(w, r)
 	if !ok {
@@ -151,16 +124,6 @@ func (s *Server) handleShiftPlanStats(w http.ResponseWriter, r *http.Request) {
 }
 
 // handleGetShiftPlanStats retrieves statistics for a shift plan
-// @Summary Get shift plan statistics
-// @Description Summary of statistics for a shift plan (overview, helper stats, type stats, daily stats), meant for API clients. The web UI computes its statistics itself from the plan data and does not use this endpoint. Unlimited shifts (required -1) do not count into required totals or open positions; overfilled shifts are capped at required for percentages.
-// @Tags Plans
-// @Accept json
-// @Produce json
-// @Param token path string true "Plan token"
-// @Success 200 {object} model.StatsResponse "Plan statistics"
-// @Failure 404 {string} string "Plan not found"
-// @Failure 500 {string} string "Internal server error"
-// @Router /plans/{token}/stats [get]
 func (s *Server) handleGetShiftPlanStats(w http.ResponseWriter, r *http.Request) {
 	plan, ok := s.getPlanByToken(w, r)
 	if !ok {
@@ -185,21 +148,6 @@ func (s *Server) handleGetShiftPlanStats(w http.ResponseWriter, r *http.Request)
 }
 
 // handleUpdateShiftTypeOrder updates the sort order of shift types
-// @Summary Update shift type order
-// @Description Updates the display order of shift types for a plan
-// @Tags Types
-// @Accept json
-// @Produce json
-// @Param token path string true "Plan token"
-// @Param X-Admin-Token header string true "Admin token"
-// @Param data body ShiftTypeOrderRequest true "Type IDs in desired order"
-// @Success 200 {string} string "Order updated successfully"
-// @Failure 400 {string} string "Invalid input"
-// @Failure 401 {string} string "Unauthorized"
-// @Failure 404 {string} string "Plan not found"
-// @Failure 500 {string} string "Internal server error"
-// @Security AdminToken
-// @Router /plans/{token}/types/order [put]
 func (s *Server) handleUpdateShiftTypeOrder(w http.ResponseWriter, r *http.Request) {
 	plan, ok := s.getPlanByToken(w, r)
 	if !ok {
@@ -230,21 +178,6 @@ func (s *Server) handleUpdateShiftTypeOrder(w http.ResponseWriter, r *http.Reque
 }
 
 // handleUpdateShiftPlan updates an existing shift plan
-// @Summary Update shift plan
-// @Description Updates the details of an existing shift plan. Requires admin authentication.
-// @Tags Plans
-// @Accept json
-// @Produce json
-// @Param token path string true "Plan token"
-// @Param X-Admin-Token header string true "Admin token"
-// @Param plan body model.ShiftPlanUpdateRequest true "Updated plan details"
-// @Success 200 {object} model.ShiftPlanResponse "Updated shift plan"
-// @Failure 400 {string} string "Invalid input"
-// @Failure 401 {string} string "Unauthorized"
-// @Failure 404 {string} string "Plan not found"
-// @Failure 500 {string} string "Internal server error"
-// @Security AdminToken
-// @Router /plans/{token} [put]
 func (s *Server) handleUpdateShiftPlan(w http.ResponseWriter, r *http.Request) {
 	plan, ok := s.getPlanByToken(w, r)
 	if !ok {
@@ -299,25 +232,6 @@ func (s *Server) handleUpdateShiftPlan(w http.ResponseWriter, r *http.Request) {
 }
 
 // handleExportPlan handles the export of a shift plan
-// @Summary Export shift plan
-// @Description Exports a shift plan as JSON, CSV or a text list of open shifts (PDFs are built in the browser from the JSON export) with optional filtering. Requires admin authentication.
-// @Tags Plans
-// @Accept json
-// @Produce application/json,application/pdf,image/png
-// @Param token path string true "Plan token"
-// @Param X-Admin-Token header string true "Admin token"
-// @Param format query string false "Export format (json, csv, vacancies); PDFs are built in the browser" default(json)
-// @Param day query string false "Comma-separated list of days to filter (YYYY-MM-DD), any of them"
-// @Param status query string false "Comma-separated list of statuses to filter (empty, critical, not_full, full, overbooked), any of them"
-// @Param search query string false "Search query"
-// @Param type_ids query string false "Comma-separated list of type IDs to filter"
-// @Success 200 {file} file "Exported file"
-// @Failure 400 {string} string "Invalid input"
-// @Failure 401 {string} string "Unauthorized"
-// @Failure 404 {string} string "Plan not found"
-// @Failure 500 {string} string "Internal server error"
-// @Security AdminToken
-// @Router /plans/{token}/export [get]
 func (s *Server) handleExportPlan(w http.ResponseWriter, r *http.Request) {
 	plan, ok := s.getPlanByToken(w, r)
 	if !ok {
@@ -379,7 +293,7 @@ func (s *Server) handleExportPlan(w http.ResponseWriter, r *http.Request) {
 
 	// Set headers for file download
 	w.Header().Set("Content-Type", contentType)
-	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%s", filename))
+	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", filename))
 
 	// Write the data
 	if _, err := w.Write(data); err != nil {
@@ -388,17 +302,6 @@ func (s *Server) handleExportPlan(w http.ResponseWriter, r *http.Request) {
 }
 
 // handlePersonalPlan returns the data of one person for the personal plan PDF
-// @Summary Personal plan data
-// @Description Returns the export structure reduced to one person, found by nickname (case-insensitive). Only shifts with a non-declined participation of that person are included, and each lists only that person's entry. No admin token needed: anyone who knows a nickname can read it, which matches the plan's trust model without login. An unknown name yields no shifts.
-// @Tags Plans
-// @Produce json
-// @Param token path string true "Plan token"
-// @Param name query string true "Nickname"
-// @Success 200 {object} export.ExportData "Personal plan data"
-// @Failure 400 {string} string "Invalid input"
-// @Failure 404 {string} string "Plan not found"
-// @Failure 500 {string} string "Internal server error"
-// @Router /plans/{token}/personal [get]
 func (s *Server) handlePersonalPlan(w http.ResponseWriter, r *http.Request) {
 	plan, ok := s.getPlanByToken(w, r)
 	if !ok {
@@ -460,19 +363,6 @@ func splitAndTrim(s, sep string) []string {
 }
 
 // handleDeleteShiftPlan handles the deletion of a shift plan
-// @Summary Delete shift plan
-// @Description Deletes a shift plan and all its associated data (shifts, types, participants). Requires admin authentication.
-// @Tags Plans
-// @Accept json
-// @Produce json
-// @Param token path string true "Plan token"
-// @Param X-Admin-Token header string true "Admin token"
-// @Success 204 "Plan deleted successfully"
-// @Failure 401 {string} string "Unauthorized"
-// @Failure 404 {string} string "Plan not found"
-// @Failure 500 {string} string "Internal server error"
-// @Security AdminToken
-// @Router /plans/{token} [delete]
 func (s *Server) handleDeleteShiftPlan(w http.ResponseWriter, r *http.Request) {
 	plan, ok := s.getPlanByToken(w, r)
 	if !ok {

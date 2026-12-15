@@ -4,6 +4,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"runtime/debug"
 	"strings"
 	"time"
 
@@ -15,6 +16,39 @@ import (
 type middlewareManager struct {
 	logger *slog.Logger
 	db     *db.DB
+	// clientIP returns the client address used for the failed-password count (set by NewServer)
+	clientIP func(*http.Request) string
+	// corsAllowOrigin is the value of Access-Control-Allow-Origin for the API; empty = no CORS headers (set by NewServer)
+	corsAllowOrigin string
+}
+
+// routeLabel returns the path template of the matched route (for example "/api/plans/{token}/types"),
+// so logs and metrics contain neither plan tokens nor an unbounded number of different paths.
+func routeLabel(r *http.Request) string {
+	if route := mux.CurrentRoute(r); route != nil {
+		if t, err := route.GetPathTemplate(); err == nil {
+			return t
+		}
+	}
+	return "unmatched"
+}
+
+// recoverMiddleware turns a panic in a handler into a logged 500 instead of a dropped connection.
+func (m *middlewareManager) recoverMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		defer func() {
+			rec := recover()
+			if rec == nil {
+				return
+			}
+			if rec == http.ErrAbortHandler {
+				panic(rec) // intended abort, let net/http handle it
+			}
+			m.logger.Error("panic in handler", "method", r.Method, "route", routeLabel(r), "panic", rec, "stack", string(debug.Stack()))
+			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		}()
+		next.ServeHTTP(w, r)
+	})
 }
 
 // newMiddlewareManager creates a new middleware manager
@@ -25,11 +59,15 @@ func newMiddlewareManager(logger *slog.Logger, db *db.DB) *middlewareManager {
 	}
 }
 
-// corsMiddleware handles CORS headers for cross-origin requests (e.g., from Swagger UI)
+// corsMiddleware sets CORS headers for cross-origin API clients. It is only installed when
+// "cors_allow_origin" is configured; the web UI itself is same-origin and needs no CORS.
 func (m *middlewareManager) corsMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Set CORS headers
-		w.Header().Set("Access-Control-Allow-Origin", "*")
+		w.Header().Set("Access-Control-Allow-Origin", m.corsAllowOrigin)
+		if m.corsAllowOrigin != "*" {
+			w.Header().Add("Vary", "Origin")
+		}
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, X-Admin-Token, Authorization")
 		w.Header().Set("Access-Control-Expose-Headers", "Content-Type")
@@ -49,9 +87,10 @@ func (m *middlewareManager) loggingMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
 		next.ServeHTTP(w, r)
+		// The route template, not the path: the path contains the plan token (a capability URL)
 		args := []any{
 			"method", r.Method,
-			"path", r.URL.Path,
+			"route", routeLabel(r),
 			"duration", time.Since(start).String(),
 		}
 		if strings.HasPrefix(r.URL.Path, "/static/") {
@@ -86,7 +125,7 @@ func (m *middlewareManager) adminMiddleware(next http.HandlerFunc) http.HandlerF
 		}
 
 		// Verify admin token
-		valid, err := m.db.ValidateShiftPlanPassword(plan.ID, adminToken)
+		valid, err := m.db.ValidateShiftPlanPassword(plan.ID, adminToken, m.clientIP(r))
 		if err != nil {
 			if errors.Is(err, db.ErrTooManyAttempts) {
 				adminAuthAttemptsTotal.WithLabelValues("blocked").Inc()

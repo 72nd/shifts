@@ -31,6 +31,7 @@ var scopeRank = map[string]int{
 const (
 	realtimeCoalesce      = 300 * time.Millisecond
 	realtimePingInterval  = 25 * time.Second
+	realtimeWriteTimeout  = 10 * time.Second // a client that does not read within this time is dropped
 	realtimeMaxPerPlan    = 500
 	realtimeMaxGlobal     = 2000
 	realtimeEventPresence = "presence"
@@ -218,15 +219,6 @@ func (s *Server) notifyPlanChanged(planID int64, scope string) {
 }
 
 // handlePlanEvents streams plan change events as Server-Sent Events.
-// @Summary Stream plan changes
-// @Description Server-Sent Events stream. Events: `hello` ({instance, rev, viewers}), `change` ({rev, scope, viewers}, scope is participants, shifts, types, plan or deleted) and `presence` ({viewers}). The client reloads the affected data on `change`. Returns 404 if realtime is disabled.
-// @Tags Plans
-// @Produce text/event-stream
-// @Param token path string true "Plan token"
-// @Success 200 {string} string "Event stream"
-// @Failure 404 {string} string "Plan not found or realtime disabled"
-// @Failure 503 {string} string "Too many connections"
-// @Router /plans/{token}/events [get]
 func (s *Server) handlePlanEvents(w http.ResponseWriter, r *http.Request) {
 	if !s.realtimeEnabled {
 		s.RespondWithError(w, NewAppError(ErrResourceNotFound, "Resource not found", http.StatusNotFound, nil))
@@ -247,14 +239,16 @@ func (s *Server) handlePlanEvents(w http.ResponseWriter, r *http.Request) {
 	defer realtimeConnections.Dec()
 
 	rc := http.NewResponseController(w)
-	_ = rc.SetWriteDeadline(time.Time{}) // the global WriteTimeout must not end the stream
 	h := w.Header()
 	h.Set("Content-Type", "text/event-stream")
 	h.Set("Cache-Control", "no-cache")
 	h.Set("X-Accel-Buffering", "no")
 	w.WriteHeader(http.StatusOK)
 
+	// The global WriteTimeout must not end the stream, but a client that stops reading must not hold
+	// the connection forever either: every message gets its own short write deadline.
 	send := func(format string, args ...any) bool {
+		_ = rc.SetWriteDeadline(time.Now().Add(realtimeWriteTimeout))
 		if _, err := fmt.Fprintf(w, format, args...); err != nil {
 			return false
 		}

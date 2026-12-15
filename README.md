@@ -92,7 +92,7 @@ A full list of features can be found [below](#features).
 
 ### Export & Integration
 
-- **REST API with Swagger docs and batch operations:** A REST API is available with interactive Swagger/OpenAPI documentation and support for batch operations on shifts (creation, partial updates, and deletion). Documentation is accessible at `/swagger/index.html` once the server is running.
+- **REST API with reference page and batch operations:** A REST API is available with a reference page and support for batch operations on shifts (creation, partial updates, and deletion). The reference is accessible at `/api-docs` once the server is running.
 - **Prometheus-compatible metrics endpoint:** An optional metrics endpoint exposes performance and business metrics in a Prometheus-compatible format on a configurable dedicated port (`metrics_port` in `config.toml`).
 
 
@@ -135,7 +135,6 @@ Configure through the `environment:` block of `docker-compose.yml`; all options 
 
 - [Go 1.26](https://go.dev/dl/) or higher
 - SQLite3 development headers (required because the Go SQLite driver uses CGo)
-- The Swag CLI tool is also required to generate the API documentation. When building via the Taskfile it is installed automatically; for a manual build see Option B below.
 - [Task](https://taskfile.dev/installation/) (a Makefile alternative) for Option A. Option B works without it.
 
 ### Option A — Using the Taskfile (recommended)
@@ -158,7 +157,7 @@ Configure through the `environment:` block of `docker-compose.yml`; all options 
    cp config.template.toml config.toml
    ```
 
-4. Build the application — Swag is installed automatically if missing:
+4. Build the application:
    ```bash
    task install
    ```
@@ -174,28 +173,18 @@ Run `task` to see all available tasks. `task run` starts the application directl
 
 1. Install the SQLite development headers (see platform list in Option A above).
 
-2. Install the Swag CLI tool:
-   ```bash
-   go install github.com/swaggo/swag/cmd/swag@latest
-   ```
-
-3. Clone the repository:
+2. Clone the repository:
    ```bash
    git clone https://github.com/72nd/shifts.git
    cd shifts
    ```
 
-4. Install Go dependencies:
+3. Install Go dependencies:
    ```bash
    go mod download
    ```
 
-5. Generate the Swagger API documentation:
-   ```bash
-   swag init -g cmd/shifts/main.go -o docs --parseDependency --parseInternal
-   ```
-
-6. Create and adjust the configuration file (see [Configuration](#configuration) for all available options):
+4. Create and adjust the configuration file (see [Configuration](#configuration) for all available options):
    ```bash
    cp config.template.toml config.toml
    ```
@@ -231,13 +220,13 @@ To update an existing installation to the latest release, run:
 task all
 ```
 
-This fetches the latest release tag, regenerates the Swagger docs, and recompiles the binary in one step. To update to the latest development branch instead:
+This fetches the latest release tag, recompiles the binary in one step. To update to the latest development branch instead:
 
 ```bash
 task update MODE=dev && task install
 ```
 
-The database schema is upgraded automatically on startup. Before the first migration on an existing database, Shifts writes a backup next to it (`<db_path>.<timestamp>.pre-migration.bak`). A database that was migrated by a newer version is not opened by an older binary; restore the backup to go back.
+The database schema is upgraded automatically on startup. Before the first migration on an existing database, Shifts writes a backup next to it (`<db_path>.<timestamp>.pre-migration.bak`). A database that was migrated by a newer version is not opened by an older binary; restore the backup to go back. The data directory and the database files are created readable for the owner only. Backups are not deleted automatically: remove old `*.pre-migration.bak` files once the new version has proven itself.
 
 
 ## Configuration
@@ -265,6 +254,11 @@ Available configuration options:
 - `default_view`: Default view for shift plans when the visitor has no `?view=` or saved preference (`"timetable"`, `"chrono"`, `"timeline"` or `"list"`) (default: "timetable")
 - `timezone`: IANA time zone preselected when creating a shift plan. Existing plans are converted with this zone during the database migration to v0.6.0. Each plan stores its own zone afterwards, so this option does not change existing plans (default: "Europe/Berlin")
 - `realtime_enabled`: Enable live updates via Server-Sent Events at `GET /api/plans/{token}/events`. When `false`, the endpoint returns 404 and pages only show changes after a reload (default: true)
+- `client_ip_header`: Request header with the client address when the app runs behind a reverse proxy (e.g. `"X-Real-IP"`, or `"X-Forwarded-For"`, where the last entry is used). It is the key for the abuse limits below and for the failed-password count: without it all visitors behind the proxy look like one client. Set it only if the app is reachable exclusively through that proxy, otherwise clients can forge their address (default: empty, the connection address is used)
+- `plans_per_hour`: Plans one client address may create per hour; `0` = unlimited (default: 30)
+- `joins_per_minute`: Sign-ups one client address may make per minute; `0` = unlimited (default: 120)
+- `api_docs_enabled`: Serve the API reference under `/api-docs`. Set `false` on public instances if you do not want to publish the API shape (default: true)
+- `cors_allow_origin`: Value of the `Access-Control-Allow-Origin` header on the API (`"*"` or one origin such as `"https://tools.example.org"`). Only needed for browser based API clients on another origin; the web UI itself needs no CORS (default: empty, no CORS headers)
 
 - `auth_proxy_enabled`: The app runs behind an authenticating proxy such as oauth2-proxy, see [Behind oauth2-proxy](#behind-oauth2-proxy) (default: false)
 - `auth_proxy_user_header`: Request header with the user name of the proxy (default: "X-Forwarded-Preferred-Username")
@@ -295,6 +289,13 @@ timezone = "Europe/Berlin"
 
 # Live updates via Server-Sent Events (GET /api/plans/{token}/events). false = endpoint returns 404.
 realtime_enabled = true
+
+# Abuse protection of the open endpoints (see README, Configuration)
+client_ip_header = ""
+plans_per_hour = 30
+joins_per_minute = 120
+api_docs_enabled = true
+cors_allow_origin = ""
 
 # Behind an authenticating proxy such as oauth2-proxy (see "Behind oauth2-proxy")
 auth_proxy_enabled = false
@@ -364,17 +365,7 @@ Live updates are sent over Server-Sent Events. Please check the following when y
 
 ## API Documentation
 
-The Swagger documentation is generated automatically during every build (via `task install` or `task docs`). To regenerate it manually, run from the project root:
-
-```bash
-swag init -g cmd/shifts/main.go -o docs --parseDependency --parseInternal
-```
-
-This produces `docs/swagger.json`, `docs/swagger.yaml`, and `docs/docs.go`. Once the server is running, the documentation is available at:
-
-- Swagger UI: `http://localhost:8080/swagger/index.html`
-- OpenAPI JSON: `http://localhost:8080/swagger/doc.json`
-
+The API reference is a hand-written Markdown page, `internal/web/docs/api-en.md`, served at `http://localhost:8080/api-docs` (switch off with `api_docs_enabled = false`). Update it when you add or change an endpoint.
 
 ## Metrics
 

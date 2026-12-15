@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/72nd/shifts/internal/db"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
 )
@@ -43,7 +44,7 @@ var (
 			Name: "shifts_created_total",
 			Help: "Total number of shifts created",
 		},
-		[]string{"plan_token"},
+		[]string{"plan_id"},
 	)
 
 	shiftsDeletedTotal = promauto.NewCounterVec(
@@ -51,7 +52,7 @@ var (
 			Name: "shifts_deleted_total",
 			Help: "Total number of shifts deleted",
 		},
-		[]string{"plan_token"},
+		[]string{"plan_id"},
 	)
 )
 
@@ -62,7 +63,7 @@ var (
 			Name: "participant_joins_total",
 			Help: "Total number of participant join attempts",
 		},
-		[]string{"plan_token", "result"},
+		[]string{"plan_id", "result"},
 	)
 
 	participantJoinsFailedTotal = promauto.NewCounterVec(
@@ -70,7 +71,7 @@ var (
 			Name: "participant_joins_failed_total",
 			Help: "Total number of failed participant joins by reason",
 		},
-		[]string{"plan_token", "reason"},
+		[]string{"plan_id", "reason"},
 	)
 
 	participantRemovalsTotal = promauto.NewCounterVec(
@@ -78,7 +79,7 @@ var (
 			Name: "participant_removals_total",
 			Help: "Total number of participant removals",
 		},
-		[]string{"plan_token"},
+		[]string{"plan_id"},
 	)
 )
 
@@ -217,11 +218,17 @@ func (m *middlewareManager) metricsMiddleware(next http.Handler) http.Handler {
 
 		// Record metrics
 		duration := time.Since(start).Seconds()
-		path := r.URL.Path
+		path := routeLabel(r) // template, not the path: no plan tokens, bounded number of series
 		method := r.Method
 		status := strconv.Itoa(wrapped.statusCode)
 
 		httpRequestDuration.WithLabelValues(method, path).Observe(duration)
 		httpRequestsTotal.WithLabelValues(method, path, status).Inc()
 	})
+}
+
+// planLabel is the label value that identifies a plan in metrics: the database ID. The token is a
+// capability and must not appear in metrics.
+func planLabel(plan *db.ShiftPlan) string {
+	return strconv.FormatInt(plan.ID, 10)
 }

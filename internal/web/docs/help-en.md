@@ -313,4 +313,4 @@ The day as a timeline: one block per day with shift types as rows and the time r
 
 ## API for Developers
 
-All functions of the frontend are also available as an API. The documentation can be found at [swagger/index.html](/swagger/index.html), the machine-readable Swagger/OpenAPI specification at [swagger/doc.json](/swagger/doc.json).
+All functions of the frontend are also available as an API. The reference (in English) can be found at [api-docs](/api-docs).

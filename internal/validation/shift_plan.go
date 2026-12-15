@@ -23,9 +23,9 @@ func ValidateCreateShiftPlanRequest(p *model.CreateShiftPlanRequest) *Result {
 	}
 
 	// Descriptions are optional, just sanitize them
-	p.DescriptionEN = ValidateOptional(p.DescriptionEN)
+	p.DescriptionEN = ValidateMaxLength(p.DescriptionEN, "description_en", "English description", MaxDescriptionLength, r)
 	if p.DescriptionDE != nil && *p.DescriptionDE != "" {
-		*p.DescriptionDE = ValidateOptional(*p.DescriptionDE)
+		*p.DescriptionDE = ValidateMaxLength(*p.DescriptionDE, "description_de", "German description", MaxDescriptionLength, r)
 	}
 
 	// Dates validation
@@ -65,9 +65,9 @@ func ValidateNewShiftPlan(p *db.NewShiftPlan) *Result {
 	}
 
 	// Descriptions are optional, just sanitize them
-	p.DescriptionEN = ValidateOptional(p.DescriptionEN)
+	p.DescriptionEN = ValidateMaxLength(p.DescriptionEN, "description_en", "English description", MaxDescriptionLength, r)
 	if p.DescriptionDE != nil && *p.DescriptionDE != "" {
-		*p.DescriptionDE = ValidateOptional(*p.DescriptionDE)
+		*p.DescriptionDE = ValidateMaxLength(*p.DescriptionDE, "description_de", "German description", MaxDescriptionLength, r)
 	}
 
 	// Dates validation
@@ -100,9 +100,9 @@ func ValidateShiftPlanUpdate(p *model.ShiftPlanUpdateRequest) *Result {
 	}
 
 	// Descriptions are optional, just sanitize them
-	p.DescriptionEN = ValidateOptional(p.DescriptionEN)
+	p.DescriptionEN = ValidateMaxLength(p.DescriptionEN, "description_en", "English description", MaxDescriptionLength, r)
 	if p.DescriptionDE != nil && *p.DescriptionDE != "" {
-		*p.DescriptionDE = ValidateOptional(*p.DescriptionDE)
+		*p.DescriptionDE = ValidateMaxLength(*p.DescriptionDE, "description_de", "German description", MaxDescriptionLength, r)
 	}
 
 	// Dates validation
