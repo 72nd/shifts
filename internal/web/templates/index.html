@@ -10,103 +10,83 @@
 {{ end }}
 
 {{ define "content" }}
-<div x-data="indexPage" class="min-h-screen">
-    <!-- Hero Section -->
-    <div class="hero min-h-[55vh] bg-base-200">
-        <div class="hero-content text-center flex flex-col max-w-4xl">
-            <div class="w-24 h-24 mb-8">
-                <svg class="w-full h-full text-primary" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M813.009 310.274v-28.548h21.399c69.402 0 125.632 52.769 125.632 117.629v22.028h-30.08v-22.028c0-49.226-42.879-89.081-95.552-89.081h-21.399Z" style="fill:currentColor" transform="matrix(1.36688 0 0 1.44023 -297.877 -301.083)"/>
-                    <path d="M960.04 421.383v377.262c0 64.86-56.23 117.629-125.632 117.629H350.592c-69.402 0-125.632-52.769-125.632-117.629V421.383c0-7.883 6.734-14.274 15.04-14.274h705c8.306 0 15.04 6.391 15.04 14.274Zm-173.058 35.541L593.416 658.851l-73.311-83.729c-7.142-8.158-19.919-9.277-28.515-2.498-8.595 6.779-9.774 18.905-2.632 27.062l88.193 100.726c3.746 4.278 9.261 6.806 15.12 6.93 5.859.125 11.487-2.166 15.431-6.28l209.236-218.274c7.52-7.845 6.915-20.009-1.352-27.147-8.266-7.138-21.083-6.563-28.604 1.283ZM577.877 768.153v32.823c0 7.66 6.552 13.879 14.623 13.879 8.072 0 14.624-6.219 14.624-13.879v-32.823c0-7.66-6.552-13.879-14.624-13.879-8.071 0-14.623 6.219-14.623 13.879ZM452.56 682.102h34.585c8.071 0 14.624-6.219 14.624-13.88 0-7.66-6.553-13.879-14.624-13.879H452.56c-8.071 0-14.624 6.219-14.624 13.879 0 7.661 6.553 13.88 14.624 13.88Zm125.317-146.693v32.823c0 7.66 6.552 13.879 14.623 13.879 8.072 0 14.624-6.219 14.624-13.879v-32.823c0-7.661-6.552-13.88-14.624-13.88-8.071 0-14.623 6.219-14.623 13.88Zm196.983 86.162a170.795 170.795 0 0 1 6.402 46.438c0 98.993-84.682 179.362-188.987 179.362-104.304 0-188.986-80.369-188.986-179.362s84.682-179.363 188.986-179.363c19.005 0 37.358 2.664 54.666 7.627 10.698 3.067 22.007-2.686 25.239-12.839 3.232-10.153-2.83-20.886-13.528-23.954-21.016-6.025-43.301-9.269-66.377-9.269-126.655 0-229.483 97.592-229.483 217.798S465.62 885.806 592.275 885.806c126.656 0 229.484-97.591 229.484-217.797 0-19.493-2.707-38.391-7.779-56.375-2.889-10.246-14-16.338-24.795-13.595-10.796 2.742-17.214 13.287-14.325 23.532Zm-77.067 60.531h34.584c8.072 0 14.624-6.219 14.624-13.88 0-7.66-6.552-13.879-14.624-13.879h-34.584c-8.071 0-14.624 6.219-14.624 13.879 0 7.661 6.553 13.88 14.624 13.88Z" style="fill:currentColor" transform="matrix(1.36688 0 0 1.44023 -297.877 -301.083)"/>
-                    <path d="M255.04 421.383h-30.08v-22.028c0-64.86 56.23-117.629 125.632-117.629h21.399v28.548h-21.399c-52.673 0-95.552 39.855-95.552 89.081v22.028Z" style="fill:currentColor" transform="matrix(1.36688 0 0 1.44023 -297.877 -301.083)"/>
-                    <path d="M1086.74 446.455v305.09c0 116.427-221.464 210.951-494.24 210.951S98.264 867.972 98.264 751.545v-305.09c0-116.427 221.46-210.951 494.236-210.951 272.776 0 494.24 94.524 494.24 210.951Zm-283.476 0c0-49.649-94.44-89.959-210.764-89.959-116.324 0-210.764 40.31-210.764 89.959v305.09c0 49.649 94.44 89.959 210.764 89.959 116.324 0 210.764-40.31 210.764-89.959v-305.09Z" style="fill:currentColor" transform="matrix(.144 0 0 .33737 180.64 -76.862)"/>
-                    <path d="M1086.74 446.455v305.09c0 116.427-221.464 210.951-494.24 210.951S98.264 867.972 98.264 751.545v-305.09c0-116.427 221.46-210.951 494.236-210.951 272.776 0 494.24 94.524 494.24 210.951Zm-283.476 0c0-49.649-94.44-89.959-210.764-89.959-116.324 0-210.764 40.31-210.764 89.959v305.09c0 49.649 94.44 89.959 210.764 89.959 116.324 0 210.764-40.31 210.764-89.959v-305.09Z" style="fill:currentColor" transform="matrix(.144 0 0 .33737 672.723 -76.862)"/>
-                    <path style="fill:currentColor" d="M447.415 281.829h290.171v28.342H447.415z" transform="matrix(1.34598 0 0 1.44023 -285.493 -301.083)"/>
-                </svg>
-            </div>
-            <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold mb-6" x-text="$t('home.title')">Shift planning for events.</h1>
-            <p class="text-lg md:text-xl mb-12 max-w-2xl mx-auto opacity-90" x-text="$t('home.subtitle')">A free tool to
-                coordinate who covers which shift - no accounts needed for participants.</p>
-            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                <button @click="createNewPlan" class="btn btn-primary btn-lg gap-2 min-w-[200px]">
+<div x-data="indexPage">
+    <!-- Hero: primary action left, both views right -->
+    <section class="bg-primary text-primary-content rounded-box">
+        <div class="container mx-auto px-6 py-10 sm:px-10 lg:px-14 lg:py-16 grid gap-10 lg:grid-cols-2 items-center">
+            <div class="min-w-0">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4" x-text="$t('home.title')">Shift planning for events.</h1>
+                <p class="text-lg md:text-xl mb-8 max-w-xl" x-text="$t('home.subtitle')">A free tool to coordinate who covers which shift - no accounts needed for participants.</p>
+                <button @click="createNewPlan" class="btn btn-lg gap-2 border-0 bg-primary-content text-primary">
                     {{ template "icon-plus" "icon-lg" }}
                     <span x-text="$t('home.create_plan')">Create New Plan</span>
                 </button>
+                <p class="mt-4" x-text="$t('home.join_hint')">Got a link? Open it directly.</p>
+            </div>
+            <div class="relative min-w-0 pb-6">
+                <img :src="`/static/img/home/timetable-${$locale()}.png`" :alt="$t('home.shot_timetable_alt')"
+                    width="1000" height="620"
+                    class="w-full h-auto rounded-lg border border-primary-content/30">
+                <img :src="`/static/img/home/list-${$locale()}.png`" :alt="$t('home.shot_list_alt')"
+                    width="390" height="844"
+                    class="absolute bottom-0 right-3 w-[22%] h-auto rounded-2xl border border-primary-content/30">
             </div>
         </div>
-    </div>
+    </section>
 
-    <!-- How it Works Section -->
-    <div class="py-16 bg-base-100">
-        <div class="container mx-auto px-4">
-            <h2 class="text-3xl font-bold text-center mb-12" x-text="$t('home.how_it_works')">How it Works</h2>
-            <ol class="max-w-3xl mx-auto space-y-6 list-decimal list-inside text-left">
-                <li>
-                    <span class="font-semibold" x-text="$t('home.step_1_title')">Create a Plan</span>
-                    <p class="opacity-80 mt-1" x-text="$t('home.step_1_desc')">Create the plan, then receive the URL and an admin password from the app.</p>
+    <!-- Steps: numbered in the shift type colours -->
+    <section class="bg-base-100">
+        <div class="container mx-auto px-6 py-10 sm:px-10 lg:px-14">
+            <h2 class="text-2xl font-bold mb-6" x-text="$t('home.how_it_works')">How it Works</h2>
+            <ol class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+                <li class="min-w-0">
+                    <span class="tone-badge mb-3" data-tone="0" aria-hidden="true">1</span>
+                    <h3 class="font-semibold" x-text="$t('home.step_1_title')">Create a Plan</h3>
+                    <p class="opacity-80 mt-1" x-text="$t('home.step_1_desc')">Create the plan, the app gives you a link and an admin password.</p>
                 </li>
-                <li>
-                    <span class="font-semibold" x-text="$t('home.step_2_title')">Add Shifts</span>
-                    <p class="opacity-80 mt-1" x-text="$t('home.step_2_desc')">Add shift types and individual shifts with time, duration, and headcount.</p>
+                <li class="min-w-0">
+                    <span class="tone-badge mb-3" data-tone="1" aria-hidden="true">2</span>
+                    <h3 class="font-semibold" x-text="$t('home.step_2_title')">Add Shifts</h3>
+                    <p class="opacity-80 mt-1" x-text="$t('home.step_2_desc')">Define shift types and shifts with time and headcount.</p>
                 </li>
-                <li>
-                    <span class="font-semibold" x-text="$t('home.step_3_title')">Share & Invite</span>
-                    <p class="opacity-80 mt-1" x-text="$t('home.step_3_desc')">Share the link with participants. They open it, enter their name, and sign up.</p>
+                <li class="min-w-0">
+                    <span class="tone-badge mb-3" data-tone="2" aria-hidden="true">3</span>
+                    <h3 class="font-semibold" x-text="$t('home.step_3_title')">Share & Invite</h3>
+                    <p class="opacity-80 mt-1" x-text="$t('home.step_3_desc')">Share the link. Participants enter a name and sign up.</p>
                 </li>
-                <li>
-                    <span class="font-semibold" x-text="$t('home.step_4_title')">Manage & Monitor</span>
-                    <p class="opacity-80 mt-1" x-text="$t('home.step_4_desc')">Lock shifts, track fill status, and export data from the same URL.</p>
+                <li class="min-w-0">
+                    <span class="tone-badge mb-3" data-tone="3" aria-hidden="true">4</span>
+                    <h3 class="font-semibold" x-text="$t('home.step_4_title')">Manage & Monitor</h3>
+                    <p class="opacity-80 mt-1" x-text="$t('home.step_4_desc')">Check fill status, lock shifts, export data.</p>
                 </li>
             </ol>
         </div>
-    </div>
+    </section>
 
-    <!-- Views Section -->
-    <div class="py-16 bg-base-200">
-        <div class="container mx-auto px-4">
-            <h2 class="text-3xl font-bold text-center mb-12" x-text="$t('home.views')">Two ways to look at your plan</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-                <div class="card bg-base-100">
-                    <div class="card-body">
-                        <h3 class="card-title" x-text="$t('home.view_list_title')">List view</h3>
-                        <p class="opacity-80" x-text="$t('home.view_list_desc')">Shifts grouped by day and type. Expand a row to see participants, fill status, and details.</p>
-                    </div>
-                </div>
-                <div class="card bg-base-100">
-                    <div class="card-body">
-                        <h3 class="card-title" x-text="$t('home.view_timetable_title')">Timetable</h3>
-                        <p class="opacity-80" x-text="$t('home.view_timetable_desc')">A visual timeline of all shifts in a day. Useful for spotting gaps or overlaps at a glance.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Good to Know Section -->
-    <div class="py-16 bg-base-100">
-        <div class="container mx-auto px-4">
-            <h2 class="text-3xl font-bold text-center mb-8" x-text="$t('home.good_to_know')">Good to know</h2>
-            <ul class="max-w-3xl mx-auto space-y-3 list-disc list-inside opacity-90">
-                <li x-text="$t('home.fact_1')">Free and open source.</li>
-                <li x-text="$t('home.fact_2')">Participants need no account - just a name.</li>
-                <li x-text="$t('home.fact_3')">Your admin password controls administrative actions.</li>
-                <li x-text="$t('home.fact_4')">Collaborative mode lets participants express interest while admins confirm assignments.</li>
-                <li x-text="$t('home.fact_5')">Export as CSV, PDF report, PDF timetable, or a printable poster.</li>
-                <li x-text="$t('home.fact_6')">Statistics view shows hours per person, fill rates, and participant collisions.</li>
-                <li x-text="$t('home.fact_7')">Bilingual plans (German and English) are supported.</li>
-                <li x-text="$t('home.fact_8')">REST API available for automation and integrations.</li>
+    <!-- Good to know: four points, icon circles in the brand colour -->
+    <section class="bg-base-200 rounded-box">
+        <div class="container mx-auto px-6 py-10 sm:px-10 lg:px-14">
+            <h2 class="text-2xl font-bold mb-6" x-text="$t('home.good_to_know')">Good to know</h2>
+            <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                <li class="flex items-start gap-3 min-w-0">
+                    <span class="inline-flex shrink-0 items-center justify-center size-10 rounded-full bg-primary text-primary-content">{{ template "icon-users" "icon-lg" }}</span>
+                    <span x-text="$t('home.fact_2')">No account needed, just a name.</span>
+                </li>
+                <li class="flex items-start gap-3 min-w-0">
+                    <span class="inline-flex shrink-0 items-center justify-center size-10 rounded-full bg-primary text-primary-content">{{ template "icon-language" "icon-lg" }}</span>
+                    <span x-text="$t('home.fact_7')">Plans in German and English.</span>
+                </li>
+                <li class="flex items-start gap-3 min-w-0">
+                    <span class="inline-flex shrink-0 items-center justify-center size-10 rounded-full bg-primary text-primary-content">{{ template "icon-download" "icon-lg" }}</span>
+                    <span x-text="$t('home.fact_5')">Export as PDF and CSV, including a printable poster.</span>
+                </li>
+                <li class="flex items-start gap-3 min-w-0">
+                    <span class="inline-flex shrink-0 items-center justify-center size-10 rounded-full bg-primary text-primary-content">{{ template "icon-chart" "icon-lg" }}</span>
+                    <span x-text="$t('home.fact_6')">Statistics on hours, fill rates and collisions.</span>
+                </li>
             </ul>
         </div>
-    </div>
-
-    <!-- Join Existing Plan Section -->
-    <div class="py-16 bg-base-100">
-        <div class="container mx-auto px-4 text-center">
-            <h2 class="text-3xl font-bold mb-6" x-text="$t('home.join_existing')">Joining an Existing Plan?</h2>
-            <p class="text-lg opacity-80 max-w-2xl mx-auto" x-text="$t('home.join_existing_desc')">Open the link directly.
-                If you do not have it, ask whoever is organizing the event.</p>
-        </div>
-    </div>
+    </section>
 </div>
 {{ end }}
 

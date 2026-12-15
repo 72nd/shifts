@@ -354,6 +354,18 @@ body.view-fill .timeline-head {
   border: 1px solid oklch(var(--bc) / 0.25);
   vertical-align: baseline;
 }
+/* Numbered step on the start page, filled with a type colour (data-tone). */
+.tone-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  background: var(--tone);
+  color: oklch(var(--n));
+  font-weight: 700;
+}
 
 /* Column body - contains shifts; grid lines via CSS (avoids 96 DOM nodes per column) */
 .timetable-column-body.is-addable {
