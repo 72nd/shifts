@@ -215,3 +215,6 @@ This release was prepared for 39c3 and now contains (hopefully) all features nec
 - **Enhancement: Clearer "Reset filters" button** The button under the toolbar now has the brand colour and a cross icon, so it reads as an action and no longer as a label.
 - **Enhancement: Type colours in the list views** The grouped list shows the shift type colour as a small dot before the type name, the chronological list as a thin bar in the type column (a dot before the type name on phones). The shift type dialog shows the colour next to its title, a new type already with the colour it will get.
 - **Enhancement: Type colours in the statistics** The bars by shift type, the type rows of the heatmap and the shifts listed under a person in the statistics show the type colour as a small dot before the type name.
+
+
+## v0.16.0
