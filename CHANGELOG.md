@@ -194,7 +194,7 @@ This release was prepared for 39c3 and now contains (hopefully) all features nec
 - **Development: Screenshot Tool for Agents** `scripts/screenshot/shot.sh` builds the current sources, starts a throwaway instance with its own database, creates a test plan from `scripts/scenarios/` and takes screenshots with headless Chrome (admin login, language, theme, phone or desktop viewport, clicks, element or full-page capture). `--batch FILE` takes many shots in one run. Agents write the batch file and hand the command to the user, because Chrome cannot start in the agent sandbox. It needs Node 22 or newer and Google Chrome or Chromium, no npm packages.
 
 
-## v0.15.0
+## v0.15.0 – Security hardening and UI refinement
 
 - **Enhancement: Longer admin passphrases** New plans get an admin password of two adjectives, two nouns and two digits (about 48 bit instead of 38). Existing passwords keep working.
 - **Enhancement: Secure random numbers** Plan tokens and admin passwords are now drawn from `crypto/rand` instead of `math/rand`.
