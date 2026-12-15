@@ -74,9 +74,10 @@ Ist die Schicht inzwischen voll, warnt Dich der Dialog. Wähle dann eine andere 
 
 ### Ansichten
 
-Über das Auswahlmenü „Ansicht“ über dem Plan wechselst Du zwischen drei Ansichten.
+Über das Auswahlmenü „Ansicht“ über dem Plan wechselst Du zwischen vier Ansichten.
 
 - **Gruppierte Liste:** Die Schichten stehen je Schichttyp zusammen, darunter nach Tag.
+- **Zeitstrahl:** Alle Tage liegen auf einer durchgehenden Zeitachse, jeder Schichttyp hat eine Zeile. Ein Balken ist eine Schicht, seine Länge die Dauer, „2/3“ steht für besetzte von benötigten Plätzen (rot gestrichelt = noch leer, gelb = teilweise besetzt, grau = voll; Schloss und Warnsymbol zeigen fixierte Schichten und Kollisionen). Eine rote Linie markiert die aktuelle Zeit. Über die Tage oben springst Du zu einem Tag, der aktuelle ist hervorgehoben. Leere Stunden sind zu einem schmalen Band zusammengefasst (anklicken zum Aufklappen). Tippe auf einen Balken: Direkt daneben öffnet sich eine kleine Toolbox, in der Du alle Namen siehst und Dich eintragen oder austragen kannst. Admins bearbeiten, duplizieren, fixieren und löschen dort die Schicht. Ein Klick daneben oder Esc schließt sie.
 - **Chronologisch:** Alle Schichten aller Typen stehen nach Startzeit sortiert untereinander, mit einem Tageskopf je Tag. Der Schichttyp steht in jeder Zeile. Eintragen, Austragen und die Admin-Aktionen funktionieren wie in der Gruppierten Liste.
 - **Zeittafel:** Alle Schichten maßstabsgetreu als Raster.
 

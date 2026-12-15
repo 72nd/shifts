@@ -74,9 +74,10 @@ If the shift has become full in the meantime, the dialog warns you. Choose anoth
 
 ### Views
 
-Use the "View" menu above the plan to change between three views.
+Use the "View" menu above the plan to change between four views.
 
 - **Grouped list:** Shifts are grouped by shift type, then by day.
+- **Timeline:** All days sit on one continuous time axis, with one row per shift type. A bar is a shift, its length is the duration, "2/3" means filled of required places (red dashed = still empty, yellow = partly filled, grey = full; a lock and a warning icon mark locked shifts and collisions). A red line marks the current time. Use the days at the top to jump to a day; the current one is highlighted. Empty hours are collapsed to a thin band (click to expand). Tap a bar: a small toolbox opens right next to it, showing all names and letting you sign up or leave. Admins edit, duplicate, lock and delete the shift there. Click elsewhere or press Esc to close it.
 - **Chronological:** All shifts of all types are listed one below the other by start time, with a heading for each day. The shift type is shown in every row. Signing up, leaving and the admin actions work as in the grouped list.
 - **Timetable:** All shifts drawn to scale in a grid.
 

@@ -27,11 +27,11 @@ export function timetableViewState() {
 
         /**
          * Keeps `timetableModel` up to date. The model is built once per change instead of
-         * once per template expression and scroll event; nothing is built outside the timetable view.
+         * once per template expression and scroll event; nothing is built outside the timetable and timeline views.
          */
         initTimetableModel() {
             Alpine.effect(() => {
-                if (!this.isTimetableView) return;
+                if (!this.isTimetableView && !this.isTimelineView) return;
                 this.timetableModel = buildTimetableModel({
                     shiftTypes: this.filteredShiftTypes || [],
                     plan: this.plan || {},

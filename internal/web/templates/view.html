@@ -117,6 +117,9 @@
 
             <!-- Timetable View -->
             {{ template "timetable-view" . }}
+
+            <!-- Timeline View -->
+            {{ template "timeline-view" . }}
         </div>
     </template>
 
@@ -128,6 +131,7 @@
     {{ template "shift-delete-modal" . }}
     {{ template "sort-types-modal" . }}
     {{ template "shift-modal" . }}
+    {{ template "timeline-shift-popover" . }}
     {{ template "shift-remove-modal" . }}
     {{ template "shift-type-delete-modal" . }}
     {{ template "shift-type-modal" . }}

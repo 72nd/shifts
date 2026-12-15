@@ -11,6 +11,7 @@ import { SettingsModal } from './settings-modal.js';
 import { FilterManager } from './filter-manager.js';
 import { ExportModal } from './export-modal.js';
 import { timetableViewState } from './timetable-view-state.js';
+import { timelineViewState } from './timeline-view-state.js';
 import {
     parseDateTime, serializeDateTime, addMinutes as addWallMinutes, dateKey as toDateKey, logicalDay,
     formatTime as formatWallTime, formatDate as formatWallDate
@@ -105,11 +106,16 @@ document.addEventListener('alpine:init', () => {
             return this.viewMode === 'chrono';
         },
 
+        get isTimelineView() {
+            return this.viewMode === 'timeline';
+        },
+
         /** Views offered by the switcher; labels shown only for the active one. */
         viewModes: [
             { id: 'list', labelKey: 'shift_plans.view.view_mode_list', icon: 'M4 6h16M4 12h16M4 18h16' },
             { id: 'chrono', labelKey: 'shift_plans.view.view_mode_chrono', icon: 'M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12' },
             { id: 'timetable', labelKey: 'shift_plans.view.view_mode_timetable', icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' },
+            { id: 'timeline', labelKey: 'shift_plans.view.view_mode_timeline', icon: 'M4 12h16M4 8v8m16-8v8M9 9v6m6-6v6' },
         ],
 
         isValidViewMode(mode) {
@@ -224,6 +230,7 @@ document.addEventListener('alpine:init', () => {
             // Initialize managers
             this.filterManager = new FilterManager();
             this.initTimetableModel();
+            this.initTimelineModel();
 
             // Filters and target shift from the URL, read once; the URL is not written back
             const urlParams = new URLSearchParams(window.location.search);
@@ -1291,5 +1298,5 @@ document.addEventListener('alpine:init', () => {
                 alert(AlpineI18n.t('shift_plans.view.error_unlocking_shift'));
             }
         }
-    }, timetableViewState()));
+    }, composeView(timetableViewState(), timelineViewState())));
 }); 
