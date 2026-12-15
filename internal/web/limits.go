@@ -135,16 +135,29 @@ func limitBodyMiddleware(next http.Handler) http.Handler {
 	})
 }
 
+// contentSecurityPolicy is the full policy: everything comes from the app itself, no inline scripts.
+// Alpine.js evaluates the expressions in the templates with new Function, so 'unsafe-eval' is needed
+// (the CSP build of Alpine would need a rewrite of all templates); inline <script> blocks and event
+// handler attributes stay blocked. Styles may be inline (Alpine sets style attributes), images may be
+// data: URIs (daisyUI) and blob: (PDF preview). PDFs open from blob: URLs in a new tab, which inherit the policy.
+const contentSecurityPolicy = "default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; " +
+	"img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'self' blob:; " +
+	"frame-src 'self' blob:; worker-src 'self' blob:; manifest-src 'self'; " +
+	"frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+
 // securityHeadersMiddleware sets headers that do not depend on the page. The plan token is part of
-// the URL, so no Referer is sent. A script-src policy is not set yet: the base layout has inline
-// scripts and Alpine needs 'unsafe-eval'.
+// the URL, so no Referer is sent.
+//
+// A new script source (an inline script, a CDN, a script injected by a proxy) is blocked by the policy.
+// To try a change first, send the policy as Content-Security-Policy-Report-Only: the browser console then
+// shows "[Report Only] Refused to ..." instead of blocking.
 func securityHeadersMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("X-Frame-Options", "DENY")
 		h.Set("Referrer-Policy", "no-referrer")
-		h.Set("Content-Security-Policy", "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'")
+		h.Set("Content-Security-Policy", contentSecurityPolicy)
 		next.ServeHTTP(w, r)
 	})
 }

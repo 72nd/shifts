@@ -16,25 +16,7 @@
     {{ if .Auth.Enabled }}
     <!-- Behind an authenticating proxy: user name suggestion for the nickname -->
     <meta name="auth-nickname" content="{{ .Auth.Nickname }}">
-    <script>
-        // An expired proxy session answers API calls with a redirect to the login. Do not
-        // follow it (the browser would block it as a cross-origin request) but reload the
-        // page, which leads to the login. At most once per 10 s to avoid a reload loop.
-        (() => {
-            const nativeFetch = window.fetch.bind(window);
-            window.fetch = async (input, init) => {
-                const response = await nativeFetch(input, { redirect: 'manual', ...init });
-                if (response.type !== 'opaqueredirect') return response;
-                const last = Number(sessionStorage.getItem('auth_reload') || 0);
-                if (Date.now() - last > 10000) {
-                    sessionStorage.setItem('auth_reload', String(Date.now()));
-                    location.reload();
-                    return new Promise(() => {});
-                }
-                throw new Error('Session expired');
-            };
-        })();
-    </script>
+    <script src="/static/js/auth-proxy.js"></script>
     {{ end }}
 
     <!-- Template block for page-specific meta tags -->
@@ -70,60 +52,10 @@
     <script defer src="/static/vendor/alpine-i18n.min.js"></script>
 
     <!-- Theme initialization (must be before Alpine) -->
-    <script>
-        // Check for saved theme preference or default to 'light'
-        const theme = localStorage.getItem('theme') || 'light';
-        document.documentElement.setAttribute('data-theme', theme);
-
-        // Initialize theme toggle
-        document.addEventListener('DOMContentLoaded', () => {
-            const themeController = document.querySelector('.theme-controller');
-            if (themeController) {
-                // Set initial state
-                themeController.checked = theme === 'dark';
-
-                // Add change listener
-                themeController.addEventListener('change', (e) => {
-                    const newTheme = e.target.checked ? 'dark' : 'light';
-                    document.documentElement.setAttribute('data-theme', newTheme);
-                    localStorage.setItem('theme', newTheme);
-                });
-            }
-        });
-    </script>
+    <script src="/static/js/theme-init.js"></script>
 
     <!-- Initialize translations -->
-    <script>
-        // Wait for Alpine and i18n plugin to load
-        document.addEventListener('alpine:init', () => {
-            // Default locale
-            const locale = localStorage.getItem('locale') || 'de';
-
-            // Load translations
-            Promise.all([
-                fetch('/static/i18n/de.json').then(r => r.json()),
-                fetch('/static/i18n/en.json').then(r => r.json())
-            ]).then(([de, en]) => {
-                // Initialize AlpineI18n with translations
-                window.AlpineI18n.create(locale, {
-                    de,
-                    en
-                });
-
-                // Keep <html lang> in step so the browser hyphenates in the right language
-                document.documentElement.lang = window.AlpineI18n.locale;
-
-                // Set fallback locale
-                window.AlpineI18n.fallbackLocale = 'en';
-
-                // Listen to locale changes to persist in localStorage
-                document.addEventListener('alpine-i18n:locale-change', () => {
-                    localStorage.setItem('locale', window.AlpineI18n.locale);
-                    document.documentElement.lang = window.AlpineI18n.locale;
-                });
-            });
-        });
-    </script>
+    <script src="/static/js/i18n-init.js"></script>
 
 </head>
 
