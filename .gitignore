@@ -56,5 +56,6 @@ __pycache__/
 /shifts
 /dist/
 
-# macOS
-.DS_Store
+# Design sources and spreadsheet test data (kept locally, not in the repository)
+opt/*.afpub
+prj/testdata/testdata.numbers

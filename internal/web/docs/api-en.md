@@ -6,22 +6,28 @@ Everything the web interface does is also available as a JSON API under `/api`. 
 - **Plan token:** `{token}` is the non-guessable token from the plan URL.
 - **Admin endpoints** need the admin password in the header `X-Admin-Token`. The password is returned once when the plan is created. `POST /plans/{token}/verify-admin` checks a password.
 - **Dates and times** are floating local event time without offset: dates as `YYYY-MM-DD`, date and time as `YYYY-MM-DDTHH:MM[:SS]`.
-- **Errors** return a plain-text message with the HTTP status: 400 invalid input, 401 missing or wrong admin token, 404 unknown plan or object, 409 conflict (for example a full shift), 429 rate limit, 500 server error.
-- **Limits:** request bodies are capped at 4 MB. Batch requests take up to 100 items, coordination requests up to 2000 operations. Plan creation and sign-ups are rate limited per client address.
+- **Errors** return a plain-text message with the HTTP status: 400 invalid input, 401 missing or wrong admin token, 403 shift locked (admin needed), 404 unknown plan or object, 409 conflict (for example a full shift), 429 rate limit, 500 server error.
+- **Limits:** request bodies are capped at 4 MiB, and data after the JSON value is rejected (400). Batch requests take up to 100 items, coordination requests up to 2000 operations.
+- **Rate limits** answer 429. They count per client address (see `client_ip_header` in `config.toml`; behind a reverse proxy without it all visitors share one address):
+  - `POST /plans`: `plans_per_hour` (default 30).
+  - Sign-ups: `joins_per_minute` (default 120).
+  - Wrong admin passwords: 10 per minute per client address and plan, 100 per minute for the plan as a whole. This applies to every endpoint that checks the admin token, also when the header is sent to an open endpoint. While blocked, even the right password gets 429.
+  - A limit set to `0` is off (not for wrong passwords).
 - **CORS** headers are only sent if `cors_allow_origin` is set in `config.toml`.
+- **Text input** is stripped of HTML. Maximum lengths (bytes after sanitising): titles 150, descriptions 5000, locations 200, shift comments 2000. A shift lasts at most 44640 minutes (31 days) and needs at most 10000 people (`required`). Longer values are answered with 400. Descriptions and comments may use Markdown; links keep only `http`, `https`, `mailto`, `tel` and relative targets.
 
 ## Plans
 
 | Method and path | Auth | Description |
 |---|---|---|
-| `POST /plans` | open | Create a plan. Returns token, URL and admin password. |
+| `POST /plans` | open | Create a plan. Returns token, URL and admin password. 429 beyond `plans_per_hour`. |
 | `GET /plans/{token}` | open | Plan details. |
 | `PUT /plans/{token}` | admin | Update the plan (titles, description, dates, languages, coordination settings). |
 | `DELETE /plans/{token}` | admin | Delete the plan with all its data. |
 | `POST /plans/{token}/verify-admin` | open | Check the admin password. Body `{"password": "..."}`, returns `{"token": "..."}`. |
 | `GET /plans/{token}/stats` | open | Statistics (overview, helpers, types, days). Meant for API clients; the web UI computes its own. |
 | `GET /plans/{token}/export` | admin | Export as JSON, CSV or text list of open shifts, see below. |
-| `GET /plans/{token}/personal?name=` | open | The export structure reduced to one person (by nickname, case-insensitive): only that person's shifts and entry. |
+| `GET /plans/{token}/personal?name=` | open | The export structure reduced to one person: only that person's shifts and entry. The nickname is matched as a normalised name (see Participants). |
 | `GET /plans/{token}/events` | open | Server-Sent Events stream with live changes, see below. |
 
 Example, create a plan:
@@ -42,7 +48,7 @@ curl -X POST https://example.org/api/plans -H 'Content-Type: application/json' -
 
 `GET /plans/{token}/export` takes these query parameters, all optional:
 
-- `format`: `json` (default), `csv` or `vacancies` (text list of open shifts). PDFs are built in the browser from the JSON export.
+- `format`: `json` (default), `csv` or `vacancies` (text list of open shifts). PDFs are built in the browser from the JSON export. In the CSV, a text cell that starts with `=`, `+`, `-` or `@` (or a tab or carriage return) gets a leading `'`, so spreadsheet programs do not run it as a formula.
 - `day`: comma-separated days (`YYYY-MM-DD`), any of them.
 - `status`: comma-separated, any of `empty`, `critical`, `not_full`, `full`, `overbooked`.
 - `type_ids`: comma-separated shift type IDs.
@@ -126,8 +132,10 @@ Error codes of failed items: `invalid_input`, `invalid_type_id`, `invalid_requir
 
 | Method and path | Auth | Description |
 |---|---|---|
-| `POST /plans/{token}/shifts/{shiftId}/participants` | open (admin if locked) | Sign up. Body `{"name": "Anna"}`, optionally with `person` details. 409 if the shift is full, the name is taken or the person was declined. |
-| `DELETE /plans/{token}/shifts/{shiftId}/participants/{participantId}` | open (admin if locked) | Remove a participant. |
+| `POST /plans/{token}/shifts/{shiftId}/participants` | open (admin if locked) | Sign up. Body `{"name": "Anna"}`, optionally with `person` details. 409 if the shift is full, the name is taken or the person was declined. 403 if the shift is locked, also when it was locked a moment before saving. 429 beyond `joins_per_minute`. |
+| `DELETE /plans/{token}/shifts/{shiftId}/participants/{participantId}` | open (admin if locked) | Remove a participant. 403 if the shift is locked. |
+
+Nicknames are normalised before use: Unicode NFC, trimmed, runs of blanks collapsed to one space. At most 20 characters. Control characters, line and paragraph separators, invisible or direction-changing characters (zero width space, bidi overrides, soft hyphen) are rejected with 400; the zero width joiner and non-joiner are allowed. Two names are the same person if their keys are equal: Unicode compatibility form (NFKC), invisible format characters removed (also the joiner and non-joiner, which are allowed in a name but ignored when comparing), blanks collapsed, case folded. So "Anna", "anna", " ANNA ", "ＡNNA" (full-width A) and "Anna" with a trailing joiner are one name: signing up twice or after a decline is answered with 409. Look-alike letters from other scripts (Cyrillic "а") are different names.
 
 ## Coordination
 
