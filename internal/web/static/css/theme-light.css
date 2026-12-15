@@ -15,3 +15,8 @@
 [data-theme="light"] .modal-box {
   border: 1px solid oklch(var(--bc) / 0.15);
 }
+
+/* Brand-coloured logo in the navbar (dark theme keeps the neutral text colour). */
+[data-theme="light"] .brand-logo {
+  color: oklch(var(--p));
+}
