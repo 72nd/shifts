@@ -36,6 +36,69 @@
   max-height: 85vh;
 }
 
+/* Timetable and timeline fill the viewport: the page itself does not scroll, the table is the only scroll area
+   (both axes). body.view-fill is set by view.html while the timetable or timeline is shown. The chain body > main >
+   plan root > content > container is a flex column; the table takes what the header and toolbar leave. */
+body.view-fill {
+  height: 100dvh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+body.view-fill > nav {
+  flex: none;
+}
+
+body.view-fill > footer {
+  display: none;
+}
+
+body.view-fill > main,
+body.view-fill > main > div,
+body.view-fill > main > div > div {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+body.view-fill > main {
+  padding-block: 0.75rem;
+}
+
+body.view-fill .timetable-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+body.view-fill .timetable-unified {
+  flex: 0 1 auto; /* as high as its content, at most the remaining height */
+  min-height: 0;
+  max-height: none;
+}
+
+/* Timeline: same chain; the scroll box scrolls both ways, the day/hour header sticks to its top */
+body.view-fill .timeline > div {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+body.view-fill .timeline-scroll {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+body.view-fill .timeline-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+
 .timetable-unified.is-compact {
   --timetable-slot-height: 0.75rem;
 }
@@ -845,10 +908,4 @@ body.sheet-open {
 body.focus-mode main {
   padding-top: 0;
   padding-bottom: 0;
-}
-
-body.focus-mode .timetable-unified,
-body.focus-mode .timeline-scroll {
-  max-height: calc(100dvh - var(--ctl-h) - 1.5rem);
-  overflow-y: auto;
 }
