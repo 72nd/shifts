@@ -207,7 +207,9 @@ func (s *Server) Start(host string, port int) error {
 	// Start server
 	s.logger.Info("starting server", "addr", srv.Addr)
 
-	// Shut down gracefully on SIGINT/SIGTERM (docker stop) so running requests and DB transactions finish
+	// Shut down gracefully on SIGINT/SIGTERM (docker stop) so running requests and DB transactions finish.
+	// Open SSE streams never finish on their own, so end them first; otherwise Shutdown waits for the timeout.
+	srv.RegisterOnShutdown(s.hub.Close)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	errCh := make(chan error, 1)
@@ -221,7 +223,7 @@ func (s *Server) Start(host string, port int) error {
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
 		if err := srv.Shutdown(shutdownCtx); err != nil {
-			// Open SSE connections can outlast the timeout; close them hard
+			// A request outlasted the timeout; close the connections hard
 			s.logger.Warn("graceful shutdown incomplete", "error", err)
 			return srv.Close()
 		}
