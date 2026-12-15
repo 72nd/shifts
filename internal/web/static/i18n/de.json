@@ -508,6 +508,8 @@
             "timetable_gap_show": "Leere Zeit {from}–{to} anzeigen",
             "timetable_gap_hide": "Leere Zeit {from}–{to} ausblenden",
             "timetable_empty_column": "Noch keine Schichten in diesem Bereich",
+            "timetable_add_here": "Schicht ab {time} anlegen",
+            "timetable_click_add": "Schichten per Klick anlegen",
             "timetable_compact": "Kompakt",
             "type_options": "Optionen für {title}",
             "status_assigned": "eingeteilt",

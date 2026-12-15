@@ -27,20 +27,30 @@
                 <!-- Day navigation bar (top, spans full width) -->
                 <div class="timetable-day-navigation"
                      x-show="timetableModel.days.length > 0">
-                    <nav class="flex min-w-0 gap-1" :aria-label="$t('shift_plans.view.timeline_days')">
+                    <nav class="flex h-full min-w-0 gap-1" :aria-label="$t('shift_plans.view.timeline_days')">
                         <template x-for="day in timetableModel.days" :key="`nav-${day.dateKey}`">
-                            <button type="button" class="btn btn-sm min-h-11 shrink-0 whitespace-nowrap"
-                                :class="activeDayKey === day.dateKey ? 'btn-neutral' : 'btn-ghost'"
+                            <!-- Tab look: the full bar height is the touch target, the active day gets the brand colour and an underline -->
+                            <button type="button" class="btn btn-ghost btn-sm h-full min-h-0 shrink-0 whitespace-nowrap rounded-none border-0 border-b-2 px-3"
+                                :class="activeDayKey === day.dateKey ? 'border-primary text-primary' : 'border-transparent'"
                                 :aria-current="activeDayKey === day.dateKey ? 'true' : null"
                                 @click="scrollToDay(day.dateKey)"
                                 x-text="timelineDayShort(day)"></button>
                         </template>
                     </nav>
+                    <!-- Admin: creating shifts by a click into an empty spot of the table, off by default -->
+                    <label class="ms-auto flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-sm" x-show="isAdmin">
+                        <span x-text="$t('shift_plans.view.timetable_click_add')"></span>
+                        <input type="checkbox" class="toggle toggle-sm toggle-primary"
+                            :checked="timetableClickAdd"
+                            @change="toggleTimetableClickAdd()">
+                    </label>
                     <!-- Density: on phones the slots are compact anyway -->
-                    <button type="button" class="btn btn-ghost btn-sm min-h-11 ms-auto shrink-0 max-md:hidden"
-                        :aria-pressed="timetableDensity === 'compact' ? 'true' : 'false'"
-                        @click="toggleTimetableDensity()"
-                        x-text="$t('shift_plans.view.timetable_compact')"></button>
+                    <label class="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-sm max-md:hidden" :class="{ 'ms-auto': !isAdmin }">
+                        <span x-text="$t('shift_plans.view.timetable_compact')"></span>
+                        <input type="checkbox" class="toggle toggle-sm toggle-primary"
+                            :checked="timetableDensity === 'compact'"
+                            @change="toggleTimetableDensity()">
+                    </label>
                 </div>
 
                 <!-- Time header (top left) -->
@@ -155,9 +165,17 @@
                                     <div class="timetable-column">
                                         <!-- Admin: a click into an empty spot creates a shift there (the type menu offers the same by keyboard) -->
                                         <div class="timetable-column-body"
-                                            :class="{ 'is-addable': isAdmin }"
+                                            :class="{ 'is-addable': isAdmin && timetableClickAdd }"
                                             :style="`--segment-slots: ${segment.slotCount}`"
-                                            @click="addShiftAtClick($event, day, segment, column)">
+                                            @click="addShiftAtClick($event, day, segment, column)"
+                                            @pointermove="moveAddGhost($event, day, segment, column)"
+                                            @pointerleave="addGhost = null">
+                                            <!-- Admin with a mouse: a dashed one-hour frame shows where a click creates a shift -->
+                                            <template x-if="addGhost && addGhost.key === `${day.dateKey}|${segment.key}|${column.typeId}`">
+                                                <div class="timetable-add-ghost" aria-hidden="true"
+                                                    :style="`top: calc(${addGhost.row} * var(--timetable-slot-height))`"
+                                                    x-text="$t('shift_plans.view.timetable_add_here', { time: addGhost.time })"></div>
+                                            </template>
                                             <!-- A type without any shift says so once, in its first column -->
                                             <template x-if="!column.typeHasShifts && segment.isFirstVisible && day.dateKey === timetableModel.days[0].dateKey">
                                                 <div class="timetable-column-empty">

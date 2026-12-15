@@ -287,6 +287,21 @@
     100% var(--timetable-slot-height);
 }
 
+/* Where a click creates a shift: one hour, dashed, in the brand colour (admins, mouse) */
+.timetable-add-ghost {
+  position: absolute;
+  inset-inline: 2px;
+  height: calc(4 * var(--timetable-slot-height));
+  padding: 0.125rem 0.25rem;
+  font-size: 0.75rem;
+  line-height: 15px;
+  color: oklch(var(--p));
+  background: color-mix(in oklch, oklch(var(--p)) 10%, transparent);
+  border: 1px dashed oklch(var(--p));
+  border-radius: 0.375rem;
+  pointer-events: none;
+}
+
 /* Collapsed empty stretch of a day: same height in the time rail and the columns */
 .timetable-gap {
   display: flex;
@@ -380,7 +395,7 @@
 }
 
 .timetable-shift[data-tone] {
-  border-left: 0.25rem solid oklch(var(--tone)); /* after the state rules above, so the type colour stays */
+  border-left: 0.125rem solid oklch(var(--tone)); /* thin: the header carries the colour, the card only echoes it; after the state rules above, so it stays */
 }
 
 .timetable-shift:focus-visible {

@@ -5,6 +5,7 @@
 // Rendering lives in templates/partials/timetable-view.html and timetable-shift.html,
 // the model in timetable-view-model.js and the pure layout maths in timetable-view-layout.js.
 import { buildTimetableModel } from './timetable-view-model.js';
+import { formatClock } from './timetable-view-layout.js';
 import { addMinutes } from './datetime.js';
 
 const EMPTY_MODEL = Object.freeze({ days: [], allColumns: [], normalizedTypes: [], hasAnyShifts: false });
@@ -17,6 +18,7 @@ const NAME_LINE_PX = 15;
 const CARD_CHROME_PX = 23;
 const COMMENT_MINUTES = 90; // from here a card also shows one line of its comment
 const DENSITY_KEY = 'timetable_density';
+const CLICK_ADD_KEY = 'timetable_click_add';
 
 function nameLines(shift, slotPx) {
     const height = (shift.durationMinutes || 15) / 15 * slotPx;
@@ -32,6 +34,14 @@ function loadDensity() {
     }
 }
 
+function loadClickAdd() {
+    try {
+        return localStorage.getItem(CLICK_ADD_KEY) === '1';
+    } catch (e) {
+        return false; // off by default: a stray click must not open a dialog
+    }
+}
+
 /** Returns a fresh object per component: state must not be shared between instances. */
 export function timetableViewState() {
     return {
@@ -40,6 +50,8 @@ export function timetableViewState() {
         expandedTimetableGaps: {}, // collapsed empty stretches the user opened: { 'dateKey|start-end': true }
         activeDayKey: null,
         scrollTimeout: null,
+        timetableClickAdd: loadClickAdd(), // admin: a click into an empty spot creates a shift (off by default)
+        addGhost: null, // { key, row, time }: where a click would create a shift (admin, mouse only)
         timetableDensity: loadDensity(), // 'normal' | 'compact' (shorter slots, more per screen)
 
         /**
@@ -78,6 +90,14 @@ export function timetableViewState() {
         /** Position of the current-time line within a visible segment. */
         timetableNowStyle(segment) {
             return { top: `calc(${(this.timelineNow.offset - segment.start) / 15} * var(--timetable-slot-height))` };
+        },
+
+        toggleTimetableClickAdd() {
+            this.timetableClickAdd = !this.timetableClickAdd;
+            this.addGhost = null;
+            try {
+                localStorage.setItem(CLICK_ADD_KEY, this.timetableClickAdd ? '1' : '0');
+            } catch (e) { /* not persisted */ }
         },
 
         /** Switch between normal and compact slot height; remembered in this browser only. */
@@ -197,11 +217,28 @@ export function timetableViewState() {
          * (snapped to 15 minutes). Clicks on cards never get here (they are children of the body).
          */
         addShiftAtClick(event, day, segment, column) {
-            if (!this.isAdmin || event.target !== event.currentTarget) return;
-            const body = event.currentTarget;
-            const slot = body.getBoundingClientRect().height / segment.slotCount;
-            const row = Math.floor((event.clientY - body.getBoundingClientRect().top) / slot);
-            this.addShiftAt(day, column.typeId, segment.start + Math.max(0, row) * 15);
+            if (!this.isAdmin || !this.timetableClickAdd || event.target !== event.currentTarget) return;
+            this.addShiftAt(day, column.typeId, this.slotOffsetAt(event, segment));
+        },
+
+        /** Minutes after the day boundary of the slot under the pointer, within the segment. */
+        slotOffsetAt(event, segment) {
+            const rect = event.currentTarget.getBoundingClientRect();
+            const row = Math.floor((event.clientY - rect.top) / (rect.height / segment.slotCount));
+            return segment.start + Math.min(Math.max(0, row), segment.slotCount - 1) * 15;
+        },
+
+        /** Shows the frame for a click into an empty spot; not over cards, not for touch. */
+        moveAddGhost(event, day, segment, column) {
+            if (!this.isAdmin || !this.timetableClickAdd || event.pointerType !== 'mouse' || event.target !== event.currentTarget) {
+                this.addGhost = null;
+                return;
+            }
+            const offset = this.slotOffsetAt(event, segment);
+            const time = formatClock(offset, this.timetableModel.meta.boundaryMinutes);
+            const key = `${day.dateKey}|${segment.key}|${column.typeId}`;
+            if (this.addGhost?.key === key && this.addGhost.time === time) return;
+            this.addGhost = { key, row: (offset - segment.start) / 15, time };
         },
 
         /** Admin: new shift of a type; `offset` is in minutes after the day boundary (default: first hour of the day). */
