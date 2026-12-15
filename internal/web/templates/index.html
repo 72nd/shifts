@@ -10,10 +10,10 @@
 {{ end }}
 
 {{ define "content" }}
-<div x-data="indexPage">
+<div x-data="indexPage" class="space-y-10">
     <!-- Hero: primary action left, both views right -->
     <section class="bg-primary text-primary-content rounded-box">
-        <div class="container mx-auto px-6 py-10 sm:px-10 lg:px-14 lg:py-16 grid gap-10 lg:grid-cols-2 items-center">
+        <div class="px-6 py-10 sm:px-10 lg:py-16 grid gap-10 lg:grid-cols-2 items-center">
             <div class="min-w-0">
                 <h1 class="text-4xl md:text-5xl font-bold mb-4" x-text="$t('home.title')">Shift planning for events.</h1>
                 <p class="text-lg md:text-xl mb-8 max-w-xl" x-text="$t('home.subtitle')">A free tool to coordinate who covers which shift - no accounts needed for participants.</p>
@@ -38,8 +38,8 @@
     </section>
 
     <!-- Steps: numbered in the shift type colours -->
-    <section class="bg-base-100">
-        <div class="container mx-auto px-6 py-10 sm:px-10 lg:px-14">
+    <section>
+        <div class="px-6 sm:px-10">
             <h2 class="text-2xl font-bold mb-6" x-text="$t('home.how_it_works')">How it Works</h2>
             <ol class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
                 <li class="min-w-0">
@@ -66,28 +66,56 @@
         </div>
     </section>
 
-    <!-- Good to know: four points, icon circles in the brand colour -->
-    <section class="bg-base-200 rounded-box">
-        <div class="container mx-auto px-6 py-10 sm:px-10 lg:px-14">
-            <h2 class="text-2xl font-bold mb-6" x-text="$t('home.good_to_know')">Good to know</h2>
-            <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                <li class="min-w-0">
-                    <span class="inline-flex items-center justify-center size-8 mb-3 rounded-full bg-primary text-primary-content">{{ template "icon-users" "icon-lg" }}</span>
-                    <p x-text="$t('home.fact_2')">No account needed, just a name.</p>
-                </li>
-                <li class="min-w-0">
-                    <span class="inline-flex items-center justify-center size-8 mb-3 rounded-full bg-primary text-primary-content">{{ template "icon-language" "icon-lg" }}</span>
-                    <p x-text="$t('home.fact_7')">Plans in German and English.</p>
-                </li>
-                <li class="min-w-0">
-                    <span class="inline-flex items-center justify-center size-8 mb-3 rounded-full bg-primary text-primary-content">{{ template "icon-download" "icon-lg" }}</span>
-                    <p x-text="$t('home.fact_5')">Export as PDF and CSV, including a printable poster.</p>
-                </li>
-                <li class="min-w-0">
-                    <span class="inline-flex items-center justify-center size-8 mb-3 rounded-full bg-primary text-primary-content">{{ template "icon-chart" "icon-lg" }}</span>
-                    <p x-text="$t('home.fact_6')">Statistics on hours, fill rates and collisions.</p>
-                </li>
-            </ul>
+    <!-- Features: hairline bento with real exports instead of claims (poster, stats). Same box edge as the hero, tile text on the same text edge (px-6 sm:px-10). -->
+    <section>
+        <div>
+            <div class="grid gap-px overflow-hidden rounded-box border border-base-300 bg-base-300 lg:grid-cols-3">
+                <!-- Poster: the export that needs no phone -->
+                <article class="min-w-0 bg-base-100 p-6 sm:p-10 lg:col-span-2 lg:row-span-2">
+                    <h2 class="text-xl font-bold" x-text="$t('home.feature_poster_title')">Print it, pin it up</h2>
+                    <p class="mt-1 mb-4 opacity-80" x-text="$t('home.feature_poster_desc')">Export as PDF and CSV. The poster leaves free lines for hand-written names.</p>
+                    <img :src="`/images/export-poster-${$locale()}.png`" :alt="$t('home.feature_poster_alt')" loading="lazy"
+                        width="1170" height="520" class="w-full aspect-[1170/520] object-cover object-top border border-base-300">
+                </article>
+                <!-- No account: names as tone chips -->
+                <article class="min-w-0 bg-base-100 p-6 sm:p-10 flex flex-col justify-between gap-4">
+                    <div class="flex gap-2" aria-hidden="true">
+                        <span class="tone-badge" data-tone="0">A</span>
+                        <span class="tone-badge" data-tone="1">J</span>
+                        <span class="tone-badge" data-tone="2">B</span>
+                        <span class="tone-badge" data-tone="3">Ç</span>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold" x-text="$t('home.feature_name_title')">A name is enough</h2>
+                        <p class="mt-1 opacity-80" x-text="$t('home.feature_name_desc')">No account, no email. Open the link, enter a nickname, sign up.</p>
+                    </div>
+                </article>
+                <!-- Languages -->
+                <article class="min-w-0 bg-base-100 p-6 sm:p-10 flex flex-col justify-between gap-4">
+                    <div class="flex gap-2" aria-hidden="true">
+                        <span class="badge badge-outline font-bold">DE</span>
+                        <span class="badge badge-outline font-bold">EN</span>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold" x-text="$t('home.feature_lang_title')">German and English</h2>
+                        <p class="mt-1 opacity-80" x-text="$t('home.feature_lang_desc')">Everyone reads the plan in their own language.</p>
+                    </div>
+                </article>
+                <!-- Statistics: the real heat map, cropped -->
+                <article class="min-w-0 bg-base-100 p-6 sm:p-10 lg:col-span-3 grid gap-6 lg:grid-cols-3 lg:items-center">
+                    <div class="min-w-0">
+                        <h2 class="text-xl font-bold" x-text="$t('home.feature_stats_title')">Gaps at a glance</h2>
+                        <p class="mt-1 opacity-80" x-text="$t('home.feature_stats_desc')">Statistics on hours, fill rates and collisions. Hatching shows where people are still missing.</p>
+                    </div>
+                    <img :src="`/static/img/home/view-stats-${$locale()}.png`" :alt="$t('home.feature_stats_alt')" loading="lazy"
+                        width="1100" height="260" class="min-w-0 w-full aspect-[1100/260] object-cover object-bottom border border-base-300 lg:col-span-2">
+                </article>
+                <!-- Last row of the bento: leads on to the help -->
+                <a href="/help" class="flex items-center justify-between gap-4 bg-base-100 px-6 py-4 sm:px-10 font-semibold text-primary lg:col-span-3 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
+                    <span class="min-w-0" x-text="$t('home.features_help')">And more: all features in the help</span>
+                    {{ template "icon-chevron-right" "icon-lg shrink-0" }}
+                </a>
+            </div>
         </div>
     </section>
 </div>

@@ -239,11 +239,17 @@
         "step_3_desc": "Share the link. Participants enter a name and sign up.",
         "step_4_title": "Manage & Monitor",
         "step_4_desc": "Check fill status, lock shifts, export data.",
-        "good_to_know": "Good to know",
-        "fact_2": "No account needed, just a name.",
-        "fact_5": "Export as PDF and CSV, including a printable poster.",
-        "fact_6": "Statistics on hours, fill rates and collisions.",
-        "fact_7": "Plans in German and English."
+        "feature_poster_title": "Print it, pin it up",
+        "feature_poster_desc": "Export as PDF and CSV. The poster leaves free lines for hand-written names and can carry a QR code to the plan.",
+        "feature_poster_alt": "Example of the printable poster: a shift matrix with free lines and hatched fixed places",
+        "feature_name_title": "A name is enough",
+        "feature_name_desc": "No account, no email. Open the link, enter a nickname, sign up.",
+        "feature_lang_title": "German and English",
+        "feature_lang_desc": "Everyone reads the plan in their own language.",
+        "feature_stats_title": "Gaps at a glance",
+        "feature_stats_desc": "Statistics on hours, fill rates and collisions. Hatching shows where people are still missing.",
+        "feature_stats_alt": "Statistics view: fill rates per day and area and a heat map of missing places per hour",
+        "features_help": "And more: all features in the help"
     },
     "shift_plans": {
         "settings": {
