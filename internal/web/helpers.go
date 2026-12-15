@@ -2,6 +2,7 @@ package web
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strconv"
 
@@ -155,12 +156,7 @@ func (s *Server) verifyAdminForLockedShift(w http.ResponseWriter, r *http.Reques
 
 	isValid, err := s.db.ValidateShiftPlanPassword(plan.ID, adminToken)
 	if err != nil {
-		s.RespondWithError(w, NewAppError(
-			ErrDatabaseError,
-			"Failed to verify admin token",
-			http.StatusInternalServerError,
-			err,
-		))
+		s.RespondWithError(w, passwordCheckError(err))
 		return false
 	}
 
@@ -203,12 +199,7 @@ func (s *Server) verifyAdminToken(w http.ResponseWriter, r *http.Request, plan *
 
 	isValid, err := s.db.ValidateShiftPlanPassword(plan.ID, adminToken)
 	if err != nil {
-		s.RespondWithError(w, NewAppError(
-			ErrDatabaseError,
-			"Failed to verify admin token",
-			http.StatusInternalServerError,
-			err,
-		))
+		s.RespondWithError(w, passwordCheckError(err))
 		return false
 	}
 
@@ -304,4 +295,23 @@ func (s *Server) hideDeclined(r *http.Request, plan *db.ShiftPlan, types []db.Sh
 			types[i].Shifts[j].Participants = kept
 		}
 	}
+}
+
+// passwordCheckError maps an error from ValidateShiftPlanPassword to an API error:
+// 429 while the plan is blocked after too many wrong passwords, otherwise 500.
+func passwordCheckError(err error) *AppError {
+	if errors.Is(err, db.ErrTooManyAttempts) {
+		return NewAppError(
+			ErrTooManyAttempts,
+			"Too many failed attempts, try again in a minute",
+			http.StatusTooManyRequests,
+			err,
+		)
+	}
+	return NewAppError(
+		ErrDatabaseError,
+		"Failed to verify admin token",
+		http.StatusInternalServerError,
+		err,
+	)
 }

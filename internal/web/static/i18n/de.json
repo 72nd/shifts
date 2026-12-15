@@ -334,6 +334,8 @@
             "error_invalid_password": "Ungültiges Passwort",
             "error_invalid_password_title": "Ungültiges Passwort",
             "error_invalid_password_message": "Das eingegebene Passwort ist nicht korrekt. Bitte versuche es erneut oder kontaktiere den Administrator des Schichtplans.",
+            "error_too_many_attempts_title": "Zu viele Versuche",
+            "error_too_many_attempts_message": "Es wurden zu viele falsche Passwörter eingegeben. Bitte warte eine Minute und versuche es dann erneut.",
             "filter": {
                 "title": "Filter",
                 "active": "Aktiv",

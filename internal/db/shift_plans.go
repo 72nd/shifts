@@ -449,8 +449,12 @@ func (db *DB) getShiftPlanByToken(tx *sql.Tx, token string) (ShiftPlan, error) {
 }
 
 // ValidateShiftPlanPassword checks if the provided password matches the plan's admin password.
-// A legacy SHA-256 hash is replaced by a bcrypt hash after a successful check.
+// A legacy SHA-256 hash is replaced by a bcrypt hash after a successful check. After too many
+// wrong passwords the plan is blocked for a while and ErrTooManyAttempts is returned.
 func (db *DB) ValidateShiftPlanPassword(planID int64, password string) (bool, error) {
+	if db.failed.blocked(planID) {
+		return false, ErrTooManyAttempts
+	}
 	var storedHash string
 	query := `SELECT admin_password FROM shift_plans WHERE id = ?`
 
@@ -464,6 +468,10 @@ func (db *DB) ValidateShiftPlanPassword(planID int64, password string) (bool, er
 	}
 
 	ok, legacy := util.CheckPassword(storedHash, password)
+	if !ok {
+		db.failed.fail(planID)
+		db.logger.Warn("wrong admin password", "plan_id", planID)
+	}
 	if ok && legacy {
 		db.upgradePasswordHash(planID, storedHash, password)
 	}

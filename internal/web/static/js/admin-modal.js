@@ -68,6 +68,15 @@ export class AdminModal extends Modal {
             return false;
         }
         
+        if (status === 429) {
+            // Zu viele falsche Versuche
+            this.setUserFriendlyError(
+                AlpineI18n.t('shift_plans.view.error_too_many_attempts_title'),
+                AlpineI18n.t('shift_plans.view.error_too_many_attempts_message')
+            );
+            return false;
+        }
+
         // Für alle anderen Fehler verwenden wir die Standard-Fehlerbehandlung
         if (response) {
             const requestInfo = {

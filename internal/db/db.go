@@ -22,6 +22,8 @@ type DB struct {
 	*sql.DB
 	rdb    *sql.DB
 	logger *slog.Logger
+	// failed counts wrong admin passwords, see ratelimit.go
+	failed failedAttempts
 }
 
 // New creates a new database connection and ensures the schema is up to date

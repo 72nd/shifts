@@ -1,6 +1,7 @@
 package web
 
 import (
+	"errors"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -87,6 +88,11 @@ func (m *middlewareManager) adminMiddleware(next http.HandlerFunc) http.HandlerF
 		// Verify admin token
 		valid, err := m.db.ValidateShiftPlanPassword(plan.ID, adminToken)
 		if err != nil {
+			if errors.Is(err, db.ErrTooManyAttempts) {
+				adminAuthAttemptsTotal.WithLabelValues("blocked").Inc()
+				http.Error(w, "Too many failed attempts, try again in a minute", http.StatusTooManyRequests)
+				return
+			}
 			m.logger.Error("failed to verify admin token", "error", err)
 			http.Error(w, "Failed to verify admin token", http.StatusInternalServerError)
 			return

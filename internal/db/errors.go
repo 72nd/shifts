@@ -17,6 +17,9 @@ var (
 	// ErrInvalidPassword is returned when password validation fails
 	ErrInvalidPassword = errors.New("invalid password")
 
+	// ErrTooManyAttempts is returned when too many wrong admin passwords were entered for a plan
+	ErrTooManyAttempts = errors.New("too many failed password attempts")
+
 	// ErrNoPermission is returned when the operation is not allowed for the given resource
 	ErrNoPermission = errors.New("no permission for this resource")
 

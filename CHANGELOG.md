@@ -199,3 +199,4 @@ This release was prepared for 39c3 and now contains (hopefully) all features nec
 - **Enhancement: Longer admin passphrases** New plans get an admin password of two adjectives, two nouns and two digits (about 48 bit instead of 38). Existing passwords keep working.
 - **Enhancement: Secure random numbers** Plan tokens and admin passwords are now drawn from `crypto/rand` instead of `math/rand`.
 - **Enhancement: Salted password hashes** Admin passwords are stored as bcrypt hashes instead of unsalted SHA-256. Hashes of existing plans are upgraded automatically the next time their admin password is used; no migration and no backup are needed.
+- **Enhancement: Rate limit for admin password attempts** After 10 wrong admin passwords for a plan within a minute, further admin requests for that plan are answered with `429 Too Many Requests` until the minute is over, and the login dialog says so. Wrong attempts are logged as `wrong admin password`.

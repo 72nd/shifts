@@ -278,12 +278,7 @@ func (s *Server) handleVerifyAdmin(w http.ResponseWriter, r *http.Request) {
 
 	valid, err := s.db.ValidateShiftPlanPassword(plan.ID, data.Password)
 	if err != nil {
-		s.RespondWithError(w, NewAppError(
-			ErrDatabaseError,
-			"Failed to verify password",
-			http.StatusInternalServerError,
-			err,
-		))
+		s.RespondWithError(w, passwordCheckError(err))
 		return
 	}
 	if !valid {

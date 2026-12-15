@@ -335,6 +335,8 @@
             "error_invalid_password": "Invalid password",
             "error_invalid_password_title": "Invalid Password",
             "error_invalid_password_message": "The password you entered is incorrect. Please try again or contact the shift plan administrator.",
+            "error_too_many_attempts_title": "Too Many Attempts",
+            "error_too_many_attempts_message": "Too many wrong passwords were entered. Please wait a minute and try again.",
             "filter": {
                 "title": "Filters",
                 "active": "Active",

@@ -80,6 +80,7 @@ const (
 	// Authentifizierungsfehler
 	ErrInvalidPassword = "invalid_password"
 	ErrUnauthorized    = "unauthorized"
+	ErrTooManyAttempts = "too_many_attempts"
 
 	// Ressourcenfehler
 	ErrResourceNotFound    = "not_found"
