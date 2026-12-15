@@ -41,14 +41,15 @@ function build(y, mo, d, h, mi, s) {
 
 /**
  * Parses "YYYY-MM-DDTHH:MM[:SS]" into a floating Date.
- * Anything else (offsets, "Z", other formats) yields null and a console warning.
+ * Anything else (offsets, "Z", other formats) yields null and a console warning; an empty value yields null silently.
  * @param {string} str
  * @returns {Date|null}
  */
 export function parseDateTime(str) {
   const m = typeof str === 'string' ? DATETIME_RE.exec(str) : null;
   const date = m ? build(+m[1], +m[2], +m[3], +m[4], +m[5], m[6] ? +m[6] : 0) : null;
-  if (!date) console.warn('datetime: invalid date-time value', str);
+  // An empty value is an absent field (e.g. a form that is not filled yet), not a malformed one
+  if (!date && str !== '' && str != null) console.warn('datetime: invalid date-time value', str);
   return date;
 }
 

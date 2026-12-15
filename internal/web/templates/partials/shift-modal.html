@@ -170,9 +170,9 @@
             </details>
 
             <!-- Footer: Batch Creation + Actions -->
-            <div class="flex items-center justify-between mt-6">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mt-6">
                 <!-- Batch Creation Modifier -->
-                <div x-show="!shiftModal.currentShift" class="flex items-center gap-4">
+                <div x-show="!shiftModal.currentShift" class="flex items-center gap-4 min-w-0">
                     <div>
                         <span class="font-medium opacity-70" x-text="$t('shift_plans.view.consecutive_shifts')"></span>
                         <p class="text-xs mt-0.5 opacity-50" x-text="$t('shift_plans.view.consecutive_shifts_help')"></p>
@@ -185,7 +185,7 @@
                 </div>
 
                 <!-- Action Buttons -->
-                <div class="flex gap-2">
+                <div class="flex gap-2 justify-end shrink-0">
                     <button type="button" 
                             @click="shiftModal.close()" 
                             class="btn btn-sm" 

@@ -7,8 +7,8 @@
     <section x-show="model && model.signups.points.length" aria-labelledby="stats-signups-title">
         <h2 id="stats-signups-title" class="text-lg font-semibold mb-2" x-text="$t('stats.signups_title')"></h2>
         <template x-if="model && curve(model.signups)">
-            <div x-data="{ c: curve(model.signups) }" class="max-w-3xl">
-                <svg :viewBox="`0 0 ${W} ${H}`" preserveAspectRatio="xMidYMid meet" class="w-full h-auto"
+            <div x-data="{ c: curve(model.signups) }" class="max-w-xl">
+                <svg :view-box.camel="`0 0 ${W} ${H}`" :style="`aspect-ratio: ${W} / ${H}`" preserveAspectRatio="xMidYMid meet" class="w-full h-auto"
                      role="img"
                      :aria-label="`${$t('stats.signups_title')}: ${c.summary.total} / ${c.summary.required}` + (model.signups.forecast ? '. ' + (model.signups.forecast.date ? $t('stats.forecast_full', { date: dateLabel(model.signups.forecast.date) }) : $t('stats.forecast_open', { n: model.signups.forecast.remainingAtStart })) : '')">
                     <!-- axes -->
@@ -29,9 +29,11 @@
                     <path :d="c.path" fill="none" class="stroke-primary" stroke-width="2" stroke-linejoin="round" />
                     <circle :cx="c.lastX" :cy="c.lastY" r="3" class="fill-primary" />
                     <!-- time ticks -->
-                    <template x-for="tk in c.ticks" :key="tk.x">
-                        <text :x="tk.x" :y="c.baseY + 16" :text-anchor="tk.anchor" font-size="12" class="fill-base-content/70" x-text="dayLabel(tk.date)"></text>
-                    </template>
+                    <!-- fixed number of ticks: <template> does not work inside <svg> -->
+                    <text x-show="c.ticks[0]" :x="c.ticks[0]?.x" :y="c.baseY + 16" :text-anchor="c.ticks[0]?.anchor" font-size="12" class="fill-base-content/70" x-text="c.ticks[0] ? dayLabel(c.ticks[0].date) : ''"></text>
+                    <text x-show="c.ticks[1]" :x="c.ticks[1]?.x" :y="c.baseY + 16" :text-anchor="c.ticks[1]?.anchor" font-size="12" class="fill-base-content/70" x-text="c.ticks[1] ? dayLabel(c.ticks[1].date) : ''"></text>
+                    <text x-show="c.ticks[2]" :x="c.ticks[2]?.x" :y="c.baseY + 16" :text-anchor="c.ticks[2]?.anchor" font-size="12" class="fill-base-content/70" x-text="c.ticks[2] ? dayLabel(c.ticks[2].date) : ''"></text>
+                    <text x-show="c.ticks[3]" :x="c.ticks[3]?.x" :y="c.baseY + 16" :text-anchor="c.ticks[3]?.anchor" font-size="12" class="fill-base-content/70" x-text="c.ticks[3] ? dayLabel(c.ticks[3].date) : ''"></text>
                 </svg>
                 <p class="text-sm text-base-content/70 mt-1" x-show="model.signups.forecast">
                     <span x-show="model.signups.forecast && model.signups.forecast.date"
