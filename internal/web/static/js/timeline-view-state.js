@@ -146,7 +146,7 @@ export function timelineViewState() {
             if (active !== this.timelineActiveDayKey) {
                 this.timelineActiveDayKey = active;
                 // Keep the active button visible in the (scrollable) jump bar
-                this.$refs.timelineNav?.querySelector('[aria-current="true"]')
+                this.$refs.dayTabs?.querySelector('[aria-current="true"]')
                     ?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
             }
         }

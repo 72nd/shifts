@@ -307,8 +307,8 @@ func (s *Server) handleUpdateShiftPlan(w http.ResponseWriter, r *http.Request) {
 // @Param token path string true "Plan token"
 // @Param X-Admin-Token header string true "Admin token"
 // @Param format query string false "Export format (json, csv, vacancies); PDFs are built in the browser" default(json)
-// @Param day query string false "Filter by day (YYYY-MM-DD)"
-// @Param status query string false "Filter by status (past, current, future)"
+// @Param day query string false "Comma-separated list of days to filter (YYYY-MM-DD), any of them"
+// @Param status query string false "Comma-separated list of statuses to filter (empty, critical, not_full, full, overbooked), any of them"
 // @Param search query string false "Search query"
 // @Param type_ids query string false "Comma-separated list of type IDs to filter"
 // @Success 200 {file} file "Exported file"
@@ -427,8 +427,8 @@ func (s *Server) parseExportFilters(r *http.Request) *export.ExportFilter {
 	query := r.URL.Query()
 
 	filter := &export.ExportFilter{
-		Day:         query.Get("day"),
-		Status:      query.Get("status"),
+		Days:        splitAndTrim(query.Get("day"), ","),
+		Statuses:    splitAndTrim(query.Get("status"), ","),
 		SearchQuery: query.Get("search"),
 		TypeIDs:     []int64{},
 	}

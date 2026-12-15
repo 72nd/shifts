@@ -8,7 +8,7 @@ import {
     parseBoundaryTime,
     resolveDayContext
 } from './timetable-view-layout.js';
-import { parseDateTime, parseDate, addMinutes, addDays, dateKey as toDateKey, daysBetween, logicalDay } from './datetime.js';
+import { parseDateTime, addMinutes, addDays, dateKey as toDateKey } from './datetime.js';
 
 // Number of type colours the headers rotate through (see --type-N in timetable.css)
 const TYPE_TONES = 8;
@@ -58,28 +58,17 @@ function formatTimeRange(date, durationMinutes, locale) {
     return `${formatter.format(date)} – ${formatter.format(endDate)}`;
 }
 
-function formatDisplayDate(date, locale, startDate = null) {
+/** Long day label, e.g. "Saturday, December 20" (no day count). */
+function formatDisplayDate(date, locale) {
     if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
         return '';
     }
-    const formatted = new Intl.DateTimeFormat(locale === 'de' ? 'de-DE' : 'en-US', {
+    return new Intl.DateTimeFormat(locale === 'de' ? 'de-DE' : 'en-US', {
         timeZone: 'UTC',
         weekday: 'long',
         month: 'long',
         day: 'numeric'
     }).format(date);
-    
-    // Calculate day count if startDate is provided
-    if (startDate) {
-        const start = parseDate(startDate);
-        if (start) {
-            // Day count: start date is Day 1, day before is Day 0, etc.
-            const dayCount = daysBetween(start, logicalDay(date, 0)) + 1;
-            return `${formatted} (${dayCount})`;
-        }
-    }
-
-    return formatted;
 }
 
 /** The day entry for a key, created on first use. */
@@ -286,7 +275,7 @@ export function buildTimetableModel({
             const segments = buildDaySegmentsForDay(dayEntry.dateKey, columns, boundaryMinutes, expandedGaps);
             return {
                 dateKey: dayEntry.dateKey,
-                dateLabel: formatDisplayDate(dayEntry.date, locale, plan.start_date),
+                dateLabel: formatDisplayDate(dayEntry.date, locale),
                 date: dayEntry.date,
                 columns,
                 hasShifts: columns.some(column => column.hasShifts),

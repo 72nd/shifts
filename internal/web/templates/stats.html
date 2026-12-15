@@ -1,17 +1,8 @@
 {{ template "base.html" . }}
 
 {{ define "content" }}
-<div x-data="shiftPlanStats" class="container mx-auto p-4 space-y-4">
-    <header class="space-y-1 min-w-0">
-        <a :href="backUrl()" class="link link-hover inline-flex items-center gap-1 min-h-11 text-sm">
-            {{ template "icon-chevron-left" "" }}
-            <span x-text="$t('stats.back_to_plan')"></span>
-        </a>
-        <h1 class="text-2xl font-bold min-w-0">
-            <span class="block truncate" x-text="planTitle()" :title="planTitle()"></span>
-            <span class="block text-base font-normal text-base-content/70" x-text="$t('stats.title')"></span>
-        </h1>
-    </header>
+<div x-data="shiftPlanStats" class="space-y-4">
+    {{ template "page-header-stats" . }}
 
     <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3">
         <div class="min-w-0">

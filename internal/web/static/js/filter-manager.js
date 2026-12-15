@@ -1,7 +1,7 @@
 import { parseDateTime, parseDate, serializeDate, dateKey, logicalDay } from './datetime.js';
 import { parseBoundaryTime } from './timetable-view-layout.js';
 
-// URL value of ?status= mapped to a selectedStatus value; unknown values are ignored
+// URL value of ?status= mapped to a status filter value; unknown values are ignored
 const URL_STATUS_VALUES = { open: 'not_full' };
 
 export class FilterManager {
@@ -22,15 +22,19 @@ export class FilterManager {
             .filter(id => id > 0);
         this.selectedTypes = [...new Set(typeIds)];
 
-        const day = params.get('day') || '';
-        if (/^\d{4}-\d{2}-\d{2}$/.test(day)) {
+        // day and status take comma-separated lists; a single value works as before
+        const days = (params.get('day') || '').split(',').map(part => part.trim()).filter(day => {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
             const date = parseDate(day);
             // Reject impossible dates such as 2026-02-30 (they would roll over)
-            if (date && serializeDate(date) === day) this.selectedDay = day;
-        }
+            return Boolean(date) && serializeDate(date) === day;
+        });
+        this.selectedDays = [...new Set(days)];
 
-        const status = URL_STATUS_VALUES[params.get('status')];
-        if (status) this.selectedStatus = status;
+        const statuses = (params.get('status') || '').split(',')
+            .map(part => URL_STATUS_VALUES[part.trim()])
+            .filter(Boolean);
+        this.selectedStatuses = [...new Set(statuses)];
 
         const query = (params.get('q') || '').trim();
         if (query) this.searchQuery = query.slice(0, 100);
@@ -49,16 +53,16 @@ export class FilterManager {
 
     reset() {
         this.selectedTypes = [];
-        this.selectedDay = '';
-        this.selectedStatus = 'all';
+        this.selectedDays = [];
+        this.selectedStatuses = [];
         this.searchQuery = '';
     }
 
     // Check if any filters are active
     hasActiveFilters() {
         return this.selectedTypes.length > 0 ||
-            this.selectedDay !== '' ||
-            this.selectedStatus !== 'all' ||
+            this.selectedDays.length > 0 ||
+            this.selectedStatuses.length > 0 ||
             this.searchQuery.trim() !== '';
     }
 
@@ -66,8 +70,8 @@ export class FilterManager {
     getActiveFilterCount() {
         let count = 0;
         if (this.selectedTypes.length > 0) count++;
-        if (this.selectedDay) count++;
-        if (this.selectedStatus !== 'all') count++;
+        if (this.selectedDays.length > 0) count++;
+        if (this.selectedStatuses.length > 0) count++;
         if (this.searchQuery.trim()) count++;
         return count;
     }
@@ -79,6 +83,24 @@ export class FilterManager {
             this.selectedTypes.push(typeId);
         } else {
             this.selectedTypes.splice(index, 1);
+        }
+    }
+
+    // Toggle a day ("YYYY-MM-DD") or a status value; several can be selected, none means no restriction
+    toggleDay(day) {
+        this.toggleIn(this.selectedDays, day);
+    }
+
+    toggleStatus(status) {
+        this.toggleIn(this.selectedStatuses, status);
+    }
+
+    toggleIn(list, value) {
+        const index = list.indexOf(value);
+        if (index === -1) {
+            list.push(value);
+        } else {
+            list.splice(index, 1);
         }
     }
 
@@ -117,33 +139,14 @@ export class FilterManager {
         if (!shifts) return [];
 
         return shifts.filter(shift => {
-            // Day filter
-            if (this.selectedDay) {
-                if (this.getShiftDayKey(shift) !== this.selectedDay) return false;
+            // Day filter (any of the selected days)
+            if (this.selectedDays.length > 0 && !this.selectedDays.includes(this.getShiftDayKey(shift))) {
+                return false;
             }
 
-            // Status filter
-            const participantCount = shift.participants?.length || 0;
-            const percentage = (participantCount / shift.required) * 100;
-
-            switch (this.selectedStatus) {
-                case 'empty':
-                    if (participantCount > 0) return false;
-                    break;
-                case 'critical':
-                    if (percentage >= 50 || participantCount === shift.required) return false;
-                    break;
-                case 'not_full':
-                    if (participantCount >= shift.required) return false;
-                    break;
-                case 'full':
-                    if (participantCount !== shift.required) return false;
-                    break;
-                case 'overbooked':
-                    // Overbooked: more participants than required slots
-                    // Exclude unlimited shifts (required === -1) and shifts that are not overbooked
-                    if (shift.required === -1 || shift.required <= 0 || participantCount <= shift.required) return false;
-                    break;
+            // Status filter (any of the selected statuses)
+            if (this.selectedStatuses.length > 0 && !this.selectedStatuses.some(status => this.matchesStatus(status, shift))) {
+                return false;
             }
 
             // Name search
@@ -156,6 +159,27 @@ export class FilterManager {
 
             return true;
         });
+    }
+
+    // Whether a shift has the given status filter value
+    matchesStatus(status, shift) {
+        const participantCount = shift.participants?.length || 0;
+        const percentage = (participantCount / shift.required) * 100;
+        switch (status) {
+            case 'empty':
+                return participantCount === 0;
+            case 'critical':
+                return percentage < 50 && participantCount !== shift.required;
+            case 'not_full':
+                return participantCount < shift.required;
+            case 'full':
+                return participantCount === shift.required;
+            case 'overbooked':
+                // More participants than required slots; unlimited shifts (required === -1) never are
+                return shift.required > 0 && participantCount > shift.required;
+            default:
+                return true;
+        }
     }
 
     // Get available days from shift types

@@ -8,7 +8,7 @@
 {{ end }}
 
 {{ define "content" }}
-<div x-data="shiftPlanView"class="container mx-auto px-0 md:px-2" data-default-view="{{ .Data.DefaultView }}">
+<div x-data="shiftPlanView" data-default-view="{{ .Data.DefaultView }}">
     <!-- Loading State -->
     <template x-if="isLoading">
         <div class="flex justify-center items-center min-h-[50vh]">
@@ -26,66 +26,10 @@
 
     <!-- Content (only shown when data is loaded) -->
     <template x-if="isReady">
-        <div class="space-y-4">
-            <!-- Plan Header -->
-            <div class="card card-bordered border-base-content/10 shadow" x-data="{ isDescriptionExpanded: false }">
-                <div class="card-body p-2.5 md:p-4">
-                    <div class="flex flex-col gap-2">
-                        <div class="flex items-center gap-2">
-                            <h1 class="text-xl md:text-2xl font-bold flex-1 min-w-0 hyphens-auto text-balance"
-                                x-text="plan.is_multilingual ? ($locale() === 'de' ? plan.title_de : plan.title_en) : plan.title_en">
-                            </h1>
+        <div class="space-y-3" @keydown.escape.window="focusMode = false">
+            {{ template "plan-header" . }}
 
-                            <!-- Toggle Button for Description -->
-                            <button @click.stop="isDescriptionExpanded = !isDescriptionExpanded"
-                                class="btn btn-ghost btn-circle btn-sm shrink-0 border border-base-content/20"
-                                :aria-label="$t('shift_plans.view.toggle_description')" :aria-expanded="isDescriptionExpanded"
-                                x-show="plan.description_en?.length > 100 || plan.description_de?.length > 100">
-                                <span class="inline-flex transition-transform duration-200" :class="{ 'rotate-180': isDescriptionExpanded }">{{ template "icon-chevron-down" "icon-lg" }}</span>
-                            </button>
-                        </div>
-
-                        <!-- Collapsible Description -->
-                        <div>
-                            <!-- Description with line clamp when collapsed -->
-                            <div class="text-base-content/70 text-sm transition-all duration-200 cursor-pointer hyphens-auto"
-                                @click.stop="isDescriptionExpanded = !isDescriptionExpanded"
-                                :class="{ 'line-clamp-2': !isDescriptionExpanded }">
-                                <template x-if="plan.is_multilingual">
-                                    <div class="md-content" x-html="$locale() === 'de' ? (plan.description_de_html || '') : (plan.description_en_html || '')"></div>
-                                </template>
-                                <template x-if="!plan.is_multilingual">
-                                    <div class="md-content" x-html="plan.description_en_html || ''"></div>
-                                </template>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-                        <div class="flex items-center gap-2 text-sm text-base-content/80">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
-                                stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                            </svg>
-                            <span x-text="formatDateRange(plan.start_date, plan.end_date)"></span>
-                        </div>
-                        {{ template "realtime-status" . }}
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Unified Control Bar (above the filters, whose card is z-20, so its dropdowns are not covered) -->
-            <div class="relative z-30">
-                {{ template "control-bar" . }}
-            </div>
-
-            <p x-show="!isAdmin && myPlanError" x-cloak role="alert" class="text-sm text-error px-2 md:px-0" x-text="myPlanError"></p>
-
-            <!-- Include filters partial -->
-            <div class="card card-bordered border-base-content/10 shadow">
-                {{ template "filters" . }}
-            </div>
+            {{ template "plan-toolbar" . }}
 
             <!-- Shift Types -->
             <div x-show="viewMode === 'list'" style="display: contents;">

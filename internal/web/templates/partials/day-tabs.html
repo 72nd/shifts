@@ -1,0 +1,22 @@
+{{ define "day-tabs" }}
+{{/*
+  Day tabs of the timetable and the timeline: one underlined button per day, the active day in the brand colour.
+  Required Alpine scope (both views mix into the shiftPlanView component, see timetable-view-state.js):
+    timetableModel.days   the days of the plan (dateKey, date)
+    isActiveDay(dateKey)  true for the day the current view shows as active
+    goToDay(dateKey)      scrolls the current view (timetable or timeline) to the day
+    timelineDayShort(day) short label, e.g. "Sa., 20.12."
+    $refs.dayTabs         this nav (the timeline scrolls the active tab into view)
+  The parent must give the tabs their height (h-full); the buttons take it from the central --ctl-h token.
+*/}}
+<nav x-ref="dayTabs" class="flex h-full min-w-0 max-w-full gap-1 overflow-x-auto" :aria-label="$t('shift_plans.view.timeline_days')">
+    <template x-for="day in timetableModel.days" :key="`tab-${day.dateKey}`">
+        <!-- Tab look: the full bar height is the touch target, the active day gets the brand colour and an underline -->
+        <button type="button" class="btn btn-ghost h-full min-h-0 shrink-0 whitespace-nowrap rounded-none border-0 border-b-2 px-3"
+            :class="isActiveDay(day.dateKey) ? 'border-primary text-primary' : 'border-transparent'"
+            :aria-current="isActiveDay(day.dateKey) ? 'true' : null"
+            @click="goToDay(day.dateKey)"
+            x-text="timelineDayShort(day)"></button>
+    </template>
+</nav>
+{{ end }}

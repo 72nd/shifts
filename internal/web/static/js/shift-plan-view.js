@@ -58,6 +58,10 @@ document.addEventListener('alpine:init', () => {
         myName: '',
         myPlanBusy: false,
         myPlanError: '',
+
+        // Chrome state: focus mode (only the shifts, see timetable.css body.focus-mode) and the filter panel/sheet
+        focusMode: false,
+        filterOpen: false,
         exportFormat: 'json',
         isExporting: false,
         exportError: null,
@@ -87,6 +91,29 @@ document.addEventListener('alpine:init', () => {
 
         get realtimeStatusText() {
             return this.realtimeStatus ? this.$t(`realtime.status_${this.realtimeStatus}`) : '';
+        },
+
+        /** Connection trouble worth showing; "live" and the very first connecting are not shown. */
+        get realtimeProblem() {
+            return this.realtimeEverLive && this.realtimeStatus !== 'live';
+        },
+
+        /** Number of shifts the nickname (myName) is signed up for, counted like the server does (case-insensitive, declined excluded). */
+        get myShiftCount() {
+            const name = this.myName.trim().toLowerCase();
+            if (!name) return 0;
+            let count = 0;
+            for (const type of this.shiftTypes) {
+                for (const shift of type.shifts || []) {
+                    if ((shift.participants || []).some(p => (p.name || '').trim().toLowerCase() === name)) count++;
+                }
+            }
+            return count;
+        },
+
+        get myShiftsLine() {
+            const key = this.myShiftCount === 1 ? 'my_shifts_line_one' : 'my_shifts_line';
+            return this.$t('shift_plans.view.' + key, { name: this.myName, count: this.myShiftCount });
         },
 
         get viewersText() {
@@ -221,6 +248,11 @@ document.addEventListener('alpine:init', () => {
             const token = pathParts[pathParts.length - 1];
             this.planToken = token;
             this.initializeViewMode(token);
+            // Viewport width without scrollbar for the full-width breakout (.page-breakout, see timetable.css)
+            const setPageWidth = () => document.documentElement.style.setProperty('--page-w', document.documentElement.clientWidth + 'px');
+            setPageWidth();
+            window.addEventListener('resize', setPageWidth);
+            this.$watch('focusMode', on => document.body.classList.toggle('focus-mode', on));
 
             // Versuche Admin-Token aus localStorage zu laden
             const storedToken = localStorage.getItem(`admin_token_${token}`);
@@ -322,6 +354,7 @@ document.addEventListener('alpine:init', () => {
             if (!this.isValidViewMode(mode)) return;
             if (this.viewMode === mode) return;
             this.viewMode = mode;
+            if (mode !== 'timetable' && mode !== 'timeline') this.focusMode = false; // focus mode exists only there
             if (this.planToken) {
                 localStorage.setItem(`shift_view_mode_${this.planToken}`, mode);
             }

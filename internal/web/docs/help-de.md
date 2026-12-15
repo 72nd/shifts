@@ -51,7 +51,7 @@ Der kollaborative Planungsmodus unterscheidet sich vom normalen Modus, bei dem e
 1. Alle Personen können zunächst Interesse an einer Schicht bekunden. Schichten können in diesem Modus bewusst »überbucht« werden. Auf diese Weise werden die Bedürfnisse und Wünsche aller Crewmitglieder transparent gemacht.
 2. Auf Grundlage der bekundeten Interessen kann das Team nun entscheiden, welche Schichten konkret wie besetzt werden. Wer ausgewählt wird, wird als eingeteilt markiert, die übrigen als nicht berücksichtigt (sie werden nicht gelöscht, siehe »Koordination«). Finalisierte Schichten können vom Admin fixiert bzw. gesperrt werden. Danach sind sie für reguläre Nutzer:innen nicht mehr veränderbar. Fixierte Schichten werden farblich hervorgehoben.
 
-Dadurch ist für alle Beteiligten jederzeit ersichtlich, welche Schichten definitiv zugeteilt sind. Da Personen sich nicht mehr eigenständig aus fixierten Schichten austragen können, werden sie motiviert, sich bei notwendigen Änderungen an ihre Crewkoordination zu wenden.
+Dadurch ist für alle Beteiligten jederzeit ersichtlich, welche Schichten definitiv zugeteilt sind. Da Personen sich nicht mehr eigenständig aus fixierten Schichten austragen können, werden sie motiviert, sich bei notwendigen Änderungen an ihre Crewkoordination zu wenden. Den Modus erkennst Du in der Planansicht am Hinweis »Kollaborative Planung« in der Kopfzeile; mit dem Pfeil daneben klappst Du die Erklärung auf.
 
 
 ## Für Nutzende
@@ -60,7 +60,7 @@ Du brauchst nur den Link zum Schichtplan, den Du von den Organisator:innen bekom
 
 ### Ein- und Austragen in Schichten
 
-**Eintragen:** Tippe in der Liste auf das Plus. In der Zeittafel und im Zeitstrahl tippst Du auf die Schicht und dann im Fenster auf »Eintragen«. Gib Deinen Namen ein (höchstens 20 Zeichen) und bestätige mit »Teilnehmen«. Ein Spitzname genügt. Beim nächsten Mal ist Dein zuletzt benutzter Name vorausgefüllt. In einer Schicht kann ein Name nur einmal vorkommen. Fragt der Plan weitere Angaben ab, folgt nach dem Namen der Schritt »Deine Angaben«; Pflichtfelder sind mit * markiert.
+**Eintragen:** In der Liste und der chronologischen Ansicht tippst Du bei der Schicht auf »Teilnehmen«. In der Zeittafel und im Zeitstrahl tippst Du auf die Schicht und dann im Fenster auf »Eintragen«. Gib Deinen Namen ein (höchstens 20 Zeichen) und bestätige mit »Teilnehmen«. Ein Spitzname genügt. Beim nächsten Mal ist Dein zuletzt benutzter Name vorausgefüllt. In einer Schicht kann ein Name nur einmal vorkommen. Fragt der Plan weitere Angaben ab, folgt nach dem Namen der Schritt »Deine Angaben«; Pflichtfelder sind mit * markiert.
 
 Ist die Schicht inzwischen voll, warnt Dich der Dialog. Wähle dann eine andere Schicht. Im kollaborativen Planungsmodus kannst Du Dich auch in volle Schichten eintragen: Das ist dann ein Wunsch, die Einteilung folgt später.
 
@@ -70,16 +70,18 @@ Ist die Schicht inzwischen voll, warnt Dich der Dialog. Wähle dann eine andere 
 
 **Kommentar:** In der Liste lassen sich Schichten mit Kommentar über den Pfeil aufklappen. In Zeittafel und Zeitstrahl steht der ganze Kommentar im Fenster der Schicht.
 
-**Mein Plan:** Sobald Du Dich eingetragen hast, erscheint über dem Plan der Knopf »Meinen Plan als PDF laden«. Er erzeugt Deine Schichten zum Mitnehmen.
+**Mein Plan:** Hast Du Dich mit einem Namen eingetragen, den dieser Browser kennt, und hast Du Schichten, zeigt die Kopfzeile des Plans die Zeile »Name: n Schichten« mit dem Knopf »Als PDF laden«. Er erzeugt Deine Schichten zum Mitnehmen.
 
 ### Ansichten
 
-Über das Auswahlmenü „Ansicht“ über dem Plan wechselst Du zwischen vier Ansichten.
+In der Werkzeugleiste über dem Plan wechselst Du mit den Symbolen zwischen vier Ansichten; die aktive Ansicht trägt zusätzlich ihren Namen.
 
 - **Gruppierte Liste:** Die Schichten stehen je Schichttyp zusammen, darunter nach Tag.
 - **Zeitstrahl:** Alle Tage liegen auf einer durchgehenden Zeitachse, jeder Schichttyp hat eine Zeile. Ein Balken ist eine Schicht, seine Länge die Dauer, „2/3“ steht für besetzte von benötigten Plätzen (rot gestrichelt = noch leer, gelb = teilweise besetzt, grau = voll; Schloss und Warnsymbol zeigen fixierte Schichten und Kollisionen). Eine rote Linie markiert die aktuelle Zeit. Über die Tage oben springst Du zu einem Tag, der aktuelle ist hervorgehoben. Leere Stunden sind zu einem schmalen Band zusammengefasst (anklicken zum Aufklappen). Tippe auf einen Balken: Direkt daneben öffnet sich ein kleines Fenster, in dem Du alle Namen siehst und Dich eintragen oder austragen kannst. Admins bearbeiten, duplizieren, fixieren und löschen dort die Schicht. Ein Klick daneben oder Esc schließt es. Auf dem Smartphone erscheint es am unteren Bildrand. In der Zeittafel funktionieren die Schichtkarten genauso: Sie zeigen Zeit, Besetzung und Namen, alles Weitere steht im Fenster.
 - **Chronologisch:** Alle Schichten aller Typen stehen nach Startzeit sortiert untereinander, mit einem Tageskopf je Tag. Der Schichttyp steht in jeder Zeile. Eintragen, Austragen und die Admin-Aktionen funktionieren wie in der Gruppierten Liste.
 - **Zeittafel:** Alle Schichten maßstabsgetreu als Raster.
+
+In Zeittafel und Zeitstrahl blendet der Knopf »Nur Schichten« Kopfzeile, Navigation und Fußzeile aus, damit die Schichten den ganzen Bildschirm füllen. Esc oder der Knopf beendet den Modus.
 
 ### Zeittafel
 
@@ -89,21 +91,21 @@ In der Zeittafel werden leere Abschnitte eines Tages (vier Stunden oder mehr ohn
 
 ### Filtern
 
-Über dem Plan grenzt Du die Schichten ein. Die Filter gelten in allen Ansichten und lassen sich kombinieren:
+Über dem Plan grenzt Du die Schichten ein. Die Filter gelten in allen Ansichten und lassen sich kombinieren. Wählst Du in einem Filter nichts aus, schränkt er nicht ein:
 
 - **Schichttypen:** ein oder mehrere Typen.
-- **Tage:** ein einzelner Tag.
-- **Status:** Alle Schichten, Komplett leer, Kritisch (unter 50 % besetzt), Nicht voll besetzt, Voll besetzt oder Überbucht.
+- **Tage:** ein oder mehrere Tage.
+- **Status:** ein oder mehrere Zustände aus Komplett leer, Kritisch (unter 50 % besetzt), Nicht voll besetzt, Voll besetzt und Überbucht. Eine Schicht wird gezeigt, wenn sie einen der gewählten Zustände hat.
 - **Suche:** zeigt nur Schichten, in denen der Name vorkommt. Ein Teil des Namens genügt.
 
-Aktive Filter sind farbig markiert. »Filter zurücksetzen« entfernt alle. Auf dem Smartphone ist die Filterleiste eingeklappt; eine Zahl zeigt, wie viele Filter aktiv sind.
+Die Filter öffnest Du über den Knopf »Filter« in der Werkzeugleiste: Auf größeren Bildschirmen erscheint ein Panel, auf dem Smartphone ein Fenster vom unteren Rand. Aktive Filter erscheinen als Chips unter der Werkzeugleiste; »Alle zurücksetzen« entfernt sie. Eine Zahl am Knopf »Filter« zeigt, wie viele Filter aktiv sind.
 
 ### Live-Aktualisierung
 
 Änderungen anderer Personen erscheinen im geöffneten Schichtplan automatisch, ohne dass du die Seite neu laden musst. Das gilt für Ein- und Austragungen, neue, geänderte und gelöschte Schichten und Schichttypen, Änderungen an den Plan-Einstellungen, das Sperren von Schichten und das Löschen des Plans. Meist dauert es weniger als eine Sekunde, bis die Änderung sichtbar ist.
 
-- **Statusanzeige:** Ein kleiner Punkt in der Leiste des Schichtplans zeigt den Verbindungsstatus. »Live« bedeutet, dass Änderungen automatisch ankommen. »Verbinde …« zeigt, dass die Verbindung gerade aufgebaut wird. »Offline« bedeutet, dass die Verbindung abgebrochen ist. Die Seite versucht zwar, die Verbindung selbst wiederherzustellen. Gelingt das nicht, lädst du die Seite neu, um den aktuellen Stand zu sehen.
-- **Zähler:** Die Leiste zeigt außerdem, wie viele Personen den Plan gerade ansehen, etwa »3 Personen sehen gerade zu«. Gezählt werden die geöffneten Tabs dieses Plans. Personen werden dabei weder erkannt noch angezeigt.
+- **Verbindungswarnung:** Solange die Verbindung besteht, erscheint kein Hinweis. Bricht sie ab, erscheint eine Warnung. Die Seite versucht dann, die Verbindung selbst wiederherzustellen. Bis dahin siehst du Änderungen anderer erst nach dem Neuladen der Seite.
+- **Zähler:** Die Kopfzeile des Plans zeigt außerdem, wie viele Personen den Plan gerade ansehen, etwa »3 Personen sehen gerade zu«. Gezählt werden die geöffneten Tabs dieses Plans. Personen werden dabei weder erkannt noch angezeigt.
 - **Geänderte Schichten:** Schichten, die sich gerade verändert haben, werden kurz hervorgehoben, damit du die Änderung schnell findest.
 - **Offene Dialoge:** Wenn du gerade eine Schicht ein- oder austragen möchtest und die Schicht inzwischen voll oder gelöscht ist, warnt dich der Dialog. Er bleibt geöffnet, du entscheidest also selbst, wie es weitergeht.
 - **Statistik:** Auch die Statistik aktualisiert sich live.
@@ -112,7 +114,7 @@ Die Live-Aktualisierung kann von den Betreiber:innen der Instanz abgeschaltet we
 
 ## Für Admins
 
-Organisator:innen verwalten den Plan mit dem Adminpasswort, das beim Anlegen vergeben wird. Mit »Admin Login« in der Leiste meldest Du Dich an. Der Browser merkt sich die Anmeldung, bis Du Dich mit »Logout« abmeldest. Danach zeigt die Leiste die Verwaltungsfunktionen: neue Schichten und Schichttypen, Sortierung, Einstellungen, Statistiken, Export und, falls eingeschaltet, Koordination. Admins können außerdem Eintragungen in fixierten Schichten ändern.
+Organisator:innen verwalten den Plan mit dem Adminpasswort, das beim Anlegen vergeben wird. Solange Du nicht angemeldet bist, zeigt die Werkzeugleiste ein Schloss; ein Klick darauf öffnet den Admin-Login. Der Browser merkt sich die Anmeldung, bis Du Dich mit »Logout« abmeldest. Danach erscheinen »Neue Schicht« in der Werkzeugleiste und das Menü »Verwaltung« mit neuen Schichttypen, Sortierung, Einstellungen, Export, Koordination (falls eingeschaltet), Statistik und Logout. Admins können außerdem Eintragungen in fixierten Schichten ändern.
 
 ### Neuer Plan anlegen
 
@@ -128,9 +130,9 @@ Danach zeigt die Seite die Adresse des Plans und das Adminpasswort. **Speichere 
 
 Alle Zeiten sind Ortszeit der Veranstaltung und werden auf allen Geräten gleich angezeigt.
 
-**Schichttyp anlegen:** Klicke in der Leiste auf »Neuer Schichttyp«. Pflicht ist nur der Titel. Beschreibung (Markdown) und Ort sind optional und erscheinen im Kopf des Typs. In zweisprachigen Plänen füllst Du alles auf Deutsch und Englisch aus. Mit »Schichttypen sortieren« legst Du die Reihenfolge fest. Im Kopf jedes Typs bearbeitest und löschst Du ihn oder legst eine neue Schicht an. Löschst Du einen Typ, verschwinden auch seine Schichten und deren Eintragungen.
+**Schichttyp anlegen:** Wähle im Menü »Verwaltung« den Eintrag »Neuer Schichttyp«. Pflicht ist nur der Titel. Beschreibung (Markdown) und Ort sind optional und erscheinen im Kopf des Typs. In zweisprachigen Plänen füllst Du alles auf Deutsch und Englisch aus. Mit »Schichttypen sortieren« im selben Menü legst Du die Reihenfolge fest. Im Kopf jedes Typs bearbeitest und löschst Du ihn oder legst eine neue Schicht an. Löschst Du einen Typ, verschwinden auch seine Schichten und deren Eintragungen.
 
-**Schicht anlegen:** Klicke in der Leiste oder im Typ auf »Neue Schicht«. Du legst fest:
+**Schicht anlegen:** Klicke in der Werkzeugleiste oder im Typ auf »Neue Schicht«. Du legst fest:
 
 - Schichttyp, Startzeit und Dauer in Minuten. Das Feld »Tag (relativ zum Start)« setzt das Datum der Startzeit, 1 ist der erste Tag des Plans.
 - Benötigte Helfende, oder »Unbegrenzte Helfende« für Schichten ohne Obergrenze.
@@ -138,12 +140,12 @@ Alle Zeiten sind Ortszeit der Veranstaltung und werden auf allen Geräten gleich
 
 Mit »Mehrere Schichten erstellen« legst Du in einem Zug mehrere gleiche Schichten nacheinander an. Jede beginnt, wenn die vorherige endet: Bei 120 Minuten Dauer und Anzahl 4 entstehen vier Schichten à zwei Stunden. Das geht nur beim Neuanlegen.
 
-**Bearbeiten, Duplizieren, Löschen:** Diese Aktionen stehen bei jeder Schicht. Beim Duplizieren übernimmt der Dialog die Werte der Schicht und setzt die Startzeit um die Dauer weiter. Das Löschen einer Schicht entfernt auch ihre Eintragungen.
+**Bearbeiten, Duplizieren, Löschen:** Diese Aktionen stehen bei jeder Schicht: in der Liste und der chronologischen Ansicht als »Bearbeiten« und im Menü der Schicht. Beim Duplizieren übernimmt der Dialog die Werte der Schicht und setzt die Startzeit um die Dauer weiter. Das Löschen einer Schicht entfernt auch ihre Eintragungen.
 
-Im kollaborativen Planungsmodus kannst Du Schichten außerdem fixieren und wieder entsperren. Das Schloss-Symbol bei der Schicht schaltet um.
+Im kollaborativen Planungsmodus kannst Du Schichten außerdem fixieren und wieder entsperren. Sperren und Entsperren findest Du im Menü der Schicht.
 
 ### Einstellungen
-Die Einstellungen öffnest Du über »Einstellungen« in der Leiste:
+Die Einstellungen öffnest Du über »Verwaltung« → »Einstellungen«:
 
 - **Zweisprachiger Schichtplan:** Titel, Beschreibungen, Orte und Kommentare gibt es dann auf Deutsch und Englisch. Beim Einschalten füllst Du die deutschen Felder nach.
 - **Kollaborative Planung:** schaltet den kollaborativen Planungsmodus ein (siehe oben).
@@ -159,7 +161,7 @@ Die Zeitzone lässt sich nicht ändern.
 
 ### Statistiken
 
-Die Statistik öffnest du über »Statistik« in der Leiste des Schichtplans. Sie öffnet im selben Tab, mit »Zum Schichtplan« kommst du zurück. Alle Zahlen berechnet die Ansicht direkt im Browser aus den Plandaten.
+Die Statistik öffnest du über »Verwaltung« → »Statistik«. Sie öffnet im selben Tab, mit »Zum Schichtplan« kommst du zurück. Alle Zahlen berechnet die Ansicht direkt im Browser aus den Plandaten.
 
 Die Statistik hat vier Tabs:
 
@@ -181,9 +183,9 @@ Unbegrenzte Schichten zählen nicht zum Bedarf, nicht zu den offenen Plätzen un
 
 ### Koordination
 
-Die Koordinationsseite öffnest Du über »Koordination« in der Leiste des Schichtplans (nur für Admins). Sie hilft bei zwei Arten schwieriger Entscheidungen: beliebte Schichten, für die sich mehr Personen interessieren als Plätze da sind, und eine bekannte Gruppe, die eine Mindeststundenzahl leisten muss. Die Seite hat vier Tabs: »Verteilen«, »Personen«, »Lab« und »Einrichtung«. Alle Zahlen berechnet die Seite im Browser.
+Die Koordinationsseite öffnest Du über »Verwaltung« → »Koordination« (nur für Admins). Sie hilft bei zwei Arten schwieriger Entscheidungen: beliebte Schichten, für die sich mehr Personen interessieren als Plätze da sind, und eine bekannte Gruppe, die eine Mindeststundenzahl leisten muss. Die Seite hat vier Tabs: »Verteilen«, »Personen«, »Lab« und »Einrichtung«. Alle Zahlen berechnet die Seite im Browser.
 
-**Ein- und Ausschalten.** Die Koordination lässt sich für jeden Plan einzeln ein- und ausschalten. Du findest den Schalter »Koordination verwenden« in den Einstellungen des Plans. Neue Pläne sind zunächst ausgeschaltet. Eingeschaltet erscheint der Link »Koordination« in der Leiste des Plans. Ausgeschaltet verschwinden Link und Abschnitte, und beim Eintragen werden keine Personenfelder und keine Anwesenheit mehr abgefragt. Ausschalten löscht nichts: Angaben, Anmeldestatus, Beliebtheit und Belastungsfaktoren bleiben gespeichert. Öffnest Du die Koordinationsseite, während die Koordination ausgeschaltet ist, siehst Du einen Hinweis mit dem Knopf »Koordination einschalten«. Pläne, die schon Koordinationsdaten enthalten, sind nach dem Update eingeschaltet.
+**Ein- und Ausschalten.** Die Koordination lässt sich für jeden Plan einzeln ein- und ausschalten. Du findest den Schalter »Koordination verwenden« in den Einstellungen des Plans. Neue Pläne sind zunächst ausgeschaltet. Eingeschaltet erscheint der Eintrag »Koordination« im Menü »Verwaltung«. Ausgeschaltet verschwinden Link und Abschnitte, und beim Eintragen werden keine Personenfelder und keine Anwesenheit mehr abgefragt. Ausschalten löscht nichts: Angaben, Anmeldestatus, Beliebtheit und Belastungsfaktoren bleiben gespeichert. Öffnest Du die Koordinationsseite, während die Koordination ausgeschaltet ist, siehst Du einen Hinweis mit dem Knopf »Koordination einschalten«. Pläne, die schon Koordinationsdaten enthalten, sind nach dem Update eingeschaltet.
 
 **Status der Anmeldung.** Jede Anmeldung hat einen Status: *angemeldet*, *eingeteilt* oder *nicht berücksichtigt*. In einer beliebten Schicht (mehr Interessierte als Plätze, siehe »Beliebt und sehr beliebt« unten, oder die Beliebtheit ist manuell gesetzt), die nicht gesperrt ist, ist eine Anmeldung ein offener Wunsch. In allen anderen Schichten zählt sie sofort als Einsatz, außer sie gehört zu einem Doppelwunsch (siehe unten). Nicht berücksichtigte Personen bleiben gespeichert, weil sie für die Fairness zählen. Im Schichtplan sind sie standardmäßig ausgeblendet; der Filter »Nicht berücksichtigte anzeigen« zeigt sie. Nur Admins können sie entfernen, und die Person kann sich für diese Schicht nicht erneut eintragen (sie wird gebeten, sich an die Koordination zu wenden). In den Einstellungen des Plans legst Du fest, ob Teilnehmende nicht berücksichtigte Anmeldungen überhaupt sehen; standardmäßig sehen sie sie nicht.
 
@@ -246,7 +248,7 @@ Datenschutz: Angaben, die Teilnehmende selbst machen, kann jede Person lesen, di
 
 ### Export
 
-Über den Knopf „Export“ erzeugst Du Dateien und druckfertige PDFs. Dafür brauchst Du das Adminpasswort. Links wählst Du das Format, nach Zweck gruppiert; rechts stehen Beschreibung und Einstellungen (Sprache, QR-Code usw.). Das zuletzt benutzte Format und seine Einstellungen bleiben im Browser vorgewählt. Sind in der Planansicht Filter aktiv, kannst Du „Nur gefilterte Schichten exportieren“ einschalten, dann gelten diese Filter. Die PDFs entstehen direkt in Deinem Browser und lassen sich in Deutsch oder Englisch erzeugen (Voreinstellung: die Sprache der Seite). Sie sind für Schwarzweißdruck gedacht: Farben verstärken nur, nichts hängt allein an einer Farbe. Auf jeder Seite stehen unten der Dokumenttyp mit Veranstaltungstitel, die Seitenzahl und der Zeitpunkt des Exports.
+Über den Eintrag „Export“ im Menü „Verwaltung“ erzeugst Du Dateien und druckfertige PDFs. Dafür brauchst Du das Adminpasswort. Links wählst Du das Format, nach Zweck gruppiert; rechts stehen Beschreibung und Einstellungen (Sprache, QR-Code usw.). Das zuletzt benutzte Format und seine Einstellungen bleiben im Browser vorgewählt. Sind in der Planansicht Filter aktiv, kannst Du „Nur gefilterte Schichten exportieren“ einschalten, dann gelten diese Filter. Die PDFs entstehen direkt in Deinem Browser und lassen sich in Deutsch oder Englisch erzeugen (Voreinstellung: die Sprache der Seite). Sie sind für Schwarzweißdruck gedacht: Farben verstärken nur, nichts hängt allein an einer Farbe. Auf jeder Seite stehen unten der Dokumenttyp mit Veranstaltungstitel, die Seitenzahl und der Zeitpunkt des Exports.
 
 #### JSON
 
@@ -284,7 +286,7 @@ Eine oder mehrere A5-Seiten pro Person mit den eigenen Schichten: ein Zeitstrahl
 
 [![Beispiel eines persönlichen Plans: Zeitstrahl pro Tag und darunter eine Liste der eigenen Schichten](/images/export-personal-plan-de.png)](/images/export-personal-plan-de.png)
 
-Teilnehmende ohne Adminpasswort können ihren eigenen Plan selbst laden: In der Planansicht erscheint der Knopf „Meinen Plan als PDF laden“, sobald Du Dich einmal mit Deinem Namen eingetragen hast. Der Plan wird nur über den Spitznamen abgerufen, es gibt dafür keinen weiteren Schutz.
+Teilnehmende ohne Adminpasswort können ihren eigenen Plan selbst laden: In der Kopfzeile des Plans erscheint die Zeile „Dein Name: n Schichten“ mit dem Knopf „Als PDF laden“, sobald Du Dich einmal mit Deinem Namen eingetragen hast. Der Plan wird nur über den Spitznamen abgerufen, es gibt dafür keinen weiteren Schutz.
 
 #### Koordination: Personenliste (PDF)
 

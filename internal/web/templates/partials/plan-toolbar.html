@@ -1,0 +1,66 @@
+{{/* The one toolbar of the plan page: same in every view (sticky). View switcher, search, filter panel/sheet,
+     focus mode, the single primary action and the admin menu / login lock. Alpine scope: shiftPlanView. */}}
+{{ define "plan-toolbar" }}
+<div class="page-breakout sticky top-0 z-30 border-b border-base-content/10 bg-base-100"
+     x-effect="document.body.classList.toggle('sheet-open', filterOpen && !window.matchMedia('(min-width: 1024px)').matches)">
+    <div class="mx-auto flex max-w-7xl flex-col gap-2 px-3 py-2">
+    <!-- Width budget (content width is at most 1256 px): below lg the view is one flexible dropdown, from md the
+         segments are icon-only (the active one shows its label from xl), search and "Neue Schicht" text from lg.
+         flex-wrap is only the emergency exit. See prj/ui-paket4-plan.md. -->
+    <div class="flex flex-wrap items-center gap-2">
+        {{ template "view-switcher" . }}
+
+        <!-- Name search (lg and up; below it is the first field of the filter sheet) -->
+        <div class="relative hidden min-w-0 lg:block lg:w-44 xl:w-56">
+            <label class="sr-only" for="filter-search" x-text="$t('shift_plans.view.filter.search')"></label>
+            <input id="filter-search" type="search"
+                   class="input input-bordered w-full pr-9 [&::-webkit-search-cancel-button]:hidden"
+                   :class="{ 'input-primary': filterManager.searchQuery.trim() }"
+                   x-model="filterManager.searchQuery"
+                   :placeholder="$t('shift_plans.view.filter.search_placeholder')" />
+            <button type="button" class="btn btn-ghost btn-xs btn-circle absolute right-1.5 top-1/2 -translate-y-1/2"
+                    x-show="filterManager.searchQuery.trim()" @click="filterManager.searchQuery = ''"
+                    :aria-label="$t('shift_plans.view.filter.clear')">
+                {{ template "icon-close" "" }}
+            </button>
+        </div>
+
+        <!-- Filter: dropdown panel from lg, bottom sheet below -->
+        <div class="relative shrink-0" @click.outside="filterOpen = false"
+             @keydown.escape.window="if (filterOpen) { filterOpen = false; $refs.filterButton.focus() }">
+            <button type="button" x-ref="filterButton" class="btn gap-1.5" :class="filterManager.hasActiveFilters() ? 'btn-primary btn-outline' : 'btn-outline border-base-content/20'"
+                    :aria-expanded="filterOpen" aria-controls="filter-panel" aria-haspopup="dialog"
+                    :aria-label="$t('shift_plans.view.filter.open')"
+                    @click="filterOpen = !filterOpen; if (filterOpen) $nextTick(() => $refs.filterPanel.focus())">
+                {{ template "icon-filter" "" }}
+                <span class="hidden sm:inline" x-text="$t('shift_plans.view.filter.open')"></span>
+                <span x-show="filterManager.hasActiveFilters()" x-cloak class="badge badge-primary badge-sm" x-text="filterManager.getActiveFilterCount()"></span>
+            </button>
+            <div x-show="filterOpen" x-cloak class="fixed inset-0 z-40 bg-black/40 lg:hidden" @click="filterOpen = false" aria-hidden="true"></div>
+            <div id="filter-panel" x-ref="filterPanel" tabindex="-1" x-show="filterOpen" x-cloak role="dialog" :aria-label="$t('shift_plans.view.filter.title')"
+                 class="fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col overflow-hidden rounded-t-box bg-base-100 shadow-xl outline-none lg:absolute lg:inset-auto lg:left-0 lg:top-full lg:mt-1 lg:max-h-[min(36rem,calc(100dvh-9rem))] lg:w-[34rem] lg:rounded-box lg:border lg:border-base-content/15">
+                {{ template "filter-fields" . }}
+            </div>
+        </div>
+
+        <div class="ml-auto flex shrink-0 items-center gap-2">
+            <!-- Focus mode: only in timetable and timeline, not on the phone (no room, the view already fills the width) -->
+            <button type="button" class="btn gap-1.5 max-sm:hidden" :class="focusMode ? 'btn-neutral' : 'btn-outline border-base-content/20'" x-show="isTimetableView || isTimelineView" x-cloak
+                    @click="focusMode = !focusMode" :aria-pressed="focusMode"
+                    :aria-label="$t('shift_plans.view.focus_on_label')" :title="$t('shift_plans.view.focus_on_label')">
+                {{ template "icon-maximize" "" }}
+                <span class="hidden xl:inline" x-show="focusMode" x-text="$t('shift_plans.view.focus_off')"></span>
+            </button>
+            <!-- The one primary action -->
+            <button type="button" class="btn btn-primary gap-1.5 max-lg:w-[var(--ctl-h)] max-lg:px-0" x-show="isAdmin" x-cloak @click="openShiftModal(null)"
+                    :aria-label="$t('shift_plans.view.add_shift')" :title="$t('shift_plans.view.add_shift')">
+                {{ template "icon-plus" "" }}
+                <span class="hidden lg:inline" x-text="$t('shift_plans.view.add_shift')"></span>
+            </button>
+            {{ template "admin-menu" . }}
+        </div>
+    </div>
+    {{ template "filter-chips" . }}
+    </div>
+</div>
+{{ end }}

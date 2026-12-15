@@ -60,7 +60,7 @@ Icons are partials in `partials/icons.html`: `{{ template "icon-check" "" }}`; t
 
 ## Building blocks
 
-Reusable pieces are Go partials in `internal/web/templates/partials/`: `control-bar`, `filters`, `error-display`, `shift-row`, `timetable-view`, `type-card` and the `*-modal` partials. A pattern needed a second time becomes a partial. If a block is missing, propose it instead of copy-pasting markup.
+Reusable pieces are Go partials in `internal/web/templates/partials/`: `plan-header` and `page-header-*` (flat page heads), `plan-toolbar` (the one sticky toolbar), `admin-menu`, `filter-fields` and `filter-chips`, `view-switcher`, `day-tabs`, `fill-pill`, `icons`, `error-display`, `shift-row` with `shift-actions-menu`, `timetable-view`, `type-card` and the `*-modal` partials. A pattern needed a second time becomes a partial. If a block is missing, propose it instead of copy-pasting markup.
 
 ## Check before reporting
 

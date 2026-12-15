@@ -1,13 +1,17 @@
 /* Timetable View Styles */
 
 /* Container for full-width timetable */
+/* Full-viewport breakout out of the centred 7xl container (timetable, timeline, toolbar background).
+   --page-w is the viewport width without scrollbar (set by shiftPlanView); 100vw would include the scrollbar and
+   make the page scroll sideways. The parent is centred, so a margin of 50% - half the width reaches the edge. */
+.page-breakout,
 .timetable-container {
-  width: 100vw;
+  width: var(--page-w, 100vw);
+  margin-left: calc(50% - var(--page-w, 100vw) / 2);
+}
+
+.timetable-container {
   position: relative;
-  left: 50%;
-  right: 50%;
-  margin-left: -50vw;
-  margin-right: -50vw;
   padding: 0 1rem;
 }
 
@@ -800,4 +804,28 @@ button.timeline-chip {
   background: oklch(var(--er));
   z-index: 2;
   pointer-events: none;
+}
+
+/* Focus mode ("Nur Schichten", timetable and timeline): the toolbar is the only chrome, the scroll area fills the rest.
+   body.focus-mode is set by shiftPlanView (focusMode). */
+body.focus-mode > nav,
+body.focus-mode > footer,
+body.focus-mode [data-focus-hide] {
+  display: none !important;
+}
+
+/* Phone filter sheet open: the page behind does not scroll */
+body.sheet-open {
+  overflow: hidden;
+}
+
+body.focus-mode main {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+body.focus-mode .timetable-unified,
+body.focus-mode .timeline-scroll {
+  max-height: calc(100dvh - var(--ctl-h) - 1.5rem);
+  overflow-y: auto;
 }

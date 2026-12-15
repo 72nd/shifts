@@ -1,31 +1,40 @@
+{{/* View switcher: icon-only segments from md up (only the active one shows its label, from xl), one dropdown on the phone. */}}
 {{ define "view-switcher" }}
-<!-- View switcher: one dropdown for all views, stays narrow however many views exist -->
-<div class="dropdown dropdown-end flex-1 md:flex-none min-w-0">
-    <div tabindex="0" role="button"
-        class="btn w-full md:w-auto justify-between gap-2 border-base-content/20"
+<!-- Segments (md and up) -->
+<div class="join hidden md:inline-flex" role="group" :aria-label="$t('shift_plans.view.view_mode')">
+    <template x-for="mode in viewModes" :key="mode.id">
+        <button type="button" class="btn join-item gap-1.5"
+            :class="viewMode === mode.id ? 'btn-neutral' : 'btn-outline border-base-content/20'"
+            :aria-pressed="viewMode === mode.id" :aria-label="$t(mode.labelKey)" :title="$t(mode.labelKey)"
+            @click="setViewMode(mode.id)">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path :d="mode.icon" />
+            </svg>
+            <span :class="viewMode === mode.id ? 'hidden xl:inline' : 'hidden'" x-text="$t(mode.labelKey)"></span>
+        </button>
+    </template>
+</div>
+
+<!-- Dropdown (phone) -->
+<div class="dropdown min-w-0 flex-1 md:hidden">
+    <div tabindex="0" role="button" class="btn w-full justify-between gap-2 border-base-content/20"
         :aria-label="$t('shift_plans.view.view_mode') + ': ' + $t(viewModes.find(m => m.id === viewMode).labelKey)"
         aria-haspopup="menu">
-        <span class="flex items-center gap-1.5 min-w-0">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 md:h-3.5 md:w-3.5 shrink-0" fill="none"
-                viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    :d="viewModes.find(m => m.id === viewMode).icon" />
+        <span class="flex min-w-0 items-center gap-1.5">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path :d="viewModes.find(m => m.id === viewMode).icon" />
             </svg>
             <span class="truncate" x-text="$t(viewModes.find(m => m.id === viewMode).labelKey)"></span>
         </span>
-        {{ template "icon-chevron-down" "shrink-0" }}
+        {{ template "icon-chevron-down" "" }}
     </div>
-    <ul tabindex="0" role="menu"
-        class="dropdown-content z-[10] menu p-2 shadow bg-base-100 rounded-box w-full min-w-52 md:w-56">
+    <ul tabindex="0" role="menu" class="dropdown-content z-[40] menu mt-1 w-full min-w-52 rounded-box bg-base-100 p-2 shadow">
         <template x-for="mode in viewModes" :key="mode.id">
             <li role="none">
-                <a role="menuitemradio" class="min-h-11 md:min-h-0"
-                    :class="viewMode === mode.id ? 'menu-active' : ''"
-                    :aria-checked="viewMode === mode.id"
+                <a role="menuitemradio" :class="viewMode === mode.id ? 'menu-active' : ''" :aria-checked="viewMode === mode.id"
                     @click="setViewMode(mode.id); document.activeElement?.blur()">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="mode.icon" />
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path :d="mode.icon" />
                     </svg>
                     <span x-text="$t(mode.labelKey)"></span>
                 </a>

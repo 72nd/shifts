@@ -1,0 +1,109 @@
+{{/* Filter panel content: dropdown panel from lg, bottom sheet below (one markup, the wrapper in plan-toolbar decides).
+     Structure: [title (phone)] / scrolling body (search, types, days, status, declined) / sticky footer (reset, done).
+     The wrapper is a flex column with a max height, so only the body scrolls and the footer stays visible.
+     Spacing: gap-4 between groups, gap-1.5 inside a group, p-4 padding. Alpine scope: shiftPlanView. */}}
+{{ define "filter-fields" }}
+<h2 class="shrink-0 border-b border-base-content/10 px-4 py-3 text-base font-semibold lg:sr-only" x-text="$t('shift_plans.view.filter.title')"></h2>
+
+<div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-4">
+    <!-- Name search (phone only; from lg up it sits in the toolbar) -->
+    <div class="relative lg:hidden">
+        <label class="sr-only" for="filter-search-sheet" x-text="$t('shift_plans.view.filter.search')"></label>
+        <input id="filter-search-sheet" type="search"
+               class="input input-bordered w-full pr-9 [&::-webkit-search-cancel-button]:hidden"
+               :class="{ 'input-primary': filterManager.searchQuery.trim() }"
+               x-model="filterManager.searchQuery"
+               :placeholder="$t('shift_plans.view.filter.search_placeholder')" />
+        <button type="button" class="btn btn-ghost btn-xs btn-circle absolute right-1.5 top-1/2 -translate-y-1/2"
+                x-show="filterManager.searchQuery.trim()" @click="filterManager.searchQuery = ''"
+                :aria-label="$t('shift_plans.view.filter.clear')">
+            {{ template "icon-close" "" }}
+        </button>
+    </div>
+
+    <!-- Shift types: "all" row stays put, the type rows scroll on their own (1 to 30 types) -->
+    <fieldset class="flex min-w-0 flex-col gap-1.5">
+        <legend class="mb-1.5 flex w-full items-baseline gap-2 text-sm font-medium">
+            <span x-text="$t('shift_plans.view.filter.types')"></span>
+            <span class="text-base-content/70 tabular-nums" x-show="filterManager.selectedTypes.length > 0"
+                  x-text="filterManager.selectedTypes.length + ' / ' + shiftTypes.length"></span>
+        </legend>
+        <label class="flex min-h-[var(--ctl-h)] cursor-pointer items-center gap-3 rounded-btn px-2 hover:bg-base-200">
+            <input type="checkbox" class="checkbox checkbox-sm"
+                   :checked="filterManager.selectedTypes.length === shiftTypes.length"
+                   :indeterminate="filterManager.selectedTypes.length > 0 && filterManager.selectedTypes.length < shiftTypes.length"
+                   @change="filterManager.toggleAllTypes(shiftTypes.map(t => t.id))" />
+            <span class="min-w-0 truncate text-sm font-medium" x-text="$t('shift_plans.view.filter.all_types')"></span>
+        </label>
+        <div class="flex max-h-48 flex-col overflow-y-auto overscroll-contain border-t border-base-content/10 pt-1.5">
+            <template x-for="type in shiftTypes" :key="type.id">
+                <label class="flex min-h-[var(--ctl-h)] shrink-0 cursor-pointer items-center gap-3 rounded-btn px-2 hover:bg-base-200">
+                    <input type="checkbox" class="checkbox checkbox-sm"
+                           :checked="filterManager.selectedTypes.includes(type.id)"
+                           @change="filterManager.toggleType(type.id)" />
+                    <span class="min-w-0 truncate text-sm"
+                          :title="plan.is_multilingual ? ($locale() === 'de' ? type.title_de : type.title_en) : type.title_en"
+                          x-text="plan.is_multilingual ? ($locale() === 'de' ? type.title_de : type.title_en) : type.title_en"></span>
+                </label>
+            </template>
+        </div>
+    </fieldset>
+
+    <!-- Days and status side by side from lg (saves height in the panel), stacked in the sheet -->
+    <div class="grid min-w-0 gap-4 lg:grid-cols-2">
+    <!-- Days: several can be selected; none selected means every day -->
+    <fieldset class="flex min-w-0 flex-col gap-1.5">
+        <legend class="mb-1.5 flex w-full items-baseline gap-2 text-sm font-medium">
+            <span x-text="$t('shift_plans.view.filter.days')"></span>
+            <span class="text-base-content/70 tabular-nums" x-show="filterManager.selectedDays.length > 0"
+                  x-text="filterManager.selectedDays.length + ' / ' + filterManager.getAvailableDays(shiftTypes).length"></span>
+        </legend>
+        <div class="flex max-h-48 flex-col overflow-y-auto overscroll-contain">
+            <template x-for="day in filterManager.getAvailableDays(shiftTypes)" :key="day">
+                <label class="flex min-h-[var(--ctl-h)] shrink-0 cursor-pointer items-center gap-3 rounded-btn px-2 hover:bg-base-200">
+                    <input type="checkbox" class="checkbox checkbox-sm"
+                           :checked="filterManager.selectedDays.includes(day)"
+                           @change="filterManager.toggleDay(day)" />
+                    <span class="min-w-0 truncate text-sm" x-text="formatDate(day)"></span>
+                </label>
+            </template>
+        </div>
+    </fieldset>
+
+    <!-- Status: several can be selected; a shift matches if it has any of them -->
+    <fieldset class="flex min-w-0 flex-col gap-1.5">
+        <legend class="mb-1.5 flex w-full items-baseline gap-2 text-sm font-medium">
+            <span x-text="$t('shift_plans.view.filter.status')"></span>
+            <span class="text-base-content/70 tabular-nums" x-show="filterManager.selectedStatuses.length > 0"
+                  x-text="filterManager.selectedStatuses.length + ' / 5'"></span>
+        </legend>
+        <div class="flex flex-col">
+            <template x-for="status in ['empty', 'critical', 'not_full', 'full', 'overbooked']" :key="status">
+                <label class="flex min-h-[var(--ctl-h)] cursor-pointer items-center gap-3 rounded-btn px-2 hover:bg-base-200">
+                    <input type="checkbox" class="checkbox checkbox-sm"
+                           :checked="filterManager.selectedStatuses.includes(status)"
+                           @change="filterManager.toggleStatus(status)" />
+                    <span class="min-w-0 truncate text-sm" x-text="$t('shift_plans.view.filter.status_' + status)"></span>
+                </label>
+            </template>
+        </div>
+    </fieldset>
+
+    </div>
+
+    <!-- View option, not a filter (only if there are declined participations) -->
+    <label class="flex min-h-[var(--ctl-h)] cursor-pointer items-center justify-between gap-3 border-t border-base-content/10 pt-3"
+           x-show="hasDeclined" x-cloak>
+        <span class="min-w-0 text-sm" x-text="$t('shift_plans.view.show_declined')"></span>
+        <input type="checkbox" class="toggle toggle-sm shrink-0" x-model="filterManager.showDeclined" />
+    </label>
+</div>
+
+<!-- Footer: always visible -->
+<div class="flex shrink-0 items-center gap-2 border-t border-base-content/10 bg-base-100 px-4 py-3 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+    <button type="button" class="btn btn-ghost" :disabled="!filterManager.hasActiveFilters()"
+            @click="filterManager.clearFilters()" x-text="$t('shift_plans.view.filter.clear')"></button>
+    <button type="button" class="btn btn-primary ml-auto lg:hidden" @click="filterOpen = false"
+            x-text="$t('shift_plans.view.filter.done')"></button>
+</div>
+{{ end }}

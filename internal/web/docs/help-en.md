@@ -51,7 +51,7 @@ The collaborative planning mode differs from the normal mode, in which the aim i
 1. All people can initially express interest in a shift. Shifts can be deliberately "overbooked" in this mode. In this way, the needs and wishes of all crew members are made transparent.
 2. Based on the expressed interests, the team can now decide which shifts are concretely filled how. People who are chosen are marked as assigned, the others as not selected (they are not deleted, see "Coordination"). Finalised shifts can be fixed or locked by the admin. After that, they are no longer changeable for regular users. Fixed shifts are highlighted in colour.
 
-This makes it clear to all participants at all times which shifts are definitively assigned. Since people can no longer remove themselves from fixed shifts independently, they are motivated to contact their crew coordination for necessary changes.
+This makes it clear to all participants at all times which shifts are definitively assigned. Since people can no longer remove themselves from fixed shifts independently, they are motivated to contact their crew coordination for necessary changes. In the plan view you recognise the mode by the note "Collaborative planning" in the header; the arrow next to it shows the explanation.
 
 
 ## For Users
@@ -60,7 +60,7 @@ All you need is the link to the shift plan, which you get from the organisers. Y
 
 ### Signing Up for and Leaving Shifts
 
-**Signing up:** In the list, tap the plus. In the timetable and the timeline, tap the shift and then "Join" in the window. Enter your name (at most 20 characters) and confirm with "Join". A nickname is fine. Next time your last used name is filled in. A name can appear only once in a shift. If the plan asks for more details, the step "Your details" follows the name; required fields are marked with *.
+**Signing up:** In the list and the chronological view, tap "Join" on the shift. In the timetable and the timeline, tap the shift and then "Join" in the window. Enter your name (at most 20 characters) and confirm with "Join". A nickname is fine. Next time your last used name is filled in. A name can appear only once in a shift. If the plan asks for more details, the step "Your details" follows the name; required fields are marked with *.
 
 If the shift has become full in the meantime, the dialog warns you. Choose another shift then. In collaborative planning mode you can also sign up for full shifts: that is a wish, and the assignment follows later.
 
@@ -70,16 +70,18 @@ If the shift has become full in the meantime, the dialog warns you. Choose anoth
 
 **Comment:** In the list, shifts with a comment can be expanded with the arrow. In the timetable and the timeline the whole comment is in the shift's window.
 
-**My plan:** As soon as you have signed up, the button "Download my plan as PDF" appears above the plan. It produces your shifts to take with you.
+**My plan:** If you have signed up under a name this browser knows and have shifts, the plan header shows "Name: n shifts" with the button "Download as PDF". It produces your shifts to take with you.
 
 ### Views
 
-Use the "View" menu above the plan to change between four views.
+Use the view icons in the toolbar above the plan to change between four views; the active one also shows its name.
 
 - **Grouped list:** Shifts are grouped by shift type, then by day.
 - **Timeline:** All days sit on one continuous time axis, with one row per shift type. A bar is a shift, its length is the duration, "2/3" means filled of required places (red dashed = still empty, yellow = partly filled, grey = full; a lock and a warning icon mark locked shifts and collisions). A red line marks the current time. Use the days at the top to jump to a day; the current one is highlighted. Empty hours are collapsed to a thin band (click to expand). Tap a bar: a small window opens right next to it, showing all names and letting you sign up or leave. Admins edit, duplicate, lock and delete the shift there. Click elsewhere or press Esc to close it. On a smartphone it appears at the bottom of the screen. Shift cards in the timetable work the same way: they show time, staffing and names, everything else is in the window.
 - **Chronological:** All shifts of all types are listed one below the other by start time, with a heading for each day. The shift type is shown in every row. Signing up, leaving and the admin actions work as in the grouped list.
 - **Timetable:** All shifts drawn to scale in a grid.
+
+In the timetable and the timeline, "Shifts only" hides the header, navigation and footer so the shifts fill the screen. Press Esc or the button to leave this mode.
 
 ### Timetable view
 
@@ -89,21 +91,21 @@ The days at the top jump to a day; the current one is highlighted, and the day l
 
 ### Filtering
 
-Above the plan you narrow down the shifts. The filters apply in all views and can be combined:
+Above the plan you narrow down the shifts. The filters apply in all views and can be combined. If you select nothing in a filter, it does not restrict:
 
 - **Shift types:** one or more types.
-- **Days:** a single day.
-- **Status:** All Shifts, Completely Empty, Critical (< 50%), Not Fully Staffed, Fully Staffed or Overbooked (>100%).
+- **Days:** one or more days.
+- **Status:** one or more of Completely Empty, Critical (< 50%), Not Fully Staffed, Fully Staffed and Overbooked (>100%). A shift is shown if it has any of the selected states.
 - **Search:** shows only shifts in which the name appears. Part of a name is enough.
 
-Active filters are highlighted. "Reset filters" removes all of them. On a smartphone the filter bar is collapsed; a number shows how many filters are active.
+Open the filters with the "Filter" button in the toolbar: on larger screens a panel appears, on a smartphone a sheet from the bottom edge. Active filters appear as chips below the toolbar; "Reset all" removes them. A number on the "Filter" button shows how many filters are active.
 
 ### Live updates
 
 Changes made by other people appear automatically in the open shift plan, without you having to reload the page. This applies to sign-ups and removals, new, changed and deleted shifts and shift types, changes to the plan settings, locking shifts and deleting the plan. Changes usually show up in less than a second.
 
-- **Status indicator:** A small dot in the shift plan's control bar shows the connection status. "Live" means that changes arrive automatically. "Connecting …" means that the connection is being established. "Offline" means that the connection has dropped. The page tries to reconnect by itself; if that fails, reload the page to see the current state.
-- **Viewer counter:** The control bar also shows how many people are currently watching the plan, for example "3 people are watching". It counts the open tabs of this plan. People are neither identified nor shown.
+- **Connection warning:** Nothing is shown while the connection is up. If it drops, a warning appears, and until the connection is back, changes by other people show up only after you reload the page. The page tries to reconnect by itself.
+- **Viewer counter:** The plan header also shows how many people are currently watching the plan, for example "3 people are watching". It counts the open tabs of this plan. People are neither identified nor shown.
 - **Changed shifts:** Shifts that have just changed are briefly highlighted, so you can spot the change quickly.
 - **Open dialogs:** If you are about to sign up for or remove yourself from a shift and that shift has meanwhile become full or been deleted, the dialog warns you. It stays open, so you decide how to proceed.
 - **Statistics:** The statistics page updates live as well.
@@ -112,7 +114,7 @@ The operators of the instance can switch live updates off. In that case, you onl
 
 ## For Admins
 
-Organisers manage the plan with the admin password, which is assigned when the plan is created. Click "Admin login" in the control bar to sign in. The browser remembers the login until you sign out with "Logout". The control bar then shows the management functions: new shifts and shift types, sorting, settings, statistics, export and, if switched on, coordination. Admins can also change sign-ups in locked shifts.
+Organisers manage the plan with the admin password, which is assigned when the plan is created. While you are not signed in, the toolbar shows a lock; click it to open the admin login. The browser remembers the login until you sign out with "Logout". Then "New shift" appears in the toolbar and the "Manage" menu holds the management functions: new shift types, sorting, settings, export, coordination (if switched on), statistics and logout. Admins can also change sign-ups in locked shifts.
 
 ### Creating a New Plan
 
@@ -128,9 +130,9 @@ The page then shows the plan's address and the admin password. **Save both right
 
 All times are local times of the event and are shown the same on every device.
 
-**Creating a shift type:** Click "New shift type" in the control bar. Only the title is required. Description (Markdown) and location are optional and appear in the header of the type. In bilingual plans you fill in everything in German and English. "Sort shift types" sets the order. In the header of each type you edit or delete it, or add a new shift. If you delete a type, its shifts and their sign-ups disappear as well.
+**Creating a shift type:** Choose "New shift type" in the "Manage" menu. Only the title is required. Description (Markdown) and location are optional and appear in the header of the type. In bilingual plans you fill in everything in German and English. "Sort shift types" in the same menu sets the order. In the header of each type you edit or delete it, or add a new shift. If you delete a type, its shifts and their sign-ups disappear as well.
 
-**Creating a shift:** Click "New shift" in the control bar or in the type. You set:
+**Creating a shift:** Click "New shift" in the toolbar or in the type. You set:
 
 - Shift type, start time and duration in minutes. The field "Day (relative to start)" sets the date of the start time; 1 is the first day of the plan.
 - Required participants, or "Unlimited participants" for shifts without an upper limit.
@@ -138,13 +140,13 @@ All times are local times of the event and are shown the same on every device.
 
 "Create multiple shifts" creates several identical shifts in a row in one go. Each begins when the previous one ends: with a duration of 120 minutes and a count of 4 you get four two-hour shifts. This works only when creating.
 
-**Editing, duplicating, deleting:** These actions are available on every shift. When duplicating, the dialog takes over the shift's values and moves the start time on by the duration. Deleting a shift also removes its sign-ups.
+**Editing, duplicating, deleting:** These actions are available on every shift: in the list and the chronological view as "Edit" and in the shift's menu. When duplicating, the dialog takes over the shift's values and moves the start time on by the duration. Deleting a shift also removes its sign-ups.
 
-In collaborative planning mode you can also lock and unlock shifts. The lock symbol on the shift toggles it.
+In collaborative planning mode you can also lock and unlock shifts. Locking and unlocking is in the shift's menu.
 
 ### Settings
 
-Open the settings with "Settings" in the control bar:
+Open the settings with "Manage" → "Settings":
 
 - **Bilingual shift plan:** titles, descriptions, locations and comments then exist in German and English. When you switch it on, fill in the German fields afterwards.
 - **Collaborative planning:** switches on collaborative planning mode (see above).
@@ -160,7 +162,7 @@ The time zone cannot be changed.
 
 ### Statistics
 
-You open the statistics via "Statistics" in the shift plan's control bar. They open in the same tab; "Back to shift plan" takes you back. The view calculates all figures itself in the browser from the plan data.
+You open the statistics via "Manage" → "Statistics". They open in the same tab; "Back to shift plan" takes you back. The view calculates all figures itself in the browser from the plan data.
 
 The statistics have four tabs:
 
@@ -182,9 +184,9 @@ Unlimited shifts do not count into demand, open spots or the share filled. The h
 
 ### Coordination
 
-You open the coordination page via "Coordination" in the shift plan's control bar (admins only). It helps with two kinds of hard decisions: popular shifts with more interested people than places, and a known group that has to work a minimum number of hours. The page has four tabs: "Distribute", "People", "Lab" and "Setup". All figures are calculated in the browser.
+You open the coordination page via "Manage" → "Coordination" (admins only). It helps with two kinds of hard decisions: popular shifts with more interested people than places, and a known group that has to work a minimum number of hours. The page has four tabs: "Distribute", "People", "Lab" and "Setup". All figures are calculated in the browser.
 
-**Switching it on and off.** Coordination can be switched on or off for each plan. You find the switch "Use coordination" in the plan settings. New plans start with it switched off. When it is on, the "Coordination" link appears in the plan's control bar. When it is off, the link and sections disappear, and sign-up no longer asks for person fields or attendance. Switching it off deletes nothing: details, sign-up status, popularity and load factors stay stored. If you open the coordination page while coordination is off, a notice offers the button "Switch on coordination". Plans that already hold coordination data are switched on after the update.
+**Switching it on and off.** Coordination can be switched on or off for each plan. You find the switch "Use coordination" in the plan settings. New plans start with it switched off. When it is on, the "Coordination" entry appears in the "Manage" menu. When it is off, the link and sections disappear, and sign-up no longer asks for person fields or attendance. Switching it off deletes nothing: details, sign-up status, popularity and load factors stay stored. If you open the coordination page while coordination is off, a notice offers the button "Switch on coordination". Plans that already hold coordination data are switched on after the update.
 
 **Sign-up status.** Every sign-up has a status: *signed up*, *assigned* or *not selected*. In a shift that is popular (more interested people than places, see "Popular and very popular" below, or popularity set manually) and not locked, a sign-up is an open wish. In all other shifts it counts as an assignment right away, unless it belongs to a double wish (see below). People who are not selected stay on record, because they count for fairness. They are hidden from the plan view by default; the filter "Show not selected" shows them. Only admins can remove them, and the person cannot sign up for that shift again (they are asked to contact the coordination team). In the plan settings you can decide whether participants see not selected sign-ups at all; by default they do not.
 
@@ -247,7 +249,7 @@ Privacy: details that participants enter themselves can be read by anyone who kn
 
 ### Export
 
-The "Export" button creates files and print-ready PDFs. You need the admin password. On the left you choose the format, grouped by purpose; on the right are its description and settings (language, QR code etc.). The last used format and its settings stay preselected in your browser. If filters are active in the plan view you can switch on "Export only filtered shifts" to apply them. The PDFs are built directly in your browser and can be created in German or English (default: the language of the page). They are designed for black-and-white printing: colour only reinforces, nothing relies on colour alone. Every page has a footer with the document type and event title, the page number and the time of the export.
+The "Export" entry in the "Manage" menu creates files and print-ready PDFs. You need the admin password. On the left you choose the format, grouped by purpose; on the right are its description and settings (language, QR code etc.). The last used format and its settings stay preselected in your browser. If filters are active in the plan view you can switch on "Export only filtered shifts" to apply them. The PDFs are built directly in your browser and can be created in German or English (default: the language of the page). They are designed for black-and-white printing: colour only reinforces, nothing relies on colour alone. Every page has a footer with the document type and event title, the page number and the time of the export.
 
 #### JSON
 
@@ -285,7 +287,7 @@ One or more A5 pages per person with their own shifts: a time strip per day and 
 
 [![Example personal plan: a timeline per day and below it a list of the own shifts](/images/export-personal-plan-en.png)](/images/export-personal-plan-en.png)
 
-Participants without the admin password can load their own plan: the plan view shows the button "Download my plan as PDF" once you have signed up with your name. The plan is fetched by nickname only; there is no further protection.
+Participants without the admin password can load their own plan: the plan header shows "Name: n shifts" with the button "Download as PDF" once you have signed up with your name. The plan is fetched by nickname only; there is no further protection.
 
 #### Coordination: Person List (PDF)
 

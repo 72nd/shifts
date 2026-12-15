@@ -1,0 +1,68 @@
+{{/* Flat plan header (no card): title, meta line, personal line. Scrolls away with the page; the toolbar below stays.
+     Alpine scope: shiftPlanView. Hidden in focus mode. */}}
+{{ define "plan-header" }}
+<header class="flex flex-col gap-1.5" x-data="{ detailsOpen: false }" data-focus-hide>
+    <div class="flex items-center gap-2">
+        <h1 class="min-w-0 flex-1 truncate text-xl font-bold md:text-2xl"
+            :title="plan.is_multilingual ? ($locale() === 'de' ? plan.title_de : plan.title_en) : plan.title_en"
+            x-text="plan.is_multilingual ? ($locale() === 'de' ? plan.title_de : plan.title_en) : plan.title_en"></h1>
+        <button type="button" class="btn btn-ghost btn-square shrink-0"
+            x-show="plan.description_en || plan.description_de || plan.collaborative_mode"
+            @click="detailsOpen = !detailsOpen"
+            :aria-expanded="detailsOpen" :aria-label="$t('shift_plans.view.toggle_description')">
+            <span class="inline-flex transition-transform duration-200 motion-reduce:transition-none" :class="{ 'rotate-180': detailsOpen }">{{ template "icon-chevron-down" "icon-lg" }}</span>
+        </button>
+    </div>
+
+    <!-- Details, closed by default: full description and what collaborative mode means -->
+    <div x-show="detailsOpen" x-cloak class="flex min-w-0 flex-col gap-2 break-words text-sm text-base-content/80">
+        <template x-if="plan.is_multilingual">
+            <div class="md-content hyphens-auto" x-html="$locale() === 'de' ? (plan.description_de_html || '') : (plan.description_en_html || '')"></div>
+        </template>
+        <template x-if="!plan.is_multilingual">
+            <div class="md-content hyphens-auto" x-html="plan.description_en_html || ''"></div>
+        </template>
+        <p x-show="plan.collaborative_mode" class="flex items-start gap-2">
+            <span class="mt-0.5 inline-flex shrink-0">{{ template "icon-users" "" }}</span>
+            <span x-text="$t('shift_plans.view.collab_hint_text')"></span>
+        </p>
+    </div>
+
+    <!-- Meta line: dates, viewers, collaborative mode, connection trouble (only when there is trouble) -->
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-base-content/80">
+        <span class="inline-flex items-center gap-1.5">
+            {{ template "icon-calendar" "" }}
+            <span x-text="formatDateRange(plan.start_date, plan.end_date)"></span>
+        </span>
+        <span x-show="realtimeStatus === 'live' && viewers >= 1" x-cloak class="inline-flex items-center gap-1.5" :title="viewersText">
+            {{ template "icon-eye" "" }}
+            <span x-text="viewersText"></span>
+        </span>
+        <span x-show="plan.collaborative_mode" x-cloak class="inline-flex items-center gap-1.5">
+            {{ template "icon-users" "" }}
+            <span x-text="$t('shift_plans.view.collab_hint')"></span>
+        </span>
+        <span x-show="realtimeProblem" x-cloak role="status" class="inline-flex items-center gap-1.5 text-warning">
+            {{ template "icon-warning" "" }}
+            <span x-text="$t('realtime.status_offline_hint')"></span>
+        </span>
+    </div>
+
+    <!-- Personal line for participants whose nickname is known and who have shifts -->
+    <div x-show="!isAdmin && myName && myShiftCount > 0" x-cloak class="flex flex-col gap-1">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span class="text-sm font-medium" x-text="myShiftsLine"></span>
+            <button type="button" class="btn btn-outline gap-1.5" :disabled="myPlanBusy" @click="downloadMyPlan()"
+                :aria-label="$t('shift_plans.view.my_shifts_pdf_label')" :title="$t('shift_plans.view.my_shifts_pdf_label')">
+                <span x-show="myPlanBusy" class="loading loading-spinner loading-xs" aria-hidden="true"></span>
+                <span class="inline-flex" x-show="!myPlanBusy">{{ template "icon-download" "" }}</span>
+                <span x-text="$t('shift_plans.view.my_shifts_pdf')"></span>
+            </button>
+        </div>
+        <p x-show="myPlanError" x-cloak role="alert" class="flex items-center gap-1.5 text-sm text-error">
+            {{ template "icon-alert-circle" "" }}
+            <span x-text="myPlanError"></span>
+        </p>
+    </div>
+</header>
+{{ end }}

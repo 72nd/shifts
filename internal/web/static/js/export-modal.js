@@ -397,14 +397,12 @@ export class ExportModal extends Modal {
             params.append('type_ids', this.filterManager.selectedTypes.join(','));
         }
 
-        // Add day filter
-        if (this.filterManager.selectedDay) {
-            params.append('day', this.filterManager.selectedDay);
+        // Add day and status filters (comma-separated lists)
+        if (this.filterManager.selectedDays && this.filterManager.selectedDays.length > 0) {
+            params.append('day', this.filterManager.selectedDays.join(','));
         }
-
-        // Add status filter
-        if (this.filterManager.selectedStatus && this.filterManager.selectedStatus !== 'all') {
-            params.append('status', this.filterManager.selectedStatus);
+        if (this.filterManager.selectedStatuses && this.filterManager.selectedStatuses.length > 0) {
+            params.append('status', this.filterManager.selectedStatuses.join(','));
         }
 
         // Add search query

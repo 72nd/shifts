@@ -1,0 +1,29 @@
+{{/* Flat header for the coordination and statistics pages (no card), same look as plan-header.
+     Back link above the plan title, page name below it. The labels differ per page, so there are two
+     small wrappers; both use the shared h1 line `page-title`. Alpine scope: coordinationPage / shiftPlanStats (planTitle(), backUrl()). */}}
+{{ define "page-title" }}
+<h1 class="min-w-0 truncate text-xl font-bold md:text-2xl"
+    x-text="planTitle()" :title="planTitle()"></h1>
+{{ end }}
+
+{{ define "page-header-coord" }}
+<header class="flex flex-col gap-1.5 min-w-0">
+    <a :href="backUrl()" class="link link-hover inline-flex items-center gap-1 min-h-11 text-sm w-fit">
+        {{ template "icon-chevron-left" "" }}
+        <span x-text="$t('coord.back_to_plan')"></span>
+    </a>
+    {{ template "page-title" . }}
+    <p class="text-sm text-base-content/70" x-text="$t('coord.title')"></p>
+</header>
+{{ end }}
+
+{{ define "page-header-stats" }}
+<header class="flex flex-col gap-1.5 min-w-0">
+    <a :href="backUrl()" class="link link-hover inline-flex items-center gap-1 min-h-11 text-sm w-fit">
+        {{ template "icon-chevron-left" "" }}
+        <span x-text="$t('stats.back_to_plan')"></span>
+    </a>
+    {{ template "page-title" . }}
+    <p class="text-sm text-base-content/70" x-text="$t('stats.title')"></p>
+</header>
+{{ end }}

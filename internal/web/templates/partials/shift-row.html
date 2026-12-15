@@ -38,7 +38,7 @@
             </div>
         </td>
         {{ if . }}
-        <td class="hidden md:table-cell align-middle max-w-40 truncate"
+        <td class="hidden md:table-cell align-middle max-w-28 lg:max-w-40 truncate"
             :title="typeTitle(type)" x-text="typeTitle(type)"></td>
         {{ end }}
         <td class="whitespace-nowrap hidden md:table-cell align-middle"
@@ -91,107 +91,31 @@
                 </div>
             </div>
         </td>
-        <td class="text-right align-middle px-1 md:px-2 py-1 md:py-2">
-            <!-- Desktop Actions -->
-            <div class="hidden md:flex justify-end items-center gap-1 md:gap-2">
-                <div class="flex items-center gap-1 md:gap-2">
-                    <button x-show="isAdmin"
-                            @click.stop="openShiftModal(shift, type)"
-                            class="btn btn-square btn-outline">
-                        {{ template "icon-pencil" "" }}
-                    </button>
-                    <button x-show="isAdmin"
-                            @click.stop="openDeleteShiftModal(shift, type)"
-                            class="btn btn-square btn-outline btn-error">
-                        {{ template "icon-trash" "" }}
-                    </button>
-                    <!-- Lock/Unlock button (only in collaborative mode) -->
-                    <button x-show="isAdmin && plan.collaborative_mode"
-                            @click.stop="shift.is_locked ? unlockShift(shift, type) : lockShift(shift, type)"
-                            class="btn btn-square btn-outline"
-                            :class="shift.is_locked ? 'btn-info' : ''"
-                            :aria-label="shift.is_locked ? $t('shift_plans.view.unlock_shift') : $t('shift_plans.view.lock_shift')"
-                            :title="shift.is_locked ? $t('shift_plans.view.unlock_shift') : $t('shift_plans.view.lock_shift')">
-                        <span class="inline-flex" x-show="!shift.is_locked">{{ template "icon-lock-open" "" }}</span>
-                        <span class="inline-flex" x-show="shift.is_locked">{{ template "icon-lock" "" }}</span>
-                    </button>
+        <td class="w-px whitespace-nowrap text-right align-middle px-1 md:px-2 py-1 md:py-2">
+            <div class="flex justify-end items-center gap-1 md:gap-2">
+                <div class="flex shrink-0 items-center gap-1 md:gap-2">
+                    <!-- Join: the row's main action -->
                     <button @click.stop="openJoinModal(shift)"
                         :disabled="(shift.is_locked && !isAdmin) || (!plan.collaborative_mode && shift.required !== -1 && shift.participants?.length >= shift.required)"
-                        class="btn btn-square btn-outline btn-success"
-                        :class="{ 'btn-disabled': (shift.is_locked && !isAdmin) || (!plan.collaborative_mode && shift.required !== -1 && shift.participants?.length >= shift.required) }"
-                        :aria-label="$t('shift_plans.view.join')">
-                        {{ template "icon-plus" "icon-lg" }}
-                    </button>
-                    <button x-show="isAdmin"
-                            @click.stop="openShiftModal(shift, type, true)"
-                            class="btn btn-square btn-outline"
-                            :aria-label="$t('shift_plans.view.duplicate_shift')"
-                            :title="$t('shift_plans.view.duplicate_shift')">
-                        {{ template "icon-copy" "" }}
-                    </button>
-                </div>
-                <!-- Desktop Toggle Button or Placeholder -->
-                <div class="flex items-center justify-center shrink-0 w-[var(--ctl-h)]">
-                    <button @click.stop="isExpanded = !isExpanded"
-                        x-show="(plan.is_multilingual ? (shift.comment_de || shift.comment_en) : shift.comment_en) || shift.is_locked"
-                        class="btn btn-ghost btn-square"
-                        :aria-expanded="isExpanded"
-                        :aria-label="$t(isExpanded ? 'shift_plans.view.collapse_details' : 'shift_plans.view.expand_details')">
-                        <span class="inline-flex transition-transform duration-200" :class="{ 'rotate-180': isExpanded }">{{ template "icon-chevron-down" "" }}</span>
-                    </button>
-                </div>
-            </div>
-            
-            <!-- Mobile Actions -->
-            <div class="md:hidden join justify-end items-center gap-1">
-                <div class="join items-center gap-1">
-                    <!-- Join Button (always visible) -->
-                    <button @click.stop="openJoinModal(shift)"
-                        :disabled="(shift.is_locked && !isAdmin) || (!plan.collaborative_mode && shift.required !== -1 && shift.participants?.length >= shift.required)"
-                        class="btn btn-square btn-outline btn-success"
+                        class="btn btn-outline btn-success gap-1.5 max-lg:btn-square"
                         :class="{ 'btn-disabled': (shift.is_locked && !isAdmin) || (!plan.collaborative_mode && shift.required !== -1 && shift.participants?.length >= shift.required) }"
                         :aria-label="$t('shift_plans.view.join')">
                         {{ template "icon-plus" "" }}
+                        <span class="hidden lg:inline" x-text="$t('shift_plans.view.join')"></span>
                     </button>
-                    
-                    <!-- Admin Actions Dropdown -->
-                    <div x-show="isAdmin" class="join-item dropdown dropdown-end">
-                        <label tabindex="0" class="btn btn-outline btn-square" @click.stop>
-                            {{ template "icon-dots-vertical" "" }}
-                        </label>
-                        <ul tabindex="0" class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-52" @click.stop>
-                            <li>
-                                <a @click.stop="openShiftModal(shift, type)">
-                                    {{ template "icon-pencil" "" }}
-                                    <span x-text="$t('shift_plans.view.edit_shift')"></span>
-                                </a>
-                            </li>
-                            <li>
-                                <a @click.stop="openShiftModal(shift, type, true)">
-                                    {{ template "icon-copy" "" }}
-                                    <span x-text="$t('shift_plans.view.duplicate_shift')"></span>
-                                </a>
-                            </li>
-                            <!-- Lock/Unlock option (only in collaborative mode) -->
-                            <li x-show="plan.collaborative_mode">
-                                <a @click.stop="shift.is_locked ? unlockShift(shift, type) : lockShift(shift, type)" :class="shift.is_locked ? 'text-info' : ''">
-                                    <span class="inline-flex" x-show="!shift.is_locked">{{ template "icon-lock-open" "" }}</span>
-                                    <span class="inline-flex" x-show="shift.is_locked">{{ template "icon-lock" "" }}</span>
-                                    <span x-text="shift.is_locked ? $t('shift_plans.view.unlock_shift') : $t('shift_plans.view.lock_shift')"></span>
-                                </a>
-                            </li>
-                            <li>
-                                <a @click.stop="openDeleteShiftModal(shift, type)" class="text-error">
-                                    {{ template "icon-trash" "" }}
-                                    <span x-text="$t('shift_plans.view.delete_shift')"></span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
+                    <!-- Edit (admin) -->
+                    <button x-show="isAdmin"
+                            @click.stop="openShiftModal(shift, type)"
+                            class="btn btn-ghost gap-1.5 max-lg:btn-square max-md:hidden"
+                            :aria-label="$t('shift_plans.view.edit')">
+                        {{ template "icon-pencil" "" }}
+                        <span class="hidden lg:inline" x-text="$t('shift_plans.view.edit')"></span>
+                    </button>
+                    <!-- Overflow menu (admin): duplicate, lock/unlock, delete -->
+                    {{ template "shift-actions-menu" "" }}
                 </div>
-
-                <!-- Mobile Toggle Button or Placeholder -->
-                <div class="join-item shrink-0 w-[var(--ctl-h)]">
+                <!-- Toggle Button or Placeholder -->
+                <div class="flex items-center justify-center shrink-0 w-[var(--ctl-h)]">
                     <button @click.stop="isExpanded = !isExpanded"
                         x-show="(plan.is_multilingual ? (shift.comment_de || shift.comment_en) : shift.comment_en) || shift.is_locked"
                         class="btn btn-ghost btn-square"

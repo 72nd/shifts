@@ -9,8 +9,8 @@ import (
 // ExportFilter defines the filter criteria for exports
 type ExportFilter struct {
 	TypeIDs     []int64 // List of shift type IDs to include (empty = all)
-	Day         string  // ISO date for day filter (empty = all days)
-	Status      string  // Status filter: "all", "empty", "critical", "not_full", "full", "overbooked"
+	Days        []string // ISO dates for the day filter, any of them (empty = all days)
+	Statuses    []string // Status filter, any of: "empty", "critical", "not_full", "full", "overbooked" (empty = all)
 	SearchQuery string  // Search query for participant names (empty = no search)
 }
 
@@ -72,11 +72,8 @@ func (f *ExportFilter) filterShiftDays(shiftDays []ShiftsByDay) []ShiftsByDay {
 
 	for _, day := range shiftDays {
 		// Apply day filter
-		if f.Day != "" {
-			dayStr := day.Date.String()
-			if dayStr != f.Day {
-				continue
-			}
+		if len(f.Days) > 0 && !containsString(f.Days, day.Date.String()) {
+			continue
 		}
 
 		// Filter shifts within this day
@@ -125,19 +122,28 @@ func (f *ExportFilter) shouldIncludeShift(shift db.Shift) bool {
 	return true
 }
 
-// matchesStatusFilter checks if a shift matches the status filter
+// matchesStatusFilter checks if a shift matches any of the selected statuses (none selected = every shift)
 func (f *ExportFilter) matchesStatusFilter(shift db.Shift) bool {
-	if f.Status == "" || f.Status == "all" {
+	if len(f.Statuses) == 0 {
 		return true
 	}
+	for _, status := range f.Statuses {
+		if status == "all" || matchesStatus(status, shift) {
+			return true
+		}
+	}
+	return false
+}
 
+// matchesStatus checks one status value ("empty", "critical", "not_full", "full", "overbooked") against a shift
+func matchesStatus(status string, shift db.Shift) bool {
 	participantCount := len(db.ActiveParticipants(shift.Participants))
 	percentage := 0.0
 	if shift.Required > 0 {
 		percentage = (float64(participantCount) / float64(shift.Required)) * 100
 	}
 
-	switch f.Status {
+	switch status {
 	case "empty":
 		return participantCount == 0
 	case "critical":
@@ -153,6 +159,15 @@ func (f *ExportFilter) matchesStatusFilter(shift db.Shift) bool {
 	default:
 		return true
 	}
+}
+
+func containsString(list []string, value string) bool {
+	for _, item := range list {
+		if item == value {
+			return true
+		}
+	}
+	return false
 }
 
 // matchesSearchQuery checks if a shift matches the search query
@@ -178,7 +193,7 @@ func (f *ExportFilter) matchesSearchQuery(shift db.Shift) bool {
 // IsEmpty returns true if no filters are set
 func (f *ExportFilter) IsEmpty() bool {
 	return len(f.TypeIDs) == 0 &&
-		f.Day == "" &&
-		(f.Status == "" || f.Status == "all") &&
+		len(f.Days) == 0 &&
+		len(f.Statuses) == 0 &&
 		strings.TrimSpace(f.SearchQuery) == ""
 }

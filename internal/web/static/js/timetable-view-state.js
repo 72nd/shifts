@@ -157,6 +157,23 @@ export function timetableViewState() {
             this.activeDayKey = dateKey;
         },
 
+        // Day tabs (partials/day-tabs.html) are shared by the timetable and the timeline. Defined once here,
+        // because both states are merged into one Alpine object and a second definition would overwrite this one.
+        /** True for the day the current view (timetable or timeline) shows as active. */
+        isActiveDay(dateKey) {
+            const active = this.isTimelineView ? this.timelineActiveDayKey : this.activeDayKey;
+            return active === dateKey;
+        },
+
+        /** Scrolls the current view (timetable or timeline) to a day. */
+        goToDay(dateKey) {
+            if (this.isTimelineView) {
+                this.scrollToTimelineDay(dateKey);
+            } else {
+                this.scrollToDay(dateKey);
+            }
+        },
+
         // Handle scroll events to update active day
         handleTimetableScroll() {
             // Debounce scroll handling

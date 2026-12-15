@@ -1,0 +1,25 @@
+{{/* One admin menu for desktop and phone; guests get a lock that opens the login. Alpine scope: shiftPlanView. */}}
+{{ define "admin-menu" }}
+<div class="dropdown dropdown-end" x-show="isAdmin" x-cloak>
+    <div tabindex="0" role="button" class="btn gap-1.5" aria-haspopup="menu" :aria-label="$t('shift_plans.view.admin_menu')">
+        {{ template "icon-menu" "" }}
+        <span class="hidden md:inline" x-text="$t('shift_plans.view.admin_menu')"></span>
+        {{ template "icon-chevron-down" "hidden md:block" }}
+    </div>
+    <ul tabindex="0" role="menu" class="dropdown-content z-[40] menu mt-1 w-64 rounded-box bg-base-100 p-2 shadow"
+        @click="document.activeElement?.blur()">
+        <li class="lg:hidden"><a role="menuitem" @click="openShiftModal(null)">{{ template "icon-plus" "" }}<span x-text="$t('shift_plans.view.add_shift')"></span></a></li>
+        <li><a role="menuitem" @click="openShiftTypeModal()">{{ template "icon-folder-plus" "" }}<span x-text="$t('shift_plans.view.add_shift_type')"></span></a></li>
+        <li><a role="menuitem" @click="openSortTypesModal()">{{ template "icon-sort" "" }}<span x-text="$t('shift_plans.view.sort_types')"></span></a></li>
+        <li><a role="menuitem" @click="openSettingsModal()">{{ template "icon-settings" "" }}<span x-text="$t('shift_plans.view.settings')"></span></a></li>
+        <li><a role="menuitem" @click="openExportModal()">{{ template "icon-download" "" }}<span x-text="$t('shift_plans.view.export')"></span></a></li>
+        <li class="mt-1 border-t border-base-content/15 pt-1" x-show="plan.coordination_enabled"><a role="menuitem" :href="'/plans/' + plan.token + '/coordinate'">{{ template "icon-users" "" }}<span x-text="$t('shift_plans.view.coordination')"></span></a></li>
+        <li :class="{ 'mt-1 border-t border-base-content/15 pt-1': !plan.coordination_enabled }"><a role="menuitem" :href="'/plans/' + plan.token + '/stats'">{{ template "icon-chart" "" }}<span x-text="$t('shift_plans.view.statistics')"></span></a></li>
+        <li class="mt-1 border-t border-base-content/15 pt-1"><a role="menuitem" @click="logoutAdmin()">{{ template "icon-logout" "" }}<span x-text="$t('shift_plans.view.admin_logout')"></span></a></li>
+    </ul>
+</div>
+<button type="button" class="btn btn-ghost btn-square" x-show="!isAdmin" x-cloak @click="openAdminModal()"
+    :aria-label="$t('shift_plans.view.admin_login_lock')" :title="$t('shift_plans.view.admin_login_lock')">
+    {{ template "icon-lock" "" }}
+</button>
+{{ end }}

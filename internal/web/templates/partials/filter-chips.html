@@ -1,0 +1,34 @@
+{{/* Active filters as removable chips under the toolbar row (only when a filter is active). */}}
+{{ define "filter-chips" }}
+<div class="flex flex-wrap items-center gap-1.5" x-show="filterManager.hasActiveFilters()" x-cloak data-focus-hide>
+    <template x-if="filterManager.selectedTypes.length > 0">
+        <button type="button" class="btn btn-outline btn-sm max-w-full gap-1" @click="filterManager.selectedTypes = []"
+                :aria-label="$t('shift_plans.view.filter.remove_chip', { name: $t('shift_plans.view.filter.types') })">
+            <span class="truncate" x-text="$t('shift_plans.view.filter.types') + ': ' + filterManager.selectedTypes.length"></span>
+            {{ template "icon-close" "" }}
+        </button>
+    </template>
+    <template x-if="filterManager.selectedDays.length > 0">
+        <button type="button" class="btn btn-outline btn-sm max-w-full gap-1" @click="filterManager.selectedDays = []"
+                :aria-label="$t('shift_plans.view.filter.remove_chip', { name: $t('shift_plans.view.filter.days') })">
+            <span class="truncate" x-text="$t('shift_plans.view.filter.days') + ': ' + (filterManager.selectedDays.length === 1 ? filterManager.selectedDays.map(d => formatDate(d)).join(', ') : filterManager.selectedDays.length)"></span>
+            {{ template "icon-close" "" }}
+        </button>
+    </template>
+    <template x-if="filterManager.selectedStatuses.length > 0">
+        <button type="button" class="btn btn-outline btn-sm max-w-full gap-1" @click="filterManager.selectedStatuses = []"
+                :aria-label="$t('shift_plans.view.filter.remove_chip', { name: $t('shift_plans.view.filter.status') })">
+            <span class="truncate" x-text="$t('shift_plans.view.filter.status') + ': ' + (filterManager.selectedStatuses.length === 1 ? filterManager.selectedStatuses.map(s => $t('shift_plans.view.filter.status_' + s)).join(', ') : filterManager.selectedStatuses.length)"></span>
+            {{ template "icon-close" "" }}
+        </button>
+    </template>
+    <template x-if="filterManager.searchQuery.trim()">
+        <button type="button" class="btn btn-outline btn-sm max-w-full gap-1" @click="filterManager.searchQuery = ''"
+                :aria-label="$t('shift_plans.view.filter.remove_chip', { name: $t('shift_plans.view.filter.search') })">
+            <span class="max-w-48 truncate" x-text="$t('shift_plans.view.filter.search') + ': ' + filterManager.searchQuery"></span>
+            {{ template "icon-close" "" }}
+        </button>
+    </template>
+    <button type="button" class="btn btn-ghost btn-sm" @click="filterManager.clearFilters()" x-text="$t('shift_plans.view.filter.clear')"></button>
+</div>
+{{ end }}
