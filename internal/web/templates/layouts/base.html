@@ -179,13 +179,13 @@
                         x-show="open" @click.away="open = false">
                         <li>
                             <a @click="$locale('de'); open = false">
-                                <span class="font-medium" x-text="$locale === 'de' ? '✓' : ''"></span>
+                                <span class="font-medium" x-text="$locale() === 'de' ? '✓' : ''"></span>
                                 Deutsch
                             </a>
                         </li>
                         <li>
                             <a @click="$locale('en'); open = false">
-                                <span class="font-medium" x-text="$locale === 'en' ? '✓' : ''"></span>
+                                <span class="font-medium" x-text="$locale() === 'en' ? '✓' : ''"></span>
                                 English
                             </a>
                         </li>
