@@ -21,6 +21,10 @@ func ValidateCreateShiftPlanRequest(p *model.CreateShiftPlanRequest) *Result {
 	} else if p.IsMultilingual && p.TitleDE == nil {
 		r.AddRequired("title_de", "German title")
 	}
+	// Single-language plans: the German title is optional but still sanitised and length-checked
+	if !p.IsMultilingual && p.TitleDE != nil {
+		*p.TitleDE = ValidateMaxLength(*p.TitleDE, "title_de", "German title", MaxTitleLength, r)
+	}
 
 	// Descriptions are optional, just sanitize them
 	p.DescriptionEN = ValidateMaxLength(p.DescriptionEN, "description_en", "English description", MaxDescriptionLength, r)
@@ -63,6 +67,10 @@ func ValidateNewShiftPlan(p *db.NewShiftPlan) *Result {
 	} else if p.IsMultilingual && p.TitleDE == nil {
 		r.AddRequired("title_de", "German title")
 	}
+	// Single-language plans: the German title is optional but still sanitised and length-checked
+	if !p.IsMultilingual && p.TitleDE != nil {
+		*p.TitleDE = ValidateMaxLength(*p.TitleDE, "title_de", "German title", MaxTitleLength, r)
+	}
 
 	// Descriptions are optional, just sanitize them
 	p.DescriptionEN = ValidateMaxLength(p.DescriptionEN, "description_en", "English description", MaxDescriptionLength, r)
@@ -97,6 +105,10 @@ func ValidateShiftPlanUpdate(p *model.ShiftPlanUpdateRequest) *Result {
 		*p.TitleDE = ValidateRequiredMaxLength(*p.TitleDE, "title_de", "German title", MaxTitleLength, r)
 	} else if p.IsMultilingual && p.TitleDE == nil {
 		r.AddRequired("title_de", "German title")
+	}
+	// Single-language plans: the German title is optional but still sanitised and length-checked
+	if !p.IsMultilingual && p.TitleDE != nil {
+		*p.TitleDE = ValidateMaxLength(*p.TitleDE, "title_de", "German title", MaxTitleLength, r)
 	}
 
 	// Descriptions are optional, just sanitize them

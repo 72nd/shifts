@@ -264,3 +264,9 @@ This release was prepared for 39c3 and now contains (hopefully) all features nec
 
 
 ## v0.17.0
+
+- **Development: Go tests** `task test` runs unit tests for validation, date and time handling, passwords and the database layer, plus API integration tests (plan, shifts, sign-up, locking, export) on a temporary SQLite database. `internal/web/testhelper_test.go` provides the test server.
+- **Fix: Length limits count typed characters** Titles, descriptions, comments and locations were measured in bytes of the HTML-escaped text, so `a & b` or an umlaut could be refused although the limit was not reached.
+- **Fix: No blank left behind by removed tags** Leading and trailing whitespace is now removed after HTML tags are stripped, so `<b> </b>Plan` is stored as `Plan`.
+- **Fix: German title of single-language plans** The optional German title is now sanitised and checked against the length limit even when the plan is not multilingual.
+- **Fix: No backup for a new database** The automatic `.pre-migration.bak` was also written when a fresh database was created.

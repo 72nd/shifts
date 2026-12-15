@@ -110,6 +110,13 @@ tasks:
     cmds:
       - go run golang.org/x/vuln/cmd/govulncheck@latest ./...
 
+  test:
+    desc: Run the Go tests (unit tests plus API integration tests on a temporary SQLite DB)
+    env:
+      CGO_ENABLED: "1"
+    cmds:
+      - go test ./...
+
   build:
     desc: Compile the binary (CGO_ENABLED=1 required for SQLite)
     deps: [check-version]

@@ -124,8 +124,8 @@ func SanitizeText(text string) string {
 	if text == "" {
 		return ""
 	}
-	text = strings.TrimSpace(text)
-	return sanitizer.Sanitize(text)
+	// Trim after sanitizing: removing tags can leave whitespace at the ends ("<b> </b>x").
+	return strings.TrimSpace(sanitizer.Sanitize(text))
 }
 
 // ValidateRequired checks if a string is non-empty after trimming.
@@ -146,7 +146,7 @@ func ValidateOptional(value string) string {
 // Returns the sanitized value.
 func ValidateMaxLength(value, field, displayName string, maxLen int, r *Result) string {
 	value = SanitizeText(value)
-	if len(value) > maxLen {
+	if lengthOfText(value) > maxLen {
 		r.AddTooLong(field, displayName, maxLen)
 	}
 	return value
@@ -160,7 +160,7 @@ func ValidateRequiredMaxLength(value, field, displayName string, maxLen int, r *
 		r.AddRequired(field, displayName)
 		return value
 	}
-	if len(value) > maxLen {
+	if lengthOfText(value) > maxLen {
 		r.AddTooLong(field, displayName, maxLen)
 	}
 	return value

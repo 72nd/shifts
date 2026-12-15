@@ -129,6 +129,10 @@ func (db *DB) migrate(dbPath string) error {
 		}
 	}
 
+	// Fresh databases (nothing applied yet, no legacy tables) need no backup. Decided before
+	// the loop below, which fills applied.
+	fresh := len(applied) == 0 && !legacy
+
 	var pending []migration
 	for _, m := range migrations {
 		if !applied[m.version] {
@@ -156,8 +160,7 @@ func (db *DB) migrate(dbPath string) error {
 	}
 
 	for _, m := range pending {
-		// Fresh databases (nothing applied yet) need no backup.
-		if len(applied) > 0 || legacy {
+		if !fresh {
 			if err := backup(); err != nil {
 				return err
 			}
