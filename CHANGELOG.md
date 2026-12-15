@@ -200,3 +200,4 @@ This release was prepared for 39c3 and now contains (hopefully) all features nec
 - **Enhancement: Secure random numbers** Plan tokens and admin passwords are now drawn from `crypto/rand` instead of `math/rand`.
 - **Enhancement: Salted password hashes** Admin passwords are stored as bcrypt hashes instead of unsalted SHA-256. Hashes of existing plans are upgraded automatically the next time their admin password is used; no migration and no backup are needed.
 - **Enhancement: Rate limit for admin password attempts** After 10 wrong admin passwords for a plan within a minute, further admin requests for that plan are answered with `429 Too Many Requests` until the minute is over, and the login dialog says so. Wrong attempts are logged as `wrong admin password`.
+- **Enhancement: Neutral light theme** The light theme now uses white surfaces with thin borders on cards, dialogs and the top bar instead of grey fills. The brand colour and the dark theme are unchanged.
