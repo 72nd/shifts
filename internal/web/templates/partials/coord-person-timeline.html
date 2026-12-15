@@ -50,10 +50,8 @@
                                     <div class="relative h-6 shrink-0">
                                         <template x-for="b in lane" :key="b.kind + b.cs.id">
                                             <button type="button" data-bar :data-left="b.left"
-                                                class="absolute inset-y-px min-w-0 overflow-hidden rounded-md px-1 flex items-center gap-1 text-xs"
-                                                :class="[b.kind === 'wish' ? 'border border-dashed border-base-content/40 bg-base-100' : 'bg-base-300',
-                                                    b.conflict ? 'border border-warning' : '',
-                                                    b.cs.id === selectedShiftId ? 'ring-2 ring-primary' : '']"
+                                                class="absolute inset-y-px min-w-0 overflow-hidden rounded-inner px-1 flex items-center gap-1 text-xs"
+                                                :class="[b.kind === 'wish' ? 'border border-dashed border-base-content/40 bg-base-100' : 'bg-base-300', b.conflict ? 'border border-warning' : '', b.cs.id === selectedShiftId ? 'ring-2 ring-primary' : '']"
                                                 :style="{ left: b.left + '%', width: b.width + '%' }"
                                                 :title="shiftLabel(b.cs) + (b.kind === 'wish' ? ' (' + $t('coord.wish') + ')' : '') + (b.conflict ? ' – ' + $t('coord.overlap_bar', { shift: shiftLabel(b.conflictWith) }) : '')"
                                                 :aria-label="shiftLabel(b.cs) + (b.kind === 'wish' ? ', ' + $t('coord.wish') : '') + (b.conflict ? ', ' + $t('coord.overlap_bar', { shift: shiftLabel(b.conflictWith) }) : '')"

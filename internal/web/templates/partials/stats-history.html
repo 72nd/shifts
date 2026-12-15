@@ -52,8 +52,8 @@
             <template x-for="b in (model ? model.distribution.buckets : [])" :key="b.fromHours">
                 <li class="grid grid-cols-[4.5rem_1fr_2rem] items-center gap-2 text-sm">
                     <span class="text-base-content/70 tabular-nums" x-text="$t('stats.hours_unit', { n: bucketLabel(b) })"></span>
-                    <span class="block h-4 rounded-sm bg-base-200" aria-hidden="true">
-                        <span class="block h-4 rounded-sm bg-primary" :style="`width:${barWidth(b, model.distribution.buckets)}%`"></span>
+                    <span class="block h-4 rounded-inner bg-base-200" aria-hidden="true">
+                        <span class="block h-4 rounded-inner bg-primary" :style="`width:${barWidth(b, model.distribution.buckets)}%`"></span>
                     </span>
                     <span class="tabular-nums text-right" x-text="number(b.count)"></span>
                 </li>

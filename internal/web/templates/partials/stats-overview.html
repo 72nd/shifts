@@ -93,7 +93,7 @@
                     </button>
                 </div>
             </div>
-            <div class="overflow-x-auto border border-base-300 rounded" tabindex="0" role="group" :aria-label="$t('stats.heatmap_title')">
+            <div class="overflow-x-auto border border-base-300 rounded-inner" tabindex="0" role="group" :aria-label="$t('stats.heatmap_title')">
                 <div class="min-w-max">
                     <div class="flex">
                         <div class="sticky left-0 z-10 bg-base-100 shrink-0" :class="heatRows === 'types' ? 'w-28 sm:w-40' : 'w-20'"></div>
@@ -111,17 +111,17 @@
                                 <div class="flex-1 min-w-11 h-11 p-px relative">
                                     <template x-if="c.cell">
                                         <a :href="cellUrl(line, c.cell)"
-                                            class="absolute inset-px rounded-sm flex items-center justify-center text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
+                                            class="absolute inset-px rounded-inner flex items-center justify-center text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
                                             :class="cellClass(c.cell)" :style="cellStyle(c.cell)"
                                             :title="cellLabel(line, c.hourIdx, c.cell)" :aria-label="cellLabel(line, c.hourIdx, c.cell)">
                                             <span x-show="c.cell.ratio === null" aria-hidden="true">∞</span>
                                             <span x-show="c.cell.openPeak > 0" aria-hidden="true"
-                                                class="rounded px-0.5 bg-base-100 text-base-content font-medium tabular-nums"
+                                                class="rounded-inner px-0.5 bg-base-100 text-base-content font-medium tabular-nums"
                                                 x-text="'−' + number(c.cell.openPeak)"></span>
                                         </a>
                                     </template>
                                     <template x-if="!c.cell">
-                                        <div class="absolute inset-px rounded-sm bg-base-200"
+                                        <div class="absolute inset-px rounded-inner bg-base-200"
                                             :title="cellLabel(line, c.hourIdx, c.cell)" role="img" :aria-label="cellLabel(line, c.hourIdx, c.cell)"></div>
                                     </template>
                                     <template x-if="isNow(line.dayIdx, c.hourIdx)">
@@ -136,12 +136,12 @@
             </div>
             <!-- Legend -->
             <ul class="flex flex-wrap gap-x-4 gap-y-2 mt-2 text-sm">
-                <li class="flex items-center gap-2"><span class="inline-block w-5 h-5 rounded-sm border border-transparent" style="background-color: oklch(var(--p))"></span><span x-text="$t('stats.legend_full')"></span></li>
-                <li class="flex items-center gap-2"><span class="inline-block w-5 h-5 rounded-sm border border-transparent" style="background-color: oklch(var(--p) / 0.5)"></span><span x-text="$t('stats.legend_partial')"></span></li>
-                <li class="flex items-center gap-2"><span class="inline-block w-5 h-5 rounded-sm border-2 border-error" style="background-color: oklch(var(--p) / 0.25); background-image: repeating-linear-gradient(45deg, transparent 0 3px, oklch(var(--er) / 0.6) 3px 5px)"></span><span x-text="$t('stats.legend_low')"></span></li>
-                <li class="flex items-center gap-2"><span class="inline-block w-5 h-5 rounded-sm bg-base-200"></span><span x-text="$t('stats.heatmap_none')"></span></li>
-                <li class="flex items-center gap-2"><span class="inline-flex items-center justify-center w-5 h-5 rounded-sm border border-dashed border-base-content/40 bg-base-200 text-xs" aria-hidden="true">∞</span><span x-text="$t('stats.unlimited')"></span></li>
-                <li class="flex items-center gap-2"><span class="rounded px-0.5 bg-base-100 text-base-content text-xs font-medium tabular-nums border border-base-300" aria-hidden="true">−2</span><span x-text="$t('stats.legend_open')"></span></li>
+                <li class="flex items-center gap-2"><span class="inline-block w-5 h-5 rounded-inner border border-transparent" style="background-color: oklch(var(--p))"></span><span x-text="$t('stats.legend_full')"></span></li>
+                <li class="flex items-center gap-2"><span class="inline-block w-5 h-5 rounded-inner border border-transparent" style="background-color: oklch(var(--p) / 0.5)"></span><span x-text="$t('stats.legend_partial')"></span></li>
+                <li class="flex items-center gap-2"><span class="inline-block w-5 h-5 rounded-inner border-2 border-error" style="background-color: oklch(var(--p) / 0.25); background-image: repeating-linear-gradient(45deg, transparent 0 3px, oklch(var(--er) / 0.6) 3px 5px)"></span><span x-text="$t('stats.legend_low')"></span></li>
+                <li class="flex items-center gap-2"><span class="inline-block w-5 h-5 rounded-inner bg-base-200"></span><span x-text="$t('stats.heatmap_none')"></span></li>
+                <li class="flex items-center gap-2"><span class="inline-flex items-center justify-center w-5 h-5 rounded-inner border border-dashed border-base-content/40 bg-base-200 text-xs" aria-hidden="true">∞</span><span x-text="$t('stats.unlimited')"></span></li>
+                <li class="flex items-center gap-2"><span class="rounded-inner px-0.5 bg-base-100 text-base-content text-xs font-medium tabular-nums border border-base-300" aria-hidden="true">−2</span><span x-text="$t('stats.legend_open')"></span></li>
                 <li class="flex items-center gap-2" x-show="nowMark"><span class="inline-block w-0.5 h-5 bg-base-content"></span><span x-text="$t('stats.now')"></span></li>
             </ul>
         </section>

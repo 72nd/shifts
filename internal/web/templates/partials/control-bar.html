@@ -253,11 +253,7 @@
 <div x-show="realtimeVisible" class="flex items-center gap-3 min-w-0 text-xs text-base-content/70">
     <span role="status" class="flex items-center gap-1.5 min-w-0" :title="realtimeStatusText">
         <span class="inline-block h-2.5 w-2.5 rounded-full shrink-0 border-2"
-            :class="{
-                'bg-success border-success': realtimeStatus === 'live',
-                'bg-warning border-warning': realtimeStatus === 'connecting',
-                'border-base-content/40': realtimeStatus === 'offline'
-            }" aria-hidden="true"></span>
+            :class="{ 'bg-success border-success': realtimeStatus === 'live', 'bg-warning border-warning': realtimeStatus === 'connecting', 'border-base-content/40': realtimeStatus === 'offline' }" aria-hidden="true"></span>
         <span class="truncate" x-text="realtimeStatusText"></span>
     </span>
     <span x-show="realtimeStatus === 'live' && viewers >= 1" class="flex items-center gap-1 whitespace-nowrap" :title="viewersText">

@@ -18,12 +18,7 @@
                     <p class="text-sm leading-5 text-base-content/70 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span class="tabular-nums" x-text="shiftPopoverShift.displayTime"></span>
                         <span class="badge badge-sm h-5"
-                            :class="{
-                                'badge-error': shiftPopoverShift.fillStatus === 'empty',
-                                'badge-warning': shiftPopoverShift.fillStatus === 'partial' || isShiftOverbooked(shiftPopoverShift),
-                                'badge-success': shiftPopoverShift.fillStatus === 'full' && !isShiftOverbooked(shiftPopoverShift),
-                                'badge-info': shiftPopoverShift.fillStatus === 'unlimited'
-                            }"
+                            :class="{ 'badge-error': shiftPopoverShift.fillStatus === 'empty', 'badge-warning': shiftPopoverShift.fillStatus === 'partial' || isShiftOverbooked(shiftPopoverShift), 'badge-success': shiftPopoverShift.fillStatus === 'full' && !isShiftOverbooked(shiftPopoverShift), 'badge-info': shiftPopoverShift.fillStatus === 'unlimited' }"
                             :title="isShiftOverbooked(shiftPopoverShift) ? $t('shift_plans.view.filter.status_overbooked') : null"
                             x-text="shiftPopoverShift.fillText"></span>
                         <span x-show="shiftPopoverShift.isLocked" class="inline-flex items-center gap-1 text-info text-xs">

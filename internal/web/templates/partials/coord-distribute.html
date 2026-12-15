@@ -15,11 +15,7 @@
 
     <!-- Workbench: with the list (shifts, workbench, persons), under the timeline (workbench, persons) or alone (people view) -->
     <div class="grid gap-4 min-w-0"
-        :class="activeView === 'list'
-            ? 'md:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)_22rem] 2xl:grid-cols-[22rem_minmax(0,1fr)_28rem] md:grid-rows-[minmax(0,1fr)] md:h-[calc(100dvh-14rem)] md:min-h-[32rem]'
-            : (activeView === 'timeline'
-                ? 'xl:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_28rem] lg:grid-rows-[minmax(0,1fr)] lg:flex-1 lg:min-h-0'
-                : 'lg:grid-rows-[minmax(0,1fr)] lg:flex-1 lg:min-h-0')">
+        :class="activeView === 'list' ? 'md:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)_22rem] 2xl:grid-cols-[22rem_minmax(0,1fr)_28rem] md:grid-rows-[minmax(0,1fr)] md:h-[calc(100dvh-14rem)] md:min-h-[32rem]' : (activeView === 'timeline' ? 'xl:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_28rem] lg:grid-rows-[minmax(0,1fr)] lg:flex-1 lg:min-h-0' : 'lg:grid-rows-[minmax(0,1fr)] lg:flex-1 lg:min-h-0')">
 
         <!-- Shifts: grouped by day -->
         <aside x-show="activeView === 'list'" class="relative min-w-0 min-h-0 space-y-3 md:overflow-y-auto">

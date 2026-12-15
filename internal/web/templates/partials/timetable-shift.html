@@ -10,11 +10,7 @@
     aria-haspopup="dialog"
     :aria-expanded="shiftPopoverId === shift.id ? 'true' : 'false'"
     :aria-label="shiftLabel(shift)"
-    :class="{
-        'is-locked': shift.isLocked,
-        'shift-changed': isRecentlyChanged(shift.id),
-        'has-collision': shiftHasCollision(shift.id)
-    }"
+    :class="{ 'is-locked': shift.isLocked, 'shift-changed': isRecentlyChanged(shift.id), 'has-collision': shiftHasCollision(shift.id) }"
     @click="openShiftPopover(shift)">
     <span class="timetable-shift-header">
         <span class="timetable-shift-time">

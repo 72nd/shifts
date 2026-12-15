@@ -23,7 +23,7 @@ For a new page or a larger component run the `ui-plan` skill first and wait for 
 
 - Mobile first (check 390 px), then widen with `sm:`/`md:`/`lg:`. Verify again at 1280 px.
 - Never a horizontal scrollbar on the page: `min-w-0` on flex/grid children with text, `flex-wrap` on button groups. The timetable scrolls inside its own container only.
-- Touch targets at least 44 px high. At most one primary action per view.
+- Touch targets at least 44 px high on touch devices (`pointer: coarse`); form controls and buttons get this from the central `--ctl-h` token (32 px otherwise, see `static/css/tailwind-input.css`), never from per-element size classes. In dense tables a larger hit area is enough. At most one primary action per view.
 - No cards in cards. Do not give everything the same radius and shadow. Separate with spacing or a 1 px line.
 - A change must not make a page taller or show less information per screen. Compare before and after.
 

@@ -3,29 +3,54 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Design tokens (see prj/ui-refinement-plan.md, package 1).
-   --ctl-h: height of every form control and standalone button (40 px, 44 px touch target on phones).
-   --radius-sm: small radius of cards inside tables and bars (shift cards, timeline bars).
-   Controls and modals keep daisyUI's --rounded-btn / --rounded-box. Dense icon buttons (btn-xs, btn-square,
-   btn-circle) and the level selects of the coordination table stay small on purpose. */
+/* Design tokens (see prj/ui-refinement-plan.md, package 1b).
+   --ctl-h: height of every form control and standalone button: 32 px (daisyUI -sm size) for mouse and
+   keyboard, 44 px with a coarse pointer (touch) where the target size matters, with 16 px text in fields so
+   iOS does not zoom on focus.
+   --radius-inner: the one small radius (shift cards, bars, chips); controls use daisyUI's --rounded-btn,
+   cards and modals --rounded-box.
+   Dense icon buttons (btn-xs, btn-square, btn-circle) and the -xs fields stay small on purpose. */
 :root {
-    --ctl-h: 2.5rem;
-    --radius-sm: 0.375rem;
+    --ctl-h: 2rem;
+    --ctl-px: 0.75rem;
+    --ctl-fs: 0.875rem;
+    --radius-inner: 0.375rem;
 }
-@media (max-width: 767px) {
+@media (pointer: coarse) {
     :root {
         --ctl-h: 2.75rem;
+        --ctl-fs: 1rem;
     }
 }
 
 @layer components {
-    .input,
-    .select,
+    /* Specificity 0,1,0 on purpose: later than daisyUI, so it wins over .btn/.input/.select, while Tailwind
+       utilities (h-auto, min-h-0, px-*) come after components and still win over it. */
+    .input:where(:not(.input-xs)),
+    .select:where(:not(.select-xs)) {
+        height: var(--ctl-h);
+        min-height: var(--ctl-h);
+        padding-left: var(--ctl-px);
+        padding-right: var(--ctl-px);
+        font-size: var(--ctl-fs);
+        line-height: 1.25rem;
+    }
+
+    .select:where(:not(.select-xs)) {
+        padding-right: 2rem;
+    }
+
     .btn:where(:not(.btn-xs, .btn-square, .btn-circle, .btn-lg)) {
         height: var(--ctl-h);
         min-height: var(--ctl-h);
+        padding-left: var(--ctl-px);
+        padding-right: var(--ctl-px);
         font-size: 0.875rem;
         line-height: 1.25rem;
+    }
+
+    .rounded-inner {
+        border-radius: var(--radius-inner);
     }
 
     .container {
