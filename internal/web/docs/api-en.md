@@ -95,6 +95,33 @@ curl -X POST https://example.org/api/plans/TOKEN/shifts \
 
 `duration` is in minutes, `required` is the number of places (`-1` = unlimited).
 
+### Batch update
+
+`PUT /plans/{token}/shifts/batch` changes only the fields that are present, so one request can touch different fields of different shifts. Every item needs the shift `id` and at least one more field. Fields: `type_id`, `start_time`, `duration`, `required`, `comment_de`, `comment_en`. To clear a comment set it to `""`.
+
+```sh
+curl -X PUT https://example.org/api/plans/TOKEN/shifts/batch \
+  -H 'Content-Type: application/json' -H 'X-Admin-Token: PASSWORD' -d '{
+  "shifts": [
+    {"id": 1, "duration": 120},
+    {"id": 2, "type_id": 3},
+    {"id": 3, "required": -1, "comment_de": ""},
+    {"id": 4, "start_time": "2026-07-04T10:00:00", "duration": 90}
+  ]
+}'
+```
+
+The response lists the updated IDs and, if something failed, the failed items:
+
+```json
+{
+  "updated": [1, 2],
+  "failed": [{"index": 2, "error": "shift not found in this plan", "code": "not_found"}]
+}
+```
+
+Error codes of failed items: `invalid_input`, `invalid_type_id`, `invalid_required`, `not_found`, `db_error`. Batch create and delete answer in the same style (`created` with the new shifts, `deleted` with the IDs).
+
 ## Participants
 
 | Method and path | Auth | Description |
