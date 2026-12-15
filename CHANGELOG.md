@@ -217,7 +217,7 @@ This release was prepared for 39c3 and now contains (hopefully) all features nec
 - **Enhancement: Type colours in the statistics** The bars by shift type, the type rows of the heatmap and the shifts listed under a person in the statistics show the type colour as a small dot before the type name.
 
 
-## v0.16.0
+## v0.16.0 – Docker, proxy operation and a new start page
 
 - **Feature: Docker deployment** The repository contains a `Dockerfile` and a `docker-compose.yml`. The image runs as a non-root user and keeps the database in the volume `/data`.
 - **Enhancement: Configuration via environment variables** Every `config.toml` key can be set with `SHIFTS_<KEY>` (e.g. `SHIFTS_DB_PATH`); the environment wins over the file. `config.toml` is now optional: without `--config` and without a file in the working directory, defaults and environment are used. An explicitly given `--config` file must exist.
@@ -254,3 +254,10 @@ This release was prepared for 39c3 and now contains (hopefully) all features nec
 - **Enhancement: Content Security Policy** The browser only runs scripts from the app itself: inline scripts, scripts from other sites and event handler attributes are blocked, as is framing of the app. The theme, translation and proxy-session scripts moved from the base layout into `static/js/theme-init.js`, `i18n-init.js` and `auth-proxy.js`. Alpine.js still needs `'unsafe-eval'`. A reverse proxy that injects its own script into the pages (for example analytics) is blocked now.
 - **Fix: Console error in the timetable** Creating or deleting a shift could log `Cannot read properties of null (reading 'row')` in the browser console from the "add here" frame.
 - **Fix: Console errors when closing panels and dialogs** The shift popover, the shift type dialog and the coordination panels (distribution, lab, preview, move dialog) no longer log `Cannot read properties of null` when their content is closed or the shift disappears.
+- **Enhancement: Content security policy without inline scripts** The scripts of the base layout (theme, translations, proxy session) moved to `static/js`. Responses carry a `Content-Security-Policy` that allows scripts only from the app itself (plus `unsafe-eval` for Alpine.js) and blocks framing.
+- **Fix: Console errors when closing popovers and frames** Closing a popover, leaving the timetable add frame, or deleting a shift or discarding a preview no longer logs "Cannot read properties of null" in the browser console.
+- **Enhancement: Stricter person identity** Nicknames that differ only in look-alike spellings (Unicode forms, invisible characters, letter case) count as one person. Schema change (migration 0007); an automatic backup is created before it runs, and people who now share a key are merged.
+- **Fix: Unknown pages answer 404** Unknown paths return status 404 instead of 200.
+- **Enhancement: Clearer refusal messages** The sign-up dialog explains rate limits, a shift locked in the meantime and unusable name characters; plan creation explains its limit.
+- **Refactor: Shift type password removed** The password of a shift type was never enforced and is gone.
+- **Enhancement: Start page feature overview** The "Good to know" card on the start page is replaced by a feature overview with the poster export, name chips, language badges and the statistics heat map.
