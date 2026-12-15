@@ -160,6 +160,11 @@ document.addEventListener('alpine:init', () => {
             this.recompute();
         },
 
+        /** Colour tone (0-7) of a shift type: its position in the plan, as in the plan views. */
+        typeTone(typeId) {
+            return Math.max(0, this.types.findIndex(t => t.id === typeId)) % 8;
+        },
+
         setTypeFilter(typeId) {
             this.setFilter({ typeIds: typeId ? [Number(typeId)] : [] });
         },

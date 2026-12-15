@@ -6,7 +6,10 @@
     :aria-pressed="row.selected ? 'true' : 'false'"
     :aria-label="row.label + ': ' + (row.percent === null ? '∞' : row.percent + ' %')"
     @click="selectRow(row)">
-    <span class="truncate" :title="row.label" x-text="row.label"></span>
+    <span class="flex items-center gap-1.5 min-w-0" :title="row.label">
+        <span x-show="row.kind === 'type'" class="type-swatch shrink-0" :data-tone="row.kind === 'type' ? typeTone(row.key) : 0" aria-hidden="true"></span>
+        <span class="truncate" x-text="row.label"></span>
+    </span>
     <progress class="progress w-full" :class="row.low ? 'progress-error' : 'progress-primary'"
         :value="row.percent ?? 0" max="100" aria-hidden="true"></progress>
     <span class="flex items-center justify-end gap-1 tabular-nums text-sm">

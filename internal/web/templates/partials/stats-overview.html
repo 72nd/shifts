@@ -101,6 +101,7 @@
                         <div class="flex">
                             <div class="sticky left-0 z-10 bg-base-100 shrink-0 px-2 flex items-center text-sm border-r border-base-300 min-w-0"
                                 :class="heatRows === 'types' ? 'w-28 sm:w-40' : 'w-20'">
+                                <span x-show="line.typeId !== null" class="type-swatch shrink-0 mr-1.5" :data-tone="line.typeId !== null ? typeTone(line.typeId) : 0" aria-hidden="true"></span>
                                 <span class="truncate" :title="line.label" x-text="line.label"></span>
                             </div>
                             <template x-for="c in line.cells" :key="c.hourIdx">
