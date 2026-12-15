@@ -1,19 +1,22 @@
 {{ define "coord-lab-apply-modal" }}
 {{/* Apply dialog of the lab. Needs coordLab scope; the dialog is x-ref="applyDlg". */}}
 <dialog x-ref="applyDlg" class="modal">
-    <div class="modal-box">
-        <h3 class="font-bold text-lg mb-2" x-text="$t('coord.lab_apply_title')"></h3>
+    <div class="modal-box max-w-md">
+        <h3 class="text-lg font-semibold mb-4" x-text="$t('coord.lab_apply_title')"></h3>
         {{ template "error-display" "modalError" }}
-        <div class="space-y-2">
+        <div class="flex flex-col gap-4">
             <p x-text="$t('coord.lab_apply_summary', { assigned: summary.assigned, declined: summary.declined, removed: summary.removed })"></p>
-            <div x-show="newOverlaps.length" class="text-warning space-y-1">
-                <p x-text="$t('coord.lab_apply_overlaps', { count: newOverlaps.length })"></p>
+            <div x-show="newOverlaps.length" class="flex flex-col gap-2">
+                <div class="flex items-start gap-2 text-warning">
+                    <span class="inline-flex shrink-0">{{ template "icon-warning" "icon-lg shrink-0" }}</span>
+                    <p x-text="$t('coord.lab_apply_overlaps', { count: newOverlaps.length })"></p>
+                </div>
                 <ul class="list-disc pl-5">
                     <template x-for="n in newOverlaps" :key="n"><li x-text="n"></li></template>
                 </ul>
             </div>
         </div>
-        <div class="flex justify-end gap-2 mt-6 pt-4 border-t border-base-content/20">
+        <div class="modal-action border-t border-base-content/20 pt-4 mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <button type="button" class="btn" @click="closeApply()" x-text="$t('common.cancel')"></button>
             <button type="button" class="btn btn-primary" :disabled="busy || labBusy" @click="confirmApply()">
                 <span class="loading loading-spinner loading-xs" x-show="pendingKey === 'lab'"></span>

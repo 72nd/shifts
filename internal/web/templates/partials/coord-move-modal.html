@@ -1,20 +1,22 @@
 {{ define "coord-move-modal" }}
 <div x-data="coordMove" @coord-move.window="open($event.detail, $refs.dlg)">
     <dialog x-ref="dlg" class="modal">
-        <div class="modal-box">
-            <h3 class="font-bold text-lg mb-2" x-text="$t('coord.move')"></h3>
+        <div class="modal-box max-w-md">
+            <h3 class="text-lg font-semibold mb-4" x-text="$t('coord.move')"></h3>
             {{ template "error-display" "modalError" }}
             <template x-if="entry">
-                <div class="space-y-2">
+                <div class="flex flex-col gap-4">
                     <p x-text="$t(entry.move.ops[1].status === 'remove' ? 'coord.move_confirm_remove' : 'coord.move_confirm_decline', {
                         name: entry.name,
                         from: shiftLabel(model.shifts.get(entry.move.fromShiftId)),
                         to: shiftLabel(model.shifts.get(toShiftId)) })"></p>
-                    <p class="text-warning" x-show="entry.move.fromLocked"
-                        x-text="$t('coord.move_locked', { shift: shiftLabel(model.shifts.get(entry.move.fromShiftId)) })"></p>
+                    <div class="flex items-start gap-2 text-warning" x-show="entry.move.fromLocked">
+                        <span class="inline-flex shrink-0">{{ template "icon-warning" "icon-lg shrink-0" }}</span>
+                        <p x-text="$t('coord.move_locked', { shift: shiftLabel(model.shifts.get(entry.move.fromShiftId)) })"></p>
+                    </div>
                 </div>
             </template>
-            <div class="flex justify-end gap-2 mt-6 pt-4 border-t border-base-content/20">
+            <div class="modal-action border-t border-base-content/20 pt-4 mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                 <button type="button" class="btn" @click="clearErrors(); close($refs.dlg)" x-text="$t('common.cancel')"></button>
                 <button type="button" class="btn btn-primary" :disabled="busy"
                     @click="apply(entry.move.ops, { modal: true, message: $t('coord.moved', { name: entry.name }) }).then(ok => { if (ok) close($refs.dlg) })"

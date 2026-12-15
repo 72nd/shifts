@@ -1,11 +1,12 @@
 {{ define "shift-remove-modal" }}
 <dialog id="remove_modal" class="modal">
-    <div class="modal-box">
-        <h3 class="font-bold text-lg" x-text="$t('shift_plans.view.remove_participant')"></h3>
-        
+    <div class="modal-box max-w-md">
+        <h3 class="text-lg font-semibold mb-4" x-text="$t('shift_plans.view.remove_participant')"></h3>
+
         <!-- Shift was deleted while the dialog is open -->
-        <div x-show="removeNotice" class="mt-4">
+        <div x-show="removeNotice" class="mb-4">
             <div role="alert" class="alert alert-warning">
+                {{ template "icon-warning" "icon-lg shrink-0" }}
                 <span x-text="noticeText(removeNotice)"></span>
             </div>
         </div>
@@ -14,12 +15,12 @@
         {{ template "error-display" "removeModal" }}
 
         <form method="dialog" @submit.prevent="!removeNotice && removeModal.submit()">
-            <p class="py-4">
+            <p class="text-base-content/70">
                 <span x-text="$t('shift_plans.view.confirm_remove_participant_1')"></span>
-                <span class="font-medium" x-text="removeModal.currentParticipant?.name"></span>
+                <span class="font-medium text-base-content" x-text="removeModal.currentParticipant?.name"></span>
                 <span x-text="$t('shift_plans.view.confirm_remove_participant_2')"></span>
             </p>
-            <div class="modal-action">
+            <div class="modal-action border-t border-base-content/20 pt-4 mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                 <button type="button" @click="removeModal.close()" class="btn" x-text="$t('common.cancel')"></button>
                 <button type="submit" class="btn btn-error" :disabled="!!removeNotice" x-text="$t('common.remove')"></button>
             </div>

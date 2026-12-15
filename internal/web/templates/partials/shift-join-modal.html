@@ -1,11 +1,12 @@
 {{ define "shift-join-modal" }}
 <dialog id="join_modal" class="modal">
-    <form method="dialog" class="modal-box" @submit.prevent="!joinNotice && joinModal.submit()">
-        <h3 class="font-bold text-lg" x-text="$t('shift_plans.view.join_shift')"></h3>
-        
+    <form method="dialog" class="modal-box max-w-md" @submit.prevent="!joinNotice && joinModal.submit()">
+        <h3 class="text-lg font-semibold mb-4" x-text="$t('shift_plans.view.join_shift')"></h3>
+
         <!-- Shift became full or was deleted while the dialog is open -->
         <div x-show="joinNotice" class="mb-4">
             <div role="alert" class="alert alert-warning">
+                {{ template "icon-warning" "icon-lg shrink-0" }}
                 <span x-text="noticeText(joinNotice)"></span>
             </div>
         </div>
@@ -20,25 +21,23 @@
                 </div>
             </div>
         </div>
-        
+
         <!-- Technical Error Display -->
         {{ template "error-display" "joinModal" }}
-        
+
         <!-- Step 1: name -->
-        <div class="py-4" x-show="joinModal.step === 1">
-            <div class="form-control w-full">
-                <label class="label">
-                    <span class="label-text" x-text="$t('shift_plans.view.enter_name')"></span>
+        <div class="flex flex-col gap-4" x-show="joinModal.step === 1">
+            <div class="flex flex-col gap-1">
+                <label class="flex flex-col gap-1">
+                    <span class="text-sm font-medium" x-text="$t('shift_plans.view.enter_name')"></span>
+                    <input type="text" x-model="joinModal.name"
+                           @change="joinModal.lookup()"
+                           @keyup.enter="!joinNotice && joinModal.submit()"
+                           class="input input-bordered w-full"
+                           :class="{ 'input-error': joinModal.errors.name }"
+                           :placeholder="$t('shift_plans.view.name_placeholder')" />
                 </label>
-                <input type="text" x-model="joinModal.name" 
-                       @change="joinModal.lookup()"
-                       @keyup.enter="!joinNotice && joinModal.submit()"
-                       class="input input-bordered w-full" 
-                       :class="{ 'input-error': joinModal.errors.name }"
-                       :placeholder="$t('shift_plans.view.name_placeholder')" />
-                <label class="label" x-show="joinModal.errors.name">
-                    <span class="label-text-alt text-error" x-text="joinModal.errors.name"></span>
-                </label>
+                <span class="text-xs text-error" x-show="joinModal.errors.name" x-text="joinModal.errors.name"></span>
             </div>
             <div class="flex flex-wrap items-center gap-x-2 text-sm" x-show="joinModal.asksDetails && joinModal.hasKnownDetails">
                 <span class="min-w-0 break-words" x-text="$t('shift_plans.view.join_details_summary', { summary: joinModal.knownSummary })"></span>
@@ -47,12 +46,12 @@
         </div>
 
         <!-- Step 2: details the plan asks for -->
-        <div class="py-4 space-y-3" x-show="joinModal.step === 2">
-            <h4 class="font-medium" x-text="$t('shift_plans.view.join_your_details')"></h4>
+        <div class="flex flex-col gap-4" x-show="joinModal.step === 2">
+            <h4 class="text-sm font-medium" x-text="$t('shift_plans.view.join_your_details')"></h4>
             <template x-for="f in joinModal.participantFields" :key="f.id">
                 <div>
                     <fieldset class="flex flex-col gap-1 min-w-0" x-show="f.kind === 'choice' && joinModal.isSegmented(f)">
-                        <legend class="text-sm mb-1"><span x-text="joinModal.label(f)"></span><span x-show="f.required" aria-hidden="true"> *</span></legend>
+                        <legend class="text-sm font-medium"><span x-text="joinModal.label(f)"></span><span x-show="f.required" aria-hidden="true"> *</span></legend>
                         <div class="join flex-wrap">
                             <template x-for="o in f.options" :key="o.id">
                                 <input type="radio" class="join-item btn" :name="'join_field_' + f.id" :value="o.id"
@@ -62,7 +61,7 @@
                         </div>
                     </fieldset>
                     <label class="flex flex-col gap-1" x-show="f.kind === 'choice' && !joinModal.isSegmented(f)">
-                        <span class="text-sm"><span x-text="joinModal.label(f)"></span><span x-show="f.required" aria-hidden="true"> *</span></span>
+                        <span class="text-sm font-medium"><span x-text="joinModal.label(f)"></span><span x-show="f.required" aria-hidden="true"> *</span></span>
                         <select class="select select-bordered w-full" :aria-required="f.required ? 'true' : null" x-model="joinModal.values[f.id]">
                             <option value="" x-text="$t('shift_plans.view.join_choose')"></option>
                             <template x-for="o in f.options" :key="o.id">
@@ -71,23 +70,23 @@
                         </select>
                     </label>
                     <label class="flex flex-col gap-1 sm:max-w-40" x-show="f.kind === 'number'">
-                        <span class="text-sm"><span x-text="joinModal.label(f)"></span><span x-show="f.required" aria-hidden="true"> *</span></span>
+                        <span class="text-sm font-medium"><span x-text="joinModal.label(f)"></span><span x-show="f.required" aria-hidden="true"> *</span></span>
                         <input type="number" step="0.1" class="input input-bordered w-full" :aria-required="f.required ? 'true' : null" x-model.number="joinModal.values[f.id]">
                     </label>
-                    <label class="flex items-center gap-2 min-h-11 cursor-pointer" x-show="f.kind === 'boolean'">
-                        <input type="checkbox" class="checkbox checkbox-sm" :aria-required="f.required ? 'true' : null" x-model="joinModal.values[f.id]">
+                    <label class="flex items-center gap-2 cursor-pointer text-sm" x-show="f.kind === 'boolean'">
+                        <input type="checkbox" class="checkbox checkbox-primary checkbox-sm" :aria-required="f.required ? 'true' : null" x-model="joinModal.values[f.id]">
                         <span><span x-text="joinModal.label(f)"></span><span x-show="f.required" aria-hidden="true"> *</span></span>
                     </label>
                     <label class="flex flex-col gap-1" x-show="f.kind === 'text'">
-                        <span class="text-sm"><span x-text="joinModal.label(f)"></span><span x-show="f.required" aria-hidden="true"> *</span></span>
+                        <span class="text-sm font-medium"><span x-text="joinModal.label(f)"></span><span x-show="f.required" aria-hidden="true"> *</span></span>
                         <input type="text" maxlength="200" class="input input-bordered w-full" :aria-required="f.required ? 'true' : null" x-model="joinModal.values[f.id]" autocomplete="off">
                     </label>
                 </div>
             </template>
             <template x-if="joinModal.asksAttendance">
-                <div class="space-y-3">
-                    <fieldset class="min-w-0">
-                        <legend class="text-sm mb-1" x-text="$t('coord.present_from')"></legend>
+                <div class="flex flex-col gap-4">
+                    <fieldset class="flex flex-col gap-1 min-w-0">
+                        <legend class="text-sm font-medium" x-text="$t('coord.present_from')"></legend>
                         <div class="flex gap-2">
                             <select class="select select-bordered min-w-0 flex-1" :aria-label="$t('shift_plans.view.date')" x-model="joinModal.fromDay">
                                 <option value="" x-text="$t('coord.field_unset')"></option>
@@ -98,8 +97,8 @@
                             <input type="time" class="input input-bordered w-32 shrink-0" :aria-label="$t('shift_plans.view.time')" x-model="joinModal.fromTime" :disabled="!joinModal.fromDay">
                         </div>
                     </fieldset>
-                    <fieldset class="min-w-0">
-                        <legend class="text-sm mb-1" x-text="$t('coord.present_until')"></legend>
+                    <fieldset class="flex flex-col gap-1 min-w-0">
+                        <legend class="text-sm font-medium" x-text="$t('coord.present_until')"></legend>
                         <div class="flex gap-2">
                             <select class="select select-bordered min-w-0 flex-1" :aria-label="$t('shift_plans.view.date')" x-model="joinModal.untilDay">
                                 <option value="" x-text="$t('coord.field_unset')"></option>
@@ -112,12 +111,12 @@
                     </fieldset>
                 </div>
             </template>
-            <p class="text-sm text-error" x-show="joinModal.errors.details" x-text="joinModal.errors.details"></p>
+            <p class="text-xs text-error" x-show="joinModal.errors.details" x-text="joinModal.errors.details"></p>
         </div>
-        <div class="modal-action">
+        <div class="modal-action border-t border-base-content/20 pt-4 mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <button type="button" @click="joinModal.close()" class="btn" x-show="joinModal.step === 1" x-text="$t('common.cancel')"></button>
             <button type="button" @click="joinModal.backToName()" class="btn" x-show="joinModal.step === 2" x-text="$t('coord.back')"></button>
-            <button type="submit" class="btn btn-success" :disabled="!!joinNotice" x-text="$t('shift_plans.view.join')"></button>
+            <button type="submit" class="btn btn-primary" :disabled="!!joinNotice" x-text="$t('shift_plans.view.join')"></button>
         </div>
     </form>
     <form method="dialog" class="modal-backdrop">

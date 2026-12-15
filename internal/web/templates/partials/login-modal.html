@@ -1,9 +1,9 @@
 {{ define "login-modal" }}
 <!-- Admin Login Modal -->
 <dialog id="admin_modal" class="modal">
-    <div class="modal-box">
-        <h3 class="font-bold text-lg" x-text="$t('shift_plans.view.admin_login')"></h3>
-        
+    <div class="modal-box max-w-md">
+        <h3 class="text-lg font-semibold mb-4" x-text="$t('shift_plans.view.admin_login')"></h3>
+
         <!-- User-friendly Error Alert (ohne technische Details) -->
         <div x-show="adminModal.hasUserFriendlyError" class="mb-4">
             <div role="alert" class="alert alert-warning">
@@ -14,27 +14,24 @@
                 </div>
             </div>
         </div>
-        
+
         <!-- Technical Error Display -->
         {{ template "error-display" "adminModal" }}
-        
-        <div class="py-4">
-            <div class="form-control w-full">
-                <label class="label">
-                    <span class="label-text" x-text="$t('shift_plans.view.admin_password')"></span>
-                </label>
-                <input type="password" 
-                       x-model="adminModal.password" 
+
+        <div class="flex flex-col gap-1">
+            <label class="flex flex-col gap-1">
+                <span class="text-sm font-medium" x-text="$t('shift_plans.view.admin_password')"></span>
+                <input type="password"
+                       x-model="adminModal.password"
                        @keyup.enter="adminModal.submit()"
-                       class="input input-bordered w-full" 
+                       class="input input-bordered w-full"
                        :class="{ 'input-error': adminModal.errors.password }"
                        :placeholder="$t('shift_plans.view.admin_password_placeholder')" />
-                <label class="label" x-show="adminModal.errors.password">
-                    <span class="label-text-alt text-error" x-text="adminModal.errors.password"></span>
-                </label>
-            </div>
+            </label>
+            <span class="text-xs text-error" x-show="adminModal.errors.password" x-text="adminModal.errors.password"></span>
         </div>
-        <div class="modal-action">
+
+        <div class="modal-action border-t border-base-content/20 pt-4 mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <button type="button" @click="adminModal.close()" class="btn" x-text="$t('common.cancel')"></button>
             <button type="submit" @click="adminModal.submit()" class="btn btn-primary" x-text="$t('shift_plans.view.login')"></button>
         </div>
@@ -43,4 +40,4 @@
         <button @click="adminModal.close()">close</button>
     </form>
 </dialog>
-{{ end }} 
+{{ end }}

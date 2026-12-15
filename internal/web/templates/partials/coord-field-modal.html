@@ -1,22 +1,22 @@
 {{ define "coord-field-modal" }}
 <div x-data="coordFieldModal" @coord-field.window="open($event.detail, $data, $refs.dlg)">
     <dialog x-ref="dlg" class="modal">
-        <div class="modal-box max-h-[90vh]">
-            <h3 class="font-bold text-lg mb-2" x-text="id ? $t('coord.field_edit') : $t('coord.field_add')"></h3>
+        <div class="modal-box max-w-2xl max-h-[90vh]">
+            <h3 class="text-lg font-semibold mb-4" x-text="id ? $t('coord.field_edit') : $t('coord.field_add')"></h3>
             {{ template "error-display" "modalError" }}
 
-            <form class="space-y-3" @submit.prevent="save($data, $refs.dlg)">
+            <form class="flex flex-col gap-4" @submit.prevent="save($data, $refs.dlg)">
                 <label class="flex flex-col gap-1" x-show="plan.is_multilingual">
-                    <span class="text-sm" x-text="$t('coord.field_label_de')"></span>
+                    <span class="text-sm font-medium" x-text="$t('coord.field_label_de')"></span>
                     <input type="text" class="input input-bordered w-full" maxlength="150" x-model="form.label_de" :required="plan.is_multilingual" autocomplete="off">
                 </label>
                 <label class="flex flex-col gap-1">
-                    <span class="text-sm" x-text="$t('coord.field_label_en')"></span>
+                    <span class="text-sm font-medium" x-text="$t('coord.field_label_en')"></span>
                     <input type="text" class="input input-bordered w-full" maxlength="150" required x-model="form.label_en" autocomplete="off">
                 </label>
 
                 <label class="flex flex-col gap-1 sm:max-w-48">
-                    <span class="text-sm" x-text="$t('coord.field_kind')"></span>
+                    <span class="text-sm font-medium" x-text="$t('coord.field_kind')"></span>
                     <select class="select select-bordered w-full" x-model="form.kind" :disabled="!!id">
                         <template x-for="k in ['choice', 'number', 'boolean', 'text']" :key="k">
                             <option :value="k" :selected="form.kind === k" x-text="$t('coord.field_kind_' + k)"></option>
@@ -24,24 +24,24 @@
                     </select>
                 </label>
 
-                <fieldset class="space-y-2" x-show="form.kind === 'choice'">
-                    <legend class="text-sm" x-text="$t('coord.field_options')"></legend>
-                    <p class="text-sm text-base-content/70" x-text="$t('coord.levels_hint')"></p>
-                    <ol class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                <fieldset class="flex flex-col gap-2" x-show="form.kind === 'choice'">
+                    <legend class="text-sm font-medium" x-text="$t('coord.field_options')"></legend>
+                    <p class="text-xs text-base-content/60" x-text="$t('coord.levels_hint')"></p>
+                    <ol class="flex flex-col gap-2 max-h-64 overflow-y-auto pr-1">
                         <template x-for="(o, i) in form.options" :key="i">
-                            <li class="flex flex-wrap items-center gap-2">
-                                <input type="text" class="input input-bordered min-w-0 flex-1" maxlength="100" x-show="plan.is_multilingual"
+                            <li class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                                <input type="text" class="input input-bordered w-full min-w-0 sm:flex-1" maxlength="100" x-show="plan.is_multilingual"
                                     :aria-label="$t('coord.field_label_de')" :placeholder="$t('coord.field_label_de')" x-model="o.de">
-                                <input type="text" class="input input-bordered min-w-0 flex-1" maxlength="100"
+                                <input type="text" class="input input-bordered w-full min-w-0 sm:flex-1" maxlength="100"
                                     :aria-label="$t('coord.field_label_en')" :placeholder="$t('coord.field_label_en')" x-model="o.en">
-                                <span class="flex">
-                                    <button type="button" class="btn btn-ghost btn-xs btn-square min-h-11 min-w-11 lg:min-h-8 lg:min-w-8 disabled:bg-transparent disabled:border-transparent disabled:opacity-30" :disabled="i === 0" :aria-label="$t('coord.move_up')" @click="moveOption(i, -1)">
+                                <span class="flex shrink-0">
+                                    <button type="button" class="btn btn-ghost btn-square text-base-content disabled:bg-transparent disabled:border-transparent disabled:opacity-40" :disabled="i === 0" :aria-label="$t('coord.move_up')" @click="moveOption(i, -1)">
                                         {{ template "icon-chevron-up" "" }}
                                     </button>
-                                    <button type="button" class="btn btn-ghost btn-xs btn-square min-h-11 min-w-11 lg:min-h-8 lg:min-w-8 disabled:bg-transparent disabled:border-transparent disabled:opacity-30" :disabled="i === form.options.length - 1" :aria-label="$t('coord.move_down')" @click="moveOption(i, 1)">
+                                    <button type="button" class="btn btn-ghost btn-square text-base-content disabled:bg-transparent disabled:border-transparent disabled:opacity-40" :disabled="i === form.options.length - 1" :aria-label="$t('coord.move_down')" @click="moveOption(i, 1)">
                                         {{ template "icon-chevron-down" "" }}
                                     </button>
-                                    <button type="button" class="btn btn-ghost btn-xs btn-square min-h-11 min-w-11 lg:min-h-8 lg:min-w-8 disabled:bg-transparent disabled:border-transparent disabled:opacity-30" :disabled="form.options.length <= 2" :aria-label="$t('common.remove')" @click="removeOption(i)">
+                                    <button type="button" class="btn btn-ghost btn-square text-base-content disabled:bg-transparent disabled:border-transparent disabled:opacity-40" :disabled="form.options.length <= 2" :aria-label="$t('common.remove')" @click="removeOption(i)">
                                         {{ template "icon-close" "" }}
                                     </button>
                                 </span>
@@ -52,25 +52,25 @@
                 </fieldset>
 
                 <fieldset>
-                    <legend class="text-sm mb-1" x-text="$t('coord.field_editable_by')"></legend>
-                    <label class="flex items-center gap-2 min-h-11 cursor-pointer">
-                        <input type="radio" name="field-editable" class="radio radio-sm" value="participant" x-model="form.editable_by">
+                    <legend class="text-sm font-medium mb-1" x-text="$t('coord.field_editable_by')"></legend>
+                    <label class="flex items-center gap-2 min-h-[var(--ctl-h)] cursor-pointer text-sm">
+                        <input type="radio" name="field-editable" class="radio" value="participant" x-model="form.editable_by">
                         <span x-text="$t('coord.field_editable_participant')"></span>
                     </label>
-                    <label class="flex items-center gap-2 min-h-11 cursor-pointer">
-                        <input type="radio" name="field-editable" class="radio radio-sm" value="admin" x-model="form.editable_by">
+                    <label class="flex items-center gap-2 min-h-[var(--ctl-h)] cursor-pointer text-sm">
+                        <input type="radio" name="field-editable" class="radio" value="admin" x-model="form.editable_by">
                         <span x-text="$t('coord.field_editable_admin')"></span>
                     </label>
                 </fieldset>
 
-                <label class="flex items-center gap-2 min-h-11 cursor-pointer" x-show="form.editable_by === 'participant'">
-                    <input type="checkbox" class="checkbox checkbox-sm" x-model="form.required">
+                <label class="flex items-center gap-2 min-h-[var(--ctl-h)] cursor-pointer text-sm" x-show="form.editable_by === 'participant'">
+                    <input type="checkbox" class="checkbox checkbox-primary checkbox-sm" x-model="form.required">
                     <span x-text="$t('coord.field_required')"></span>
                 </label>
 
-                <div class="flex flex-wrap justify-end gap-2 mt-6 pt-4 border-t border-base-content/20">
+                <div class="modal-action border-t border-base-content/20 pt-4 mt-0 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                     <template x-if="id">
-                        <div class="mr-auto">
+                        <div class="sm:mr-auto">
                             <button type="button" class="btn btn-error btn-outline" x-show="!confirmDelete" @click="confirmDelete = true" x-text="$t('common.delete')"></button>
                             <div class="flex flex-wrap items-center gap-2" x-show="confirmDelete">
                                 <span class="text-sm" x-text="$t('coord.field_delete_confirm', { name: form.label_en })"></span>

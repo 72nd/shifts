@@ -1,7 +1,7 @@
 {{ define "export-modal" }}
 <dialog id="export_modal" class="modal">
     <div class="modal-box w-11/12 max-w-4xl p-0 flex flex-col overflow-hidden">
-        <h3 class="font-bold text-lg px-4 pt-4 sm:px-6 sm:pt-6" x-text="$t('shift_plans.view.export_modal.title')"></h3>
+        <h3 class="text-lg font-semibold px-4 pt-4 sm:px-6 sm:pt-6" x-text="$t('shift_plans.view.export_modal.title')"></h3>
 
         <div class="flex-1 overflow-y-auto px-4 py-4 sm:px-6">
             {{ template "error-display" "exportModal" }}
@@ -15,7 +15,7 @@
                             <div role="presentation" class="grid grid-cols-2 gap-2 md:grid-cols-1 md:gap-1">
                                 <template x-for="fmt in group.formats" :key="fmt.id">
                                     <button type="button" role="radio"
-                                            class="btn btn-ghost border-base-300 justify-between h-auto py-2 px-3 min-w-0 font-normal"
+                                            class="btn btn-ghost border-base-300 justify-between min-w-0 font-normal"
                                             :id="'export_fmt_' + fmt.id"
                                             :aria-checked="exportModal.exportFormat === fmt.id"
                                             :tabindex="exportModal.exportFormat === fmt.id ? 0 : -1"
@@ -46,13 +46,13 @@
 
                     <div class="grid gap-4 mt-4 sm:grid-cols-2">
                         <template x-if="exportModal.has('lang')">
-                            <div class="form-control">
-                                <span class="text-sm mb-1" id="export_pdf_lang" x-text="$t('shift_plans.view.export_modal.pdf_language')"></span>
+                            <div class="flex flex-col gap-1">
+                                <span class="text-sm font-medium" id="export_pdf_lang" x-text="$t('shift_plans.view.export_modal.pdf_language')"></span>
                                 <div class="join" role="group" aria-labelledby="export_pdf_lang">
-                                    <button type="button" class="btn join-item flex-1 h-auto py-1 px-3 text-sm font-normal" :class="exportModal.pdfLang === 'de' ? 'btn-active' : ''"
+                                    <button type="button" class="btn join-item flex-1 font-normal" :class="exportModal.pdfLang === 'de' ? 'btn-active' : ''"
                                             :aria-pressed="exportModal.pdfLang === 'de'" @click="exportModal.pdfLang = 'de'"
                                             x-text="$t('shift_plans.view.export_modal.language_de')"></button>
-                                    <button type="button" class="btn join-item flex-1 h-auto py-1 px-3 text-sm font-normal" :class="exportModal.pdfLang === 'en' ? 'btn-active' : ''"
+                                    <button type="button" class="btn join-item flex-1 font-normal" :class="exportModal.pdfLang === 'en' ? 'btn-active' : ''"
                                             :aria-pressed="exportModal.pdfLang === 'en'" @click="exportModal.pdfLang = 'en'"
                                             x-text="$t('shift_plans.view.export_modal.language_en')"></button>
                                 </div>
@@ -60,13 +60,13 @@
                         </template>
 
                         <template x-if="exportModal.has('grouping')">
-                            <div class="form-control">
-                                <span class="text-sm mb-1" id="export_shift_grouping" x-text="$t('shift_plans.view.export_modal.shift_grouping')"></span>
+                            <div class="flex flex-col gap-1">
+                                <span class="text-sm font-medium" id="export_shift_grouping" x-text="$t('shift_plans.view.export_modal.shift_grouping')"></span>
                                 <div class="join" role="group" aria-labelledby="export_shift_grouping">
-                                    <button type="button" class="btn join-item flex-1 h-auto py-1 px-3 text-sm font-normal" :class="exportModal.shiftGrouping === 'time' ? 'btn-active' : ''"
+                                    <button type="button" class="btn join-item flex-1 font-normal" :class="exportModal.shiftGrouping === 'time' ? 'btn-active' : ''"
                                             :aria-pressed="exportModal.shiftGrouping === 'time'" @click="exportModal.shiftGrouping = 'time'"
                                             x-text="$t('shift_plans.view.export_modal.shift_grouping_time')"></button>
-                                    <button type="button" class="btn join-item flex-1 h-auto py-1 px-3 text-sm font-normal" :class="exportModal.shiftGrouping === 'type' ? 'btn-active' : ''"
+                                    <button type="button" class="btn join-item flex-1 font-normal" :class="exportModal.shiftGrouping === 'type' ? 'btn-active' : ''"
                                             :aria-pressed="exportModal.shiftGrouping === 'type'" @click="exportModal.shiftGrouping = 'type'"
                                             x-text="$t('shift_plans.view.export_modal.shift_grouping_type')"></button>
                                 </div>
@@ -74,13 +74,13 @@
                         </template>
 
                         <template x-if="exportModal.has('sort')">
-                            <div class="form-control">
-                                <span class="text-sm mb-1" id="export_person_sort" x-text="$t('shift_plans.view.export_modal.person_sort')"></span>
+                            <div class="flex flex-col gap-1">
+                                <span class="text-sm font-medium" id="export_person_sort" x-text="$t('shift_plans.view.export_modal.person_sort')"></span>
                                 <div class="join" role="group" aria-labelledby="export_person_sort">
-                                    <button type="button" class="btn join-item flex-1 h-auto py-1 px-3 text-sm font-normal" :class="exportModal.personSort === 'name' ? 'btn-active' : ''"
+                                    <button type="button" class="btn join-item flex-1 font-normal" :class="exportModal.personSort === 'name' ? 'btn-active' : ''"
                                             :aria-pressed="exportModal.personSort === 'name'" @click="exportModal.personSort = 'name'"
                                             x-text="$t('shift_plans.view.export_modal.person_sort_name')"></button>
-                                    <button type="button" class="btn join-item flex-1 h-auto py-1 px-3 text-sm font-normal" :class="exportModal.personSort === 'load' ? 'btn-active' : ''"
+                                    <button type="button" class="btn join-item flex-1 font-normal" :class="exportModal.personSort === 'load' ? 'btn-active' : ''"
                                             :aria-pressed="exportModal.personSort === 'load'" @click="exportModal.personSort = 'load'"
                                             x-text="$t('shift_plans.view.export_modal.person_sort_load')"></button>
                                 </div>
@@ -88,13 +88,13 @@
                         </template>
 
                         <template x-if="exportModal.has('paper')">
-                            <div class="form-control">
-                                <span class="text-sm mb-1" id="export_person_paper" x-text="$t('shift_plans.view.export_modal.person_paper')"></span>
+                            <div class="flex flex-col gap-1">
+                                <span class="text-sm font-medium" id="export_person_paper" x-text="$t('shift_plans.view.export_modal.person_paper')"></span>
                                 <div class="join" role="group" aria-labelledby="export_person_paper">
-                                    <button type="button" class="btn join-item flex-1 h-auto py-1 px-3 text-sm font-normal" :class="exportModal.personPaper === 'A4' ? 'btn-active' : ''"
+                                    <button type="button" class="btn join-item flex-1 font-normal" :class="exportModal.personPaper === 'A4' ? 'btn-active' : ''"
                                             :aria-pressed="exportModal.personPaper === 'A4'" @click="exportModal.personPaper = 'A4'"
                                             x-text="$t('shift_plans.view.export_modal.person_paper_a4')"></button>
-                                    <button type="button" class="btn join-item flex-1 h-auto py-1 px-3 text-sm font-normal" :class="exportModal.personPaper === 'A3' ? 'btn-active' : ''"
+                                    <button type="button" class="btn join-item flex-1 font-normal" :class="exportModal.personPaper === 'A3' ? 'btn-active' : ''"
                                             :aria-pressed="exportModal.personPaper === 'A3'" @click="exportModal.personPaper = 'A3'"
                                             x-text="$t('shift_plans.view.export_modal.person_paper_a3')"></button>
                                 </div>
@@ -102,8 +102,8 @@
                         </template>
 
                         <template x-if="exportModal.has('person')">
-                            <div class="form-control sm:col-span-2">
-                                <label class="text-sm mb-1" for="export_person" x-text="$t('shift_plans.view.export_modal.personal_person')"></label>
+                            <div class="flex flex-col gap-1 sm:col-span-2">
+                                <label class="text-sm font-medium" for="export_person" x-text="$t('shift_plans.view.export_modal.personal_person')"></label>
                                 <div class="relative" @click.outside="exportModal.personOpen = false">
                                     <input id="export_person" type="text" class="input input-bordered w-full" autocomplete="off"
                                            role="combobox" aria-autocomplete="list" aria-controls="export_person_list"
@@ -115,7 +115,7 @@
                                            @click="exportModal.openPersonList()"
                                            @input="exportModal.typePerson()"
                                            @keydown="exportModal.personKey($event)">
-                                    <span x-show="exportModal.personLoading" x-cloak class="loading loading-spinner loading-sm absolute right-3 top-3"></span>
+                                    <span x-show="exportModal.personLoading" x-cloak class="loading loading-spinner loading-sm absolute right-3 top-1/2 -translate-y-1/2"></span>
                                     <ul id="export_person_list" role="listbox" x-show="exportModal.personOpen" x-cloak
                                         :aria-label="$t('shift_plans.view.export_modal.personal_person')"
                                         class="menu bg-base-100 rounded-box border border-base-300 shadow w-full max-h-60 overflow-y-auto flex-nowrap absolute z-10 mt-1">
@@ -142,27 +142,27 @@
                         </template>
 
                         <template x-if="exportModal.has('qr')">
-                            <label class="label cursor-pointer justify-start gap-3 min-h-11 py-0">
-                                <input type="checkbox" class="toggle toggle-sm" x-model="exportModal.withQr">
-                                <span class="text-sm" x-text="$t('shift_plans.view.export_modal.poster_qr')"></span>
+                            <label class="flex cursor-pointer items-center gap-3 text-sm">
+                                <input type="checkbox" class="toggle" x-model="exportModal.withQr">
+                                <span x-text="$t('shift_plans.view.export_modal.poster_qr')"></span>
                             </label>
                         </template>
 
                         <template x-if="exportModal.has('names')">
-                            <label class="label cursor-pointer justify-start gap-3 min-h-11 py-0">
-                                <input type="checkbox" class="toggle toggle-sm" x-model="exportModal.timelineNames">
-                                <span class="text-sm" x-text="$t('shift_plans.view.export_modal.timeline_names')"></span>
+                            <label class="flex cursor-pointer items-center gap-3 text-sm">
+                                <input type="checkbox" class="toggle" x-model="exportModal.timelineNames">
+                                <span x-text="$t('shift_plans.view.export_modal.timeline_names')"></span>
                             </label>
                         </template>
 
                         <template x-if="exportModal.has('axis')">
-                            <div>
-                                <span class="text-sm mb-1 block" id="export_timeline_axis" x-text="$t('shift_plans.view.export_modal.timeline_axis')"></span>
+                            <div class="flex flex-col gap-1">
+                                <span class="text-sm font-medium" id="export_timeline_axis" x-text="$t('shift_plans.view.export_modal.timeline_axis')"></span>
                                 <div class="join" role="group" aria-labelledby="export_timeline_axis">
-                                    <button type="button" class="btn join-item flex-1 h-auto py-1 px-3 text-sm font-normal" :class="exportModal.timelineAxis === 'day' ? 'btn-active' : ''"
+                                    <button type="button" class="btn join-item flex-1 font-normal" :class="exportModal.timelineAxis === 'day' ? 'btn-active' : ''"
                                             :aria-pressed="exportModal.timelineAxis === 'day'" @click="exportModal.timelineAxis = 'day'"
                                             x-text="$t('shift_plans.view.export_modal.timeline_axis_day')"></button>
-                                    <button type="button" class="btn join-item flex-1 h-auto py-1 px-3 text-sm font-normal" :class="exportModal.timelineAxis === 'common' ? 'btn-active' : ''"
+                                    <button type="button" class="btn join-item flex-1 font-normal" :class="exportModal.timelineAxis === 'common' ? 'btn-active' : ''"
                                             :aria-pressed="exportModal.timelineAxis === 'common'" @click="exportModal.timelineAxis = 'common'"
                                             x-text="$t('shift_plans.view.export_modal.timeline_axis_common')"></button>
                                 </div>
@@ -170,17 +170,17 @@
                         </template>
 
                         <template x-if="exportModal.has('fields')">
-                            <label class="label cursor-pointer justify-start gap-3 min-h-11 py-0">
-                                <input type="checkbox" class="toggle toggle-sm" x-model="exportModal.personFields">
-                                <span class="text-sm" x-text="$t('shift_plans.view.export_modal.person_fields')"></span>
+                            <label class="flex cursor-pointer items-center gap-3 text-sm">
+                                <input type="checkbox" class="toggle" x-model="exportModal.personFields">
+                                <span x-text="$t('shift_plans.view.export_modal.person_fields')"></span>
                             </label>
                         </template>
 
                         <!-- Scope: only offered while the plan view has active filters -->
                         <template x-if="exportModal.canFilter()">
-                            <label class="label cursor-pointer justify-start gap-3 min-h-11 py-0 sm:col-span-2">
-                                <input type="checkbox" class="toggle toggle-sm" x-model="exportModal.useFilters">
-                                <span class="text-sm">
+                            <label class="flex cursor-pointer items-center gap-3 sm:col-span-2">
+                                <input type="checkbox" class="toggle" x-model="exportModal.useFilters">
+                                <span>
                                     <span x-text="$t('shift_plans.view.export_modal.only_filtered')"></span>
                                     <span class="badge badge-info badge-sm ml-1"
                                           x-text="$t('shift_plans.view.export_modal.filter_count', { count: activeFilterCount() })"></span>
@@ -193,8 +193,8 @@
         </div>
 
         <!-- Actions -->
-        <div class="flex flex-wrap items-center justify-end gap-2 border-t border-base-300 px-4 py-3 sm:px-6">
-            <button type="button" class="btn mr-auto" @click="closeExportModal()" x-text="$t('common.cancel')"></button>
+        <div class="modal-action mt-0 border-t border-base-content/20 px-4 pt-4 pb-4 sm:px-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="btn sm:mr-auto" @click="closeExportModal()" x-text="$t('common.cancel')"></button>
             <button type="button" class="btn"
                     x-show="exportModal.isBrowserPdf()"
                     @click="openExportInTab()"

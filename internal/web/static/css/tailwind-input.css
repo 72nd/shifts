@@ -53,6 +53,17 @@
         padding-right: 2rem;
     }
 
+    .textarea {
+        font-size: var(--ctl-fs);
+        line-height: 1.25rem;
+    }
+
+    /* Thin, unobtrusive scrollbar so a scrolling modal keeps its rounded corners on both sides. */
+    .modal-box {
+        scrollbar-width: thin;
+        scrollbar-color: oklch(var(--bc) / 0.3) transparent;
+    }
+
     .btn:where(:not(.btn-xs, .btn-square, .btn-circle, .btn-lg)) {
         height: var(--ctl-h);
         min-height: var(--ctl-h);

@@ -1,9 +1,9 @@
 {{ define "shift-type-delete-modal" }}
 <!-- Delete Shift Type Modal -->
 <dialog id="delete_shift_type_modal" class="modal">
-    <div class="modal-box">
-        <h3 class="font-bold text-lg mb-2" x-text="$t('shift_plans.view.delete_shift_type')"></h3>
-        
+    <div class="modal-box max-w-md">
+        <h3 class="text-lg font-semibold mb-4" x-text="$t('shift_plans.view.delete_shift_type')"></h3>
+
         <!-- Error Display -->
         {{ template "error-display" "deleteTypeModal" }}
 
@@ -14,14 +14,14 @@
                 <span x-text="$t('shift_plans.view.confirm_delete_shift_type_2')"></span>
             </p>
 
-            <div class="flex justify-end gap-2 mt-6 pt-4 border-t border-base-content/20">
-                <button type="button" 
-                        @click="deleteTypeModal.close()" 
-                        class="btn" 
+            <div class="modal-action border-t border-base-content/20 pt-4 mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <button type="button"
+                        @click="deleteTypeModal.close()"
+                        class="btn"
                         x-text="$t('common.cancel')">
                 </button>
-                <button type="submit" 
-                        class="btn btn-error" 
+                <button type="submit"
+                        class="btn btn-error"
                         x-text="$t('common.delete')">
                 </button>
             </div>

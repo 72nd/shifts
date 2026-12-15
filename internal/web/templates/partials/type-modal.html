@@ -1,44 +1,44 @@
 {{ define "shift-type-modal" }}
 <dialog id="shift_type_modal" class="modal">
-    <div class="modal-box max-w-2xl">
-        <h3 class="font-bold text-lg mb-2">
-            <span  x-text="shiftTypeModal.currentType ? $t('shift_plans.view.edit_shift_type') : $t('shift_plans.view.add_shift_type')"></span>
+    <div class="modal-box max-w-4xl">
+        <h3 class="text-lg font-semibold mb-4">
+            <span x-text="shiftTypeModal.currentType ? $t('shift_plans.view.edit_shift_type') : $t('shift_plans.view.add_shift_type')"></span>
             <template x-if="shiftTypeModal.currentType">
                 <span x-text="` [${shiftTypeModal.currentType.id}]`"></span>
             </template>
         </h3>
-        
+
         <!-- Include error display component with the shiftTypeModal prefix -->
         {{ template "error-display" "shiftTypeModal" }}
-        
-        <form method="dialog" class="space-y-3" @submit.prevent="shiftTypeModal.submit()">
+
+        <form method="dialog" class="flex flex-col gap-4" @submit.prevent="shiftTypeModal.submit()">
             <!-- Title Fields -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <template x-if="plan.is_multilingual">
-                    <div class="form-control w-full">
-                        <label class="label py-0">
-                            <span class="label-text font-medium" x-text="$t('shift_plans.view.title_de')"></span>
+                    <div class="flex flex-col gap-1 w-full">
+                        <label class="flex items-baseline gap-2">
+                            <span class="text-sm font-medium" x-text="$t('shift_plans.view.title_de')"></span>
                         </label>
-                        <input type="text" x-model="shiftTypeModal.title_de" 
-                               class="input input-bordered w-full" 
+                        <input type="text" x-model="shiftTypeModal.title_de"
+                               class="input input-bordered w-full"
                                :class="{ 'input-error': shiftTypeModal.errors.title_de }"
                                required />
-                        <label class="label py-0" x-show="shiftTypeModal.errors.title_de">
-                            <span class="label-text-alt text-error" x-text="shiftTypeModal.errors.title_de"></span>
+                        <label x-show="shiftTypeModal.errors.title_de">
+                            <span class="text-xs text-error" x-text="shiftTypeModal.errors.title_de"></span>
                         </label>
                     </div>
                 </template>
-                
-                <div class="form-control w-full" :class="{ 'md:col-span-2': !plan.is_multilingual }">
-                    <label class="label py-0">
-                        <span class="label-text font-medium" x-text="plan.is_multilingual ? $t('shift_plans.view.title_en') : $t('shift_plans.view.title')"></span>
+
+                <div class="flex flex-col gap-1 w-full" :class="{ 'md:col-span-2': !plan.is_multilingual }">
+                    <label class="flex items-baseline gap-2">
+                        <span class="text-sm font-medium" x-text="plan.is_multilingual ? $t('shift_plans.view.title_en') : $t('shift_plans.view.title')"></span>
                     </label>
-                    <input type="text" x-model="shiftTypeModal.title_en" 
+                    <input type="text" x-model="shiftTypeModal.title_en"
                            class="input input-bordered w-full"
                            :class="{ 'input-error': shiftTypeModal.errors.title_en }"
                            required />
-                    <label class="label py-0" x-show="shiftTypeModal.errors.title_en">
-                        <span class="label-text-alt text-error" x-text="shiftTypeModal.errors.title_en"></span>
+                    <label x-show="shiftTypeModal.errors.title_en">
+                        <span class="text-xs text-error" x-text="shiftTypeModal.errors.title_en"></span>
                     </label>
                 </div>
             </div>
@@ -46,30 +46,30 @@
             <!-- Description Fields -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <template x-if="plan.is_multilingual">
-                    <div class="form-control w-full">
-                        <label class="label py-0">
-                            <span class="label-text font-medium" x-text="$t('shift_plans.view.description_de')"></span>
-                            <span class="label-text-alt opacity-60" x-text="$t('common.optional')"></span>
+                    <div class="flex flex-col gap-1 w-full">
+                        <label class="flex items-baseline gap-2">
+                            <span class="text-sm font-medium" x-text="$t('shift_plans.view.description_de')"></span>
+                            <span class="text-xs text-base-content/60" x-text="$t('common.optional')"></span>
                         </label>
-                        <textarea x-model="shiftTypeModal.description_de" 
-                                  class="textarea textarea-bordered textarea-sm w-full h-16"
+                        <textarea x-model="shiftTypeModal.description_de"
+                                  class="textarea textarea-bordered w-full h-32"
                                   :class="{ 'textarea-error': shiftTypeModal.errors.description_de }"></textarea>
-                        <label class="label py-0" x-show="shiftTypeModal.errors.description_de">
-                            <span class="label-text-alt text-error" x-text="shiftTypeModal.errors.description_de"></span>
+                        <label x-show="shiftTypeModal.errors.description_de">
+                            <span class="text-xs text-error" x-text="shiftTypeModal.errors.description_de"></span>
                         </label>
                     </div>
                 </template>
-                
-                <div class="form-control w-full" :class="{ 'md:col-span-2': !plan.is_multilingual }">
-                    <label class="label py-0">
-                        <span class="label-text font-medium" x-text="plan.is_multilingual ? $t('shift_plans.view.description_en') : $t('shift_plans.view.description')"></span>
-                        <span class="label-text-alt opacity-60" x-text="$t('common.optional')"></span>
+
+                <div class="flex flex-col gap-1 w-full" :class="{ 'md:col-span-2': !plan.is_multilingual }">
+                    <label class="flex items-baseline gap-2">
+                        <span class="text-sm font-medium" x-text="plan.is_multilingual ? $t('shift_plans.view.description_en') : $t('shift_plans.view.description')"></span>
+                        <span class="text-xs text-base-content/60" x-text="$t('common.optional')"></span>
                     </label>
-                    <textarea x-model="shiftTypeModal.description_en" 
-                              class="textarea textarea-bordered textarea-sm w-full h-16"
+                    <textarea x-model="shiftTypeModal.description_en"
+                              class="textarea textarea-bordered w-full h-32"
                               :class="{ 'textarea-error': shiftTypeModal.errors.description_en }"></textarea>
-                    <label class="label py-0" x-show="shiftTypeModal.errors.description_en">
-                        <span class="label-text-alt text-error" x-text="shiftTypeModal.errors.description_en"></span>
+                    <label x-show="shiftTypeModal.errors.description_en">
+                        <span class="text-xs text-error" x-text="shiftTypeModal.errors.description_en"></span>
                     </label>
                 </div>
             </div>
@@ -77,52 +77,52 @@
             <!-- Location Fields -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <template x-if="plan.is_multilingual">
-                    <div class="form-control w-full">
-                        <label class="label py-0">
-                            <span class="label-text font-medium" x-text="$t('shift_plans.view.location_de')"></span>
-                            <span class="label-text-alt opacity-60" x-text="$t('common.optional')"></span>
+                    <div class="flex flex-col gap-1 w-full">
+                        <label class="flex items-baseline gap-2">
+                            <span class="text-sm font-medium" x-text="$t('shift_plans.view.location_de')"></span>
+                            <span class="text-xs text-base-content/60" x-text="$t('common.optional')"></span>
                         </label>
-                        <input type="text" x-model="shiftTypeModal.location_de" 
+                        <input type="text" x-model="shiftTypeModal.location_de"
                                class="input input-bordered w-full"
                                :class="{ 'input-error': shiftTypeModal.errors.location_de }" />
-                        <label class="label py-0" x-show="shiftTypeModal.errors.location_de">
-                            <span class="label-text-alt text-error" x-text="shiftTypeModal.errors.location_de"></span>
+                        <label x-show="shiftTypeModal.errors.location_de">
+                            <span class="text-xs text-error" x-text="shiftTypeModal.errors.location_de"></span>
                         </label>
                     </div>
                 </template>
-                
-                <div class="form-control w-full" :class="{ 'md:col-span-2': !plan.is_multilingual }">
-                    <label class="label py-0">
-                        <span class="label-text font-medium" x-text="plan.is_multilingual ? $t('shift_plans.view.location_en') : $t('shift_plans.view.location')"></span>
-                        <span class="label-text-alt opacity-60" x-text="$t('common.optional')"></span>
+
+                <div class="flex flex-col gap-1 w-full" :class="{ 'md:col-span-2': !plan.is_multilingual }">
+                    <label class="flex items-baseline gap-2">
+                        <span class="text-sm font-medium" x-text="plan.is_multilingual ? $t('shift_plans.view.location_en') : $t('shift_plans.view.location')"></span>
+                        <span class="text-xs text-base-content/60" x-text="$t('common.optional')"></span>
                     </label>
-                    <input type="text" x-model="shiftTypeModal.location_en" 
+                    <input type="text" x-model="shiftTypeModal.location_en"
                            class="input input-bordered w-full"
                            :class="{ 'input-error': shiftTypeModal.errors.location_en }" />
-                    <label class="label py-0" x-show="shiftTypeModal.errors.location_en">
-                        <span class="label-text-alt text-error" x-text="shiftTypeModal.errors.location_en"></span>
+                    <label x-show="shiftTypeModal.errors.location_en">
+                        <span class="text-xs text-error" x-text="shiftTypeModal.errors.location_en"></span>
                     </label>
                 </div>
             </div>
 
             <!-- Coordination settings (collapsed) -->
-            <details class="group mt-3 border-t border-base-content/20 pt-2" x-show="plan.coordination_enabled">
+            <details class="group border-t border-base-content/20 pt-4" x-show="plan.coordination_enabled">
                 <summary class="min-h-11 flex flex-wrap items-center gap-x-2 cursor-pointer font-medium">
                     <span x-text="$t('coord.section')"></span>
                     <span class="text-sm font-normal text-base-content/60" x-text="shiftTypeModal.coordSummary()"></span>
                     <span class="inline-flex ml-auto shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none">{{ template "icon-chevron-down" "" }}</span>
                 </summary>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
-                    <div class="form-control">
-                        <label class="label py-1"><span class="label-text font-medium" x-text="$t('coord.load_factor')"></span></label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
+                    <div class="flex flex-col gap-1">
+                        <label class="flex items-baseline gap-2"><span class="text-sm font-medium" x-text="$t('coord.load_factor')"></span></label>
                         <input type="text" inputmode="decimal" x-model="shiftTypeModal.load_factor" class="input input-bordered w-full"
                                :class="{ 'input-error': shiftTypeModal.errors.load_factor }" />
-                        <label class="label py-0" x-show="shiftTypeModal.errors.load_factor">
-                            <span class="label-text-alt text-error" x-text="shiftTypeModal.errors.load_factor"></span>
+                        <label x-show="shiftTypeModal.errors.load_factor">
+                            <span class="text-xs text-error" x-text="shiftTypeModal.errors.load_factor"></span>
                         </label>
                     </div>
-                    <div class="form-control">
-                        <label class="label py-1"><span class="label-text font-medium" x-text="$t('coord.popularity')"></span></label>
+                    <div class="flex flex-col gap-1">
+                        <label class="flex items-baseline gap-2"><span class="text-sm font-medium" x-text="$t('coord.popularity')"></span></label>
                         <select x-model="shiftTypeModal.popularity" class="select select-bordered w-full">
                             <option value="auto" x-text="$t('coord.popularity_auto')"></option>
                             <option value="popular" x-text="$t('coord.popularity_popular')"></option>
@@ -130,14 +130,14 @@
                             <option value="normal" x-text="$t('coord.popularity_normal')"></option>
                         </select>
                     </div>
-                    <fieldset class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3" x-show="experienceOptions().length">
-                        <legend class="label-text font-medium py-1" x-text="$t('coord.exp_need')"></legend>
-                        <div class="form-control">
-                            <label class="label py-1"><span class="label-text" x-text="$t('coord.exp_min_count')"></span></label>
+                    <fieldset class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4" x-show="experienceOptions().length">
+                        <legend class="text-sm font-medium mb-1" x-text="$t('coord.exp_need')"></legend>
+                        <div class="flex flex-col gap-1">
+                            <label class="flex items-baseline gap-2"><span class="text-sm" x-text="$t('coord.exp_min_count')"></span></label>
                             <input type="number" min="0" x-model.number="shiftTypeModal.exp_min_count" class="input input-bordered w-full" />
                         </div>
-                        <div class="form-control">
-                            <label class="label py-1"><span class="label-text" x-text="$t('coord.exp_min_level')"></span></label>
+                        <div class="flex flex-col gap-1">
+                            <label class="flex items-baseline gap-2"><span class="text-sm" x-text="$t('coord.exp_min_level')"></span></label>
                             <select x-model="shiftTypeModal.exp_min_level" class="select select-bordered w-full">
                                 <option value="" x-text="$t('coord.field_unset')"></option>
                                 <template x-for="o in experienceOptions()" :key="o.id">
@@ -150,14 +150,14 @@
             </details>
 
             <!-- Action Buttons -->
-            <div class="flex justify-end gap-2 mt-6">
-                <button type="button" 
-                        @click="shiftTypeModal.close()" 
-                        class="btn" 
+            <div class="modal-action border-t border-base-content/20 pt-4 mt-0 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <button type="button"
+                        @click="shiftTypeModal.close()"
+                        class="btn"
                         x-text="$t('common.cancel')">
                 </button>
-                <button type="submit" 
-                        class="btn btn-primary" 
+                <button type="submit"
+                        class="btn btn-primary"
                         x-text="shiftTypeModal.currentType ? $t('common.save') : $t('common.create')">
                 </button>
             </div>
@@ -167,4 +167,4 @@
         <button @click="shiftTypeModal.close()">close</button>
     </form>
 </dialog>
-{{ end }} 
+{{ end }}
