@@ -275,3 +275,6 @@ This release was prepared for 39c3 and now contains (hopefully) all features nec
 - **Feature: Create several shifts at once** The dialog for a new shift has a button "Create several shifts". It opens a list of rows with date, time, duration and participants (-1 for unlimited), or takes one shift per line as pasted text (`23.5. 10:00 - 12:00 3`; syntax and example are shown in the dialog), also with short dates and spaces around the dash. All shifts are created in one request through `POST /shifts/batch`: if one is invalid, none is created. This replaces the field "Count" for consecutive shifts.
 - **Enhancement: Timetable card icons** In the timetable, the icons for locked, comment and overlap now sit in the bottom right corner of a shift card and no longer overlap the time or the fill pill on narrow cards.
 - **Enhancement: Overlap note in the shift popover** Like "Locked", the popover of a shift now names an overlap of participants in its header and explains it in one line.
+
+
+## v0.18.0
