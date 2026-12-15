@@ -173,7 +173,7 @@ This release was prepared for 39c3 and now contains (hopefully) all features nec
 - **Enhancement: Redesigned Export Dialog** The export dialog is wider and replaces the format dropdown by a picker grouped by purpose (post & share, coordination, data) with a short description per format. Options sit in two columns, "only filtered shifts" appears only while filters are active, and the last used format and settings are remembered in the browser. The open shifts call is now called "Open shifts (notice)".
 
 
-## v0.14.0
+## v0.14.0 – Timeline view and timetable rework
 
 - **Development: Dependency Update** Updated `go-sqlite3` (1.14.24 to 1.14.55, includes a newer SQLite engine), `gomarkdown/markdown`, `BurntSushi/toml` and `golang.org/x/text`. The minimum Go version for building is now 1.26 (`go.mod`, `README.md`).
 - **Development: Frontend Dependency Update** Updated the vendored Alpine.js (3.14.8 to 3.15.12), its sort plugin (to 3.15.12) and the i18n plugin (2.5.2 to 2.5.3), and the Tailwind standalone CLI (3.4.17 to 3.4.19; `tailwind.css` regenerated). daisyUI stays on 4.7.2 because version 5 requires Tailwind 4.
@@ -183,7 +183,6 @@ This release was prepared for 39c3 and now contains (hopefully) all features nec
 - **Enhancement: Compact Plan Header** The "Download my plan as PDF" button now sits in the control bar next to the view menu (icon only on phones) instead of on its own line, and on phones the admin login is an icon button next to the view menu instead of a menu with a single entry. The login uses a key icon, as the lock already marks locked shifts.
 - **Enhancement: Plan Info Card** The date range is shown on one line with a proper en dash ("Sa., 19. – So., 20. Dezember 2026"), title and description are hyphenated, the title is smaller on phones, and the expand button for the description is easier to see. `<html lang>` now follows the selected language.
 - **Development: Import Script for JSON Exports** `scripts/import-export/import.py` creates a new plan on a running instance from a JSON export (plan settings, shift types, shifts, sign-ups with status, locks). `--shift-days N` moves all dates, `--dry-run` sends nothing. Person fields and person records are not part of the export and are not restored.
-
 - **Enhancement: Compact Timetable Cards** Shift cards in the timetable are now compact and read-only: time, lock, fill count and the names as running text (the line count follows the duration), plus one comment line from 90 minutes on. Empty shifts get a dashed frame. Cards no longer expand in place, so they cannot cover the day bar or the type headers anymore, and the hover buttons and the `+` on the card are gone.
 - **Enhancement: Shift Popover in Timetable and Timeline** Clicking a shift opens the same popover in both views, with all names, the full comment, "Join", and for admins edit, duplicate, lock and delete. On phones it is a bottom sheet. Cards are buttons with an accessible label, and the focus returns to the card when the popover closes.
 - **Refactor: Shared Shift Popover** The timeline toolbox became the shared `shift-popover` partial with its own state module `shift-popover-state.js`. The overflow detection and the expand logic of the timetable cards and the CSS that went with them are removed.
