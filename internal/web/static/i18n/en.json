@@ -419,6 +419,8 @@
             "statistics": "Statistics",
             "export": "Export",
             "my_plan": "Download my plan as PDF",
+            "my_plan_short": "PDF",
+            "toggle_description": "Show or hide description",
             "my_plan_empty": "No shifts are signed up for {name} yet.",
             "my_plan_error": "The plan could not be loaded ({detail}). Check your connection and try again.",
             "export_modal": {

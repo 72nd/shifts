@@ -694,6 +694,18 @@ document.addEventListener('alpine:init', () => {
         },
 
         // Formatierungshelfer mit Null-Checks
+        /** "Sa., 19. – So., 20. Dezember 2026": short weekdays, year once, en dash. */
+        formatDateRange(start, end) {
+            if (!start) return '';
+            const loc = this.$locale();
+            const part = (d, year) => formatWallDate(d, loc, {
+                weekday: 'short', month: 'long', day: 'numeric', ...(year ? { year: 'numeric' } : {})
+            });
+            if (!end || end === start) return part(start, true);
+            const sameYear = start.slice(0, 4) === end.slice(0, 4);
+            return part(start, !sameYear) + ' \u2013 ' + part(end, true);
+        },
+
         formatDate(dateStr) {
             if (!dateStr) return '';
             const formatted = formatWallDate(dateStr, this.$locale(), {

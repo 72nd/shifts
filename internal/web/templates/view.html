@@ -36,13 +36,14 @@
                 <div class="card-body p-2.5 md:p-4">
                     <div class="flex flex-col gap-2">
                         <div class="flex items-center gap-2">
-                            <h1 class="text-2xl font-bold flex-1"
+                            <h1 class="text-xl md:text-2xl font-bold flex-1 min-w-0 hyphens-auto text-balance"
                                 x-text="plan.is_multilingual ? ($locale() === 'de' ? plan.title_de : plan.title_en) : plan.title_en">
                             </h1>
 
                             <!-- Toggle Button for Description -->
                             <button @click.stop="isDescriptionExpanded = !isDescriptionExpanded"
-                                class="btn btn-ghost btn-xs p-0 h-auto"
+                                class="btn btn-ghost btn-circle btn-sm shrink-0 border border-base-content/20"
+                                :aria-label="$t('shift_plans.view.toggle_description')" :aria-expanded="isDescriptionExpanded"
                                 x-show="plan.description_en?.length > 100 || plan.description_de?.length > 100">
                                 <svg xmlns="http://www.w3.org/2000/svg"
                                     class="h-5 w-5 transition-transform duration-200"
@@ -57,7 +58,7 @@
                         <!-- Collapsible Description -->
                         <div>
                             <!-- Description with line clamp when collapsed -->
-                            <div class="text-base-content/70 text-sm transition-all duration-200 cursor-pointer"
+                            <div class="text-base-content/70 text-sm transition-all duration-200 cursor-pointer hyphens-auto"
                                 @click.stop="isDescriptionExpanded = !isDescriptionExpanded"
                                 :class="{ 'line-clamp-2': !isDescriptionExpanded }">
                                 <template x-if="plan.is_multilingual">
@@ -69,16 +70,14 @@
                             </div>
                         </div>
 
-                        <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                         <div class="flex items-center gap-2 text-sm text-base-content/80">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
-                            <span x-text="formatDate(plan.start_date)"></span>
-                            <span>-</span>
-                            <span x-text="formatDate(plan.end_date)"></span>
+                            <span x-text="formatDateRange(plan.start_date, plan.end_date)"></span>
                         </div>
                         {{ template "realtime-status" . }}
                         </div>
@@ -91,14 +90,7 @@
                 {{ template "control-bar" . }}
             </div>
 
-            <!-- Personal plan for participants who joined with a nickname (no admin login needed) -->
-            <div x-show="!isAdmin && myName" x-cloak class="flex flex-wrap items-center gap-2 px-2 md:px-0">
-                <button type="button" class="btn btn-outline btn-sm min-h-11" :disabled="myPlanBusy" @click="downloadMyPlan()">
-                    <span x-show="myPlanBusy" class="loading loading-spinner loading-xs" aria-hidden="true"></span>
-                    <span x-text="$t('shift_plans.view.my_plan', { name: myName })"></span>
-                </button>
-                <p x-show="myPlanError" role="alert" class="text-sm text-error min-w-0" x-text="myPlanError"></p>
-            </div>
+            <p x-show="!isAdmin && myPlanError" x-cloak role="alert" class="text-sm text-error px-2 md:px-0" x-text="myPlanError"></p>
 
             <!-- Include filters partial -->
             <div class="card card-bordered border-base-content/10 shadow">

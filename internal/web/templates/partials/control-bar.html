@@ -1,3 +1,16 @@
+{{ define "my-plan-button" }}
+<!-- Personal plan PDF for participants with a nickname; icon only on mobile -->
+<button type="button" x-show="!isAdmin && myName" x-cloak :disabled="myPlanBusy" @click="downloadMyPlan()"
+    class="btn btn-outline btn-sm md:btn-xs min-h-11 md:min-h-0 gap-1.5 text-xs border-base-content/20 shrink-0 max-md:px-3"
+    :aria-label="$t('shift_plans.view.my_plan', { name: myName })" :title="$t('shift_plans.view.my_plan', { name: myName })">
+    <span x-show="myPlanBusy" class="loading loading-spinner loading-xs" aria-hidden="true"></span>
+    <svg x-show="!myPlanBusy" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 md:h-3.5 md:w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+    </svg>
+    <span class="hidden md:inline" x-text="$t('shift_plans.view.my_plan_short')"></span>
+</button>
+{{ end }}
+
 {{ define "control-bar" }}
 <!-- Unified Control Bar -->
 <div class="card card-bordered border-base-content/10 shadow md:block hidden">
@@ -12,7 +25,7 @@
                         class="btn btn-outline btn-primary btn-xs md:btn-xs gap-1 text-xs">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1-.43-1.563A6 6 0 1121.75 8.25z" />
                         </svg>
                         <span x-text="$t('shift_plans.view.admin_login')"></span>
                     </button>
@@ -91,7 +104,8 @@
             </div>
 
             <!-- Right Side: Live status and view mode toggle -->
-            <div class="flex items-center gap-3 min-w-0">
+            <div class="flex items-center gap-2 min-w-0">
+            {{ template "my-plan-button" . }}
             {{ template "view-switcher" . }}
             </div>
         </div>
@@ -103,18 +117,25 @@
     <!-- View Mode Toggle (Mobile) with live status -->
     <div class="flex items-center gap-2">
     {{ template "view-switcher" . }}
+    {{ template "my-plan-button" . }}
+    <button type="button" x-show="!isAdmin" @click="openAdminModal()"
+        class="btn btn-outline btn-primary btn-sm min-h-11 px-3 shrink-0" :aria-label="$t('shift_plans.view.admin_login')" :title="$t('shift_plans.view.admin_login')">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1-.43-1.563A6 6 0 1121.75 8.25z" />
+        </svg>
+    </button>
     </div>
 
-    <!-- Admin Menu (Mobile) -->
-    <div class="dropdown dropdown-end w-full">
+    <!-- Admin Menu (Mobile, only when logged in) -->
+    <div class="dropdown dropdown-end w-full" x-show="isAdmin">
         <label tabindex="0" class="btn btn-primary btn-sm gap-2 w-full">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                 stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M4 6h16M4 12h16M4 18h16" />
             </svg>
-            <span x-show="!isAdmin" x-text="$t('shift_plans.view.admin_login')"></span>
-            <span x-show="isAdmin" x-text="$t('shift_plans.view.admin_actions')"></span>
+            <span x-text="$t('shift_plans.view.admin_actions')"></span>
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                 stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -127,7 +148,7 @@
                 <a @click="openAdminModal()">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                            d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1-.43-1.563A6 6 0 1121.75 8.25z" />
                     </svg>
                     <span x-text="$t('shift_plans.view.admin_login')"></span>
                 </a>

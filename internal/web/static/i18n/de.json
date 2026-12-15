@@ -419,6 +419,8 @@
             "statistics": "Statistiken",
             "export": "Exportieren",
             "my_plan": "Meinen Plan als PDF laden",
+            "my_plan_short": "PDF laden",
+            "toggle_description": "Beschreibung ein- oder ausklappen",
             "my_plan_empty": "Für „{name}“ ist noch keine Schicht eingetragen.",
             "my_plan_error": "Der Plan konnte nicht geladen werden ({detail}). Prüfe die Verbindung und versuche es noch einmal.",
             "export_modal": {
