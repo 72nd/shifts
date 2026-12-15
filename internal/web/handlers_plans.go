@@ -343,7 +343,7 @@ func (s *Server) handleExportPlan(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
 
 	// Export plan using the export service
-	data, contentType, filename, err := s.exportService.Export(plan.Token, hashPassword(adminToken), format, filter)
+	data, contentType, filename, err := s.exportService.Export(plan.Token, adminToken, format, filter)
 
 	// Record export duration and result
 	duration := time.Since(start).Seconds()
@@ -486,7 +486,7 @@ func (s *Server) handleDeleteShiftPlan(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Delete the plan (handles auth internally)
-	if err := s.db.DeleteShiftPlan(plan.Token, hashPassword(adminToken)); err != nil {
+	if err := s.db.DeleteShiftPlan(plan.Token, adminToken); err != nil {
 		var status int
 		var errType string
 		var message string

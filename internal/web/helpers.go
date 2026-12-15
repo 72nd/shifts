@@ -153,7 +153,7 @@ func (s *Server) verifyAdminForLockedShift(w http.ResponseWriter, r *http.Reques
 		return false
 	}
 
-	isValid, err := s.db.ValidateShiftPlanPassword(plan.ID, hashPassword(adminToken))
+	isValid, err := s.db.ValidateShiftPlanPassword(plan.ID, adminToken)
 	if err != nil {
 		s.RespondWithError(w, NewAppError(
 			ErrDatabaseError,
@@ -201,7 +201,7 @@ func (s *Server) verifyAdminToken(w http.ResponseWriter, r *http.Request, plan *
 		return false
 	}
 
-	isValid, err := s.db.ValidateShiftPlanPassword(plan.ID, hashPassword(adminToken))
+	isValid, err := s.db.ValidateShiftPlanPassword(plan.ID, adminToken)
 	if err != nil {
 		s.RespondWithError(w, NewAppError(
 			ErrDatabaseError,
@@ -273,7 +273,7 @@ func (s *Server) isAdminRequest(r *http.Request, plan *db.ShiftPlan) bool {
 	if token == "" {
 		return false
 	}
-	ok, err := s.db.ValidateShiftPlanPassword(plan.ID, hashPassword(token))
+	ok, err := s.db.ValidateShiftPlanPassword(plan.ID, token)
 	return err == nil && ok
 }
 

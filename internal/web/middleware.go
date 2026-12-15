@@ -12,17 +12,15 @@ import (
 
 // middlewareManager handles all middleware functionality
 type middlewareManager struct {
-	logger       *slog.Logger
-	db           *db.DB
-	hashPassword func(string) string
+	logger *slog.Logger
+	db     *db.DB
 }
 
 // newMiddlewareManager creates a new middleware manager
-func newMiddlewareManager(logger *slog.Logger, db *db.DB, hashPassword func(string) string) *middlewareManager {
+func newMiddlewareManager(logger *slog.Logger, db *db.DB) *middlewareManager {
 	return &middlewareManager{
-		logger:       logger,
-		db:           db,
-		hashPassword: hashPassword,
+		logger: logger,
+		db:     db,
 	}
 }
 
@@ -86,11 +84,14 @@ func (m *middlewareManager) adminMiddleware(next http.HandlerFunc) http.HandlerF
 			return
 		}
 
-		// Hash the admin token before comparing
-		hashedToken := m.hashPassword(adminToken)
-
 		// Verify admin token
-		if hashedToken != plan.AdminPassword {
+		valid, err := m.db.ValidateShiftPlanPassword(plan.ID, adminToken)
+		if err != nil {
+			m.logger.Error("failed to verify admin token", "error", err)
+			http.Error(w, "Failed to verify admin token", http.StatusInternalServerError)
+			return
+		}
+		if !valid {
 			// Track failed authentication
 			duration := time.Since(start).Seconds()
 			adminAuthDuration.Observe(duration)

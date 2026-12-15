@@ -2,9 +2,10 @@ package util
 
 import (
 	"bufio"
+	"crypto/rand"
 	"embed"
 	"fmt"
-	"math/rand"
+	"math/big"
 
 	"golang.org/x/text/cases"
 	"golang.org/x/text/language"
@@ -29,17 +30,33 @@ func (g *Generator) Generate() (string, error) {
 	if err := g.ensureLoaded(); err != nil {
 		return "", err
 	}
-	adj1 := g.Adjectives[rand.Intn(len(g.Adjectives))]
-	adj2 := g.Adjectives[rand.Intn(len(g.Adjectives))]
-	noun := g.Nouns[rand.Intn(len(g.Nouns))]
-	rsl := fmt.Sprintf(
-		"%s%s%s%02d",
-		cases.Title(language.English, cases.NoLower).String(adj1),
-		cases.Title(language.English, cases.NoLower).String(adj2),
-		cases.Title(language.English, cases.NoLower).String(noun),
-		rand.Intn(100),
-	)
-	return rsl, nil
+	// Two adjectives, two nouns and two digits: about 48 bits of entropy.
+	var words [4]string
+	for i := range words {
+		list := g.Adjectives
+		if i >= 2 {
+			list = g.Nouns
+		}
+		n, err := RandInt(len(list))
+		if err != nil {
+			return "", err
+		}
+		words[i] = cases.Title(language.English, cases.NoLower).String(list[n])
+	}
+	digits, err := RandInt(100)
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("%s%s%s%s%02d", words[0], words[1], words[2], words[3], digits), nil
+}
+
+// RandInt returns a cryptographically secure random number in [0, n).
+func RandInt(n int) (int, error) {
+	v, err := rand.Int(rand.Reader, big.NewInt(int64(n)))
+	if err != nil {
+		return 0, err
+	}
+	return int(v.Int64()), nil
 }
 
 func (g *Generator) ensureLoaded() error {

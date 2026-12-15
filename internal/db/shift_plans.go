@@ -1,12 +1,9 @@
 package db
 
 import (
-	"crypto/sha256"
 	"database/sql"
-	"encoding/hex"
 	"fmt"
 	"io"
-	"math/rand"
 	"time"
 
 	"github.com/72nd/shifts/internal/model"
@@ -150,21 +147,19 @@ type NewShiftPlan struct {
 }
 
 // generateToken generates a random token for shift plans
-func generateToken() string {
+func generateToken() (string, error) {
 	const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 	const length = 12
 
 	b := make([]byte, length)
 	for i := range b {
-		b[i] = charset[rand.Intn(len(charset))]
+		n, err := util.RandInt(len(charset))
+		if err != nil {
+			return "", err
+		}
+		b[i] = charset[n]
 	}
-	return string(b)
-}
-
-// hashPassword creates a simple hash of the password
-func hashPassword(password string) string {
-	hash := sha256.Sum256([]byte(password))
-	return hex.EncodeToString(hash[:])
+	return string(b), nil
 }
 
 // CreateShiftPlan creates a new shift plan and returns it with the generated ID and token
@@ -193,12 +188,18 @@ func (db *DB) CreateShiftPlan(plan NewShiftPlan) (*ShiftPlan, error) {
 	}
 
 	// Generate token and password
-	token := generateToken()
+	token, err := generateToken()
+	if err != nil {
+		return nil, fmt.Errorf("failed to generate token: %w", err)
+	}
 	password, err := util.PwdGenerator.Generate()
 	if err != nil {
 		return nil, fmt.Errorf("failed to generate password: %w", err)
 	}
-	hashedPassword := hashPassword(password)
+	hashedPassword, err := util.HashPassword(password)
+	if err != nil {
+		return nil, fmt.Errorf("failed to hash password: %w", err)
+	}
 
 	// For single language plans, use English fields only
 	if !plan.IsMultilingual {
@@ -447,8 +448,9 @@ func (db *DB) getShiftPlanByToken(tx *sql.Tx, token string) (ShiftPlan, error) {
 	return plan, nil
 }
 
-// ValidateShiftPlanPassword checks if the provided password matches the plan's admin password
-func (db *DB) ValidateShiftPlanPassword(planID int64, hashedPassword string) (bool, error) {
+// ValidateShiftPlanPassword checks if the provided password matches the plan's admin password.
+// A legacy SHA-256 hash is replaced by a bcrypt hash after a successful check.
+func (db *DB) ValidateShiftPlanPassword(planID int64, password string) (bool, error) {
 	var storedHash string
 	query := `SELECT admin_password FROM shift_plans WHERE id = ?`
 
@@ -461,7 +463,28 @@ func (db *DB) ValidateShiftPlanPassword(planID int64, hashedPassword string) (bo
 		return false, fmt.Errorf("failed to validate password: %w", err)
 	}
 
-	return storedHash == hashedPassword, nil
+	ok, legacy := util.CheckPassword(storedHash, password)
+	if ok && legacy {
+		db.upgradePasswordHash(planID, storedHash, password)
+	}
+	return ok, nil
+}
+
+// upgradePasswordHash replaces a legacy hash. Failure is only logged, the next login retries.
+func (db *DB) upgradePasswordHash(planID int64, oldHash, password string) {
+	newHash, err := util.HashPassword(password)
+	if err == nil {
+		err = db.transaction(func(tx *sql.Tx) error {
+			_, err := tx.Exec(`UPDATE shift_plans SET admin_password = ? WHERE id = ? AND admin_password = ?`,
+				newHash, planID, oldHash)
+			return err
+		})
+	}
+	if err != nil {
+		db.logError("upgradePasswordHash", err, planID)
+		return
+	}
+	db.logger.Info("upgraded admin password hash", "plan_id", planID)
 }
 
 // UpdateShiftPlan updates an existing shift plan with new data
@@ -569,7 +592,7 @@ func (db *DB) UpdateShiftPlan(token string, plan NewShiftPlan) (*ShiftPlan, erro
 }
 
 // DeleteShiftPlan deletes a shift plan and all its related data (shifts, types, participants)
-func (db *DB) DeleteShiftPlan(token string, hashedPassword string) error {
+func (db *DB) DeleteShiftPlan(token string, password string) error {
 	start := time.Now()
 	defer func() {
 		db.recordQuery("delete", "shift_plans", start)
@@ -588,7 +611,7 @@ func (db *DB) DeleteShiftPlan(token string, hashedPassword string) error {
 		}
 
 		// Verify password
-		if hashedPassword != storedHash {
+		if ok, _ := util.CheckPassword(storedHash, password); !ok {
 			return ErrInvalidPassword
 		}
 

@@ -1,9 +1,7 @@
 package web
 
 import (
-	"crypto/sha256"
 	"embed"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io/fs"
@@ -55,7 +53,7 @@ func NewServer(db *db.DB, logger *slog.Logger, defaultView, defaultZone string, 
 		logger:        logger,
 		templates:     newTemplateManager(logger),
 		docs:          newDocumentationManager(logger),
-		middleware:    newMiddlewareManager(logger, db, hashPassword),
+		middleware:    newMiddlewareManager(logger, db),
 		router:        mux.NewRouter(),
 		exportService: exportService,
 		defaultView:   defaultView,
@@ -278,11 +276,17 @@ func (s *Server) handleVerifyAdmin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Hash the password before comparing
-	hashedPassword := hashPassword(data.Password)
-
-	// Verify password
-	if hashedPassword != plan.AdminPassword {
+	valid, err := s.db.ValidateShiftPlanPassword(plan.ID, data.Password)
+	if err != nil {
+		s.RespondWithError(w, NewAppError(
+			ErrDatabaseError,
+			"Failed to verify password",
+			http.StatusInternalServerError,
+			err,
+		))
+		return
+	}
+	if !valid {
 		s.RespondWithError(w, NewAppError(
 			ErrInvalidPassword,
 			"Invalid password",
@@ -297,12 +301,6 @@ func (s *Server) handleVerifyAdmin(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(map[string]string{
 		"token": data.Password,
 	})
-}
-
-// hashPassword creates a simple hash of the password
-func hashPassword(password string) string {
-	hash := sha256.Sum256([]byte(password))
-	return hex.EncodeToString(hash[:])
 }
 
 // RespondWithError sendet eine Fehlerantwort an den Client und loggt den Fehler
