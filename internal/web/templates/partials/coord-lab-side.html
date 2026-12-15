@@ -69,8 +69,8 @@
         <template x-if="detail">
             <div class="space-y-2">
                 <h3 class="font-medium flex flex-wrap items-center gap-2">
-                    <span class="truncate min-w-0" x-text="detail.name" :title="detail.name"></span>
-                    <span x-show="model.experience.field && detail.level >= 0">{{ template "coord-level-badge" "detail.level" }}</span>
+                    <span class="truncate min-w-0" x-text="detail?.name" :title="detail?.name"></span>
+                    <span x-show="model.experience.field && detail?.level >= 0">{{ template "coord-level-badge" "(detail?.level ?? -1)" }}</span>
                 </h3>
                 <table class="table table-xs">
                     <thead>
@@ -81,7 +81,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <template x-for="d in detailDays(detail)" :key="d.day">
+                        <template x-for="d in (detail ? detailDays(detail) : [])" :key="d.day">
                             <tr :class="{ 'font-bold': d.day === currentLabDay }">
                                 <th scope="row" class="font-[inherit]" x-text="dayLabel(d.day)"></th>
                                 <td class="text-right tabular-nums" x-text="hours(d.live) + ' h'"></td>
@@ -90,30 +90,30 @@
                         </template>
                         <tr class="border-t border-base-300">
                             <th scope="row" x-text="$t('coord.lab_total') + ' ' + $t('coord.lab_col_hours')"></th>
-                            <td class="text-right tabular-nums" x-text="number(detail.live.hours)"></td>
-                            <td class="text-right tabular-nums" x-text="detail.hoursDelta ? number(detail.lab.hours) : ''"></td>
+                            <td class="text-right tabular-nums" x-text="number(detail?.live.hours)"></td>
+                            <td class="text-right tabular-nums" x-text="detail?.hoursDelta ? number(detail?.lab.hours) : ''"></td>
                         </tr>
                         <tr>
                             <th scope="row" x-text="$t('coord.col_load')"></th>
-                            <td class="text-right tabular-nums" x-text="number(detail.live.load)"></td>
-                            <td class="text-right tabular-nums" x-text="detail.loadDelta ? number(detail.lab.load) : ''"></td>
+                            <td class="text-right tabular-nums" x-text="number(detail?.live.load)"></td>
+                            <td class="text-right tabular-nums" x-text="detail?.loadDelta ? number(detail?.lab.load) : ''"></td>
                         </tr>
                         <tr x-show="model.flags.anyPopular">
                             <th scope="row"><span role="img" :aria-label="$t('coord.col_popular')" :title="$t('coord.col_popular')">★</span></th>
-                            <td class="text-right tabular-nums" x-text="detail.live.popularScore"></td>
-                            <td class="text-right tabular-nums" x-text="detail.scoreDelta ? detail.lab.popularScore : ''"></td>
+                            <td class="text-right tabular-nums" x-text="detail?.live.popularScore"></td>
+                            <td class="text-right tabular-nums" x-text="detail?.scoreDelta ? detail?.lab.popularScore : ''"></td>
                         </tr>
                     </tbody>
                 </table>
-                <ul class="text-sm space-y-0.5" x-show="detail.lab.warnings.length">
-                    <template x-for="(w, i) in detail.lab.warnings" :key="i">
+                <ul class="text-sm space-y-0.5" x-show="detail?.lab.warnings.length">
+                    <template x-for="(w, i) in (detail?.lab.warnings ?? [])" :key="i">
                         <li class="flex items-center gap-1"><span aria-hidden="true">⚠</span><span x-text="warningText(w)"></span></li>
                     </template>
                 </ul>
-                <div x-show="detailWishes(detail.key).length" class="text-sm">
+                <div x-show="detail && detailWishes(detail?.key).length" class="text-sm">
                     <p class="font-medium" x-text="$t('coord.lab_wishes_day')"></p>
                     <ul>
-                        <template x-for="cs in detailWishes(detail.key)" :key="cs.id">
+                        <template x-for="cs in (detail ? detailWishes(detail?.key) : [])" :key="cs.id">
                             <li class="truncate" :title="shiftLabel(cs)" x-text="shiftLabel(cs)"></li>
                         </template>
                     </ul>

@@ -14,14 +14,14 @@
             <!-- What, when, how full -->
             <header class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
-                    <h3 class="text-base font-semibold leading-tight truncate" :title="shiftPopoverShift.typeTitle" x-text="shiftPopoverShift.typeTitle"></h3>
+                    <h3 class="text-base font-semibold leading-tight truncate" :title="shiftPopoverShift?.typeTitle" x-text="shiftPopoverShift?.typeTitle"></h3>
                     <p class="text-sm leading-5 text-base-content/70 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span class="tabular-nums" x-text="shiftPopoverShift.displayTime"></span>
+                        <span class="tabular-nums" x-text="shiftPopoverShift?.displayTime"></span>
                         <span class="badge badge-sm h-5"
-                            :class="{ 'badge-error': shiftPopoverShift.fillStatus === 'empty', 'badge-warning': shiftPopoverShift.fillStatus === 'partial' || isShiftOverbooked(shiftPopoverShift), 'badge-success': shiftPopoverShift.fillStatus === 'full' && !isShiftOverbooked(shiftPopoverShift), 'badge-info': shiftPopoverShift.fillStatus === 'unlimited' }"
-                            :title="isShiftOverbooked(shiftPopoverShift) ? $t('shift_plans.view.filter.status_overbooked') : null"
-                            x-text="shiftPopoverShift.fillText"></span>
-                        <span x-show="shiftPopoverShift.isLocked" class="inline-flex items-center gap-1 text-info text-xs">
+                            :class="{ 'badge-error': shiftPopoverShift?.fillStatus === 'empty', 'badge-warning': shiftPopoverShift?.fillStatus === 'partial' || (shiftPopoverShift && isShiftOverbooked(shiftPopoverShift)), 'badge-success': shiftPopoverShift?.fillStatus === 'full' && !(shiftPopoverShift && isShiftOverbooked(shiftPopoverShift)), 'badge-info': shiftPopoverShift?.fillStatus === 'unlimited' }"
+                            :title="(shiftPopoverShift && isShiftOverbooked(shiftPopoverShift)) ? $t('shift_plans.view.filter.status_overbooked') : null"
+                            x-text="shiftPopoverShift?.fillText"></span>
+                        <span x-show="shiftPopoverShift?.isLocked" class="inline-flex items-center gap-1 text-info text-xs">
                             {{ template "lock-icon" }}
                             <span x-text="$t('shift_plans.view.shift_locked')"></span>
                         </span>
@@ -33,42 +33,42 @@
                 </button>
             </header>
 
-            <p x-show="shiftPopoverShift.isLocked" class="text-sm text-base-content/70"
+            <p x-show="shiftPopoverShift?.isLocked" class="text-sm text-base-content/70"
                 x-text="$t('shift_plans.view.shift_locked_explanation')"></p>
 
-            <div x-show="shiftPopoverShift.comment" class="md-content text-sm text-base-content/80 [&_p]:mb-0"
-                x-html="shiftPopoverShift.commentHtml || ''"></div>
+            <div x-show="shiftPopoverShift?.comment" class="md-content text-sm text-base-content/80 [&_p]:mb-0"
+                x-html="shiftPopoverShift?.commentHtml || ''"></div>
 
             <!-- Participants: one row per name -->
             <section>
                 <h4 class="sr-only" x-text="$t('shift_plans.view.participants')"></h4>
-                <p x-show="shiftPopoverShift.participants.length === 0" class="text-sm text-base-content/70"
+                <p x-show="shiftPopoverShift?.participants.length === 0" class="text-sm text-base-content/70"
                     x-text="$t('shift_plans.view.timetable_no_participants')"></p>
                 <ul class="flex flex-wrap gap-1">
-                    <template x-for="participant in shiftPopoverShift.participants" :key="participant.id">
+                    <template x-for="participant in (shiftPopoverShift?.participants ?? [])" :key="participant.id">
                         <li class="min-w-0 max-w-full">
                             <!-- Removable (not locked, or admin): the whole chip is the button, as in the timetable -->
-                            <button type="button" x-show="!shiftPopoverShift.isLocked || isAdmin"
+                            <button type="button" x-show="!shiftPopoverShift?.isLocked || isAdmin"
                                 class="timeline-chip"
-                                :class="{ 'has-collision': hasCollision(participant.name, shiftPopoverShift.id) }"
+                                :class="{ 'has-collision': hasCollision(participant.name, shiftPopoverShift?.id) }"
                                 :aria-label="$t('common.remove') + ': ' + participant.name"
                                 :title="participant.name + ' – ' + $t('common.remove')"
                                 @click="shiftPopoverAction(handleTimetableParticipantRemove, shiftPopoverShift, participant, $event)">
                                 <span class="inline-flex text-success shrink-0" x-show="planHasStatuses && participant.status === 'assigned'">{{ template "icon-check" "" }}</span>
                                 <span class="truncate" x-text="participant.name"></span>
-                                <span class="inline-flex text-warning shrink-0" x-show="hasCollision(participant.name, shiftPopoverShift.id)" role="img" :aria-label="$t('shift_plans.view.participant_collision')">{{ template "icon-warning" "" }}</span>
+                                <span class="inline-flex text-warning shrink-0" x-show="hasCollision(participant.name, shiftPopoverShift?.id)" role="img" :aria-label="$t('shift_plans.view.participant_collision')">{{ template "icon-warning" "" }}</span>
                                 {{ template "icon-close" "ml-0.5 shrink-0 opacity-60" }}
                             </button>
                             <!-- Locked and not admin: the name only -->
-                            <span x-show="shiftPopoverShift.isLocked && !isAdmin" class="timeline-chip"
-                                :class="{ 'has-collision': hasCollision(participant.name, shiftPopoverShift.id) }">
+                            <span x-show="shiftPopoverShift?.isLocked && !isAdmin" class="timeline-chip"
+                                :class="{ 'has-collision': hasCollision(participant.name, shiftPopoverShift?.id) }">
                                 <span class="inline-flex text-success shrink-0" x-show="planHasStatuses && participant.status === 'assigned'" role="img" :aria-label="$t('shift_plans.view.status_assigned')">{{ template "icon-check" "" }}</span>
                                 <span class="truncate" :title="participant.name" x-text="participant.name"></span>
                             </span>
                         </li>
                     </template>
                     <template x-if="filterManager.showDeclined">
-                        <template x-for="participant in shiftPopoverShift.declinedParticipants" :key="participant.id">
+                        <template x-for="participant in (shiftPopoverShift?.declinedParticipants ?? [])" :key="participant.id">
                             <li class="min-w-0 max-w-full">
                                 <span class="timeline-chip opacity-60" :title="$t('shift_plans.view.status_declined')">
                                     <span class="truncate line-through" x-text="participant.name"></span>
@@ -81,9 +81,9 @@
             </section>
 
             <!-- Toolbar: join (blue +) first, then the admin tools; delete last and in the error colour -->
-            <div x-show="shiftPopoverShift.canRegister || isAdmin" class="flex items-center gap-1 border-t border-base-content/10 pt-2">
+            <div x-show="shiftPopoverShift?.canRegister || isAdmin" class="flex items-center gap-1 border-t border-base-content/10 pt-2">
                 <button type="button" class="btn btn-primary gap-1"
-                    x-show="shiftPopoverShift.canRegister"
+                    x-show="shiftPopoverShift?.canRegister"
                     :aria-label="$t('shift_plans.view.register')" :title="$t('shift_plans.view.register')"
                     @click="shiftPopoverAction(handleTimetableRegister, shiftPopoverShift)">
                     {{ template "icon-plus" "icon-lg" }}
@@ -103,11 +103,11 @@
                     </svg>
                 </button>
                 <button type="button" class="btn btn-ghost btn-square btn-sm"
-                    :aria-label="shiftPopoverShift.isLocked ? $t('shift_plans.view.unlock_shift') : $t('shift_plans.view.lock_shift')"
-                    :title="shiftPopoverShift.isLocked ? $t('shift_plans.view.unlock_shift') : $t('shift_plans.view.lock_shift')"
+                    :aria-label="shiftPopoverShift?.isLocked ? $t('shift_plans.view.unlock_shift') : $t('shift_plans.view.lock_shift')"
+                    :title="shiftPopoverShift?.isLocked ? $t('shift_plans.view.unlock_shift') : $t('shift_plans.view.lock_shift')"
                     @click="handleTimetableShiftToggleLock(shiftPopoverShift)">
-                    <span class="inline-flex" x-show="!shiftPopoverShift.isLocked">{{ template "icon-lock-open" "icon-lg" }}</span>
-                    <span class="inline-flex" x-show="shiftPopoverShift.isLocked">{{ template "icon-lock" "icon-lg" }}</span>
+                    <span class="inline-flex" x-show="!shiftPopoverShift?.isLocked">{{ template "icon-lock-open" "icon-lg" }}</span>
+                    <span class="inline-flex" x-show="shiftPopoverShift?.isLocked">{{ template "icon-lock" "icon-lg" }}</span>
                 </button>
                 <button type="button" class="btn btn-ghost btn-square btn-sm ml-1 text-error"
                     :aria-label="$t('shift_plans.view.delete_shift')" :title="$t('shift_plans.view.delete_shift')"
