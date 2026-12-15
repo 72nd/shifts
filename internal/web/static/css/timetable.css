@@ -516,6 +516,21 @@ body.view-fill .timeline-head {
   flex-shrink: 0;
 }
 
+.timetable-shift-icons {
+  position: absolute;
+  right: 0.25rem;
+  bottom: 0.125rem;
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+/* Keep the text clear of the icons in the corner (about 1 rem per icon) */
+.timetable-shift-names,
+.timetable-shift-comment {
+  padding-right: calc(var(--icons, 0) * 1.1rem);
+}
+
 .timetable-shift-time {
   display: flex;
   align-items: center;

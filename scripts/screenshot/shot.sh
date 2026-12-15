@@ -49,6 +49,8 @@ port = $port
 db_path = "$work/shifts.db"
 log_level = "warn"
 metrics_enabled = false
+plans_per_hour = 0
+joins_per_minute = 0
 TOML
   "$work/shifts" -config "$work/config.toml" > "$work/server.log" 2>&1 &
   server_pid=$!

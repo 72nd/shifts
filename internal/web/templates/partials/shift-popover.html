@@ -25,6 +25,10 @@
                             {{ template "lock-icon" }}
                             <span x-text="$t('shift_plans.view.shift_locked')"></span>
                         </span>
+                        <span x-show="shiftPopoverShift && shiftHasCollision(shiftPopoverShift.id)" class="inline-flex items-center gap-1 text-warning text-xs">
+                            {{ template "icon-warning" "" }}
+                            <span x-text="$t('shift_plans.view.shift_collision')"></span>
+                        </span>
                     </p>
                 </div>
                 <button type="button" class="btn btn-ghost btn-circle btn-sm relative -mr-1 -mt-1 shrink-0 after:absolute after:-inset-1.5 after:content-['']"
@@ -35,6 +39,8 @@
 
             <p x-show="shiftPopoverShift?.isLocked" class="text-sm text-base-content/70"
                 x-text="$t('shift_plans.view.shift_locked_explanation')"></p>
+            <p x-show="shiftPopoverShift && shiftHasCollision(shiftPopoverShift.id)" class="text-sm text-base-content/70"
+                x-text="$t('shift_plans.view.shift_collision_explanation')"></p>
 
             <div x-show="shiftPopoverShift?.comment" class="md-content text-sm text-base-content/80 [&_p]:mb-0"
                 x-html="shiftPopoverShift?.commentHtml || ''"></div>

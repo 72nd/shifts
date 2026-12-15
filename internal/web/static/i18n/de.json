@@ -453,6 +453,8 @@
             "export_modal": {
                 "title": "Schichtplan exportieren",
                 "radiogroup_label": "Exportformat",
+            "shift_collision": "Überschneidung",
+            "shift_collision_explanation": "Mindestens eine Person hat überlappende Schichten. Diese Namen sind mit einem Warnsymbol markiert.",
                 "group_share": "Aush\u00e4ngen & teilen",
                 "group_coord": "Koordination",
                 "group_data": "Daten",

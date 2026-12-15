@@ -272,3 +272,5 @@ This release was prepared for 39c3 and now contains (hopefully) all features nec
 - **Fix: No backup for a new database** The automatic `.pre-migration.bak` was also written when a fresh database was created.
 - **Fix: Coordination switch is enforced** With `coordination_enabled` off, applying changes and saving variants through the API now answer 409 `coordination_disabled`; before, only the page hid them.
 - **Fix: Variants only accept shifts of their plan** Saving a variant with a shift of another plan or a missing shift answers 400; before, it was stored and failed only when applied.
+- **Enhancement: Timetable card icons** In the timetable, the icons for locked, comment and overlap now sit in the bottom right corner of a shift card and no longer overlap the time or the fill pill on narrow cards.
+- **Enhancement: Overlap note in the shift popover** Like "Locked", the popover of a shift now names an overlap of participants in its header and explains it in one line.

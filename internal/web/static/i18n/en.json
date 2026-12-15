@@ -453,6 +453,8 @@
             "export_modal": {
                 "title": "Export shift plan",
                 "radiogroup_label": "Export format",
+            "shift_collision": "Overlap",
+            "shift_collision_explanation": "At least one participant has overlapping shifts. Those names are marked with a warning icon.",
                 "group_share": "Post & share",
                 "group_coord": "Coordination",
                 "group_data": "Data",

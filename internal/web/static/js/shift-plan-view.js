@@ -903,6 +903,13 @@ document.addEventListener('alpine:init', () => {
             );
         },
 
+        // Number of status icons in the bottom right corner of a timetable card (lock, comment hint, collision)
+        shiftIconCount(shift) {
+            return (shift.isLocked ? 1 : 0)
+                + (shift.comment && shift.durationMinutes < 90 ? 1 : 0)
+                + (this.shiftHasCollision(shift.id) ? 1 : 0);
+        },
+
         getCollidingShifts(participantName) {
             const list = this.participantCollisions[participantName];
             return Array.isArray(list) ? list : [];
