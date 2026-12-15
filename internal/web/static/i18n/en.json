@@ -534,6 +534,8 @@
                 "error": "Error exporting shift plan",
                 "only_filtered": "Export only filtered shifts"
             },
+            "view_hint": "This plan has several views. Try one:",
+            "view_hint_dismiss": "Close",
             "view_mode": "View",
             "view_mode_list": "Grouped List",
             "view_mode_timetable": "Timetable",

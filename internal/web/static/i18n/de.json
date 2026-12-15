@@ -534,6 +534,8 @@
                 "error": "Fehler beim Exportieren des Schichtplans",
                 "only_filtered": "Nur gefilterte Schichten exportieren"
             },
+            "view_hint": "Dieser Plan hat mehrere Ansichten. Probier eine aus:",
+            "view_hint_dismiss": "Schließen",
             "view_mode": "Ansicht",
             "view_mode_list": "Gruppierte Liste",
             "view_mode_timetable": "Zeittafel",

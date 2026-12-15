@@ -7,8 +7,39 @@
     <!-- Width budget (content width is at most 1256 px): below lg the view is one flexible dropdown, from md the
          segments are icon-only (the active one shows its label from xl), search and "Neue Schicht" text from lg.
          flex-wrap is only the emergency exit. See prj/ui-paket4-plan.md. -->
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="relative flex flex-wrap items-center gap-2">
         {{ template "view-switcher" . }}
+
+        <!-- One-time spotlight: dims the page, the toolbar stays bright, the bubble points at the switcher and
+             lets the user try a view right away. -->
+        <template x-if="viewHintOpen">
+            <div>
+                <span class="pointer-events-none absolute -left-1 -top-1 flex h-3 w-3 motion-reduce:hidden" aria-hidden="true">
+                    <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75"></span>
+                    <span class="relative inline-flex h-3 w-3 rounded-full bg-primary"></span>
+                </span>
+                <div role="dialog" :aria-label="$t('shift_plans.view.view_mode')" @keydown.escape.window="dismissViewHint()"
+                     class="absolute left-0 top-full z-50 mt-3 w-[min(22rem,calc(100vw-1.5rem))] rounded-box bg-primary p-3 text-primary-content shadow-xl">
+                    <span class="absolute -top-1.5 left-6 h-3 w-3 rotate-45 bg-primary" aria-hidden="true"></span>
+                    <div class="flex items-start gap-2">
+                        <p class="min-w-0 flex-1 text-sm font-medium" x-text="$t('shift_plans.view.view_hint')"></p>
+                        <button type="button" class="btn btn-ghost btn-xs btn-circle -mr-1 -mt-1" @click="dismissViewHint()" :aria-label="$t('shift_plans.view.view_hint_dismiss')">
+                            {{ template "icon-close" "" }}
+                        </button>
+                    </div>
+                    <div class="mt-2 flex flex-wrap gap-1.5">
+                        <template x-for="mode in viewModes" :key="mode.id">
+                            <button type="button" class="btn btn-sm gap-1.5 border-0 bg-primary-content text-primary"
+                                    :class="viewMode === mode.id ? 'ring-2 ring-primary-content ring-offset-2 ring-offset-primary' : ''"
+                                    @click="setViewMode(mode.id); dismissViewHint()">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path :d="mode.icon" /></svg>
+                                <span x-text="$t(mode.labelKey)"></span>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </template>
 
         <!-- Name search (lg and up; below it is the first field of the filter sheet) -->
         <div class="relative hidden min-w-0 lg:block lg:w-44 xl:w-56">

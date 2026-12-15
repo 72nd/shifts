@@ -1,4 +1,4 @@
 {{/* Fill state "n/m" of a shift as a pill, the same in list, chrono, timetable and timeline.
      Argument: Alpine expression for the shift or timetable box, e.g. {{ template "fill-pill" "shift" }}. Needs fillOf() from shiftPlanView.
-     The number carries the meaning; the colour only grades it: empty red, partly filled yellow, full and unlimited neutral. */}}
+     The number carries the meaning; the colour only grades it: empty red, partly filled yellow, full green, unlimited neutral. */}}
 {{ define "fill-pill" }}<span class="fill-pill" :data-fill-status="fillOf({{ . }}).status" x-text="fillOf({{ . }}).text"></span>{{ end }}

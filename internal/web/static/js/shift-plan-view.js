@@ -62,6 +62,7 @@ document.addEventListener('alpine:init', () => {
         // Chrome state: focus mode (only the shifts, see timetable.css body.focus-mode) and the filter panel/sheet
         focusMode: false,
         filterOpen: false,
+        viewHintOpen: false, // one-time note on the view switcher
         exportFormat: 'json',
         isExporting: false,
         exportError: null,
@@ -308,6 +309,12 @@ document.addEventListener('alpine:init', () => {
 
             // Load initial data
             this.loadPlan(token);
+            try { this.viewHintOpen = !localStorage.getItem('view_hint_seen'); } catch (e) { /* storage blocked: no hint */ }
+        },
+
+        dismissViewHint() {
+            this.viewHintOpen = false;
+            try { localStorage.setItem('view_hint_seen', '1'); } catch (e) { /* ignore */ }
         },
 
         initializeViewMode(token) {
@@ -360,6 +367,7 @@ document.addEventListener('alpine:init', () => {
             if (!this.isValidViewMode(mode)) return;
             if (this.viewMode === mode) return;
             this.viewMode = mode;
+            if (this.viewHintOpen) this.dismissViewHint();
             if (mode !== 'timetable' && mode !== 'timeline') this.focusMode = false; // focus mode exists only there
             if (this.planToken) {
                 localStorage.setItem(`shift_view_mode_${this.planToken}`, mode);
