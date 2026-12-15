@@ -101,7 +101,9 @@ function normalizeShift({
     offsetMinutes,
     locale,
     isMultilingual,
-    collaborativeMode
+    collaborativeMode,
+    dimmed,
+    highlighted
 }) {
     const participants = Array.isArray(shift.participants) ? shift.participants : [];
     const declinedParticipants = Array.isArray(shift.declinedParticipants) ? shift.declinedParticipants : [];
@@ -149,7 +151,9 @@ function normalizeShift({
             en: shift.comment_en_html
         }, isMultilingual, locale),
         tone: typeMeta.tone,
-        isLocked
+        isLocked,
+        dimmed,
+        highlighted
     };
 }
 
@@ -191,7 +195,9 @@ export function buildTimetableModel({
     shiftTypes = [],
     plan = {},
     locale = 'en',
-    expandedGaps = {}
+    expandedGaps = {},
+    isDimmed = () => false,
+    highlightMatches = false // a filter is active: matching shifts stand out, the others are dimmed
 }) {
     const boundaryMinutes = parseBoundaryTime(plan.day_boundary_time || '00:00');
     const isMultilingual = Boolean(plan.is_multilingual);
@@ -234,7 +240,9 @@ export function buildTimetableModel({
                 offsetMinutes,
                 locale,
                 isMultilingual,
-                collaborativeMode
+                collaborativeMode,
+                dimmed: isDimmed(shift, type.id),
+                highlighted: highlightMatches && !isDimmed(shift, type.id)
             });
             column.shifts.push(normalized);
 

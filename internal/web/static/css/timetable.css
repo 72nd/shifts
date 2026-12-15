@@ -909,3 +909,16 @@ body.focus-mode main {
   padding-top: 0;
   padding-bottom: 0;
 }
+
+/* Shifts that do not match the active filter stay in place (time context) but recede */
+.timetable-shift.is-dimmed,
+.timeline-bar.is-dimmed {
+  opacity: 0.35;
+}
+
+/* With an active filter the matching shifts get a soft halo (outline is taken by selection and focus) */
+.timetable-shift.is-match,
+.timeline-bar.is-match {
+  box-shadow: 0 0 0 3px color-mix(in oklch, oklch(var(--p)) 35%, transparent);
+  z-index: 2;
+}

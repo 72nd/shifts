@@ -29,6 +29,9 @@
             {{ template "icon-close" "" }}
         </button>
     </template>
-    <button type="button" class="btn btn-ghost btn-sm" @click="filterManager.clearFilters()" x-text="$t('shift_plans.view.filter.clear')"></button>
+    <button type="button" class="btn btn-ghost btn-sm gap-1 text-primary" @click="filterManager.clearFilters()">
+        {{ template "icon-x-circle" "" }}
+        <span x-text="$t('shift_plans.view.filter.clear')"></span>
+    </button>
 </div>
 {{ end }}

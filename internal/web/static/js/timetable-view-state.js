@@ -62,7 +62,10 @@ export function timetableViewState() {
             Alpine.effect(() => {
                 if (!this.isTimetableView && !this.isTimelineView) return;
                 this.timetableModel = buildTimetableModel({
-                    shiftTypes: this.filteredShiftTypes || [],
+                    // All shifts, so rows, columns, days and times keep their place; filtered-out shifts are dimmed
+                    shiftTypes: this.shiftTypes || [],
+                    isDimmed: (shift, typeId) => !this.filterManager.matchesShift(shift, typeId),
+                    highlightMatches: this.filterManager.hasActiveFilters(),
                     plan: this.plan || {},
                     locale: this.$locale(),
                     expandedGaps: this.expandedTimetableGaps

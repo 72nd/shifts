@@ -119,7 +119,7 @@
     :aria-expanded="shiftPopoverId === shift.id ? 'true' : 'false'"
     :title="shiftLabel(shift)"
     :aria-label="shiftLabel(shift)"
-    :class="{ 'is-locked': shift.isLocked, 'has-collision': shiftHasCollision(shift.id), 'shift-changed': isRecentlyChanged(shift.id), 'is-selected': shiftPopoverId === shift.id, 'is-continuation': shift.isContinuation, 'is-continued': shift.overflowMinutes > 0 }"
+    :class="{ 'is-dimmed': shift.dimmed, 'is-match': shift.highlighted, 'is-locked': shift.isLocked, 'has-collision': shiftHasCollision(shift.id), 'shift-changed': isRecentlyChanged(shift.id), 'is-selected': shiftPopoverId === shift.id, 'is-continuation': shift.isContinuation, 'is-continued': shift.overflowMinutes > 0 }"
     @click="openShiftPopover(shift)">
     <span class="flex items-center gap-1 font-semibold">
         {{ template "fill-pill" "shift" }}

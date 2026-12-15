@@ -138,27 +138,35 @@ export class FilterManager {
     filterShifts(shifts) {
         if (!shifts) return [];
 
-        return shifts.filter(shift => {
-            // Day filter (any of the selected days)
-            if (this.selectedDays.length > 0 && !this.selectedDays.includes(this.getShiftDayKey(shift))) {
+        return shifts.filter(shift => this.matchesFilters(shift));
+    }
+
+    // Whether a shift passes the day, status and name filters (the type filter is separate)
+    matchesFilters(shift) {
+        // Day filter (any of the selected days)
+        if (this.selectedDays.length > 0 && !this.selectedDays.includes(this.getShiftDayKey(shift))) {
+            return false;
+        }
+
+        // Status filter (any of the selected statuses)
+        if (this.selectedStatuses.length > 0 && !this.selectedStatuses.some(status => this.matchesStatus(status, shift))) {
+            return false;
+        }
+
+        // Name search
+        if (this.searchQuery.trim()) {
+            const query = this.searchQuery.trim().toLowerCase();
+            if (!shift.participants?.some(p => p.name.toLowerCase().includes(query))) {
                 return false;
             }
+        }
 
-            // Status filter (any of the selected statuses)
-            if (this.selectedStatuses.length > 0 && !this.selectedStatuses.some(status => this.matchesStatus(status, shift))) {
-                return false;
-            }
+        return true;
+    }
 
-            // Name search
-            if (this.searchQuery.trim()) {
-                const query = this.searchQuery.trim().toLowerCase();
-                if (!shift.participants?.some(p => p.name.toLowerCase().includes(query))) {
-                    return false;
-                }
-            }
-
-            return true;
-        });
+    // Whether a shift of the given type passes all filters (used to dim the others in timetable/timeline)
+    matchesShift(shift, typeId) {
+        return (this.selectedTypes.length === 0 || this.selectedTypes.includes(typeId)) && this.matchesFilters(shift);
     }
 
     // Whether a shift has the given status filter value
