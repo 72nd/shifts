@@ -97,19 +97,17 @@
                     <!-- Join: the row's main action -->
                     <button @click.stop="openJoinModal(shift)"
                         :disabled="(shift.is_locked && !isAdmin) || (!plan.collaborative_mode && shift.required !== -1 && shift.participants?.length >= shift.required)"
-                        class="btn btn-outline btn-success gap-1.5 max-lg:btn-square"
+                        class="btn btn-outline btn-success btn-square"
                         :class="{ 'btn-disabled': (shift.is_locked && !isAdmin) || (!plan.collaborative_mode && shift.required !== -1 && shift.participants?.length >= shift.required) }"
-                        :aria-label="$t('shift_plans.view.join')">
+                        :aria-label="$t('shift_plans.view.join')" :title="$t('shift_plans.view.join')">
                         {{ template "icon-plus" "" }}
-                        <span class="hidden lg:inline" x-text="$t('shift_plans.view.join')"></span>
                     </button>
                     <!-- Edit (admin) -->
                     <button x-show="isAdmin"
                             @click.stop="openShiftModal(shift, type)"
-                            class="btn btn-ghost gap-1.5 max-lg:btn-square max-md:hidden"
-                            :aria-label="$t('shift_plans.view.edit')">
+                            class="btn btn-ghost btn-square max-md:hidden"
+                            :aria-label="$t('shift_plans.view.edit')" :title="$t('shift_plans.view.edit')">
                         {{ template "icon-pencil" "" }}
-                        <span class="hidden lg:inline" x-text="$t('shift_plans.view.edit')"></span>
                     </button>
                     <!-- Overflow menu (admin): duplicate, lock/unlock, delete -->
                     {{ template "shift-actions-menu" "" }}
