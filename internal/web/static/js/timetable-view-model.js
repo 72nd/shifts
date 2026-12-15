@@ -5,11 +5,13 @@ import {
     clampToDay,
     createHourScale,
     formatClock,
-    generateTypeColor,
     parseBoundaryTime,
     resolveDayContext
 } from './timetable-view-layout.js';
 import { parseDateTime, parseDate, addMinutes, addDays, dateKey as toDateKey, daysBetween, logicalDay } from './datetime.js';
+
+// Number of theme colours the cards and headers rotate through (see [data-tone] in timetable.css)
+const TYPE_TONES = 5;
 
 function getLocalizedValue({ de, en }, isMultilingual, locale) {
     if (!isMultilingual) {
@@ -72,7 +74,7 @@ function getDay(dayMap, key, date) {
 }
 
 function newColumn(typeMeta) {
-    return { typeId: typeMeta.id, typeTitle: typeMeta.title, color: typeMeta.color, shifts: [] };
+    return { typeId: typeMeta.id, typeTitle: typeMeta.title, tone: typeMeta.tone, typeHasShifts: typeMeta.shiftCount > 0, shifts: [] };
 }
 
 /** The column of a shift type within a day, created on first use. */
@@ -150,7 +152,7 @@ function normalizeShift({
             de: shift.comment_de_html,
             en: shift.comment_en_html
         }, isMultilingual, locale),
-        typeColor: typeMeta.color,
+        tone: typeMeta.tone,
         isLocked
     };
 }
@@ -207,7 +209,8 @@ export function buildTimetableModel({
         return {
             id: type.id,
             title,
-            color: type.color || generateTypeColor(`${type.id ?? index}`)
+            tone: index % TYPE_TONES, // picks one of the theme colours in timetable.css ([data-tone])
+            shiftCount: Array.isArray(type.shifts) ? type.shifts.length : 0
         };
     });
 

@@ -1054,8 +1054,9 @@ document.addEventListener('alpine:init', () => {
         },
 
         // Shift Modal functions
-        openShiftModal(shift = null, type = null, isDuplicating = false) {
-            this.shiftModal.openWith(shift, type, isDuplicating);
+        // presetStart: floating Date for a new shift (a click into an empty spot of the timetable)
+        openShiftModal(shift = null, type = null, isDuplicating = false, presetStart = null) {
+            this.shiftModal.openWith(shift, type, isDuplicating, presetStart);
         },
 
         // Delete Type Modal functions
@@ -1162,8 +1163,8 @@ document.addEventListener('alpine:init', () => {
                 }
 
                 // Sort shifts by start time
-                type.// Floating ISO strings without offset sort lexicographically
-            shifts.sort((a, b) => a.start_time.localeCompare(b.start_time));
+                // Floating ISO strings without offset sort lexicographically
+                type.shifts.sort((a, b) => a.start_time.localeCompare(b.start_time));
             });
 
             touchedTypeIndices.forEach(typeIndex => {

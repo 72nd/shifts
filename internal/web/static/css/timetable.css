@@ -13,7 +13,11 @@
 
 /* Unified timetable - one continuous table */
 .timetable-unified {
-  --timetable-day-nav-height: 40px; /* Height of day navigation bar */
+  --timetable-day-nav-height: 2.75rem; /* Day navigation bar: 44 px buttons */
+  --timetable-header-height: 2.75rem; /* Type headers (and the matching corner of the time rail) */
+  --timetable-rail-width: 4rem;
+  --timetable-col-min: 9rem; /* narrowest column; the headers and the columns share this grid */
+  --timetable-col-count: 1; /* set inline: number of shift types */
   --timetable-slot-height: 1rem; /* One 15 min slot; single source of truth, scales with the font size */
   --timetable-gap-height: max(calc(3 * var(--timetable-slot-height)), 2.75rem); /* Band for a collapsed empty stretch (44 px touch target) */
   display: grid;
@@ -28,50 +32,28 @@
   max-height: 85vh;
 }
 
+.timetable-unified.is-compact {
+  --timetable-slot-height: 0.75rem;
+}
+
 /* Day navigation bar - sticky at top (grid row 1, spans cols 1-2) */
 .timetable-day-navigation {
   grid-row: 1;
   grid-column: 1 / -1;
   position: sticky;
   top: 0;
+  left: 0;
   z-index: 6;
   background: oklch(var(--b2));
-  border-bottom: 2px solid oklch(var(--bc) / 0.2);
+  border-bottom: 1px solid oklch(var(--bc) / 0.2);
   display: flex;
+  align-items: center;
   gap: 0.5rem;
-  padding: 0.375rem 0.75rem;
+  padding: 0 0.5rem;
   overflow-x: auto;
   overflow-y: hidden;
   height: var(--timetable-day-nav-height);
-  min-height: var(--timetable-day-nav-height);
-  max-height: var(--timetable-day-nav-height);
-  align-items: center;
   box-sizing: border-box;
-  flex-shrink: 0;
-}
-
-.timetable-day-nav-tab {
-  padding: 0.375rem 0.875rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  color: oklch(var(--bc) / 0.6);
-  background: transparent;
-  border: none;
-  border-bottom: 2px solid transparent;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.2s ease;
-  position: relative;
-}
-
-.timetable-day-nav-tab:hover {
-  color: oklch(var(--bc) / 0.8);
-}
-
-.timetable-day-nav-tab.is-active {
-  color: oklch(var(--p));
-  border-bottom-color: oklch(var(--p));
 }
 
 /* Left time rail - sticky column (grid row 3, col 1) */
@@ -82,8 +64,8 @@
   left: 0;
   z-index: 3;
   background: oklch(var(--b1));
-  border-right: 2px solid oklch(var(--bc) / 0.2);
-  min-width: 60px;
+  border-right: 1px solid oklch(var(--bc) / 0.2);
+  width: var(--timetable-rail-width);
   display: flex;
   flex-direction: column;
 }
@@ -96,21 +78,52 @@
   top: var(--timetable-day-nav-height);
   z-index: 5;
   background: oklch(var(--b2));
-  border-bottom: 2px solid oklch(var(--bc) / 0.2);
+  border-bottom: 1px solid oklch(var(--bc) / 0.2);
+  border-right: 1px solid oklch(var(--bc) / 0.2);
+  height: var(--timetable-header-height);
 }
 
 /* Time label */
 .timetable-time-label {
-  padding: 0.5rem;
+  padding: 0 0.25rem;
   font-size: 0.75rem;
   font-weight: 600;
   text-align: center;
-  text-transform: uppercase;
   color: oklch(var(--bc) / 0.7);
-  min-height: 36px; /* Height for single header row */
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* Day label in the time rail: a zero-height anchor sticks below the headers, the label hangs from it */
+.timetable-day-label-anchor {
+  position: sticky;
+  top: calc(var(--timetable-day-nav-height) + var(--timetable-header-height));
+  height: 0;
+  z-index: 2;
+}
+
+.timetable-day-label {
+  position: absolute;
+  inset: 0 auto auto 0.25rem;
+  padding: 0 0.125rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1rem;
+  color: oklch(var(--bc));
+  background: oklch(var(--b2));
+  border-radius: 0.25rem;
+}
+
+/* Current time: a line across the columns and the rail (same token as the timeline) */
+.timetable-now {
+  position: absolute;
+  inset: auto 0 auto 0;
+  height: 2px;
+  background: oklch(var(--er));
+  z-index: 2;
+  pointer-events: none;
 }
 
 /* Time grid container */
@@ -136,11 +149,11 @@
   height: var(--timetable-slot-height);
   display: flex;
   align-items: flex-start;
-  justify-content: center;
+  justify-content: flex-end; /* hours at the right edge, the day label has the left */
   border-top: 1px solid oklch(var(--bc) / 0.05);
   padding-top: 2px;
-  font-size: 0.65rem;
-  color: oklch(var(--bc) / 0.6);
+  font-size: 0.75rem;
+  color: oklch(var(--bc) / 0.7);
 }
 
 .timetable-time-slot.is-hour {
@@ -191,13 +204,16 @@
   top: var(--timetable-day-nav-height);
   z-index: 4;
   display: grid;
+  grid-template-columns: repeat(var(--timetable-col-count), minmax(var(--timetable-col-min), 1fr));
+  height: var(--timetable-header-height);
   background: oklch(var(--b2));
-  border-bottom: 2px solid oklch(var(--bc) / 0.2);
+  border-bottom: 1px solid oklch(var(--bc) / 0.2);
 }
 
 /* Columns grid */
 .timetable-columns {
   display: grid;
+  grid-template-columns: repeat(var(--timetable-col-count), minmax(var(--timetable-col-min), 1fr));
   gap: 0;
   min-width: 100%;
 }
@@ -215,15 +231,15 @@
   border-right: none;
 }
 
-/* Column header (in type headers row) */
+/* Column header (in type headers row): title, truncated, and the admin menu */
 .timetable-column-header {
   background: oklch(var(--b2));
-  border-bottom: 1px solid oklch(var(--bc) / 0.2);
-  border-right: 1.41px solid oklch(var(--bc) / 0.15);
-  padding: 0.5rem 0.75rem;
-  min-height: 36px;
+  border-right: 1px solid oklch(var(--bc) / 0.15);
+  padding: 0 0.25rem 0 0.75rem;
+  min-width: 0;
   display: flex;
   align-items: center;
+  gap: 0.25rem;
   position: relative;
 }
 
@@ -231,7 +247,22 @@
   border-right: none;
 }
 
+/* Type colour: a left edge from theme tokens, the same on headers and cards. The name carries the meaning. */
+[data-tone="0"] { --tone: var(--p); }
+[data-tone="1"] { --tone: var(--s); }
+[data-tone="2"] { --tone: var(--a); }
+[data-tone="3"] { --tone: var(--in); }
+[data-tone="4"] { --tone: var(--su); }
+
+.timetable-column-header[data-tone] {
+  box-shadow: inset 0.25rem 0 0 oklch(var(--tone));
+}
+
 /* Column body - contains shifts; grid lines via CSS (avoids 96 DOM nodes per column) */
+.timetable-column-body.is-addable {
+  cursor: cell; /* a click into an empty spot creates a shift (admins) */
+}
+
 .timetable-column-body {
   position: relative;
   height: calc(var(--segment-slots) * var(--timetable-slot-height)); /* slots of this visible part of the day */
@@ -304,9 +335,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: oklch(var(--bc) / 0.4);
+  flex-direction: column;
+  gap: 0.5rem;
+  color: oklch(var(--bc) / 0.7);
   font-size: 0.75rem;
-  font-style: italic;
   padding: 1rem;
   text-align: center;
 }
@@ -341,20 +373,14 @@
   border-color: oklch(var(--in));
 }
 
-/* Real overlap for at least one participant (theme token, works in light and dark) */
-.timetable-shift.has-collision {
-  border-color: oklch(var(--wa));
-  background: color-mix(in oklch, oklch(var(--wa)) 12%, oklch(var(--b1)));
-}
-
-.timetable-shift.is-locked.has-collision {
-  border-color: oklch(var(--in));
-}
-
 /* The card whose popover is open */
 .timetable-shift[aria-expanded="true"] {
   outline: 2px solid oklch(var(--p));
   outline-offset: -1px;
+}
+
+.timetable-shift[data-tone] {
+  border-left: 0.25rem solid oklch(var(--tone)); /* after the state rules above, so the type colour stays */
 }
 
 .timetable-shift:focus-visible {
@@ -413,8 +439,14 @@
   overflow-wrap: anywhere;
 }
 
+.timetable-shift-name {
+  display: inline-block; /* a name and its icons never break apart, lines break between names */
+  white-space: nowrap;
+}
+
 .timetable-shift-name:not(:last-child)::after {
-  content: ", ";
+  content: ",";
+  margin-right: 0.25em;
 }
 
 /* One line of the comment, markdown flattened to inline text */
@@ -432,22 +464,29 @@
   margin: 0;
 }
 
-/* Mobile optimizations */
+/* Phone: two columns across, snapping to the column start; slim time rail without the label */
 @media (max-width: 768px) {
-  .timetable-time-rail {
-    min-width: 50px;
+  .timetable-unified {
+    --timetable-rail-width: 2.5rem;
+    --timetable-col-min: calc((100cqw - var(--timetable-rail-width)) / 2); /* two columns of the visible width, resolved on the descendants */
+    container-type: inline-size;
+    --timetable-slot-height: 0.75rem; /* the line counts of the cards mirror this */
+    scroll-snap-type: x proximity;
+    scroll-padding-left: var(--timetable-rail-width);
   }
 
-  .timetable-time-header {
-    font-size: 0.75rem;
-    padding: 0.375rem;
-    min-height: 36px;
+  .timetable-column,
+  .timetable-column-header {
+    scroll-snap-align: start;
+  }
+
+  .timetable-day-label-anchor {
+    display: none; /* no room in the slim rail; the day bar shows the day */
   }
 
   .timetable-column-header {
-    padding: 0.375rem 0.5rem;
+    padding-left: 0.5rem;
     font-size: 0.75rem;
-    min-height: 36px;
   }
 
   .timetable-shift-names {
@@ -457,17 +496,6 @@
 
   .timetable-time-slot {
     font-size: 0.75rem;
-  }
-
-  /* Reduce slot height on mobile for better overview (the line counts of the cards mirror this) */
-  .timetable-unified {
-    --timetable-slot-height: 0.75rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .timetable-time-rail {
-    min-width: 45px;
   }
 }
 
@@ -481,7 +509,6 @@
 
 
   .timetable-time-rail,
-  .timetable-time-header,
   .timetable-column-header {
     position: static;
   }

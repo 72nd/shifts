@@ -64,7 +64,7 @@ export function timelineViewState() {
 
         /** "Now" as day key and minutes after the day boundary; null outside the plan's zone data. */
         updateTimelineNow() {
-            if (!this.isTimelineView || !this.plan?.time_zone) return;
+            if ((!this.isTimelineView && !this.isTimetableView) || !this.plan?.time_zone) return; // shared with the timetable
             const now = nowInZone(this.plan.time_zone);
             if (!now) return;
             const boundary = parseBoundaryTime(this.plan.day_boundary_time || '00:00');

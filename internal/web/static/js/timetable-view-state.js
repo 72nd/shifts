@@ -5,25 +5,31 @@
 // Rendering lives in templates/partials/timetable-view.html and timetable-shift.html,
 // the model in timetable-view-model.js and the pure layout maths in timetable-view-layout.js.
 import { buildTimetableModel } from './timetable-view-model.js';
+import { addMinutes } from './datetime.js';
 
 const EMPTY_MODEL = Object.freeze({ days: [], allColumns: [], normalizedTypes: [], hasAnyShifts: false });
 
-// Fallback sticky offsets in px if the elements cannot be measured
-const DAY_NAV_HEIGHT_FALLBACK = 40;
-const TYPE_HEADERS_HEIGHT_FALLBACK = 36;
-
 // Line count of the names on a card, from the duration alone (no DOM measuring). The numbers mirror
-// timetable.css: slot height 16 px (12 px up to 768 px), line 15 px, card chrome and the time row 23 px.
+// timetable.css: slot height 16 px (12 px compact and up to 768 px), line 15 px, card chrome and the time row 23 px.
 const SLOT_PX_WIDE = 16;
 const SLOT_PX_NARROW = 12;
 const NAME_LINE_PX = 15;
 const CARD_CHROME_PX = 23;
 const COMMENT_MINUTES = 90; // from here a card also shows one line of its comment
+const DENSITY_KEY = 'timetable_density';
 
 function nameLines(shift, slotPx) {
     const height = (shift.durationMinutes || 15) / 15 * slotPx;
     const comment = shift.comment && shift.durationMinutes >= COMMENT_MINUTES ? 1 : 0;
     return Math.max(1, Math.floor((height - CARD_CHROME_PX) / NAME_LINE_PX) - comment);
+}
+
+function loadDensity() {
+    try {
+        return localStorage.getItem(DENSITY_KEY) === 'compact' ? 'compact' : 'normal';
+    } catch (e) {
+        return 'normal'; // storage blocked: the setting just does not persist
+    }
 }
 
 /** Returns a fresh object per component: state must not be shared between instances. */
@@ -34,6 +40,7 @@ export function timetableViewState() {
         expandedTimetableGaps: {}, // collapsed empty stretches the user opened: { 'dateKey|start-end': true }
         activeDayKey: null,
         scrollTimeout: null,
+        timetableDensity: loadDensity(), // 'normal' | 'compact' (shorter slots, more per screen)
 
         /**
          * Keeps `timetableModel` up to date. The model is built once per change instead of
@@ -63,8 +70,27 @@ export function timetableViewState() {
             this.expandedTimetableGaps = next;
         },
 
+        /** Weekday only ("Fr."), the label of a day in the time rail. */
+        timetableDayWeekday(day) {
+            return new Intl.DateTimeFormat(this.$locale() === 'de' ? 'de-DE' : 'en-GB', { timeZone: 'UTC', weekday: 'short' }).format(day.date);
+        },
+
+        /** Position of the current-time line within a visible segment. */
+        timetableNowStyle(segment) {
+            return { top: `calc(${(this.timelineNow.offset - segment.start) / 15} * var(--timetable-slot-height))` };
+        },
+
+        /** Switch between normal and compact slot height; remembered in this browser only. */
+        toggleTimetableDensity() {
+            this.timetableDensity = this.timetableDensity === 'compact' ? 'normal' : 'compact';
+            try {
+                localStorage.setItem(DENSITY_KEY, this.timetableDensity);
+            } catch (e) { /* not persisted */ }
+        },
+
         getTimetableShiftStyle(shift) {
             if (!shift) return {};
+            const compact = this.timetableDensity === 'compact';
             // Sizes follow the CSS variable (rem based), so they scale with the browser font size
             const slot = 'var(--timetable-slot-height)';
             // segmentTop: start relative to the visible segment (empty stretches are collapsed)
@@ -81,19 +107,17 @@ export function timetableViewState() {
                 height,
                 left: `calc(${leftPercent}% + 2px)`,
                 width: `calc(${widthPercent}% - ${horizontalPadding}px)`,
-                '--names-wide': nameLines(shift, SLOT_PX_WIDE),
+                '--names-wide': nameLines(shift, compact ? SLOT_PX_NARROW : SLOT_PX_WIDE),
                 '--names-narrow': nameLines(shift, SLOT_PX_NARROW)
             };
         },
 
-        /** Height in px of the sticky bars above the day sections (day navigation + type headers). */
+        /** Height in px of the sticky bars above the day sections (day navigation + type headers), measured. */
         timetableStickyOffset() {
             const container = this.$refs.timetableContainer;
-            if (!container) return DAY_NAV_HEIGHT_FALLBACK + TYPE_HEADERS_HEIGHT_FALLBACK;
-            const dayNav = parseInt(getComputedStyle(container).getPropertyValue('--timetable-day-nav-height'), 10)
-                || DAY_NAV_HEIGHT_FALLBACK;
-            const headers = container.querySelector('.timetable-type-headers')?.offsetHeight
-                || TYPE_HEADERS_HEIGHT_FALLBACK;
+            if (!container) return 0;
+            const dayNav = container.querySelector('.timetable-day-navigation')?.offsetHeight || 0;
+            const headers = container.querySelector('.timetable-type-headers')?.offsetHeight || 0;
             return dayNav + headers;
         },
 
@@ -158,6 +182,7 @@ export function timetableViewState() {
 
         // Initialize active day when timetable is shown
         initTimetableActiveDay() {
+            this.updateTimelineNow(); // the current-time line (state shared with the timeline)
             this.$nextTick(() => {
                 const days = this.timetableModel.days;
                 if (days.length === 0) return;
@@ -165,6 +190,26 @@ export function timetableViewState() {
                 this.activeDayKey = days[0].dateKey;
                 setTimeout(() => this.updateActiveDay(), 100);
             });
+        },
+
+        /**
+         * Admin: a click into an empty spot of a column creates a shift of that type at that time
+         * (snapped to 15 minutes). Clicks on cards never get here (they are children of the body).
+         */
+        addShiftAtClick(event, day, segment, column) {
+            if (!this.isAdmin || event.target !== event.currentTarget) return;
+            const body = event.currentTarget;
+            const slot = body.getBoundingClientRect().height / segment.slotCount;
+            const row = Math.floor((event.clientY - body.getBoundingClientRect().top) / slot);
+            this.addShiftAt(day, column.typeId, segment.start + Math.max(0, row) * 15);
+        },
+
+        /** Admin: new shift of a type; `offset` is in minutes after the day boundary (default: first hour of the day). */
+        addShiftAt(day, typeId, offset = 0) {
+            const type = this.shiftTypes.find(t => t.id === typeId);
+            if (!type) return;
+            const start = addMinutes(day.date, this.timetableModel.meta.boundaryMinutes + offset);
+            this.openShiftModal(null, type, false, start);
         },
 
         // The model holds copies of the shifts; actions work on the originals and need their type

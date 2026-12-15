@@ -85,6 +85,8 @@ Use the "View" menu above the plan to change between four views.
 
 In the timetable, empty stretches of a day (four hours or more without a shift) are collapsed to a dashed band such as "5 h without shifts (01:00–06:00)". Click the band to show the empty time, and click it again to hide it. Time is drawn to scale everywhere else. Active filters count: if you filter to one area, more stretches are empty and collapse.
 
+The days at the top jump to a day; the current one is highlighted, and the day label stays at the left edge while you scroll. A red line marks the current time. Each shift type has its own colour edge on the header and its cards. On a smartphone two columns fit across and snap into place when you swipe; "Compact" (top right, not on phones) shortens the time grid so more fits on the screen, and your browser remembers the choice. Admins: the menu (three dots) in a column header adds a shift of that type or edits the type, and a click into an empty spot of a column creates a shift of that type at that time.
+
 ### Filtering
 
 Above the plan you narrow down the shifts. The filters apply in all views and can be combined:

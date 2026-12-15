@@ -18,42 +18,58 @@
         </template>
 
         <template x-if="timetableModel.hasAnyShifts">
-            <div class="timetable-unified" 
+            <div class="timetable-unified"
+                 :class="{ 'is-compact': timetableDensity === 'compact' }"
+                 :style="`--timetable-col-count: ${timetableModel.normalizedTypes.length}`"
                  x-ref="timetableContainer"
                  x-init="initTimetableActiveDay()"
                  @scroll="handleTimetableScroll()">
                 <!-- Day navigation bar (top, spans full width) -->
                 <div class="timetable-day-navigation"
                      x-show="timetableModel.days.length > 0">
-                    <template x-for="day in timetableModel.days" :key="`nav-${day.dateKey}`">
-                        <button class="timetable-day-nav-tab"
-                                :class="{ 'is-active': activeDayKey === day.dateKey }"
+                    <nav class="flex min-w-0 gap-1" :aria-label="$t('shift_plans.view.timeline_days')">
+                        <template x-for="day in timetableModel.days" :key="`nav-${day.dateKey}`">
+                            <button type="button" class="btn btn-sm min-h-11 shrink-0 whitespace-nowrap"
+                                :class="activeDayKey === day.dateKey ? 'btn-neutral' : 'btn-ghost'"
+                                :aria-current="activeDayKey === day.dateKey ? 'true' : null"
                                 @click="scrollToDay(day.dateKey)"
-                                x-text="day.dateLabel"></button>
-                    </template>
+                                x-text="timelineDayShort(day)"></button>
+                        </template>
+                    </nav>
+                    <!-- Density: on phones the slots are compact anyway -->
+                    <button type="button" class="btn btn-ghost btn-sm min-h-11 ms-auto shrink-0 max-md:hidden"
+                        :aria-pressed="timetableDensity === 'compact' ? 'true' : 'false'"
+                        @click="toggleTimetableDensity()"
+                        x-text="$t('shift_plans.view.timetable_compact')"></button>
                 </div>
 
                 <!-- Time header (top left) -->
                 <div class="timetable-time-header-wrapper">
-                    <div class="timetable-time-label" x-text="$t('shift_plans.view.time')"></div>
+                    <div class="timetable-time-label max-md:sr-only" x-text="$t('shift_plans.view.time')"></div>
                 </div>
 
-                <!-- Type headers row (top right, sticky) -->
+                <!-- Type headers row (top right, sticky); same grid as the columns below -->
                 <div class="timetable-type-headers"
-                    x-show="timetableModel.days.length > 0"
-                    :style="`grid-template-columns: repeat(${timetableModel.normalizedTypes.length}, minmax(200px, 1fr))`">
+                    x-show="timetableModel.days.length > 0">
                     <template x-for="type in timetableModel.normalizedTypes" :key="`header-${type.id}`">
-                        <div class="timetable-column-header">
-                            <div class="flex items-center justify-between gap-2 text-sm font-medium">
-                                <span x-text="type.title"></span>
-                                <button x-show="isAdmin" 
-                                    @click="openShiftTypeModal(shiftTypes.find(t => t.id === type.id))"
-                                    class="btn btn-ghost btn-xs btn-circle opacity-60 hover:opacity-100"
-                                    :title="$t('shift_plans.view.edit_shift_type')">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        <div class="timetable-column-header" :data-tone="type.tone">
+                            <h3 class="min-w-0 flex-1 truncate text-sm font-medium" :title="type.title" x-text="type.title"></h3>
+                            <!-- Admin menu: add a shift of this type, edit the type -->
+                            <div class="dropdown dropdown-end shrink-0" x-show="isAdmin">
+                                <button type="button" tabindex="0" class="btn btn-ghost btn-sm btn-square min-h-11 min-w-11"
+                                    :aria-label="$t('shift_plans.view.type_options', { title: type.title })">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <circle cx="12" cy="5" r="1.75" /><circle cx="12" cy="12" r="1.75" /><circle cx="12" cy="19" r="1.75" />
                                     </svg>
                                 </button>
+                                <ul tabindex="0" class="dropdown-content menu z-10 w-52 rounded-box border border-base-content/10 bg-base-100 p-1 shadow">
+                                    <li><button type="button" class="min-h-11"
+                                        @click="document.activeElement.blur(); openShiftModal(null, shiftTypes.find(t => t.id === type.id))"
+                                        x-text="$t('shift_plans.view.add_shift')"></button></li>
+                                    <li><button type="button" class="min-h-11"
+                                        @click="document.activeElement.blur(); openShiftTypeModal(shiftTypes.find(t => t.id === type.id))"
+                                        x-text="$t('shift_plans.view.edit_shift_type')"></button></li>
+                                </ul>
                             </div>
                         </div>
                     </template>
@@ -65,15 +81,22 @@
                     <div class="timetable-time-grid">
                         <template x-for="day in timetableModel.days" :key="`day-time-${day.dateKey}`">
                             <div class="timetable-time-day-section">
+                                <!-- Day label: stays below the headers while the day scrolls -->
+                                <div class="timetable-day-label-anchor" aria-hidden="true">
+                                    <span class="timetable-day-label" x-text="timetableDayWeekday(day)"></span>
+                                </div>
                                 <template x-for="segment in day.segments" :key="`time-${day.dateKey}-${segment.key}`">
                                     <div>
                                         <template x-if="segment.kind === 'visible'">
-                                            <div>
+                                            <div class="relative">
                                                 <template x-for="(slot, index) in segment.slots" :key="`slot-${slot.minute}`">
                                                     <div class="timetable-time-slot"
                                                         :class="{ 'is-hour': slot.isHour, 'is-day-start': slot.minute === 0 }">
                                                         <span x-show="slot.isHour" x-text="slot.label"></span>
                                                     </div>
+                                                </template>
+                                                <template x-if="isTimelineNow(day, segment)">
+                                                    <div class="timetable-now" :style="timetableNowStyle(segment)" aria-hidden="true"></div>
                                                 </template>
                                             </div>
                                         </template>
@@ -127,18 +150,29 @@
                             </template>
                             <!-- Columns grid for this part of the day -->
                             <template x-if="segment.kind === 'visible'">
-                            <div class="timetable-columns"
-                                :style="`grid-template-columns: repeat(${day.columns.length}, minmax(200px, 1fr))`">
+                            <div class="timetable-columns">
                                 <template x-for="column in segment.columns" :key="`col-${day.dateKey}-${segment.key}-${column.typeId}`">
                                     <div class="timetable-column">
+                                        <!-- Admin: a click into an empty spot creates a shift there (the type menu offers the same by keyboard) -->
                                         <div class="timetable-column-body"
-                                            :style="`--segment-slots: ${segment.slotCount}`">
-                                            <template x-if="!column.hasShifts && segment.isFirstVisible">
-                                                <div class="timetable-column-empty" x-text="$t('shift_plans.view.timetable_empty_column')"></div>
+                                            :class="{ 'is-addable': isAdmin }"
+                                            :style="`--segment-slots: ${segment.slotCount}`"
+                                            @click="addShiftAtClick($event, day, segment, column)">
+                                            <!-- A type without any shift says so once, in its first column -->
+                                            <template x-if="!column.typeHasShifts && segment.isFirstVisible && day.dateKey === timetableModel.days[0].dateKey">
+                                                <div class="timetable-column-empty">
+                                                    <span x-text="$t('shift_plans.view.timetable_empty_column')"></span>
+                                                    <button type="button" class="btn btn-sm min-h-11" x-show="isAdmin"
+                                                        @click.stop="addShiftAt(day, column.typeId, segment.start)"
+                                                        x-text="$t('shift_plans.view.add_shift')"></button>
+                                                </div>
                                             </template>
 
                                             <template x-for="shift in column.shifts" :key="shift.id">
                                                 {{ template "timetable-shift" . }}
+                                            </template>
+                                            <template x-if="isTimelineNow(day, segment)">
+                                                <div class="timetable-now" :style="timetableNowStyle(segment)" aria-hidden="true"></div>
                                             </template>
                                         </div>
                                     </div>

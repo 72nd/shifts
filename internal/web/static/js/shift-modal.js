@@ -45,7 +45,7 @@ export class ShiftModal extends Modal {
         this.exp_min_level = '';
     }
 
-    openWith(shift = null, type = null, isDuplicating = false) {
+    openWith(shift = null, type = null, isDuplicating = false, presetStart = null) {
         this.reset();
         this.currentShift = isDuplicating ? null : shift;
         this.currentShiftType = type;
@@ -87,7 +87,9 @@ export class ShiftModal extends Modal {
             }
 
             this.type_id = type ? type.id : '';
-            this.start_time = toInputValue(addMinutes(planStart, 10 * 60));
+            const start = presetStart || addMinutes(planStart, 10 * 60);
+            this.start_time = toInputValue(start);
+            this.relative_day = this.getRelativeDayFromDate(start);
         }
 
         this.open();

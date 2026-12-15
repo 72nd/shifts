@@ -85,6 +85,8 @@ Ist die Schicht inzwischen voll, warnt Dich der Dialog. Wähle dann eine andere 
 
 In der Zeittafel werden leere Abschnitte eines Tages (vier Stunden oder mehr ohne Schicht) zu einem gestrichelten Band wie "5 Std. ohne Schichten (01:00–06:00)" zusammengeklappt. Ein Klick auf das Band zeigt die leere Zeit, ein weiterer Klick blendet sie wieder aus. Überall sonst ist die Zeit maßstabsgetreu. Aktive Filter zählen mit: Wenn Du auf einen Bereich filterst, sind mehr Abschnitte leer und werden zusammengeklappt.
 
+Über die Tage oben springst Du zu einem Tag, der aktuelle ist hervorgehoben; die Tagesbeschriftung bleibt beim Scrollen am linken Rand. Eine rote Linie markiert die aktuelle Zeit. Jeder Schichttyp hat eine eigene Farbkante an Kopfzeile und Karten. Auf dem Smartphone passen zwei Spalten nebeneinander und rasten beim Wischen ein; »Kompakt« (oben rechts, nicht auf dem Smartphone) verkürzt das Zeitraster, damit mehr auf den Bildschirm passt, Dein Browser merkt sich die Wahl. Admins: Das Menü (drei Punkte) in der Spaltenkopfzeile legt eine Schicht dieses Typs an oder bearbeitet den Typ, und ein Klick in eine leere Stelle einer Spalte legt dort zu dieser Uhrzeit eine Schicht dieses Typs an.
+
 ### Filtern
 
 Über dem Plan grenzt Du die Schichten ein. Die Filter gelten in allen Ansichten und lassen sich kombinieren:

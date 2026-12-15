@@ -158,15 +158,5 @@ export function buildDaySegments(intervals, { dateKey, expandedGaps = {} }) {
     return segments;
 }
 
-export function generateTypeColor(seed) {
-    const normalizedSeed = typeof seed === 'string' ? seed : String(seed ?? '');
-    let hash = 0;
-    for (let i = 0; i < normalizedSeed.length; i++) {
-        hash = normalizedSeed.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    const hue = Math.abs(hash) % 360;
-    return `hsl(${hue}, 65%, 65%)`;
-}
-
 export { MINUTES_PER_DAY };
 
