@@ -1,7 +1,7 @@
 {{ define "my-plan-button" }}
 <!-- Personal plan PDF for participants with a nickname; icon only on mobile -->
 <button type="button" x-show="!isAdmin && myName" x-cloak :disabled="myPlanBusy" @click="downloadMyPlan()"
-    class="btn btn-outline btn-sm md:btn-xs min-h-11 md:min-h-0 gap-1.5 text-xs border-base-content/20 shrink-0 max-md:px-3"
+    class="btn btn-outline gap-1.5 border-base-content/20 shrink-0 max-md:px-3"
     :aria-label="$t('shift_plans.view.my_plan', { name: myName })" :title="$t('shift_plans.view.my_plan', { name: myName })">
     <span x-show="myPlanBusy" class="loading loading-spinner loading-xs" aria-hidden="true"></span>
     <svg x-show="!myPlanBusy" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 md:h-3.5 md:w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -22,7 +22,7 @@
                 <!-- Admin Login (when not logged in) -->
                 <template x-if="!isAdmin">
                     <button @click="openAdminModal()"
-                        class="btn btn-outline btn-primary btn-xs md:btn-xs gap-1 text-xs">
+                        class="btn btn-outline btn-primary gap-1">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1-.43-1.563A6 6 0 1121.75 8.25z" />
@@ -119,7 +119,7 @@
     {{ template "view-switcher" . }}
     {{ template "my-plan-button" . }}
     <button type="button" x-show="!isAdmin" @click="openAdminModal()"
-        class="btn btn-outline btn-primary btn-sm min-h-11 px-3 shrink-0" :aria-label="$t('shift_plans.view.admin_login')" :title="$t('shift_plans.view.admin_login')">
+        class="btn btn-outline btn-primary px-3 shrink-0" :aria-label="$t('shift_plans.view.admin_login')" :title="$t('shift_plans.view.admin_login')">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1-.43-1.563A6 6 0 1121.75 8.25z" />
@@ -129,7 +129,7 @@
 
     <!-- Admin Menu (Mobile, only when logged in) -->
     <div class="dropdown dropdown-end w-full" x-show="isAdmin">
-        <label tabindex="0" class="btn btn-primary btn-sm gap-2 w-full">
+        <label tabindex="0" class="btn btn-primary gap-2 w-full">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                 stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

@@ -1,11 +1,11 @@
 {{ define "coord-people" }}
 <div x-data="coordPeople" class="space-y-4">
     <div class="flex flex-wrap items-end gap-x-3 gap-y-2">
-        <button type="button" class="btn btn-primary min-h-11" @click="add()" x-text="$t('coord.people_add')"></button>
-        <button type="button" class="btn min-h-11" @click="paste()" x-text="$t('coord.people_paste')"></button>
+        <button type="button" class="btn btn-primary" @click="add()" x-text="$t('coord.people_add')"></button>
+        <button type="button" class="btn" @click="paste()" x-text="$t('coord.people_paste')"></button>
         <label class="flex flex-col gap-1 text-sm min-w-0 sm:ml-auto">
             <span x-text="$t('coord.people_search')"></span>
-            <input type="search" class="input input-bordered input-sm h-11 w-full sm:w-56" x-model="search" autocomplete="off">
+            <input type="search" class="input input-bordered w-full sm:w-56" x-model="search" autocomplete="off">
         </label>
         <label class="flex items-center gap-2 min-h-11 cursor-pointer">
             <input type="checkbox" class="checkbox checkbox-sm" x-model="onlyWarnings">
@@ -45,7 +45,7 @@
                                 @click.stop="edit(p.key)" x-text="p.name"></button>
                         </td>
                         <td x-show="model.experience.field" @click.stop>
-                            <select class="select select-bordered select-sm h-11 w-full min-w-28"
+                            <select class="select select-bordered w-full min-w-28"
                                 :aria-label="$t('coord.experience_of', { name: p.name })"
                                 :disabled="levelState[p.key]?.saving" @change="setLevel(p, $event)">
                                 <option value="" :selected="p.level < 0">–</option>

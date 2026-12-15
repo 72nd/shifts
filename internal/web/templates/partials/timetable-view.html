@@ -30,7 +30,7 @@
                     <nav class="flex h-full min-w-0 gap-1" :aria-label="$t('shift_plans.view.timeline_days')">
                         <template x-for="day in timetableModel.days" :key="`nav-${day.dateKey}`">
                             <!-- Tab look: the full bar height is the touch target, the active day gets the brand colour and an underline -->
-                            <button type="button" class="btn btn-ghost btn-sm h-full min-h-0 shrink-0 whitespace-nowrap rounded-none border-0 border-b-2 px-3"
+                            <button type="button" class="btn btn-ghost h-full min-h-0 shrink-0 whitespace-nowrap rounded-none border-0 border-b-2 px-3"
                                 :class="activeDayKey === day.dateKey ? 'border-primary text-primary' : 'border-transparent'"
                                 :aria-current="activeDayKey === day.dateKey ? 'true' : null"
                                 @click="scrollToDay(day.dateKey)"
@@ -180,7 +180,7 @@
                                             <template x-if="!column.typeHasShifts && segment.isFirstVisible && day.dateKey === timetableModel.days[0].dateKey">
                                                 <div class="timetable-column-empty">
                                                     <span x-text="$t('shift_plans.view.timetable_empty_column')"></span>
-                                                    <button type="button" class="btn btn-sm min-h-11" x-show="isAdmin"
+                                                    <button type="button" class="btn" x-show="isAdmin"
                                                         @click.stop="addShiftAt(day, column.typeId, segment.start)"
                                                         x-text="$t('shift_plans.view.add_shift')"></button>
                                                 </div>

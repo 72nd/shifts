@@ -25,8 +25,8 @@
         <!-- Language switcher -->
         <div class="mb-6">
             <div class="btn-group">
-                <a href="/help?lang=de" class="btn btn-sm {{ if eq .Data.Lang "de" }}btn-active{{ end }}">Deutsch</a>
-                <a href="/help?lang=en" class="btn btn-sm {{ if eq .Data.Lang "en" }}btn-active{{ end }}">English</a>
+                <a href="/help?lang=de" class="btn {{ if eq .Data.Lang "de" }}btn-active{{ end }}">Deutsch</a>
+                <a href="/help?lang=en" class="btn {{ if eq .Data.Lang "en" }}btn-active{{ end }}">English</a>
             </div>
         </div>
 

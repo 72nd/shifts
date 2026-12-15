@@ -32,7 +32,7 @@
                             <span x-text="r.unfilled?.reason === 'move_only'
                                 ? $t('coord.unfilled_move_only', { count: r.unfilled.free, people: r.unfilled.movable.join(', ') })
                                 : $t('coord.unfilled_none', { count: r.unfilled?.free })"></span>
-                            <button type="button" class="btn btn-ghost btn-sm min-h-11 underline" x-show="r.unfilled?.reason === 'move_only'"
+                            <button type="button" class="btn btn-ghost underline" x-show="r.unfilled?.reason === 'move_only'"
                                 @click="selectShift(r.cs.id); discardPreview()" x-text="$t('coord.open_in_bench')"></button>
                         </p>
                     </li>
@@ -58,8 +58,8 @@
             </ul>
 
             <div class="flex flex-wrap justify-end gap-2 border-t border-base-300 pt-3">
-                <button type="button" class="btn min-h-11" @click="discardPreview()" x-text="$t('coord.preview_discard')"></button>
-                <button type="button" class="btn btn-primary min-h-11" :disabled="busy || previewStale || isEmpty(preview.result)"
+                <button type="button" class="btn" @click="discardPreview()" x-text="$t('coord.preview_discard')"></button>
+                <button type="button" class="btn btn-primary" :disabled="busy || previewStale || isEmpty(preview.result)"
                     @click="applyPreview()">
                     <span class="loading loading-spinner loading-sm" x-show="pendingKey === 'preview'"></span>
                     <span x-text="$t('coord.preview_apply')"></span>

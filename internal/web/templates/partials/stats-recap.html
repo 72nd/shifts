@@ -3,14 +3,14 @@
     <!-- Empty state: nobody with an assignment -->
     <div x-show="model.recap.people === 0" class="py-8 text-center space-y-3">
         <p x-text="hasFilter ? $t('stats.empty_filtered') : $t('stats.empty_people')"></p>
-        <button type="button" class="btn btn-primary min-h-11" x-show="hasFilter" @click="resetFilter()" x-text="$t('stats.filter_reset')"></button>
+        <button type="button" class="btn btn-primary" x-show="hasFilter" @click="resetFilter()" x-text="$t('stats.filter_reset')"></button>
     </div>
 
     <div x-show="model.recap.people > 0" class="space-y-6">
         <!-- Copy as text: the only primary action of this tab -->
         <div class="space-y-2">
             <div class="flex sm:justify-end">
-                <button type="button" class="btn btn-primary min-h-11 w-full sm:w-auto" @click="copy()"
+                <button type="button" class="btn btn-primary w-full sm:w-auto" @click="copy()"
                     x-text="copied ? $t('stats.recap_copied') : $t('stats.recap_copy')"></button>
             </div>
             <span role="status" class="sr-only" x-text="copied ? $t('stats.recap_copied') : ''"></span>

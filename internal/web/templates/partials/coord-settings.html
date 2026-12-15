@@ -5,7 +5,7 @@
     <section class="space-y-3 border-t border-base-300 pt-4 first:border-t-0 first:pt-0" aria-labelledby="coord-fields-heading">
         <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 id="coord-fields-heading" class="text-lg font-semibold" x-text="$t('coord.fields')"></h2>
-            <button type="button" class="btn min-h-11" @click="editField(null)" x-text="$t('coord.field_add')"></button>
+            <button type="button" class="btn" @click="editField(null)" x-text="$t('coord.field_add')"></button>
         </div>
         <p class="text-base-content/70" x-show="!plan.fields.length" x-text="$t('coord.fields_empty')"></p>
         <ul class="divide-y divide-base-300">
@@ -30,7 +30,7 @@
                             <span class="badge badge-ghost badge-sm" x-show="f.kind === 'choice'" x-text="f.options.map(o => t(o)).join(', ')"></span>
                         </span>
                     </span>
-                    <button type="button" class="btn btn-sm min-h-11" @click="editField(f.id)" x-text="$t('common.edit')"></button>
+                    <button type="button" class="btn" @click="editField(f.id)" x-text="$t('common.edit')"></button>
                 </li>
             </template>
         </ul>
@@ -43,7 +43,7 @@
             <h2 id="coord-exp-heading" class="text-lg font-semibold" x-text="$t('coord.experience')"></h2>
             <label class="flex flex-col gap-1 sm:max-w-sm">
                 <span class="text-sm" x-text="$t('coord.experience_field')"></span>
-                <select class="select select-bordered w-full h-11" x-model="form.experienceFieldId" :disabled="!choiceFields(plan).length">
+                <select class="select select-bordered w-full" x-model="form.experienceFieldId" :disabled="!choiceFields(plan).length">
                     <option value="" x-text="$t('coord.experience_none')"></option>
                     <template x-for="f in choiceFields(plan)" :key="f.id">
                         <option :value="String(f.id)" :selected="String(f.id) === form.experienceFieldId" x-text="fieldLabel(f)"></option>
@@ -76,14 +76,14 @@
                             </span>
                             <label class="flex flex-col gap-1 min-w-0">
                                 <span class="text-sm md:sr-only" x-text="$t('coord.load_factor')"></span>
-                                <input type="text" inputmode="decimal" class="input input-bordered input-sm h-11 w-full"
+                                <input type="text" inputmode="decimal" class="input input-bordered w-full"
                                     :class="{ 'input-error': rows[type.id]?.error }"
                                     :disabled="rows[type.id]?.saving" x-model="rows[type.id].load"
                                     @input="rows[type.id].dirty = true" @change="save($data, type)">
                             </label>
                             <label class="flex flex-col gap-1 min-w-0">
                                 <span class="text-sm md:sr-only" x-text="$t('coord.popularity')"></span>
-                                <select class="select select-bordered select-sm h-11 w-full"
+                                <select class="select select-bordered w-full"
                                     :disabled="rows[type.id]?.saving" x-model="rows[type.id].popularity"
                                     @change="rows[type.id].dirty = true; save($data, type)">
                                     <template x-for="m in ['auto', 'popular', 'very_popular', 'normal']" :key="m">
@@ -94,12 +94,12 @@
                             <div class="flex flex-col gap-1 min-w-0" x-show="model.experience.field">
                                 <span class="text-sm md:sr-only" x-text="$t('coord.exp_at_least')"></span>
                                 <span class="flex items-center gap-2">
-                                    <input type="number" min="0" class="input input-bordered input-sm h-11 w-16 shrink-0"
+                                    <input type="number" min="0" class="input input-bordered w-16 shrink-0"
                                         :aria-label="$t('coord.exp_at_least')"
                                         :disabled="rows[type.id]?.saving" x-model.number="rows[type.id].count"
                                         @input="rows[type.id].dirty = true" @change="save($data, type)">
                                     <span class="text-sm shrink-0" x-text="$t('coord.with_level')"></span>
-                                    <select class="select select-bordered select-sm h-11 min-w-0 flex-1"
+                                    <select class="select select-bordered min-w-0 flex-1"
                                         :aria-label="$t('coord.with_level')"
                                         :disabled="rows[type.id]?.saving" x-model="rows[type.id].level"
                                         @change="rows[type.id].dirty = true; save($data, type)">
@@ -134,22 +134,22 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <label class="flex flex-col gap-1 min-w-0">
                     <span class="text-sm" x-text="$t('coord.default_target')"></span>
-                    <input type="text" inputmode="decimal" class="input input-bordered w-full h-11" :class="{ 'input-error': errors.target }" x-model="form.target" :placeholder="$t('coord.hours_placeholder')">
+                    <input type="text" inputmode="decimal" class="input input-bordered w-full" :class="{ 'input-error': errors.target }" x-model="form.target" :placeholder="$t('coord.hours_placeholder')">
                 </label>
                 <label class="flex flex-col gap-1 min-w-0">
                     <span class="text-sm" x-text="$t('coord.min_rest')"></span>
-                    <input type="text" inputmode="decimal" class="input input-bordered w-full h-11" :class="{ 'input-error': errors.rest }" x-model="form.rest" placeholder="1:00">
+                    <input type="text" inputmode="decimal" class="input input-bordered w-full" :class="{ 'input-error': errors.rest }" x-model="form.rest" placeholder="1:00">
                 </label>
                 <label class="flex flex-col gap-1 min-w-0">
                     <span class="text-sm" x-text="$t('coord.max_day')"></span>
-                    <input type="text" inputmode="decimal" class="input input-bordered w-full h-11" :class="{ 'input-error': errors.maxDay }" x-model="form.maxDay" :placeholder="$t('coord.hours_placeholder')">
+                    <input type="text" inputmode="decimal" class="input input-bordered w-full" :class="{ 'input-error': errors.maxDay }" x-model="form.maxDay" :placeholder="$t('coord.hours_placeholder')">
                 </label>
             </div>
             <p class="text-sm text-error" x-show="Object.keys(errors).length" x-text="$t('coord.error_hours')"></p>
         </section>
 
         <div class="flex justify-end">
-            <button type="submit" class="btn btn-primary min-h-11" :disabled="busy" x-text="$t('common.save')"></button>
+            <button type="submit" class="btn btn-primary" :disabled="busy" x-text="$t('common.save')"></button>
         </div>
     </form>
 </div>

@@ -57,7 +57,7 @@
                         </label>
                         <input type="text" 
                                x-model="settingsModal.title_de" 
-                               class="input input-bordered input-sm w-full"
+                               class="input input-bordered w-full"
                                :class="{ 'input-error': settingsModal.errors.title_de }" 
                                required />
                         <label class="label py-0" x-show="settingsModal.errors.title_de">
@@ -72,7 +72,7 @@
                     </label>
                     <input type="text" 
                            x-model="settingsModal.title_en" 
-                           class="input input-bordered input-sm w-full"
+                           class="input input-bordered w-full"
                            :class="{ 'input-error': settingsModal.errors.title_en }" 
                            required />
                     <label class="label py-0" x-show="settingsModal.errors.title_en">
@@ -120,7 +120,7 @@
                     </label>
                     <input type="date" 
                            x-model="settingsModal.start_date" 
-                           class="input input-bordered input-sm w-full"
+                           class="input input-bordered w-full"
                            :class="{ 'input-error': settingsModal.errors.start_date }" 
                            required />
                     <label class="label py-0" x-show="settingsModal.errors.start_date">
@@ -134,7 +134,7 @@
                     </label>
                     <input type="date" 
                            x-model="settingsModal.end_date" 
-                           class="input input-bordered input-sm w-full"
+                           class="input input-bordered w-full"
                            :class="{ 'input-error': settingsModal.errors.end_date }" 
                            required />
                     <label class="label py-0" x-show="settingsModal.errors.end_date">
@@ -150,7 +150,7 @@
                 </label>
                 <input type="time" 
                        x-model="settingsModal.day_boundary_time" 
-                       class="input input-bordered input-sm w-full"
+                       class="input input-bordered w-full"
                        :class="{ 'input-error': settingsModal.errors.day_boundary_time }" />
                 <label class="label py-0">
                     <span class="label-text-alt opacity-60" x-text="$t('shift_plans.settings.day_boundary_time_help')"></span>
@@ -165,18 +165,18 @@
                 <div class="flex justify-between gap-2">
                     <button type="button"
                             @click="settingsModal.showDeleteConfirm = true"
-                            class="btn btn-sm btn-error"
+                            class="btn btn-error"
                             x-show="!settingsModal.showDeleteConfirm"
                             x-text="$t('shift_plans.settings.delete_plan')">
                     </button>
                     <div class="flex gap-2">
                         <button type="button" 
                                 @click="settingsModal.close()" 
-                                class="btn btn-sm" 
+                                class="btn" 
                                 x-text="$t('common.cancel')">
                         </button>
                         <button type="submit" 
-                                class="btn btn-sm btn-primary" 
+                                class="btn btn-primary" 
                                 x-text="$t('common.save')">
                         </button>
                     </div>
@@ -190,7 +190,7 @@
                                x-model="settingsModal.deletePassword"
                                :placeholder="$t('shift_plans.view.admin_password')"
                                :class="{ 'input-error': settingsModal.deleteError }"
-                               class="input input-bordered input-sm w-full" />
+                               class="input input-bordered w-full" />
                         <label class="label py-0" x-show="settingsModal.deleteError">
                             <span class="label-text-alt text-error" x-text="settingsModal.deleteError"></span>
                         </label>
@@ -198,13 +198,13 @@
                     <div class="flex gap-2">
                         <button type="button"
                                 @click="settingsModal.cancelDelete()"
-                                class="btn btn-sm flex-1"
+                                class="btn flex-1"
                                 x-text="$t('common.cancel')">
                         </button>
                         <button type="button"
                                 @click="settingsModal.confirmDelete()"
                                 :disabled="!settingsModal.deletePassword"
-                                class="btn btn-sm btn-error flex-1"
+                                class="btn btn-error flex-1"
                                 x-text="$t('common.delete')">
                         </button>
                     </div>

@@ -14,8 +14,8 @@
             </div>
         </div>
         <div class="flex justify-end gap-2 mt-6 pt-4 border-t border-base-content/20">
-            <button type="button" class="btn btn-sm min-h-11" @click="closeApply()" x-text="$t('common.cancel')"></button>
-            <button type="button" class="btn btn-sm btn-primary min-h-11" :disabled="busy || labBusy" @click="confirmApply()">
+            <button type="button" class="btn" @click="closeApply()" x-text="$t('common.cancel')"></button>
+            <button type="button" class="btn btn-primary" :disabled="busy || labBusy" @click="confirmApply()">
                 <span class="loading loading-spinner loading-xs" x-show="pendingKey === 'lab'"></span>
                 <span x-text="$t('coord.lab_apply')"></span>
             </button>

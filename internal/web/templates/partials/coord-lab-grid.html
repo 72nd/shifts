@@ -31,7 +31,7 @@
                         <template x-for="(lane, li) in row.lanes" :key="li">
                             <div class="relative grid items-start py-0.5" :style="{ gridTemplateColumns: 'repeat(' + grid.columns + ', minmax(0, 1fr))' }">
                                 <template x-for="b in lane" :key="b.cs.id">
-                                    <section class="row-start-1 min-w-0 mx-0.5 rounded-field border bg-base-100 p-1 space-y-1"
+                                    <section class="row-start-1 min-w-0 mx-0.5 rounded-md border bg-base-100 p-1 space-y-1"
                                         :aria-label="shiftLabel(b.cs)"
                                         :class="[dragOver === b.cs.id ? 'ring-2 ring-primary' : '', b.required >= 0 && b.einsaetze > b.required ? 'border-warning' : 'border-base-content/20']"
                                         :style="{ gridColumn: (b.gridStart + 1) + ' / span ' + b.gridSpan }"
@@ -54,11 +54,11 @@
                                         <p class="text-xs text-base-content/60" x-show="!b.chips.length" x-text="$t('coord.lab_box_empty')"></p>
                                         <div class="flex flex-wrap gap-1">
                                             <template x-for="c in b.chips" :key="c.key">
-                                                <span class="group relative inline-flex h-6 max-w-[10rem] items-center rounded-field text-xs"
+                                                <span class="group relative inline-flex h-6 max-w-[10rem] items-center rounded-md text-xs"
                                                     :class="[c.kind === 'wish' ? 'border border-dashed border-base-content/40' : 'bg-base-200',
                                                         c.overlapIds.length ? 'border border-warning' : '',
                                                         selectedKey === c.key ? 'ring-2 ring-primary' : '']">
-                                                    <button type="button" draggable="true" class="inline-flex h-full min-w-0 items-center gap-1 rounded-field px-1.5"
+                                                    <button type="button" draggable="true" class="inline-flex h-full min-w-0 items-center gap-1 rounded-md px-1.5"
                                                         :aria-pressed="selectedKey === c.key ? 'true' : 'false'"
                                                         :title="c.name + (c.overlapIds.length ? ' – ' + $t('coord.overlap_bar', { shift: labShiftLabel(c.overlapIds[0]) }) : '')"
                                                         @click="selectPerson(c.key)" @keydown="chipKey($event, c, b.cs.id)"
@@ -71,7 +71,7 @@
                                                         <span class="shrink-0" x-show="c.changed" aria-hidden="true">•</span>
                                                         <span class="sr-only" x-show="c.changed" x-text="$t('coord.lab_changed')"></span>
                                                     </button>
-                                                    <span class="absolute inset-y-0 right-0 hidden items-center rounded-field bg-base-100 group-hover:flex group-focus-within:flex">
+                                                    <span class="absolute inset-y-0 right-0 hidden items-center rounded-md bg-base-100 group-hover:flex group-focus-within:flex">
                                                         <button type="button" class="btn btn-ghost btn-xs h-full min-h-0 px-1" x-show="c.kind === 'wish'"
                                                             :aria-label="$t('coord.lab_chip_assign', { name: c.name, shift: shiftLabel(b.cs) })"
                                                             :title="$t('coord.lab_chip_assign', { name: c.name, shift: shiftLabel(b.cs) })"

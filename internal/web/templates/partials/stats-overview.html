@@ -3,8 +3,8 @@
     <!-- Empty states -->
     <div x-show="model.totals.shifts === 0" class="py-8 text-center space-y-3">
         <p x-text="hasFilter ? $t('stats.empty_filtered') : $t('stats.empty_shifts')"></p>
-        <button type="button" class="btn btn-primary min-h-11" x-show="hasFilter" @click="resetFilter()" x-text="$t('stats.filter_reset')"></button>
-        <a class="btn btn-primary min-h-11" x-show="!hasFilter" :href="backUrl()" x-text="$t('stats.no_shift_yet_action')"></a>
+        <button type="button" class="btn btn-primary" x-show="hasFilter" @click="resetFilter()" x-text="$t('stats.filter_reset')"></button>
+        <a class="btn btn-primary" x-show="!hasFilter" :href="backUrl()" x-text="$t('stats.no_shift_yet_action')"></a>
     </div>
 
     <div x-show="model.totals.shifts > 0" class="space-y-6">

@@ -102,7 +102,7 @@
 
             <!-- Toolbar: join (blue +) first, then the admin tools; delete last and in the error colour -->
             <div x-show="shiftPopoverShift.canRegister || isAdmin" class="flex items-center gap-1 border-t border-base-content/10 pt-2">
-                <button type="button" class="btn btn-primary btn-sm gap-1"
+                <button type="button" class="btn btn-primary gap-1"
                     x-show="shiftPopoverShift.canRegister"
                     :aria-label="$t('shift_plans.view.register')" :title="$t('shift_plans.view.register')"
                     @click="shiftPopoverAction(handleTimetableRegister, shiftPopoverShift)">

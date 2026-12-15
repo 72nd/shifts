@@ -8,16 +8,16 @@
             <form class="space-y-3" @submit.prevent="save($data, $refs.dlg)">
                 <label class="flex flex-col gap-1" x-show="plan.is_multilingual">
                     <span class="text-sm" x-text="$t('coord.field_label_de')"></span>
-                    <input type="text" class="input input-bordered w-full h-11" maxlength="150" x-model="form.label_de" :required="plan.is_multilingual" autocomplete="off">
+                    <input type="text" class="input input-bordered w-full" maxlength="150" x-model="form.label_de" :required="plan.is_multilingual" autocomplete="off">
                 </label>
                 <label class="flex flex-col gap-1">
                     <span class="text-sm" x-text="$t('coord.field_label_en')"></span>
-                    <input type="text" class="input input-bordered w-full h-11" maxlength="150" required x-model="form.label_en" autocomplete="off">
+                    <input type="text" class="input input-bordered w-full" maxlength="150" required x-model="form.label_en" autocomplete="off">
                 </label>
 
                 <label class="flex flex-col gap-1 sm:max-w-48">
                     <span class="text-sm" x-text="$t('coord.field_kind')"></span>
-                    <select class="select select-bordered w-full h-11" x-model="form.kind" :disabled="!!id">
+                    <select class="select select-bordered w-full" x-model="form.kind" :disabled="!!id">
                         <template x-for="k in ['choice', 'number', 'boolean', 'text']" :key="k">
                             <option :value="k" :selected="form.kind === k" x-text="$t('coord.field_kind_' + k)"></option>
                         </template>
@@ -30,9 +30,9 @@
                     <ol class="space-y-2 max-h-64 overflow-y-auto pr-1">
                         <template x-for="(o, i) in form.options" :key="i">
                             <li class="flex flex-wrap items-center gap-2">
-                                <input type="text" class="input input-bordered input-sm h-11 min-w-0 flex-1" maxlength="100" x-show="plan.is_multilingual"
+                                <input type="text" class="input input-bordered min-w-0 flex-1" maxlength="100" x-show="plan.is_multilingual"
                                     :aria-label="$t('coord.field_label_de')" :placeholder="$t('coord.field_label_de')" x-model="o.de">
-                                <input type="text" class="input input-bordered input-sm h-11 min-w-0 flex-1" maxlength="100"
+                                <input type="text" class="input input-bordered min-w-0 flex-1" maxlength="100"
                                     :aria-label="$t('coord.field_label_en')" :placeholder="$t('coord.field_label_en')" x-model="o.en">
                                 <span class="flex">
                                     <button type="button" class="btn btn-ghost btn-xs btn-square min-h-11 min-w-11 lg:min-h-8 lg:min-w-8 disabled:bg-transparent disabled:border-transparent disabled:opacity-30" :disabled="i === 0" :aria-label="$t('coord.move_up')" @click="moveOption(i, -1)">
@@ -48,7 +48,7 @@
                             </li>
                         </template>
                     </ol>
-                    <button type="button" class="btn btn-sm min-h-11" :disabled="form.options.length >= 10" @click="addOption()" x-text="$t('coord.field_option_add')"></button>
+                    <button type="button" class="btn" :disabled="form.options.length >= 10" @click="addOption()" x-text="$t('coord.field_option_add')"></button>
                 </fieldset>
 
                 <fieldset>
@@ -71,15 +71,15 @@
                 <div class="flex flex-wrap justify-end gap-2 mt-6 pt-4 border-t border-base-content/20">
                     <template x-if="id">
                         <div class="mr-auto">
-                            <button type="button" class="btn btn-sm btn-error btn-outline min-h-11" x-show="!confirmDelete" @click="confirmDelete = true" x-text="$t('common.delete')"></button>
+                            <button type="button" class="btn btn-error btn-outline" x-show="!confirmDelete" @click="confirmDelete = true" x-text="$t('common.delete')"></button>
                             <div class="flex flex-wrap items-center gap-2" x-show="confirmDelete">
                                 <span class="text-sm" x-text="$t('coord.field_delete_confirm', { name: form.label_en })"></span>
-                                <button type="button" class="btn btn-sm btn-error min-h-11" :disabled="busy" @click="remove($data, $refs.dlg)" x-text="$t('common.delete')"></button>
+                                <button type="button" class="btn btn-error" :disabled="busy" @click="remove($data, $refs.dlg)" x-text="$t('common.delete')"></button>
                             </div>
                         </div>
                     </template>
-                    <button type="button" class="btn btn-sm min-h-11" @click="close($data, $refs.dlg)" x-text="$t('common.cancel')"></button>
-                    <button type="submit" class="btn btn-sm btn-primary min-h-11" :disabled="busy" x-text="$t('common.save')"></button>
+                    <button type="button" class="btn" @click="close($data, $refs.dlg)" x-text="$t('common.cancel')"></button>
+                    <button type="submit" class="btn btn-primary" :disabled="busy" x-text="$t('common.save')"></button>
                 </div>
             </form>
         </div>

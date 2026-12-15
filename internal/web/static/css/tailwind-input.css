@@ -3,7 +3,31 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Design tokens (see prj/ui-refinement-plan.md, package 1).
+   --ctl-h: height of every form control and standalone button (40 px, 44 px touch target on phones).
+   --radius-sm: small radius of cards inside tables and bars (shift cards, timeline bars).
+   Controls and modals keep daisyUI's --rounded-btn / --rounded-box. Dense icon buttons (btn-xs, btn-square,
+   btn-circle) and the level selects of the coordination table stay small on purpose. */
+:root {
+    --ctl-h: 2.5rem;
+    --radius-sm: 0.375rem;
+}
+@media (max-width: 767px) {
+    :root {
+        --ctl-h: 2.75rem;
+    }
+}
+
 @layer components {
+    .input,
+    .select,
+    .btn:where(:not(.btn-xs, .btn-square, .btn-circle, .btn-lg)) {
+        height: var(--ctl-h);
+        min-height: var(--ctl-h);
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+    }
+
     .container {
         @apply mx-auto px-4 max-w-7xl;
     }

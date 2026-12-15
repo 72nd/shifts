@@ -12,8 +12,8 @@
             </label>
             <p id="coord-lab-name-err" class="text-sm text-error mt-1" x-show="nameError" x-text="nameError"></p>
             <div class="flex justify-end gap-2 mt-6 pt-4 border-t border-base-content/20">
-                <button type="button" class="btn btn-sm min-h-11" @click="closeName()" x-text="$t('common.cancel')"></button>
-                <button type="submit" class="btn btn-sm btn-primary min-h-11" :disabled="labBusy" x-text="$t('coord.lab_save')"></button>
+                <button type="button" class="btn" @click="closeName()" x-text="$t('common.cancel')"></button>
+                <button type="submit" class="btn btn-primary" :disabled="labBusy" x-text="$t('coord.lab_save')"></button>
             </div>
         </form>
     </div>
@@ -28,8 +28,8 @@
         {{ template "error-display" "modalError" }}
         <p x-text="confirmKind === 'delete' ? $t('coord.lab_delete_confirm', { name: draftName }) : $t('coord.lab_discard_confirm')"></p>
         <div class="flex justify-end gap-2 mt-6 pt-4 border-t border-base-content/20">
-            <button type="button" class="btn btn-sm min-h-11" @click="closeConfirm()" x-text="$t('common.cancel')"></button>
-            <button type="button" class="btn btn-sm btn-error min-h-11" :disabled="labBusy" @click="confirmYes()"
+            <button type="button" class="btn" @click="closeConfirm()" x-text="$t('common.cancel')"></button>
+            <button type="button" class="btn btn-error" :disabled="labBusy" @click="confirmYes()"
                 x-text="confirmKind === 'delete' ? $t('common.delete') : $t('coord.lab_discard')"></button>
         </div>
     </div>

@@ -3,7 +3,7 @@
 <template x-if="!isWide">
     <div class="space-y-3">
         <p class="text-base-content/70" x-text="$t('coord.lab_narrow')"></p>
-        <button type="button" class="btn min-h-11" @click="setTab('distribute')" x-text="$t('coord.lab_to_distribute')"></button>
+        <button type="button" class="btn" @click="setTab('distribute')" x-text="$t('coord.lab_to_distribute')"></button>
     </div>
 </template>
 <template x-if="isWide">

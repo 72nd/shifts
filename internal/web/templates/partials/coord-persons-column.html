@@ -5,7 +5,7 @@
 <div class="space-y-2 min-w-0">
     <label class="flex items-center gap-2 text-sm">
         <span class="shrink-0" x-text="$t('coord.people_sort')"></span>
-        <select class="select select-bordered select-sm h-8 min-h-8 min-w-0 flex-1" x-model="personSort">
+        <select class="select select-bordered min-w-0 flex-1" x-model="personSort">
             <option value="load" x-text="$t('coord.sort_load')"></option>
             <template x-if="model.experience.field">
                 <option value="experience" x-text="$t('coord.sort_experience')"></option>
@@ -27,7 +27,7 @@
     </div>
     <div x-show="searchEmpty" class="flex flex-wrap items-center gap-2 px-2 text-sm text-base-content/70">
         <span x-text="$t('coord.person_search_none')"></span>
-        <button type="button" class="btn btn-ghost btn-sm min-h-11 lg:min-h-8 underline" @click="clearSearch()" x-text="$t('coord.person_search_clear')"></button>
+        <button type="button" class="btn btn-ghost underline" @click="clearSearch()" x-text="$t('coord.person_search_clear')"></button>
     </div>
     <template x-for="g in personGroups(personList, model.experience, o => t(o), $t('coord.level_none'))" :key="g.id">
         <section>

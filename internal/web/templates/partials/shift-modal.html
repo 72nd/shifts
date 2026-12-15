@@ -13,7 +13,7 @@
                     <span class="label-text font-medium" x-text="$t('shift_plans.view.shift_type')"></span>
                 </label>
                 <select x-model="shiftModal.type_id" 
-                        class="select select-bordered select-sm w-full"
+                        class="select select-bordered w-full"
                         :class="{ 'select-error': shiftModal.errors.type_id }">
                     <option value="" disabled x-text="$t('shift_plans.view.select_shift_type')"></option>
                     <template x-for="type in shiftTypes" :key="type.id">
@@ -36,7 +36,7 @@
                     </label>
                     <input type="datetime-local" 
                            x-model="shiftModal.start_time"
-                           class="input input-bordered input-sm w-full"
+                           class="input input-bordered w-full"
                            :class="{ 'input-error': shiftModal.errors.start_time }" />
                     <!-- Day Helper Component -->
                     <div class="mt-1 flex items-center gap-2 text-sm opacity-70">
@@ -44,7 +44,7 @@
                         <input type="number" 
                                x-model="shiftModal.relative_day"
                                @input="shiftModal.updateStartTimeFromRelativeDay()"
-                               class="input input-bordered input-xs w-20" />
+                               class="input input-bordered w-20" />
                     </div>
                     <label class="label py-0" x-show="shiftModal.errors.start_time">
                         <span class="label-text-alt text-error" x-text="shiftModal.errors.start_time"></span>
@@ -60,7 +60,7 @@
                     <input type="number" 
                            x-model="shiftModal.duration"
                            min="1"
-                           class="input input-bordered input-sm w-full"
+                           class="input input-bordered w-full"
                            :class="{ 'input-error': shiftModal.errors.duration }" />
                     <label class="label py-0" x-show="shiftModal.errors.duration">
                         <span class="label-text-alt text-error" x-text="shiftModal.errors.duration"></span>
@@ -77,7 +77,7 @@
                     <input type="number" 
                            x-model="shiftModal.required"
                            min="1"
-                           class="input input-bordered input-sm w-full"
+                           class="input input-bordered w-full"
                            :class="{ 'input-error': shiftModal.errors.required }"
                            :disabled="shiftModal.isUnlimited"
                            :placeholder="shiftModal.isUnlimited ? '∞' : ''" />
@@ -136,12 +136,12 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
                     <div class="form-control">
                         <label class="label py-1"><span class="label-text font-medium" x-text="$t('coord.load_factor')"></span></label>
-                        <input type="text" inputmode="decimal" x-model="shiftModal.load_factor" class="input input-bordered input-sm w-full"
+                        <input type="text" inputmode="decimal" x-model="shiftModal.load_factor" class="input input-bordered w-full"
                                :placeholder="$t('coord.inherit_type', { value: shiftModal.currentShiftType?.load_factor ?? 1 })" />
                     </div>
                     <div class="form-control">
                         <label class="label py-1"><span class="label-text font-medium" x-text="$t('coord.popularity')"></span></label>
-                        <select x-model="shiftModal.popularity" class="select select-bordered select-sm w-full">
+                        <select x-model="shiftModal.popularity" class="select select-bordered w-full">
                             <option value="" x-text="$t('coord.inherit_type', { value: $t('coord.popularity_' + (shiftModal.currentShiftType?.popularity || 'auto')) })"></option>
                             <option value="auto" x-text="$t('coord.popularity_auto')"></option>
                             <option value="popular" x-text="$t('coord.popularity_popular')"></option>
@@ -153,12 +153,12 @@
                         <legend class="label-text font-medium py-1" x-text="$t('coord.exp_need')"></legend>
                         <div class="form-control">
                             <label class="label py-1"><span class="label-text" x-text="$t('coord.exp_min_count')"></span></label>
-                            <input type="number" min="0" x-model="shiftModal.exp_min_count" class="input input-bordered input-sm w-full"
+                            <input type="number" min="0" x-model="shiftModal.exp_min_count" class="input input-bordered w-full"
                                    :placeholder="$t('coord.inherit_type', { value: shiftModal.currentShiftType?.exp_min_count ?? 0 })" />
                         </div>
                         <div class="form-control">
                             <label class="label py-1"><span class="label-text" x-text="$t('coord.exp_min_level')"></span></label>
-                            <select x-model="shiftModal.exp_min_level" class="select select-bordered select-sm w-full">
+                            <select x-model="shiftModal.exp_min_level" class="select select-bordered w-full">
                                 <option value="" x-text="$t('coord.field_unset')"></option>
                                 <template x-for="o in experienceOptions()" :key="o.id">
                                     <option :value="o.id" :selected="shiftModal.exp_min_level === o.id" x-text="optionLabel(o)"></option>
@@ -180,7 +180,7 @@
                     <input type="number" 
                            x-model="shiftModal.consecutive_shifts"
                            min="1"
-                           class="input input-bordered input-sm w-20"
+                           class="input input-bordered w-20"
                            :class="{ 'input-error': shiftModal.errors.consecutive_shifts }" />
                 </div>
 
@@ -188,11 +188,11 @@
                 <div class="flex gap-2 justify-end shrink-0">
                     <button type="button" 
                             @click="shiftModal.close()" 
-                            class="btn btn-sm" 
+                            class="btn" 
                             x-text="$t('common.cancel')">
                     </button>
                     <button type="submit" 
-                            class="btn btn-sm btn-primary" 
+                            class="btn btn-primary" 
                             x-text="shiftModal.currentShift ? $t('common.save') : $t('common.create')">
                     </button>
                 </div>

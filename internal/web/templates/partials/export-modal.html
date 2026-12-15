@@ -15,7 +15,7 @@
                             <div role="presentation" class="grid grid-cols-2 gap-2 md:grid-cols-1 md:gap-1">
                                 <template x-for="fmt in group.formats" :key="fmt.id">
                                     <button type="button" role="radio"
-                                            class="btn btn-ghost border-base-300 justify-between min-h-11 h-auto py-2 px-3 min-w-0 font-normal"
+                                            class="btn btn-ghost border-base-300 justify-between h-auto py-2 px-3 min-w-0 font-normal"
                                             :id="'export_fmt_' + fmt.id"
                                             :aria-checked="exportModal.exportFormat === fmt.id"
                                             :tabindex="exportModal.exportFormat === fmt.id ? 0 : -1"
@@ -49,10 +49,10 @@
                             <div class="form-control">
                                 <span class="text-sm mb-1" id="export_pdf_lang" x-text="$t('shift_plans.view.export_modal.pdf_language')"></span>
                                 <div class="join" role="group" aria-labelledby="export_pdf_lang">
-                                    <button type="button" class="btn join-item flex-1 h-auto min-h-11 sm:min-h-9 py-1 px-3 text-sm font-normal" :class="exportModal.pdfLang === 'de' ? 'btn-active' : ''"
+                                    <button type="button" class="btn join-item flex-1 h-auto py-1 px-3 text-sm font-normal" :class="exportModal.pdfLang === 'de' ? 'btn-active' : ''"
                                             :aria-pressed="exportModal.pdfLang === 'de'" @click="exportModal.pdfLang = 'de'"
                                             x-text="$t('shift_plans.view.export_modal.language_de')"></button>
-                                    <button type="button" class="btn join-item flex-1 h-auto min-h-11 sm:min-h-9 py-1 px-3 text-sm font-normal" :class="exportModal.pdfLang === 'en' ? 'btn-active' : ''"
+                                    <button type="button" class="btn join-item flex-1 h-auto py-1 px-3 text-sm font-normal" :class="exportModal.pdfLang === 'en' ? 'btn-active' : ''"
                                             :aria-pressed="exportModal.pdfLang === 'en'" @click="exportModal.pdfLang = 'en'"
                                             x-text="$t('shift_plans.view.export_modal.language_en')"></button>
                                 </div>
@@ -63,10 +63,10 @@
                             <div class="form-control">
                                 <span class="text-sm mb-1" id="export_shift_grouping" x-text="$t('shift_plans.view.export_modal.shift_grouping')"></span>
                                 <div class="join" role="group" aria-labelledby="export_shift_grouping">
-                                    <button type="button" class="btn join-item flex-1 h-auto min-h-11 sm:min-h-9 py-1 px-3 text-sm font-normal" :class="exportModal.shiftGrouping === 'time' ? 'btn-active' : ''"
+                                    <button type="button" class="btn join-item flex-1 h-auto py-1 px-3 text-sm font-normal" :class="exportModal.shiftGrouping === 'time' ? 'btn-active' : ''"
                                             :aria-pressed="exportModal.shiftGrouping === 'time'" @click="exportModal.shiftGrouping = 'time'"
                                             x-text="$t('shift_plans.view.export_modal.shift_grouping_time')"></button>
-                                    <button type="button" class="btn join-item flex-1 h-auto min-h-11 sm:min-h-9 py-1 px-3 text-sm font-normal" :class="exportModal.shiftGrouping === 'type' ? 'btn-active' : ''"
+                                    <button type="button" class="btn join-item flex-1 h-auto py-1 px-3 text-sm font-normal" :class="exportModal.shiftGrouping === 'type' ? 'btn-active' : ''"
                                             :aria-pressed="exportModal.shiftGrouping === 'type'" @click="exportModal.shiftGrouping = 'type'"
                                             x-text="$t('shift_plans.view.export_modal.shift_grouping_type')"></button>
                                 </div>
@@ -77,10 +77,10 @@
                             <div class="form-control">
                                 <span class="text-sm mb-1" id="export_person_sort" x-text="$t('shift_plans.view.export_modal.person_sort')"></span>
                                 <div class="join" role="group" aria-labelledby="export_person_sort">
-                                    <button type="button" class="btn join-item flex-1 h-auto min-h-11 sm:min-h-9 py-1 px-3 text-sm font-normal" :class="exportModal.personSort === 'name' ? 'btn-active' : ''"
+                                    <button type="button" class="btn join-item flex-1 h-auto py-1 px-3 text-sm font-normal" :class="exportModal.personSort === 'name' ? 'btn-active' : ''"
                                             :aria-pressed="exportModal.personSort === 'name'" @click="exportModal.personSort = 'name'"
                                             x-text="$t('shift_plans.view.export_modal.person_sort_name')"></button>
-                                    <button type="button" class="btn join-item flex-1 h-auto min-h-11 sm:min-h-9 py-1 px-3 text-sm font-normal" :class="exportModal.personSort === 'load' ? 'btn-active' : ''"
+                                    <button type="button" class="btn join-item flex-1 h-auto py-1 px-3 text-sm font-normal" :class="exportModal.personSort === 'load' ? 'btn-active' : ''"
                                             :aria-pressed="exportModal.personSort === 'load'" @click="exportModal.personSort = 'load'"
                                             x-text="$t('shift_plans.view.export_modal.person_sort_load')"></button>
                                 </div>
@@ -91,10 +91,10 @@
                             <div class="form-control">
                                 <span class="text-sm mb-1" id="export_person_paper" x-text="$t('shift_plans.view.export_modal.person_paper')"></span>
                                 <div class="join" role="group" aria-labelledby="export_person_paper">
-                                    <button type="button" class="btn join-item flex-1 h-auto min-h-11 sm:min-h-9 py-1 px-3 text-sm font-normal" :class="exportModal.personPaper === 'A4' ? 'btn-active' : ''"
+                                    <button type="button" class="btn join-item flex-1 h-auto py-1 px-3 text-sm font-normal" :class="exportModal.personPaper === 'A4' ? 'btn-active' : ''"
                                             :aria-pressed="exportModal.personPaper === 'A4'" @click="exportModal.personPaper = 'A4'"
                                             x-text="$t('shift_plans.view.export_modal.person_paper_a4')"></button>
-                                    <button type="button" class="btn join-item flex-1 h-auto min-h-11 sm:min-h-9 py-1 px-3 text-sm font-normal" :class="exportModal.personPaper === 'A3' ? 'btn-active' : ''"
+                                    <button type="button" class="btn join-item flex-1 h-auto py-1 px-3 text-sm font-normal" :class="exportModal.personPaper === 'A3' ? 'btn-active' : ''"
                                             :aria-pressed="exportModal.personPaper === 'A3'" @click="exportModal.personPaper = 'A3'"
                                             x-text="$t('shift_plans.view.export_modal.person_paper_a3')"></button>
                                 </div>
@@ -135,7 +135,7 @@
                                 </div>
                                 <div x-show="exportModal.personError" x-cloak role="alert" class="alert alert-error mt-2 text-sm">
                                     <span class="flex-1" x-text="exportModal.personError"></span>
-                                    <button type="button" class="btn btn-sm" @click="exportModal.loadPersonNames(true)"
+                                    <button type="button" class="btn" @click="exportModal.loadPersonNames(true)"
                                             x-text="$t('shift_plans.view.export_modal.personal_load_retry')"></button>
                                 </div>
                             </div>
@@ -159,10 +159,10 @@
                             <div>
                                 <span class="text-sm mb-1 block" id="export_timeline_axis" x-text="$t('shift_plans.view.export_modal.timeline_axis')"></span>
                                 <div class="join" role="group" aria-labelledby="export_timeline_axis">
-                                    <button type="button" class="btn join-item flex-1 h-auto min-h-11 sm:min-h-9 py-1 px-3 text-sm font-normal" :class="exportModal.timelineAxis === 'day' ? 'btn-active' : ''"
+                                    <button type="button" class="btn join-item flex-1 h-auto py-1 px-3 text-sm font-normal" :class="exportModal.timelineAxis === 'day' ? 'btn-active' : ''"
                                             :aria-pressed="exportModal.timelineAxis === 'day'" @click="exportModal.timelineAxis = 'day'"
                                             x-text="$t('shift_plans.view.export_modal.timeline_axis_day')"></button>
-                                    <button type="button" class="btn join-item flex-1 h-auto min-h-11 sm:min-h-9 py-1 px-3 text-sm font-normal" :class="exportModal.timelineAxis === 'common' ? 'btn-active' : ''"
+                                    <button type="button" class="btn join-item flex-1 h-auto py-1 px-3 text-sm font-normal" :class="exportModal.timelineAxis === 'common' ? 'btn-active' : ''"
                                             :aria-pressed="exportModal.timelineAxis === 'common'" @click="exportModal.timelineAxis = 'common'"
                                             x-text="$t('shift_plans.view.export_modal.timeline_axis_common')"></button>
                                 </div>

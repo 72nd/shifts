@@ -2,9 +2,9 @@
 {{/* Side panel of the lab: people with hours and load (live +difference), change list, detail of the chosen person, add person. */}}
 <aside class="w-[22rem] 2xl:w-[28rem] shrink-0 space-y-3 lg:max-h-[75vh] overflow-y-auto" :aria-label="$t('coord.tab_people')">
     <div class="flex flex-wrap items-center gap-2">
-        <input type="search" class="input input-bordered input-sm lg:h-8 lg:min-h-8 min-w-0 flex-1" x-model="labQuery"
+        <input type="search" class="input input-bordered min-w-0 flex-1" x-model="labQuery"
             :placeholder="$t('coord.person_search')" :aria-label="$t('coord.person_search')" @keydown.escape="labQuery = ''">
-        <select class="select select-bordered select-sm lg:h-8 lg:min-h-8" x-model="labSort" :aria-label="$t('coord.people_sort')">
+        <select class="select select-bordered" x-model="labSort" :aria-label="$t('coord.people_sort')">
             <option value="load" x-text="$t('coord.sort_load')"></option>
             <option value="hours" x-text="$t('coord.col_hours')"></option>
             <template x-if="model.experience.field"><option value="experience" x-text="$t('coord.sort_experience')"></option></template>
@@ -13,7 +13,7 @@
     </div>
     <div x-show="searchEmpty" class="flex flex-wrap items-center gap-2 text-base-content/70">
         <span x-text="$t('coord.person_search_none')"></span>
-        <button type="button" class="btn btn-ghost btn-sm underline" @click="labQuery = ''" x-text="$t('coord.person_search_clear')"></button>
+        <button type="button" class="btn btn-ghost underline" @click="labQuery = ''" x-text="$t('coord.person_search_clear')"></button>
     </div>
     <table class="table table-xs" x-show="sideRows.length">
         <thead>
@@ -125,9 +125,9 @@
     <form class="border-t border-base-300 pt-2 space-y-1" @submit.prevent="addPerson()">
         <label class="block text-sm font-medium" for="coord-lab-new" x-text="$t('coord.lab_add_person')"></label>
         <div class="flex gap-2">
-            <input id="coord-lab-new" type="text" class="input input-bordered input-sm lg:h-8 lg:min-h-8 min-w-0 flex-1" x-model="newName" autocomplete="off"
+            <input id="coord-lab-new" type="text" class="input input-bordered min-w-0 flex-1" x-model="newName" autocomplete="off"
                 :aria-invalid="newNameError ? 'true' : 'false'" aria-describedby="coord-lab-new-err">
-            <button type="submit" class="btn btn-sm lg:min-h-8" x-text="$t('coord.lab_add')"></button>
+            <button type="submit" class="btn" x-text="$t('coord.lab_add')"></button>
         </div>
         <p id="coord-lab-new-err" class="text-sm text-error" x-show="newNameError" x-text="newNameError"></p>
         <p class="text-sm text-base-content/70" x-show="hasUnassignedNew" x-text="$t('coord.lab_new_hint')"></p>

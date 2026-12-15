@@ -25,13 +25,13 @@
         <aside x-show="activeView === 'list'" class="relative min-w-0 min-h-0 space-y-3 md:overflow-y-auto">
             <div x-show="!shiftList.length" class="space-y-2">
                 <p class="text-base-content/70" x-text="$t('coord.no_shifts')"></p>
-                <button type="button" class="btn btn-sm min-h-11" x-show="hasFilter" @click="resetFilter()" x-text="$t('coord.filter_reset')"></button>
+                <button type="button" class="btn" x-show="hasFilter" @click="resetFilter()" x-text="$t('coord.filter_reset')"></button>
             </div>
 
             <!-- Phone: select instead of the list -->
             <label class="md:hidden flex flex-col gap-1 text-sm" x-show="shiftList.length">
                 <span x-text="$t('coord.shift')"></span>
-                <select class="select select-bordered h-11 min-h-11 w-full" @change="selectShift(Number($event.target.value) || null)">
+                <select class="select select-bordered w-full" @change="selectShift(Number($event.target.value) || null)">
                     <option value="" :selected="!selectedShiftId" x-text="$t('coord.select_shift_short')"></option>
                     <template x-for="cs in shiftList" :key="cs.id">
                         <option :value="cs.id" :selected="cs.id === selectedShiftId" x-text="shiftLabel(cs) + ' ' + occupancyBadge(cs, occupancy(cs))"></option>
@@ -94,13 +94,13 @@
 
                         <div class="flex flex-wrap items-center gap-x-2 gap-y-2" x-show="!selectedShift.unlimited">
                             <div class="join" role="group" :aria-label="$t('coord.auto_candidates')">
-                                <button type="button" class="btn btn-sm join-item min-h-11 lg:min-h-8" :class="{ 'btn-active': source === 'interested' }"
+                                <button type="button" class="btn join-item" :class="{ 'btn-active': source === 'interested' }"
                                     :aria-pressed="source === 'interested' ? 'true' : 'false'" @click="setSource('interested')" x-text="$t('coord.source_interested')"></button>
-                                <button type="button" class="btn btn-sm join-item min-h-11 lg:min-h-8" :class="{ 'btn-active': source === 'all' }"
+                                <button type="button" class="btn join-item" :class="{ 'btn-active': source === 'all' }"
                                     :aria-pressed="source === 'all' ? 'true' : 'false'" @click="setSource('all')" x-text="$t('coord.source_all')"></button>
                             </div>
                             <span class="hidden lg:block h-5 w-px bg-base-300" aria-hidden="true"></span>
-                            <button type="button" class="btn btn-primary btn-sm min-h-11 lg:min-h-8"
+                            <button type="button" class="btn btn-primary"
                                 :disabled="busy || suggestionCount(selectedShift, candidates.ranked, candidates.tie) === 0"
                                 @click="apply(suggestionOps(selectedShift, candidates.ranked, candidates.tie), { pending: 'suggestion' })">
                                 <span class="loading loading-spinner loading-sm" x-show="pendingKey === 'suggestion'"></span>
@@ -108,7 +108,7 @@
                             </button>
                             <span class="text-sm text-base-content/70" x-show="candidates.tie && !candidates.tie.drawn"
                                 x-text="$t('coord.tie_open_hint', { places: candidates.tie?.places })"></span>
-                            <button type="button" class="btn btn-sm min-h-11 lg:min-h-8" :disabled="busy || !selectedShift.wishes.length"
+                            <button type="button" class="btn" :disabled="busy || !selectedShift.wishes.length"
                                 @click="apply(declineRestOps(selectedShift, model.persons), { lock: lockAfter ? [selectedShift.id] : [], pending: 'rest' })"
                                 x-text="$t('coord.decline_rest')"></button>
                             <label class="flex items-center gap-2 min-h-11 lg:min-h-8 cursor-pointer text-sm">
@@ -177,7 +177,7 @@
                 <div x-show="!selectedShift.unlimited && selectedShift.open > 0" class="space-y-1">
                     <h3 class="text-sm font-medium pt-2" x-text="$t('coord.section_suggestion')"></h3>
                     <p class="text-base-content/70" x-show="!candidates.ranked.length" x-text="$t('coord.no_candidates')"></p>
-                    <button type="button" class="btn btn-sm min-h-11" x-show="!candidates.ranked.length && source === 'interested'"
+                    <button type="button" class="btn" x-show="!candidates.ranked.length && source === 'interested'"
                         @click="setSource('all')" x-text="$t('coord.show_everyone')"></button>
                     <ol class="divide-y divide-base-300">
                         <template x-for="r in candidateRows(selectedShift, candidates.ranked, candidates.tie)" :key="r.id">
@@ -189,13 +189,13 @@
                                     <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 pb-1">
                                         <h3 class="text-sm font-medium min-w-0 flex-1"
                                             x-text="$t(r.places === 1 ? 'coord.tie_head_one' : 'coord.tie_head', { count: r.count, places: r.places })"></h3>
-                                        <button type="button" class="btn btn-sm min-h-11 lg:min-h-8" :class="{ 'btn-ghost': r.drawn }" :disabled="busy"
+                                        <button type="button" class="btn" :class="{ 'btn-ghost': r.drawn }" :disabled="busy"
                                             @click="drawTie(selectedShift.id, candidates.tie.keys)"
                                             x-text="$t(r.drawn ? 'coord.tie_redraw' : 'coord.tie_draw')"></button>
                                     </div>
                                 </template>
                                 <template x-if="r.kind === 'all'">
-                                    <button type="button" class="btn btn-sm min-h-11 my-2" @click="showAllMore = true"
+                                    <button type="button" class="btn my-2" @click="showAllMore = true"
                                         x-text="$t('coord.show_all', { count: r.count })"></button>
                                 </template>
                                 <template x-if="r.kind === 'row'">
@@ -255,9 +255,9 @@
                                 <span class="font-medium min-w-0 truncate" :title="u.name" x-text="u.name"></span>
                                 <span class="text-sm text-base-content/70 min-w-0 flex-1"
                                     x-text="u.reason === 'overlap' ? $t('coord.unavail_overlap', { shift: shiftLabel(model.shifts.get(u.params.shiftId)) }) : $t('coord.unavail_' + u.reason)"></span>
-                                <button type="button" class="btn btn-sm min-h-11" x-show="u.move" :disabled="busy"
+                                <button type="button" class="btn" x-show="u.move" :disabled="busy"
                                     @click="askMove(u, selectedShift.id)" x-text="$t('coord.move')"></button>
-                                <button type="button" class="btn btn-sm min-h-11" x-show="u.reason === 'declined'" :disabled="busy"
+                                <button type="button" class="btn" x-show="u.reason === 'declined'" :disabled="busy"
                                     @click="apply(resetOps(selectedShift, u.name, part(selectedShift.id, u.key)), { pending: u.key })" x-text="$t('coord.reset')"></button>
                             </li>
                         </template>

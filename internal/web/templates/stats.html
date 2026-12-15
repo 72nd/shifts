@@ -30,7 +30,7 @@
 
     <div x-show="!isLoading && error" role="alert" class="alert alert-error">
         <span x-text="$t('stats.error_load')"></span>
-        <button type="button" class="btn btn-sm" @click="load()" x-text="$t('stats.reload')"></button>
+        <button type="button" class="btn" @click="load()" x-text="$t('stats.reload')"></button>
     </div>
 
     <template x-if="!isLoading && !error && model">

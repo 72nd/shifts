@@ -28,8 +28,8 @@
             <p class="text-sm text-base-content/70 mt-2" x-text="$t('coord.auto_lottery_note')"></p>
 
             <div class="flex justify-end gap-2 mt-6 pt-4 border-t border-base-content/20">
-                <button type="button" class="btn btn-sm min-h-11" @click="close($refs.dlg)" x-text="$t('common.cancel')"></button>
-                <button type="button" class="btn btn-sm btn-primary min-h-11" :disabled="!shiftList.length"
+                <button type="button" class="btn" @click="close($refs.dlg)" x-text="$t('common.cancel')"></button>
+                <button type="button" class="btn btn-primary" :disabled="!shiftList.length"
                     @click="const r = run(model, shiftList); openPreview(r.result, r.options); close($refs.dlg)"
                     x-text="$t('coord.auto_preview')"></button>
             </div>

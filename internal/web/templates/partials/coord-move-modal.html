@@ -15,8 +15,8 @@
                 </div>
             </template>
             <div class="flex justify-end gap-2 mt-6 pt-4 border-t border-base-content/20">
-                <button type="button" class="btn btn-sm min-h-11" @click="clearErrors(); close($refs.dlg)" x-text="$t('common.cancel')"></button>
-                <button type="button" class="btn btn-sm btn-primary min-h-11" :disabled="busy"
+                <button type="button" class="btn" @click="clearErrors(); close($refs.dlg)" x-text="$t('common.cancel')"></button>
+                <button type="button" class="btn btn-primary" :disabled="busy"
                     @click="apply(entry.move.ops, { modal: true, message: $t('coord.moved', { name: entry.name }) }).then(ok => { if (ok) close($refs.dlg) })"
                     x-text="$t('coord.move')"></button>
             </div>

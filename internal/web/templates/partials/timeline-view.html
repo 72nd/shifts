@@ -8,7 +8,7 @@
             <div class="card card-bordered border-base-content/10 shadow">
                 <div class="card-body p-4 flex-row flex-wrap items-center gap-3 text-sm text-base-content/70">
                     <span x-text="$t('shift_plans.view.chrono_empty')"></span>
-                    <button type="button" class="btn btn-sm min-h-11"
+                    <button type="button" class="btn"
                         x-show="filterManager.hasActiveFilters()"
                         @click="filterManager.clearFilters()"
                         x-text="$t('shift_plans.view.filter.clear')"></button>
@@ -21,7 +21,7 @@
                 <!-- Jump to a day; the active one follows the scroll position -->
                 <nav x-ref="timelineNav" class="flex max-w-full gap-1 overflow-x-auto" :aria-label="$t('shift_plans.view.timeline_days')">
                     <template x-for="day in timetableModel.days" :key="`jump-${day.dateKey}`">
-                        <button type="button" class="btn btn-sm min-h-11 shrink-0 whitespace-nowrap"
+                        <button type="button" class="btn shrink-0 whitespace-nowrap"
                             :class="timelineActiveDayKey === day.dateKey ? 'btn-neutral' : 'btn-outline border-base-content/20'"
                             :aria-current="timelineActiveDayKey === day.dateKey ? 'true' : null"
                             @click="scrollToTimelineDay(day.dateKey)"

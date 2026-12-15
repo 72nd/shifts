@@ -12,7 +12,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
             </svg>
         </button>
-        <button type="button" class="btn btn-ghost btn-sm min-h-11"
+        <button type="button" class="btn btn-ghost"
                 x-show="filterManager.hasActiveFilters()"
                 @click="filterManager.clearFilters()"
                 x-text="$t('shift_plans.view.filter.clear')"></button>
@@ -25,7 +25,7 @@
             <div class="dropdown min-w-0">
                 <label class="sr-only" x-text="$t('shift_plans.view.filter.types')"></label>
                 <div tabindex="0" role="button"
-                     class="select select-bordered w-full min-h-11 lg:min-h-0 lg:h-10 flex items-center"
+                     class="select select-bordered w-full flex items-center"
                      :class="{ 'select-primary': filterManager.selectedTypes.length > 0 }"
                      :aria-label="$t('shift_plans.view.filter.types')">
                     <span class="truncate" x-text="filterManager.selectedTypes.length ?
@@ -60,7 +60,7 @@
             <!-- Day -->
             <div class="min-w-0">
                 <label class="sr-only" for="filter-day" x-text="$t('shift_plans.view.filter.days')"></label>
-                <select id="filter-day" class="select select-bordered w-full min-h-11 lg:min-h-0 lg:h-10"
+                <select id="filter-day" class="select select-bordered w-full"
                         x-model="filterManager.selectedDay"
                         :class="{ 'select-primary': filterManager.selectedDay }">
                     <option value="" x-text="$t('shift_plans.view.filter.all_days')"></option>
@@ -73,7 +73,7 @@
             <!-- Status -->
             <div class="min-w-0">
                 <label class="sr-only" for="filter-status" x-text="$t('shift_plans.view.filter.status')"></label>
-                <select id="filter-status" class="select select-bordered w-full min-h-11 lg:min-h-0 lg:h-10"
+                <select id="filter-status" class="select select-bordered w-full"
                         x-model="filterManager.selectedStatus"
                         :class="{ 'select-primary': filterManager.selectedStatus !== 'all' }">
                     <option value="all" x-text="$t('shift_plans.view.filter.status_all')"></option>
@@ -89,7 +89,7 @@
             <div class="relative min-w-0">
                 <label class="sr-only" for="filter-search" x-text="$t('shift_plans.view.filter.search')"></label>
                 <input id="filter-search" type="search"
-                       class="input input-bordered w-full min-h-11 lg:min-h-0 lg:h-10 pr-9 [&::-webkit-search-cancel-button]:hidden"
+                       class="input input-bordered w-full pr-9 [&::-webkit-search-cancel-button]:hidden"
                        :class="{ 'input-primary': filterManager.searchQuery.trim() }"
                        x-model="filterManager.searchQuery"
                        :placeholder="$t('shift_plans.view.filter.search_placeholder')" />
@@ -104,7 +104,7 @@
             </div>
 
             <!-- Clear all (desktop; mobile has it in the header) -->
-            <button type="button" class="btn btn-ghost btn-sm hidden lg:inline-flex"
+            <button type="button" class="btn btn-ghost hidden lg:inline-flex"
                     x-show="filterManager.hasActiveFilters()"
                     @click="filterManager.clearFilters()"
                     x-text="$t('shift_plans.view.filter.clear')"></button>

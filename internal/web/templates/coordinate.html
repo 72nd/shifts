@@ -19,7 +19,7 @@
 
     <div x-show="denied" role="alert" class="alert alert-warning">
         <span x-text="$t('coord.admin_only')"></span>
-        <a :href="backUrl()" class="btn btn-sm" x-text="$t('coord.back_to_plan')"></a>
+        <a :href="backUrl()" class="btn" x-text="$t('coord.back_to_plan')"></a>
     </div>
 
     <div x-show="isAdmin && !coordinationOff">
@@ -32,8 +32,8 @@
             <span class="block text-sm text-error" x-show="actionError" x-text="actionError"></span>
         </div>
         <div class="flex flex-wrap gap-2">
-            <a :href="backUrl()" class="btn btn-sm btn-ghost min-h-11" x-text="$t('coord.back_to_plan')"></a>
-            <button type="button" class="btn btn-sm btn-primary min-h-11" :disabled="busy" @click="enableCoordination()">
+            <a :href="backUrl()" class="btn btn-ghost" x-text="$t('coord.back_to_plan')"></a>
+            <button type="button" class="btn btn-primary" :disabled="busy" @click="enableCoordination()">
                 <span class="loading loading-spinner loading-xs" x-show="pendingKey === 'enable'"></span>
                 <span x-text="$t('coord.enable')"></span>
             </button>
@@ -46,7 +46,7 @@
 
     <div x-show="!isLoading && error" role="alert" class="alert alert-error">
         <span x-text="$t('coord.error_load')"></span>
-        <button type="button" class="btn btn-sm" @click="load()" x-text="$t('coord.reload')"></button>
+        <button type="button" class="btn" @click="load()" x-text="$t('coord.reload')"></button>
     </div>
 
     <template x-if="isAdmin && !isLoading && !error && model && !coordinationOff">
@@ -85,11 +85,11 @@
     <div class="toast toast-end z-50" x-show="toast || actionError" role="status" aria-live="polite">
         <div class="alert" :class="actionError ? 'alert-error' : 'alert-info'" x-show="actionError">
             <span x-text="actionError"></span>
-            <button type="button" class="btn btn-sm btn-ghost" @click="actionError = null" x-text="$t('common.cancel')"></button>
+            <button type="button" class="btn btn-ghost" @click="actionError = null" x-text="$t('common.cancel')"></button>
         </div>
         <div class="alert alert-info" x-show="toast && !actionError">
             <span x-text="toast?.message"></span>
-            <button type="button" class="btn btn-sm" x-show="toast?.undoable && lastUndo" @click="undo()" :disabled="busy" x-text="$t('coord.undo')"></button>
+            <button type="button" class="btn" x-show="toast?.undoable && lastUndo" @click="undo()" :disabled="busy" x-text="$t('coord.undo')"></button>
         </div>
     </div>
 </div>

@@ -298,7 +298,7 @@
   color: oklch(var(--p));
   background: color-mix(in oklch, oklch(var(--p)) 10%, transparent);
   border: 1px dashed oklch(var(--p));
-  border-radius: 0.375rem;
+  border-radius: var(--radius-sm);
   pointer-events: none;
 }
 
@@ -375,7 +375,7 @@
   color: oklch(var(--bc));
   background: oklch(var(--b1));
   border: 1px solid oklch(var(--bc) / 0.25);
-  border-radius: 0.375rem;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
@@ -743,7 +743,7 @@
   color: oklch(var(--bc));
   background: oklch(var(--b2));
   border: 1px solid oklch(var(--bc) / 0.3);
-  border-radius: 0.25rem;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 

@@ -2,7 +2,7 @@
 <div class="flex flex-wrap items-end gap-x-3 gap-y-2">
     <label class="flex flex-col gap-1 text-sm min-w-0">
         <span x-text="$t('stats.filter_type')"></span>
-        <select class="select select-bordered select-sm h-11 min-h-11 max-w-48"
+        <select class="select select-bordered max-w-48"
             :class="{ 'select-primary': filter.typeIds.length }"
             @change="setTypeFilter($event.target.value)">
             <option value="" :selected="!filter.typeIds.length" x-text="$t('stats.filter_all')"></option>
@@ -13,7 +13,7 @@
     </label>
     <label class="flex flex-col gap-1 text-sm min-w-0">
         <span x-text="$t('stats.filter_day')"></span>
-        <select class="select select-bordered select-sm h-11 min-h-11 max-w-48"
+        <select class="select select-bordered max-w-48"
             :class="{ 'select-primary': filter.days.length }"
             @change="setDayFilter($event.target.value)">
             <option value="" :selected="!filter.days.length" x-text="$t('stats.filter_all')"></option>
@@ -22,7 +22,7 @@
             </template>
         </select>
     </label>
-    <button type="button" class="btn btn-ghost btn-sm min-h-11 underline" x-show="hasFilter" @click="resetFilter()"
+    <button type="button" class="btn btn-ghost underline" x-show="hasFilter" @click="resetFilter()"
         x-text="$t('stats.filter_reset')"></button>
 </div>
 {{ end }}

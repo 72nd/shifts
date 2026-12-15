@@ -6,7 +6,7 @@
         <p class="text-base-content/70" x-show="!personTimeline.rows.length" x-text="$t('coord.people_empty')"></p>
         <div x-show="searchEmpty" class="flex flex-wrap items-center gap-2 text-base-content/70">
             <span x-text="$t('coord.person_search_none')"></span>
-            <button type="button" class="btn btn-ghost btn-sm min-h-8 underline" @click="clearSearch()" x-text="$t('coord.person_search_clear')"></button>
+            <button type="button" class="btn btn-ghost min-h-8 underline" @click="clearSearch()" x-text="$t('coord.person_search_clear')"></button>
         </div>
         <p class="text-base-content/70" x-show="personTimeline.rows.length && !personTimeline.hours.length" x-text="$t('coord.timeline_empty')"></p>
         <template x-for="pt in [personTimeline]" :key="currentTimelineDay">
@@ -50,7 +50,7 @@
                                     <div class="relative h-6 shrink-0">
                                         <template x-for="b in lane" :key="b.kind + b.cs.id">
                                             <button type="button" data-bar :data-left="b.left"
-                                                class="absolute inset-y-px min-w-0 overflow-hidden rounded-field px-1 flex items-center gap-1 text-xs"
+                                                class="absolute inset-y-px min-w-0 overflow-hidden rounded-md px-1 flex items-center gap-1 text-xs"
                                                 :class="[b.kind === 'wish' ? 'border border-dashed border-base-content/40 bg-base-100' : 'bg-base-300',
                                                     b.conflict ? 'border border-warning' : '',
                                                     b.cs.id === selectedShiftId ? 'ring-2 ring-primary' : '']"

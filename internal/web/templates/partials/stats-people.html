@@ -3,35 +3,35 @@
     <template x-if="model.people.length === 0">
         <div class="py-8 text-center space-y-3">
             <p x-text="hasFilter ? $t('stats.empty_filtered') : $t('stats.empty_people')"></p>
-            <button type="button" class="btn btn-sm min-h-11" x-show="hasFilter" @click="resetFilter()" x-text="$t('stats.filter_reset')"></button>
+            <button type="button" class="btn" x-show="hasFilter" @click="resetFilter()" x-text="$t('stats.filter_reset')"></button>
         </div>
     </template>
 
     <template x-if="model.people.length > 0">
         <div class="space-y-3">
             <div class="flex flex-wrap items-center gap-2">
-                <label class="input input-bordered flex items-center gap-2 min-h-11 flex-1 min-w-48">
+                <label class="input input-bordered flex items-center gap-2 flex-1 min-w-48">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
                     <input type="search" class="grow min-w-0" x-model="search" :placeholder="$t('stats.people_search')" :aria-label="$t('stats.people_search')">
                 </label>
                 <div class="join" role="group">
-                    <button type="button" class="join-item btn min-h-11" :class="{ 'btn-active btn-primary': quick === 'all' }" :aria-pressed="quick === 'all'" @click="quick = 'all'">
+                    <button type="button" class="join-item btn" :class="{ 'btn-active btn-primary': quick === 'all' }" :aria-pressed="quick === 'all'" @click="quick = 'all'">
                         <span x-text="$t('stats.people_all')"></span>
                     </button>
-                    <button type="button" class="join-item btn min-h-11" :class="{ 'btn-active btn-primary': quick === 'warn' }" :aria-pressed="quick === 'warn'" @click="quick = 'warn'">
+                    <button type="button" class="join-item btn" :class="{ 'btn-active btn-primary': quick === 'warn' }" :aria-pressed="quick === 'warn'" @click="quick = 'warn'">
                         <span x-text="$t('stats.people_warn')"></span>
                         <span class="badge badge-sm" x-text="warnCount(model.people)"></span>
                     </button>
-                    <button type="button" class="join-item btn min-h-11" :class="{ 'btn-active btn-primary': quick === 'single' }" :aria-pressed="quick === 'single'" @click="quick = 'single'">
+                    <button type="button" class="join-item btn" :class="{ 'btn-active btn-primary': quick === 'single' }" :aria-pressed="quick === 'single'" @click="quick = 'single'">
                         <span x-text="$t('stats.people_single')"></span>
                         <span class="badge badge-sm" x-text="singleCount(model.people)"></span>
                     </button>
                 </div>
                 <label class="flex items-center gap-2 md:hidden w-full">
                     <span class="text-sm shrink-0" x-text="$t('stats.sort_by')"></span>
-                    <select class="select select-bordered min-h-11 grow min-w-0" :value="sortKey" @change="setSortKey($event.target.value)">
+                    <select class="select select-bordered grow min-w-0" :value="sortKey" @change="setSortKey($event.target.value)">
                         <template x-for="c in cols" :key="c.key">
                             <option :value="c.key" :selected="c.key === sortKey" x-text="$t('stats.' + c.label)"></option>
                         </template>
@@ -45,7 +45,7 @@
             <template x-if="rows(model.people).length === 0">
                 <div class="py-8 text-center space-y-3">
                     <p x-text="$t('stats.empty_filtered')"></p>
-                    <button type="button" class="btn btn-sm min-h-11" @click="resetLocal()" x-text="$t('stats.filter_reset')"></button>
+                    <button type="button" class="btn" @click="resetLocal()" x-text="$t('stats.filter_reset')"></button>
                 </div>
             </template>
 
@@ -196,7 +196,7 @@
             </ul>
 
             <div x-show="isAdmin && rows(model.people).length > 0">
-                <button type="button" class="btn btn-sm min-h-11"
+                <button type="button" class="btn"
                     @click="downloadCsv(rows(model.people),
                         [$t('stats.col_name'), $t('stats.col_shifts'), $t('stats.col_hours'), $t('stats.col_done'), $t('stats.col_days'), $t('stats.col_types'), $t('stats.col_night'), $t('stats.col_max_day'), $t('stats.col_warning')],
                         { overlap: warnText('overlap'), rest: warnText('rest'), dayload: warnText('dayload') },
