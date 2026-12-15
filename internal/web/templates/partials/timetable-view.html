@@ -153,11 +153,11 @@
                                             @click="addShiftAtClick($event, day, segment, column)"
                                             @pointermove="moveAddGhost($event, day, segment, column)"
                                             @pointerleave="addGhost = null">
-                                            <!-- Admin with a mouse: a dashed one-hour frame shows where a click creates a shift -->
+                                            <!-- Admin with a mouse: a dashed one-hour frame shows where a click creates a shift. The `?.` is needed: when addGhost becomes null (pointer leaves, shift created or deleted) Alpine runs the effects of this element once more before x-if removes it. -->
                                             <template x-if="addGhost && addGhost.key === `${day.dateKey}|${segment.key}|${column.typeId}`">
                                                 <div class="timetable-add-ghost" aria-hidden="true"
-                                                    :style="`top: calc(${addGhost.row} * var(--timetable-slot-height))`"
-                                                    x-text="$t('shift_plans.view.timetable_add_here', { time: addGhost.time })"></div>
+                                                    :style="`top: calc(${addGhost?.row} * var(--timetable-slot-height))`"
+                                                    x-text="$t('shift_plans.view.timetable_add_here', { time: addGhost?.time })"></div>
                                             </template>
                                             <!-- A type without any shift says so once, in its first column -->
                                             <template x-if="!column.typeHasShifts && segment.isFirstVisible && day.dateKey === timetableModel.days[0].dateKey">
