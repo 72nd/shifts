@@ -23,14 +23,17 @@
                 </button>
                 <p class="mt-4" x-text="$t('home.join_hint')">Got a link? Open it directly.</p>
             </div>
-            <div class="relative min-w-0 pb-6">
-                <img :src="`/static/img/home/timetable-${$locale()}.png`" :alt="$t('home.shot_timetable_alt')"
-                    width="1000" height="620"
-                    class="w-full h-auto rounded-lg border border-primary-content/30">
-                <img :src="`/static/img/home/list-${$locale()}.png`" :alt="$t('home.shot_list_alt')"
-                    width="390" height="844"
-                    class="absolute bottom-0 right-3 w-[22%] h-auto rounded-2xl border border-primary-content/30">
-            </div>
+            <figure class="min-w-0" x-data="heroSlides" @pointerenter="pause()" @pointerleave="start()">
+                <div class="relative aspect-[5/3] overflow-hidden rounded-lg ring-4 ring-primary-content/20 shadow-2xl">
+                    <template x-for="(view, i) in views" :key="view.id">
+                        <img :src="`/static/img/home/view-${view.id}-${$locale()}.png`" :alt="$t(view.labelKey)"
+                            :loading="i === 0 ? 'eager' : 'lazy'" :aria-hidden="i !== current" width="1000" height="600"
+                            class="absolute inset-0 w-full h-full transition-opacity duration-700 motion-reduce:transition-none"
+                            :class="i === current ? 'opacity-100' : 'opacity-0'">
+                    </template>
+                </div>
+                <figcaption class="mt-3 text-sm font-medium" x-text="$t(views[current].labelKey)"></figcaption>
+            </figure>
         </div>
     </section>
 
@@ -68,21 +71,21 @@
         <div class="container mx-auto px-6 py-10 sm:px-10 lg:px-14">
             <h2 class="text-2xl font-bold mb-6" x-text="$t('home.good_to_know')">Good to know</h2>
             <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                <li class="flex items-start gap-3 min-w-0">
-                    <span class="inline-flex shrink-0 items-center justify-center size-10 rounded-full bg-primary text-primary-content">{{ template "icon-users" "icon-lg" }}</span>
-                    <span x-text="$t('home.fact_2')">No account needed, just a name.</span>
+                <li class="min-w-0">
+                    <span class="inline-flex items-center justify-center size-8 mb-3 rounded-full bg-primary text-primary-content">{{ template "icon-users" "icon-lg" }}</span>
+                    <p x-text="$t('home.fact_2')">No account needed, just a name.</p>
                 </li>
-                <li class="flex items-start gap-3 min-w-0">
-                    <span class="inline-flex shrink-0 items-center justify-center size-10 rounded-full bg-primary text-primary-content">{{ template "icon-language" "icon-lg" }}</span>
-                    <span x-text="$t('home.fact_7')">Plans in German and English.</span>
+                <li class="min-w-0">
+                    <span class="inline-flex items-center justify-center size-8 mb-3 rounded-full bg-primary text-primary-content">{{ template "icon-language" "icon-lg" }}</span>
+                    <p x-text="$t('home.fact_7')">Plans in German and English.</p>
                 </li>
-                <li class="flex items-start gap-3 min-w-0">
-                    <span class="inline-flex shrink-0 items-center justify-center size-10 rounded-full bg-primary text-primary-content">{{ template "icon-download" "icon-lg" }}</span>
-                    <span x-text="$t('home.fact_5')">Export as PDF and CSV, including a printable poster.</span>
+                <li class="min-w-0">
+                    <span class="inline-flex items-center justify-center size-8 mb-3 rounded-full bg-primary text-primary-content">{{ template "icon-download" "icon-lg" }}</span>
+                    <p x-text="$t('home.fact_5')">Export as PDF and CSV, including a printable poster.</p>
                 </li>
-                <li class="flex items-start gap-3 min-w-0">
-                    <span class="inline-flex shrink-0 items-center justify-center size-10 rounded-full bg-primary text-primary-content">{{ template "icon-chart" "icon-lg" }}</span>
-                    <span x-text="$t('home.fact_6')">Statistics on hours, fill rates and collisions.</span>
+                <li class="min-w-0">
+                    <span class="inline-flex items-center justify-center size-8 mb-3 rounded-full bg-primary text-primary-content">{{ template "icon-chart" "icon-lg" }}</span>
+                    <p x-text="$t('home.fact_6')">Statistics on hours, fill rates and collisions.</p>
                 </li>
             </ul>
         </div>
