@@ -650,6 +650,7 @@
         "tie_draw": "Los ziehen",
         "tie_redraw": "Neu losen",
         "tie_open_hint": "{places} Plätze per Gleichstand offen",
+        "tie_open_hint_one": "1 Platz per Gleichstand offen",
         "auto_lottery_note": "Bei Gleichstand entscheidet das Los.",
         "preview_by_lot": "davon {count} per Los",
         "section_assigned": "Eingeteilt",

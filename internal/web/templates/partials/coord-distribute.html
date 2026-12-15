@@ -103,7 +103,7 @@
                                 <span x-text="$t('coord.take_suggestion_count', { count: suggestionCount(selectedShift, candidates.ranked, candidates.tie) })"></span>
                             </button>
                             <span class="text-sm text-base-content/70" x-show="candidates.tie && !candidates.tie.drawn"
-                                x-text="$t('coord.tie_open_hint', { places: candidates.tie?.places })"></span>
+                                x-text="$t(candidates.tie?.places === 1 ? 'coord.tie_open_hint_one' : 'coord.tie_open_hint', { places: candidates.tie?.places })"></span>
                             <button type="button" class="btn" :disabled="busy || !selectedShift.wishes.length"
                                 @click="apply(declineRestOps(selectedShift, model.persons), { lock: lockAfter ? [selectedShift.id] : [], pending: 'rest' })"
                                 x-text="$t('coord.decline_rest')"></button>

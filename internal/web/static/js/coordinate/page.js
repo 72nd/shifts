@@ -279,6 +279,12 @@ document.addEventListener('alpine:init', () => {
             return this.types;
         },
 
+        /** Colour tone (0-7) of a shift type: its position in the plan; a type not yet saved gets the next one. */
+        typeTone(type) {
+            const index = type ? this.types.findIndex(t => t.id === type.id) : -1;
+            return (index >= 0 ? index : this.types.length) % 8;
+        },
+
         openShiftModal(cs) {
             this.shiftModal.openWith(cs.shift, cs.type);
         },

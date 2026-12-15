@@ -650,6 +650,7 @@
         "tie_draw": "Draw lots",
         "tie_redraw": "Draw again",
         "tie_open_hint": "{places} places open by tie",
+        "tie_open_hint_one": "1 place open by tie",
         "auto_lottery_note": "Ties are decided by lot.",
         "preview_by_lot": "{count} of them by lot",
         "section_assigned": "Assigned",
