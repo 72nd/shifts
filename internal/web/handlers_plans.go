@@ -15,7 +15,7 @@ import (
 )
 
 func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
-	s.templates.render(w, "index.html", nil)
+	s.templates.render(w, r, "index.html", nil)
 }
 
 // newShiftPlanPageData is passed to new.html (wrapped as template "Data").
@@ -25,7 +25,7 @@ type newShiftPlanPageData struct {
 }
 
 func (s *Server) handleNewShiftPlan(w http.ResponseWriter, r *http.Request) {
-	s.templates.render(w, "new.html", newShiftPlanPageData{DefaultTimeZone: s.defaultZone})
+	s.templates.render(w, r, "new.html", newShiftPlanPageData{DefaultTimeZone: s.defaultZone})
 }
 
 func (s *Server) handleShiftPlanSuccess(w http.ResponseWriter, r *http.Request) {
@@ -42,7 +42,7 @@ func (s *Server) handleShiftPlanSuccess(w http.ResponseWriter, r *http.Request) 
 		"password": password,
 	}
 
-	s.templates.render(w, "success.html", data)
+	s.templates.render(w, r, "success.html", data)
 }
 
 // handleCreateShiftPlan creates a new shift plan
@@ -133,7 +133,7 @@ func (s *Server) handleViewShiftPlan(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	s.templates.render(w, "view.html", viewShiftPlanPageData{
+	s.templates.render(w, r, "view.html", viewShiftPlanPageData{
 		Plan:        plan,
 		DefaultView: s.defaultView,
 	})
@@ -145,7 +145,7 @@ func (s *Server) handleShiftPlanStats(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	s.templates.render(w, "stats.html", map[string]interface{}{
+	s.templates.render(w, r, "stats.html", map[string]interface{}{
 		"plan": plan,
 	})
 }

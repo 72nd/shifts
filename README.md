@@ -60,6 +60,7 @@ A full list of features can be found [below](#features).
 ### Deployment
 
 - **Docker:** A `Dockerfile` and a `docker-compose.yml` are included; the whole configuration works via environment variables (see [Docker](#docker)).
+- **Behind a login proxy:** The whole app can run behind oauth2-proxy (or a similar proxy). The user name is suggested as nickname, and the navigation offers a logout (see [Behind oauth2-proxy](#behind-oauth2-proxy)).
 - **Single binary deployment:** Written in Go, with SQLite as the database backend. Deployment requires just a single binary — no external services or runtime dependencies.
 - **Unlimited shift plans per instance:** A single Shifts instance manages any number of independent shift schedules. No login is required to create them.
 
@@ -264,6 +265,10 @@ Available configuration options:
 - `timezone`: IANA time zone preselected when creating a shift plan. Existing plans are converted with this zone during the database migration to v0.6.0. Each plan stores its own zone afterwards, so this option does not change existing plans (default: "Europe/Berlin")
 - `realtime_enabled`: Enable live updates via Server-Sent Events at `GET /api/plans/{token}/events`. When `false`, the endpoint returns 404 and pages only show changes after a reload (default: true)
 
+- `auth_proxy_enabled`: The app runs behind an authenticating proxy such as oauth2-proxy, see [Behind oauth2-proxy](#behind-oauth2-proxy) (default: false)
+- `auth_proxy_user_header`: Request header with the user name of the proxy (default: "X-Forwarded-Preferred-Username")
+- `auth_proxy_logout_url`: Target of the logout link (default: "/oauth2/sign_out")
+
 
 Example configuration:
 ```toml
@@ -289,6 +294,62 @@ timezone = "Europe/Berlin"
 
 # Live updates via Server-Sent Events (GET /api/plans/{token}/events). false = endpoint returns 404.
 realtime_enabled = true
+
+# Behind an authenticating proxy such as oauth2-proxy (see "Behind oauth2-proxy")
+auth_proxy_enabled = false
+auth_proxy_user_header = "X-Forwarded-Preferred-Username"
+auth_proxy_logout_url = "/oauth2/sign_out"
+```
+
+### Behind oauth2-proxy
+
+Shifts has no login of its own. If only certain people may use the instance at all, put [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/) (or another authenticating proxy) in front of the **whole** app. Who may log in is decided in the proxy (`--email-domain`, `--allowed-group`, ...). Participants still sign up with a nickname, and the admin passwords of the plans stay as they are.
+
+```
+SHIFTS_AUTH_PROXY_ENABLED=true
+```
+
+With `auth_proxy_enabled` the app
+
+- suggests the user name from the header `auth_proxy_user_header` as nickname in the join form (an e-mail address is cut at the `@`, the result is shortened to 20 characters; a nickname used before in this browser wins),
+- shows a logout link in the navigation (`auth_proxy_logout_url`, the oauth2-proxy endpoint `/oauth2/sign_out`),
+- reloads the page when the proxy session has expired (an API call is answered with a redirect to the login), which leads to the login instead of an error.
+
+Notes:
+
+- **Reachable only through the proxy.** The app trusts the header without checking it. Do not publish the port of the app (in Docker: no `ports:` for the app, only the proxy is public).
+- **Header.** oauth2-proxy passes `X-Forwarded-User`, `X-Forwarded-Email` and `X-Forwarded-Preferred-Username` to the upstream (`--pass-user-headers`, on by default). Which of them is filled depends on the provider; set `auth_proxy_user_header` accordingly. In `auth_request` mode (nginx, Traefik) the proxy needs `--set-xauthrequest` and the web server must pass the headers on.
+- **Do not set `--api-routes`** for `/api/`: the page recognises an expired session by the redirect, a 401 would be indistinguishable from a wrong admin password.
+- **Event stream.** The proxy chain must not buffer `/api/plans/{token}/events`, see below.
+- **Metrics.** The metrics port is separate and not behind the login; do not publish it.
+- **Scripts.** `scripts/scenarios/scenario.py` and `scripts/import-export/import.py` take `--bearer-token` (or `SHIFTS_BEARER_TOKEN`), `--cookie` (or `SHIFTS_COOKIE`) and repeatable `--header 'Name: value'`. A token works with oauth2-proxy's `--skip-jwt-bearer-tokens` (OIDC); otherwise copy the session cookie (`_oauth2_proxy`) from the browser. Alternatively run the scripts against the app inside the internal network, bypassing the proxy.
+
+Example `docker-compose.yml` (OIDC, shortened):
+
+```yaml
+services:
+  shifts:
+    build: .
+    environment:
+      SHIFTS_AUTH_PROXY_ENABLED: "true"
+    volumes:
+      - shifts-data:/data
+  oauth2-proxy:
+    image: quay.io/oauth2-proxy/oauth2-proxy:latest
+    ports:
+      - "4180:4180"
+    environment:
+      OAUTH2_PROXY_HTTP_ADDRESS: 0.0.0.0:4180
+      OAUTH2_PROXY_UPSTREAMS: http://shifts:8080
+      OAUTH2_PROXY_PROVIDER: oidc
+      OAUTH2_PROXY_OIDC_ISSUER_URL: https://idp.example.org
+      OAUTH2_PROXY_CLIENT_ID: shifts
+      OAUTH2_PROXY_CLIENT_SECRET: change-me
+      OAUTH2_PROXY_COOKIE_SECRET: change-me-32-bytes
+      OAUTH2_PROXY_EMAIL_DOMAINS: example.org
+      OAUTH2_PROXY_SKIP_JWT_BEARER_TOKENS: "true"
+volumes:
+  shifts-data:
 ```
 
 ### Live Updates: Notes for Operators

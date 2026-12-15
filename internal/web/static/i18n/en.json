@@ -210,6 +210,7 @@
         "sort_desc": "Sort descending"
     },
     "nav": {
+        "logout": "Log out",
         "help": "Help",
         "home": "Home",
         "theme": {

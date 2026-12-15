@@ -37,6 +37,11 @@ type Config struct {
 
 	// Live updates via Server-Sent Events; nil (key missing) means enabled
 	RealtimeEnabled *bool `toml:"realtime_enabled"`
+
+	// Operation behind an authenticating reverse proxy such as oauth2-proxy (see README)
+	AuthProxyEnabled    bool   `toml:"auth_proxy_enabled"`
+	AuthProxyUserHeader string `toml:"auth_proxy_user_header"` // request header with the user name
+	AuthProxyLogoutURL  string `toml:"auth_proxy_logout_url"`  // target of the logout link
 }
 
 // RealtimeOn reports whether live updates are enabled (default true).
@@ -56,6 +61,9 @@ func DefaultConfig() Config {
 		MetricsPort:    9090,
 		DefaultView:    "timetable",
 		Timezone:       "Europe/Berlin",
+
+		AuthProxyUserHeader: "X-Forwarded-Preferred-Username",
+		AuthProxyLogoutURL:  "/oauth2/sign_out",
 	}
 }
 

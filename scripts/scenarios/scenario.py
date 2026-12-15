@@ -28,12 +28,16 @@ MONTHS_DE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "Augu
 MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August",
              "September", "October", "November", "December"]
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import proxy_auth  # noqa: E402  (scripts/proxy_auth.py)
+
 
 class Api:
     """Minimal JSON client. In dry-run mode nothing is sent and ids are made up."""
 
-    def __init__(self, host, dry_run):
+    def __init__(self, host, dry_run, auth):
         self.host = host.rstrip("/")
+        self.auth = auth
         self.dry_run = dry_run
         self.admin = ""
         self.requests = 0
@@ -51,10 +55,10 @@ class Api:
         data = json.dumps(body).encode() if body is not None else None
         req = urllib.request.Request(self.host + path, data=data, headers=headers, method=method)
         try:
-            with urllib.request.urlopen(req, timeout=30) as resp:
+            with self.auth.open(req) as resp:
                 raw = resp.read()
         except urllib.error.HTTPError as err:
-            sys.exit(f"{method} {path} failed: HTTP {err.code} {err.read().decode(errors='replace').strip()}")
+            sys.exit(f"{method} {path} failed: HTTP {err.code} {err.read().decode(errors='replace').strip()}{self.auth.hint(err)}")
         except urllib.error.URLError as err:
             sys.exit(f"{method} {path} failed: {err.reason} (is the server running at {self.host}?)")
         return json.loads(raw) if raw.strip() else None
@@ -215,6 +219,7 @@ def main():
     ap.add_argument("--start", help="first day of the plan, YYYY-MM-DD (default: next fitting weekday)")
     ap.add_argument("--host", default="http://127.0.0.1:8080", help="base URL of the instance")
     ap.add_argument("--dry-run", action="store_true", help="send nothing, only count the requests")
+    make_auth = proxy_auth.add_args(ap)
     args = ap.parse_args()
 
     if not args.scenario:
@@ -226,7 +231,7 @@ def main():
     except ValueError:
         sys.exit("--start must look like 2026-07-18")
 
-    api = Api(args.host, args.dry_run)
+    api = Api(args.host, args.dry_run, make_auth(args))
     token, password, n_shifts, n_signups = build(api, sc, start)
     verb = "Would create" if args.dry_run else "Created"
     print(f"{verb} '{args.scenario}' from {start} ({api.requests} requests, {n_shifts} shifts, {n_signups} sign-ups)")

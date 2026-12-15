@@ -22,7 +22,7 @@ func (s *Server) handleCoordinationPage(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
-	s.templates.render(w, "coordinate.html", map[string]interface{}{
+	s.templates.render(w, r, "coordinate.html", map[string]interface{}{
 		"plan": plan,
 	})
 }

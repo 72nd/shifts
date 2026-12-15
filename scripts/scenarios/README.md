@@ -11,6 +11,10 @@ Creates complete shift plans (types, shifts, sign-ups, people, fields) on a runn
 
 It prints the plan URL and the admin password.
 
+## Instance behind a login proxy
+
+If the instance sits behind oauth2-proxy, pass credentials with `--bearer-token TOKEN` (or `SHIFTS_BEARER_TOKEN`), `--cookie '_oauth2_proxy=...'` (or `SHIFTS_COOKIE`) or `--header 'Name: value'` (repeatable). See `scripts/proxy_auth.py` and the README section "Behind oauth2-proxy".
+
 ## Scenarios
 
 | Name | Content |

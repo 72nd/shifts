@@ -16,7 +16,9 @@ export class JoinModal extends Modal {
         this.errors = {}; // Field-level validation errors
         this.currentShift = null;
         this.plan = null;
-        this.name = localStorage.getItem('last_participant_name') || '';
+        // Last used nickname, else the suggestion of the authenticating proxy (if any)
+        this.name = localStorage.getItem('last_participant_name')
+            || document.querySelector('meta[name="auth-nickname"]')?.content || '';
         // Step 2 ("Your details"): only for plans that ask participants for person fields or attendance
         this.step = 1;
         this.known = null; // answer of the people lookup for the entered name

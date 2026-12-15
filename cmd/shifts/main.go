@@ -85,7 +85,11 @@ func main() {
 	defer database.Close()
 
 	// Create server
-	server, err := web.NewServer(database, logger, cfg.DefaultView, loc.String(), cfg.RealtimeOn())
+	server, err := web.NewServer(database, logger, cfg.DefaultView, loc.String(), cfg.RealtimeOn(), web.AuthProxyConfig{
+		Enabled:    cfg.AuthProxyEnabled,
+		UserHeader: cfg.AuthProxyUserHeader,
+		LogoutURL:  cfg.AuthProxyLogoutURL,
+	})
 	if err != nil {
 		logger.Error("failed to create server", "error", err)
 		os.Exit(1)

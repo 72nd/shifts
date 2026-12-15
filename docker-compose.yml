@@ -12,6 +12,8 @@ services:
       # Prometheus metrics: reachable from other containers only, do not publish the port
       # SHIFTS_METRICS_ENABLED: "true"
       # SHIFTS_METRICS_HOST: 0.0.0.0
+      # Behind oauth2-proxy (then remove "ports:" above, only the proxy is public; see README "Behind oauth2-proxy")
+      # SHIFTS_AUTH_PROXY_ENABLED: "true"
     volumes:
       - shifts-data:/data
     stop_grace_period: 15s

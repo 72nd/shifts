@@ -13,6 +13,30 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
 
+    {{ if .Auth.Enabled }}
+    <!-- Behind an authenticating proxy: user name suggestion for the nickname -->
+    <meta name="auth-nickname" content="{{ .Auth.Nickname }}">
+    <script>
+        // An expired proxy session answers API calls with a redirect to the login. Do not
+        // follow it (the browser would block it as a cross-origin request) but reload the
+        // page, which leads to the login. At most once per 10 s to avoid a reload loop.
+        (() => {
+            const nativeFetch = window.fetch.bind(window);
+            window.fetch = async (input, init) => {
+                const response = await nativeFetch(input, { redirect: 'manual', ...init });
+                if (response.type !== 'opaqueredirect') return response;
+                const last = Number(sessionStorage.getItem('auth_reload') || 0);
+                if (Date.now() - last > 10000) {
+                    sessionStorage.setItem('auth_reload', String(Date.now()));
+                    location.reload();
+                    return new Promise(() => {});
+                }
+                throw new Error('Session expired');
+            };
+        })();
+    </script>
+    {{ end }}
+
     <!-- Template block for page-specific meta tags -->
     {{ block "meta" . }}
     <title>Shifts - Shift Planning Made Easy</title>
@@ -167,6 +191,18 @@
                         </li>
                     </ul>
                 </div>
+
+                {{ if .Auth.Enabled }}
+                <!-- Logout of the authenticating proxy -->
+                <a href="{{ .Auth.LogoutURL }}" class="btn btn-ghost btn-circle text-base-content"
+                    :title="$t('nav.logout')" :aria-label="$t('nav.logout')">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                </a>
+                {{ end }}
 
                 <!-- Theme toggle -->
                 <label class="swap swap-rotate btn btn-ghost btn-circle text-base-content"

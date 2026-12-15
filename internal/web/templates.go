@@ -12,13 +12,15 @@ import (
 type templateManager struct {
 	templates map[string]*template.Template
 	logger    Logger
+	auth      AuthProxyConfig
 }
 
 // newTemplateManager creates a new template manager
-func newTemplateManager(logger Logger) *templateManager {
+func newTemplateManager(logger Logger, auth AuthProxyConfig) *templateManager {
 	return &templateManager{
 		templates: make(map[string]*template.Template),
 		logger:    logger,
+		auth:      auth,
 	}
 }
 
@@ -61,7 +63,7 @@ func (tm *templateManager) parseTemplates() error {
 }
 
 // render renders a template with the given name and data
-func (tm *templateManager) render(w http.ResponseWriter, name string, data interface{}) {
+func (tm *templateManager) render(w http.ResponseWriter, r *http.Request, name string, data interface{}) {
 	// Get template from cache
 	ts, ok := tm.templates[name]
 	if !ok {
@@ -79,6 +81,7 @@ func (tm *templateManager) render(w http.ResponseWriter, name string, data inter
 	templateData := map[string]interface{}{
 		"Data":    data,
 		"Version": Version,
+		"Auth":    tm.auth.pageData(r),
 	}
 
 	// Execute template

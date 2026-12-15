@@ -43,7 +43,7 @@ type Server struct {
 }
 
 // NewServer creates a new server instance. defaultView must be "list", "chrono", "timetable" or "timeline".
-func NewServer(db *db.DB, logger *slog.Logger, defaultView, defaultZone string, realtimeEnabled bool) (*Server, error) {
+func NewServer(db *db.DB, logger *slog.Logger, defaultView, defaultZone string, realtimeEnabled bool, auth AuthProxyConfig) (*Server, error) {
 	// Create export service
 	exportService := export.NewService(db)
 
@@ -55,7 +55,7 @@ func NewServer(db *db.DB, logger *slog.Logger, defaultView, defaultZone string, 
 	s := &Server{
 		db:            db,
 		logger:        logger,
-		templates:     newTemplateManager(logger),
+		templates:     newTemplateManager(logger, auth),
 		docs:          newDocumentationManager(logger),
 		middleware:    newMiddlewareManager(logger, db),
 		router:        mux.NewRouter(),
@@ -349,7 +349,7 @@ func (s *Server) handleHelp(w http.ResponseWriter, r *http.Request) {
 		"TOC":     doc.TOC,
 	}
 
-	s.templates.render(w, "help.html", data)
+	s.templates.render(w, r, "help.html", data)
 }
 
 func (s *Server) handleHelpImage(w http.ResponseWriter, r *http.Request) {
@@ -391,7 +391,7 @@ func (s *Server) handleHelpImage(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handlePlanDeleted() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		s.templates.render(w, "plan-deleted.html", nil)
+		s.templates.render(w, r, "plan-deleted.html", nil)
 	}
 }
 
@@ -402,7 +402,7 @@ func (s *Server) handle404() http.Handler {
 			data := map[string]interface{}{
 				"error": fmt.Sprintf("Die URL '%s' wurde nicht gefunden.", r.URL.Path),
 			}
-			s.templates.render(w, "404.html", data)
+			s.templates.render(w, r, "404.html", data)
 			return
 		}
 

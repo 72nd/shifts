@@ -24,3 +24,11 @@ timezone = "Europe/Berlin"
 
 # Live updates via Server-Sent Events (GET /api/plans/{token}/events). false = endpoint returns 404.
 realtime_enabled = true
+
+# Operation behind an authenticating reverse proxy such as oauth2-proxy (the whole app sits behind the login).
+# The app must then only be reachable through the proxy. The user name from the header is suggested as nickname
+# in the join form; the navigation shows a logout link. Behind oauth2-proxy the header can also be
+# X-Forwarded-User or X-Forwarded-Email (an e-mail address is cut at the "@").
+auth_proxy_enabled = false
+auth_proxy_user_header = "X-Forwarded-Preferred-Username"
+auth_proxy_logout_url = "/oauth2/sign_out"

@@ -11,6 +11,10 @@ Creates a **new** plan on a running instance from a JSON export (`GET /api/plans
 
 It prints the plan URL and the admin password.
 
+## Instance behind a login proxy
+
+If the instance sits behind oauth2-proxy, pass credentials with `--bearer-token TOKEN` (or `SHIFTS_BEARER_TOKEN`), `--cookie '_oauth2_proxy=...'` (or `SHIFTS_COOKIE`) or `--header 'Name: value'` (repeatable). See `scripts/proxy_auth.py` and the README section "Behind oauth2-proxy".
+
 ## What is carried over
 
 Plan texts and settings (day boundary, time zone, collaborative mode, attendance and coordination limits), shift types (incl. load factor, popularity, experience count), shifts (incl. lock and per-shift overrides) and sign-ups with their status (signed up / assigned / declined).
