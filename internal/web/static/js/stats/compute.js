@@ -72,9 +72,22 @@ const MS_DAY = 24 * 60 * MS_MINUTE;
  * @property {{de:string,en:string}} [typeTitle]  (fastest_full)
  */
 
-/** Normalised person key: trimmed, single spaces, lower case, NFC. */
+/**
+ * Normalised person key: NFKC, without invisible format characters, single spaces, case folded.
+ * Approximates util.PersonKey on the server (full case folding there; here toLowerCase plus the
+ * common special letters). Only used to group people in the browser; the server key decides identity.
+ */
 export function personKey(name) {
-  return String(name || '').normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+  return String(name || '')
+    .normalize('NFKC')
+    .replace(/\p{Cf}/gu, '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .toLowerCase()
+    .replace(/\u03c2/g, '\u03c3') // final sigma
+    .replace(/\u017f/g, 's')       // long s
+    .replace(/\u00df/g, 'ss')      // sharp s
+    .normalize('NFKC');
 }
 
 /** Key without punctuation, spaces and diacritics, used for duplicate hints. */

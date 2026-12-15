@@ -46,6 +46,7 @@ var legacyColumns = []legacyColumn{
 // the SQL file. The step runs after the file's SQL in the same transaction.
 var goSteps = map[int]func(tx *sql.Tx, logger *slog.Logger) error{
 	2: migrateLocalTimes,
+	7: migratePersonKeys,
 }
 
 // hasStatements reports whether the SQL contains anything besides blank lines

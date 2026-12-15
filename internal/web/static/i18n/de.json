@@ -293,11 +293,12 @@
             "password_hint": "Wird für administrative Änderungen benötigt",
             "create_button": "Schichtplan erstellen",
             "error_end_date_before_start": "Das Enddatum darf nicht vor dem Startdatum liegen",
-            "error_creating": "Fehler beim Erstellen des Schichtplans"
+            "error_creating": "Fehler beim Erstellen des Schichtplans",
+            "error_rate_limited": "Du hast in kurzer Zeit viele Schichtpläne angelegt. Bitte versuche es später noch einmal."
         },
         "success": {
             "title": "Schichtplan erstellt",
-            "hero_title": "Schichtplan erfolgreich erstellt!",
+            "hero_title": "Schichtplan erfolgreich erstellt",
             "hero_subtitle": "Bitte speichere die folgenden Informationen sicher ab",
             "warning": "WICHTIG: Notiere dir die URL und das Passwort! Ohne diese Informationen kannst du nicht mehr auf den Schichtplan zugreifen.",
             "plan_url": "Schichtplan URL",
@@ -326,6 +327,8 @@
             "error_name_too_long": "Der Name darf maximal {max} Zeichen lang sein",
             "error_shift_full_title": "Schicht ist bereits voll",
             "error_shift_full_message": "Leider wurde die Schicht in der Zwischenzeit von jemand anderem belegt. Bitte wähle eine andere Schicht aus.",
+            "error_rate_limited": "Zu viele Anmeldungen in kurzer Zeit. Bitte warte einen Moment und versuche es dann noch einmal.",
+            "error_name_invalid": "Der Name enthält unsichtbare oder nicht erlaubte Zeichen. Bitte tippe ihn neu ein.",
             "error_title_too_long": "Der Titel darf maximal {max} Zeichen lang sein",
             "remove_participant": "Helfende:r entfernen",
             "confirm_remove_participant_1": "Möchtest du ",

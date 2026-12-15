@@ -291,6 +291,32 @@ export class JoinModal extends Modal {
                 return false;
             }
             
+            // Rate limit, shift locked in the meantime, unusable characters in the name
+            if (status === 429) {
+                this.setUserFriendlyError(
+                    AlpineI18n.t('shift_plans.view.error_joining'),
+                    AlpineI18n.t('shift_plans.view.error_rate_limited')
+                );
+                return false;
+            }
+            if (status === 403) {
+                this.setUserFriendlyError(
+                    AlpineI18n.t('shift_plans.view.error_joining'),
+                    AlpineI18n.t('shift_plans.view.error_shift_locked')
+                );
+                return false;
+            }
+            if (status === 400) {
+                const text = response ? await response.clone().text() : '';
+                if (text.includes('invalid characters')) {
+                    this.setUserFriendlyError(
+                        AlpineI18n.t('shift_plans.view.error_joining'),
+                        AlpineI18n.t('shift_plans.view.error_name_invalid')
+                    );
+                    return false;
+                }
+            }
+
             // Für alle anderen Fehler verwenden wir die Standard-Fehlerbehandlung
             if (response) {
                 const requestInfo = {

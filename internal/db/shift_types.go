@@ -11,7 +11,6 @@ import (
 type ShiftType struct {
 	ID                int64   `json:"id"`
 	PlanID            int64   `json:"plan_id"`
-	Password          *string `json:"-"` // Optional, never sent to client
 	SortOrder         int     `json:"sort_order"`
 	TitleDE           string  `json:"title_de"`
 	TitleEN           string  `json:"title_en"`
@@ -32,7 +31,6 @@ type ShiftType struct {
 // NewShiftType contains the data needed to create a new shift type
 type NewShiftType struct {
 	PlanID        int64   `json:"plan_id"`
-	Password      *string `json:"password,omitempty"`
 	TitleDE       string  `json:"title_de"`
 	TitleEN       string  `json:"title_en"`
 	DescriptionDE string  `json:"description_de"`
@@ -64,12 +62,12 @@ func (db *DB) CreateShiftType(st NewShiftType) (*ShiftType, error) {
 		// Insert with next sort order
 		query := `
             INSERT INTO shift_types (
-                plan_id, password, sort_order,
+                plan_id, sort_order,
                 title_de, title_en,
                 description_de, description_en,
                 location_de, location_en,
                 load_factor, popularity, exp_min_count, exp_min_level
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `
 		if st.LoadFactor == 0 {
 			st.LoadFactor = 1.0
@@ -79,7 +77,6 @@ func (db *DB) CreateShiftType(st NewShiftType) (*ShiftType, error) {
 		}
 		res, err := tx.Exec(query,
 			st.PlanID,
-			st.Password,
 			maxOrder+1,
 			st.TitleDE,
 			st.TitleEN,
@@ -124,7 +121,7 @@ func (db *DB) GetShiftTypesByPlan(planID int64) ([]ShiftType, error) {
 	// Single query with JOINs to fetch all data at once
 	query := `
         SELECT 
-            st.id, st.plan_id, st.password, st.sort_order,
+            st.id, st.plan_id, st.sort_order,
             st.title_de, st.title_en, st.description_de, st.description_en,
             st.location_de, st.location_en,
             st.load_factor, st.popularity, st.exp_min_count, st.exp_min_level,
@@ -158,7 +155,6 @@ func (db *DB) groupShiftTypesResult(rows *sql.Rows) ([]ShiftType, error) {
 		// ShiftType fields
 		var typeID int64
 		var typePlanID int64
-		var typePassword *string
 		var typeSortOrder int
 		var typeTitleDE, typeTitleEN string
 		var typeDescDE, typeDescEN string
@@ -182,7 +178,7 @@ func (db *DB) groupShiftTypesResult(rows *sql.Rows) ([]ShiftType, error) {
 		var np nullableParticipant
 
 		dest := []any{
-			&typeID, &typePlanID, &typePassword, &typeSortOrder,
+			&typeID, &typePlanID, &typeSortOrder,
 			&typeTitleDE, &typeTitleEN, &typeDescDE, &typeDescEN,
 			&typeLocDE, &typeLocEN,
 			&typeLoadFactor, &typePopularity, &typeExpMinCount, &typeExpMinLevel,
@@ -200,7 +196,6 @@ func (db *DB) groupShiftTypesResult(rows *sql.Rows) ([]ShiftType, error) {
 			st = &ShiftType{
 				ID:            typeID,
 				PlanID:        typePlanID,
-				Password:      typePassword,
 				SortOrder:     typeSortOrder,
 				TitleDE:       typeTitleDE,
 				TitleEN:       typeTitleEN,
@@ -299,7 +294,6 @@ func (db *DB) groupShiftTypesResult(rows *sql.Rows) ([]ShiftType, error) {
 func (db *DB) UpdateShiftType(id int64, st ShiftType) error {
 	query := `
         UPDATE shift_types SET
-            password = ?,
             title_de = ?, title_en = ?,
             description_de = ?, description_en = ?,
             location_de = ?, location_en = ?,
@@ -307,7 +301,6 @@ func (db *DB) UpdateShiftType(id int64, st ShiftType) error {
         WHERE id = ? AND plan_id = ?
     `
 	result, err := db.Exec(query,
-		st.Password,
 		st.TitleDE,
 		st.TitleEN,
 		st.DescriptionDE,
@@ -383,33 +376,11 @@ func (db *DB) DeleteShiftType(planID, id int64) error {
 	return nil
 }
 
-// ValidateShiftTypePassword checks if the provided password matches
-func (db *DB) ValidateShiftTypePassword(typeID int64, hashedPassword string) (bool, error) {
-	var storedHash sql.NullString
-	query := `SELECT password FROM shift_types WHERE id = ?`
-
-	err := db.rdb.QueryRow(query, typeID).Scan(&storedHash)
-	if err != nil {
-		if err == sql.ErrNoRows {
-			return false, nil
-		}
-		db.logError("ValidateShiftTypePassword", err, typeID)
-		return false, fmt.Errorf("failed to validate password: %w", err)
-	}
-
-	// If no password is set, access is allowed
-	if !storedHash.Valid {
-		return true, nil
-	}
-
-	return storedHash.String == hashedPassword, nil
-}
-
 // getShiftTypeByID retrieves a shift type by ID within a transaction
 func (db *DB) getShiftTypeByID(tx *sql.Tx, id int64) (ShiftType, error) {
 	var st ShiftType
 	query := `
-        SELECT id, plan_id, password, sort_order,
+        SELECT id, plan_id, sort_order,
                title_de, title_en,
                description_de, description_en,
                location_de, location_en,
@@ -420,7 +391,6 @@ func (db *DB) getShiftTypeByID(tx *sql.Tx, id int64) (ShiftType, error) {
 	err := tx.QueryRow(query, id).Scan(
 		&st.ID,
 		&st.PlanID,
-		&st.Password,
 		&st.SortOrder,
 		&st.TitleDE,
 		&st.TitleEN,
@@ -455,13 +425,13 @@ func (db *DB) getShiftTypeByID(tx *sql.Tx, id int64) (ShiftType, error) {
 func (db *DB) GetShiftTypeByID(planID, id int64) (*ShiftType, error) {
 	var st ShiftType
 	err := db.rdb.QueryRow(`
-        SELECT id, plan_id, password, sort_order, title_de, title_en,
+        SELECT id, plan_id, sort_order, title_de, title_en,
                description_de, description_en, location_de, location_en,
                load_factor, popularity, exp_min_count, exp_min_level
         FROM shift_types
         WHERE id = ? AND plan_id = ?
     `, id, planID).Scan(
-		&st.ID, &st.PlanID, &st.Password, &st.SortOrder, &st.TitleDE, &st.TitleEN,
+		&st.ID, &st.PlanID, &st.SortOrder, &st.TitleDE, &st.TitleEN,
 		&st.DescriptionDE, &st.DescriptionEN, &st.LocationDE, &st.LocationEN,
 		&st.LoadFactor, &st.Popularity, &st.ExpMinCount, &st.ExpMinLevel,
 	)

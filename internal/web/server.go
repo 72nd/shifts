@@ -407,6 +407,8 @@ func (s *Server) handle404() http.Handler {
 			data := map[string]interface{}{
 				"error": fmt.Sprintf("Die URL '%s' wurde nicht gefunden.", r.URL.Path),
 			}
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.WriteHeader(http.StatusNotFound)
 			s.templates.render(w, r, "404.html", data)
 			return
 		}

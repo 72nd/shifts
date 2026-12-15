@@ -1,0 +1,2 @@
+-- The person key (plan_people.name_key) is now computed with NFKC, without invisible characters and with
+-- full case folding (see util.PersonKey). The keys are recomputed in the Go step, migrate_person_key.go.

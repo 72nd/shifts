@@ -16,16 +16,34 @@
         adminPassword: '',
 
         init() {
-            // Values come from the URL fragment (not sent to the server); only a relative plan path is accepted
-            const params = new URLSearchParams(window.location.hash.slice(1));
-            const url = params.get('url') || '';
-            const password = params.get('password') || '';
+            // The values arrive in the URL fragment (never sent to the server). They are moved to the
+            // sessionStorage of this tab and removed from the address bar, so the password is not visible
+            // there or in the history, and a reload still shows them. Only a relative plan path is accepted.
+            let url = '';
+            let password = '';
+            try {
+                const params = new URLSearchParams(window.location.hash.slice(1));
+                url = params.get('url') || '';
+                password = params.get('password') || '';
+                if (url && password) {
+                    sessionStorage.setItem('plan_created', JSON.stringify({ url, password }));
+                } else {
+                    const saved = JSON.parse(sessionStorage.getItem('plan_created') || '{}');
+                    url = saved.url || '';
+                    password = saved.password || '';
+                }
+            } catch (e) {
+                // sessionStorage unavailable: the fragment is the only source
+            }
             if (!/^\/plans\/[A-Za-z0-9]+$/.test(url) || !password) {
                 window.location.replace('/');
                 return;
             }
             this.planUrl = window.location.origin + url;
             this.adminPassword = password;
+            if (window.location.hash) {
+                history.replaceState(null, '', window.location.pathname);
+            }
         },
 
         async copyToClipboard(text) {

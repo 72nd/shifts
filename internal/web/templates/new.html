@@ -57,6 +57,10 @@
                     })
                 });
                 
+                if (response.status === 429) {
+                    alert($t('shift_plans.new.error_rate_limited'));
+                    return;
+                }
                 if (!response.ok) {
                     throw new Error('Failed to create shift plan');
                 }

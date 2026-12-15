@@ -18,8 +18,6 @@ type CreateShiftTypeRequest struct {
 	LocationDE string `json:"location_de"`
 	// Location in English
 	LocationEN string `json:"location_en"`
-	// Optional password to restrict participation (if set, participants must provide this password)
-	Password *string `json:"password,omitempty"`
 	// Load factor of the shifts (0.1 to 5.0, default 1.0)
 	LoadFactor *float64 `json:"load_factor,omitempty"`
 	// Popularity: auto, popular, very_popular or normal

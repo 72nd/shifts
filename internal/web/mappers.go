@@ -186,7 +186,6 @@ func ShiftTypesToResponse(shiftTypes []db.ShiftType) []model.ShiftTypeResponse {
 func CreateShiftTypeRequestToNew(req *model.CreateShiftTypeRequest, planID int64) db.NewShiftType {
 	st := db.NewShiftType{
 		PlanID:        planID,
-		Password:      req.Password,
 		TitleDE:       req.TitleDE,
 		TitleEN:       req.TitleEN,
 		DescriptionDE: req.DescriptionDE,
