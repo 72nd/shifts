@@ -33,7 +33,7 @@
             {{ template "plan-toolbar" . }}
 
             <!-- Shift Types -->
-            <div x-show="viewMode === 'list'" style="display: contents;">
+            <div x-show="viewMode === 'list'" class="grid gap-3">
                 <template x-for="type in filteredShiftTypes" :key="type.id">
                     {{ template "shift-type-card" . }}
                 </template>
