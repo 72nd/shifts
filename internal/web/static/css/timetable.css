@@ -962,6 +962,16 @@
   background: color-mix(in oklch, oklch(var(--wa)) 18%, oklch(var(--b1)));
 }
 
+/* Toolbox buttons: 44 px touch targets (daisyUI btn-sm is 32 px) */
+#timeline_shift_popover .btn-sm:not(.btn-circle) {
+  height: 2.75rem;
+  min-height: 2.75rem;
+}
+
+#timeline_shift_popover .btn-square {
+  width: 2.75rem;
+}
+
 /* A name in the toolbox; a button when the person can be removed */
 .timeline-chip {
   display: inline-flex;
@@ -969,11 +979,11 @@
   gap: 0.25rem;
   max-width: 100%;
   min-height: 1.75rem;
-  padding: 0 0.5rem;
-  font-size: 0.875rem;
+  padding: 0 0.375rem 0 0.5rem;
+  font-size: 0.8125rem;
   background: oklch(var(--b2));
-  border: 1px solid oklch(var(--bc) / 0.2);
-  border-radius: var(--rounded-btn, 0.5rem);
+  border: 1px solid oklch(var(--bc) / 0.1);
+  border-radius: var(--rounded-badge, 1rem);
 }
 
 button.timeline-chip {
@@ -981,7 +991,7 @@ button.timeline-chip {
 }
 
 .timeline-chip.has-collision {
-  border-color: oklch(var(--wa));
+  border-color: color-mix(in oklch, oklch(var(--wa)) 60%, transparent);
 }
 
 /* The bar whose toolbox is open stays recognisable between its neighbours */

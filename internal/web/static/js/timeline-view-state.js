@@ -45,6 +45,11 @@ export function timelineViewState() {
         timelineJumpUntil: 0,
         timelineScrollFrame: 0,
 
+        /** More people than required (never for unlimited shifts). */
+        isTimelineOverbooked(shift) {
+            return shift.required > 0 && shift.participantsCount > shift.required;
+        },
+
         initTimelineModel() {
             Alpine.effect(() => {
                 this.timelineRows = this.isTimelineView ? buildTimelineRows(this.timetableModel) : [];
