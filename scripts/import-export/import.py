@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Import a JSON export (GET /api/plans/{token}/export?format=json) as a new plan on a running instance.
+
+Usage:
+    ./import.py export.json                          create a new plan from the file
+    ./import.py export.json --host http://127.0.0.1:8080
+    ./import.py export.json --shift-days 14          move the whole plan 14 days later
+    ./import.py export.json --dry-run                send nothing, only count
+
+Always creates a new plan (new token, new admin password); the old plan is not touched.
+Needs only Python 3, no packages.
+
+What is carried over: plan texts and settings (day boundary, time zone, collaborative mode,
+attendance and coordination limits), shift types (incl. coordination settings), shifts
+(incl. lock and overrides) and sign-ups with their status.
+
+What is not in the export and therefore lost: person fields and person records (targets,
+absences), shift type passwords, coordination drafts. Because the experience field is
+gone, the experience settings ("exp_min_level") are dropped as well.
+"""
+
+import argparse
+import datetime
+import json
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+
+class Api:
+    """Minimal JSON client. In dry-run mode nothing is sent and ids are made up."""
+
+    def __init__(self, host, dry_run):
+        self.host = host.rstrip("/")
+        self.dry_run = dry_run
+        self.admin = ""
+        self.requests = 0
+        self._fake_id = 0
+
+    def call(self, method, path, body=None, admin=False):
+        self.requests += 1
+        if self.dry_run:
+            if method == "GET":
+                return []
+            self._fake_id += 1
+            n = len((body or {}).get("shifts", []))
+            return {"id": self._fake_id, "token": "DRYRUN", "password": "dry-run",
+                    "created": [{"id": self._fake_id + i} for i in range(n)], "failed": []}
+        headers = {"Content-Type": "application/json"}
+        if admin:
+            headers["X-Admin-Token"] = self.admin
+        data = json.dumps(body).encode() if body is not None else None
+        req = urllib.request.Request(self.host + path, data=data, headers=headers, method=method)
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                raw = resp.read()
+        except urllib.error.HTTPError as err:
+            sys.exit(f"{method} {path} failed: HTTP {err.code} {err.read().decode(errors='replace').strip()}")
+        except urllib.error.URLError as err:
+            sys.exit(f"{method} {path} failed: {err.reason} (is the server running at {self.host}?)")
+        return json.loads(raw) if raw.strip() else None
+
+
+def shift_date(value, days):
+    """Move a YYYY-MM-DD date or a YYYY-MM-DDTHH:MM:SS start time by whole days."""
+    if not days:
+        return value
+    if "T" in value:
+        moved = datetime.datetime.fromisoformat(value) + datetime.timedelta(days=days)
+        return moved.strftime("%Y-%m-%dT%H:%M:%S")
+    return str(datetime.date.fromisoformat(value) + datetime.timedelta(days=days))
+
+
+def build(api, export, days):
+    plan = export["plan"]
+    start, end = shift_date(plan["start_date"], days), shift_date(plan["end_date"], days)
+    texts = {k: plan[k] for k in ("title_de", "title_en", "description_de", "description_en")}
+    texts = {k: v if v is not None else "" for k, v in texts.items()}
+
+    created = api.call("POST", "/api/plans", {
+        **texts, "start_date": start, "end_date": end,
+        "is_multilingual": plan["is_multilingual"], "collaborative_mode": plan["collaborative_mode"],
+        "day_boundary_time": plan["day_boundary_time"], "time_zone": plan["time_zone"],
+    })
+    token, api.admin = created["token"], created["password"]
+    base = f"/api/plans/{token}"
+
+    # A new plan comes with a default shift type and example shifts; they would be duplicated.
+    for t in api.call("GET", f"{base}/types") or []:
+        api.call("DELETE", f"{base}/types/{t['id']}", admin=True)
+
+    # Coordination settings (the experience field does not exist in the new plan)
+    if plan.get("coordination_enabled"):
+        api.call("PUT", base, {
+            **texts, "start_date": start, "end_date": end,
+            "is_multilingual": plan["is_multilingual"], "collaborative_mode": plan["collaborative_mode"],
+            "day_boundary_time": plan["day_boundary_time"],
+            "coordination_enabled": True, "experience_field_id": None,
+            "attendance_mode": plan["attendance_mode"],
+            "default_target_minutes": plan["default_target_minutes"],
+            "min_rest_minutes": plan["min_rest_minutes"], "max_day_minutes": plan["max_day_minutes"],
+            "show_declined": plan["show_declined"],
+        }, admin=True)
+
+    n_shifts = n_signups = 0
+    assignments = []  # (shift id, name, status) for statuses other than the default
+    locked = []
+    for t in sorted(export["shift_types"], key=lambda t: t["sort_order"]):
+        type_id = api.call("POST", f"{base}/types", {
+            **{k: t[k] for k in ("title_de", "title_en", "description_de", "description_en",
+                                 "location_de", "location_en", "load_factor", "popularity", "exp_min_count")},
+            "exp_min_level": "",
+        }, admin=True)["id"]
+
+        shifts = [s for day in t.get("shift_days") or [] for s in day["shifts"]]
+        for i in range(0, len(shifts), 100):  # the batch endpoint takes at most 100
+            chunk = shifts[i:i + 100]
+            result = api.call("POST", f"{base}/shifts/batch", {"shifts": [{
+                "type_id": type_id, "start_time": shift_date(s["start_time"], days), "duration": s["duration"],
+                "required": s["required"], "comment_de": s["comment_de"], "comment_en": s["comment_en"],
+            } for s in chunk]}, admin=True)
+            if result.get("failed") or len(result["created"]) != len(chunk):
+                sys.exit(f"Batch create of '{t['title_en']}' failed: {result.get('failed')}")
+            for new, s in zip(result["created"], chunk):
+                n_shifts += 1
+                # The batch endpoint ignores per-shift overrides, so those shifts are updated one by one.
+                overrides = {k: s[k] for k in ("load_factor", "popularity", "exp_min_count") if s.get(k) is not None}
+                if overrides:
+                    api.call("PUT", f"{base}/shifts/{new['id']}", {
+                        "type_id": type_id, "start_time": shift_date(s["start_time"], days),
+                        "duration": s["duration"], "required": s["required"],
+                        "comment_de": s["comment_de"], "comment_en": s["comment_en"], **overrides}, admin=True)
+                for p in s.get("participants") or []:
+                    api.call("POST", f"{base}/shifts/{new['id']}/participants", {"name": p["name"]})
+                    n_signups += 1
+                    if p.get("status") not in (None, "", "signed_up"):
+                        assignments.append({"shift_id": new["id"], "name": p["name"], "status": p["status"]})
+                if s.get("is_locked"):
+                    locked.append(new["id"])
+
+    # Statuses (assigned, declined, ...) can only be set through the coordination endpoint
+    if assignments:
+        api.call("POST", f"{base}/coordination/apply", {"ops": assignments, "lock": []}, admin=True)
+    for shift_id in locked:
+        api.call("POST", f"{base}/shifts/{shift_id}/lock", admin=True)
+
+    return token, api.admin, n_shifts, n_signups
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Import a JSON export as a new plan.")
+    ap.add_argument("file", help="JSON export of a plan")
+    ap.add_argument("--host", default="http://127.0.0.1:8080", help="base URL of the instance")
+    ap.add_argument("--shift-days", type=int, default=0, help="move all dates by this many days")
+    ap.add_argument("--dry-run", action="store_true", help="send nothing, only count the requests")
+    args = ap.parse_args()
+
+    try:
+        export = json.loads(Path(args.file).read_text(encoding="utf-8"))
+        export["plan"], export["shift_types"]
+    except (OSError, ValueError, KeyError, TypeError) as err:
+        sys.exit(f"{args.file} is not a plan export: {err}")
+
+    api = Api(args.host, args.dry_run)
+    token, password, n_shifts, n_signups = build(api, export, args.shift_days)
+    verb = "Would create" if args.dry_run else "Created"
+    print(f"{verb} a plan ({api.requests} requests, {n_shifts} shifts, {n_signups} sign-ups)")
+    if not args.dry_run:
+        print(f"Plan:     {api.host}/plans/{token}")
+        print(f"Password: {password}")
+
+
+if __name__ == "__main__":
+    main()

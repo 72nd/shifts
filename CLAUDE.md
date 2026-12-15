@@ -23,6 +23,7 @@ The original design brief is `opt/v2-grundprompt.txt` (German). Read it before m
 - API is documented with swag annotations on handlers.
 - PDF exports are built in the browser with pdfmake, rules in `.claude/rules/pdf-export.md`; `scripts/export-preview/` renders the layouts with fixed example data (`./run.sh`).
 - `scripts/scenarios/`: creates test plans on a running instance via the API (`./scenario.py NAME --start DATE`), see its README.
+- `scripts/import-export/`: creates a new plan from a JSON export (`./import.py export.json [--shift-days N]`), see its README.
 - `prj/`: project notes and data (`todo.md` backlog, `testdata/` example imports, `archive/` old notes).
 - In-app help is Markdown in `internal/web/docs/help-{de,en}.md` (change both languages together); see `prj/archive/DOCUMENTATION_SYSTEM.md`. When adding user-visible features, update the feature list in `README.md` too.
 

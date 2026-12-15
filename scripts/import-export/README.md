@@ -1,0 +1,20 @@
+# Import a JSON export
+
+Creates a **new** plan on a running instance from a JSON export (`GET /api/plans/{token}/export?format=json`, or the export in the admin UI). Python 3 only, no packages. The original plan is not touched.
+
+```
+./import.py export.json
+./import.py export.json --host http://127.0.0.1:8080
+./import.py export.json --shift-days 14     # move all dates, e.g. to reuse a past plan
+./import.py export.json --dry-run           # send nothing
+```
+
+It prints the plan URL and the admin password.
+
+## What is carried over
+
+Plan texts and settings (day boundary, time zone, collaborative mode, attendance and coordination limits), shift types (incl. load factor, popularity, experience count), shifts (incl. lock and per-shift overrides) and sign-ups with their status (signed up / assigned / declined).
+
+## What is lost (not part of the export)
+
+Person fields and person records (targets, absences), shift type passwords, coordination drafts. Without the experience field the experience level settings (`exp_min_level`) are dropped, `exp_min_count` is kept.
