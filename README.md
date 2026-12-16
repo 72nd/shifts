@@ -28,8 +28,8 @@ A full list of features can be found [below](#features).
       <br /><em>Create a new shift plan.</em>
     </td>
     <td align="center" width="50%">
-      <img src="opt/showcase-02.png" alt="Grouped list view on a phone." width="100%" />
-      <br /><em>Grouped list view on a phone.</em>
+      <img src="opt/showcase-02.png" alt="Grouped list view." width="100%" />
+      <br /><em>Grouped list view.</em>
     </td>
   </tr>
   <tr>
