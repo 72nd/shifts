@@ -288,3 +288,5 @@ This release was prepared for 39c3 and now contains (hopefully) all features nec
 
 
 ## v0.19.0
+
+- **Enhancement: New owl icon** The app has a new icon: an owl in layered indigo waves. It shows up as favicon (with a light and a dark variant that follows the system setting), as home screen and app icon, as link preview image and, in tonal colours of the theme, as logo in the navigation bar.
