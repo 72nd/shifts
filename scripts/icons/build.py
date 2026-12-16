@@ -176,14 +176,20 @@ def logo_nav_svg():
                 f'<circle cx="{x}" cy="{y}" r="{d["pupil_r"]}" fill="#fff"/>'
                 f'<circle cx="{x+8}" cy="{y-8}" r="7" fill="#000"/>')
     bands = "".join(
-        f'<path fill-opacity="{op}" d="M0 {y} C90 {y-50} 170 {y-50} 256 {y} S420 {y+50} 512 {y-10} V512 H0Z"/>'
-        for op, y in zip(NAV_OPACITY[1:], d["band_y"]))
+        f'<path class="brand-l{i}" fill-opacity="{op}" d="M0 {y} C90 {y-50} 170 {y-50} 256 {y} S420 {y+50} 512 {y-10} V512 H0Z"/>'
+        for i, (op, y) in enumerate(zip(NAV_OPACITY[1:], d["band_y"]), 1))
+    # Light theme: real, strongly stepped palette colours (opacity steps of one colour
+    # are hard to tell apart on the light navbar). Dark theme keeps the opacity steps.
+    pal = PALETTES["light"]
+    light = "".join(f'[data-theme="light"] .brand-l{i}{{fill:{pal[tok]};fill-opacity:1}}'
+                    for i, tok in enumerate(["body", "b1", "b2", "b3"]))
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="62 76 388 388" fill="currentColor">'
+        f'<style>{light}</style>'
         f'<defs><clipPath id="owl"><path d="{OWL}"/></clipPath>'
         f'<mask id="cut"><rect width="512" height="512" fill="#fff"/>{cut}</mask></defs>'
         '<g mask="url(#cut)"><g clip-path="url(#owl)">'
-        f'<rect width="512" height="512" fill-opacity="{NAV_OPACITY[0]}"/>{bands}</g></g>'
+        f'<rect class="brand-l0" width="512" height="512" fill-opacity="{NAV_OPACITY[0]}"/>{bands}</g></g>'
         f'<path d="{d["beak"]}" fill="#ffc13b" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/></svg>\n'
     )
 
@@ -257,9 +263,9 @@ def test_html(png_ok):
         f'<div class="tab {m}"><img src="owl-simple-{m}.svg" width="16" height="16">'
         f'<span>Shifts – Collaborative Shift Planning</span></div>' for m in ("light", "dark"))
 
-    def nav(fg, bg):
+    def nav(fg, bg, theme):
         logos = "".join(logo_nav_svg().replace('<svg ', f'<svg width="{n}" height="{n}" ', 1) for n in (28, 36, 48))
-        return f'<span class="mono" style="color:{fg};background:{bg}">{logos}<b>Shifts</b></span>'
+        return f'<span class="mono" data-theme="{theme}" style="color:{fg};background:{bg}">{logos}<b>Shifts</b></span>'
 
     exports = ""
     if png_ok:
@@ -278,8 +284,8 @@ def test_html(png_ok):
 <img src="og-image.png" style="max-width:100%;width:600px;border-radius:8px">
 <h3>logo-nav.svg (navbar, inlined, takes the text colour)</h3>
 <div class="row">
-  {nav("#422ad5", "#fff")}
-  {nav("#e5e7eb", "#1d232a")}
+  {nav("#422ad5", "#fff", "light")}
+  {nav("#e5e7eb", "#1d232a", "dark")}
 </div>
 <p class="note">Colours as in the light theme (primary colour) and the dark theme (text colour). In the app the SVG is pasted inline into base.html (h-9 w-9).</p>"""
 
