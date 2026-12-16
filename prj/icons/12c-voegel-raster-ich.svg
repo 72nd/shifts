@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><clipPath id="c"><rect width="512" height="512" rx="112"/></clipPath><g id="b">
+  <ellipse cx="0" cy="0" rx="30" ry="11" transform="rotate(-8)"/>
+  <circle cx="30" cy="-6" r="9"/>
+  <polygon points="37,-10 53,-4 37,0"/>
+  <polygon points="-24,-2 -60,-12 -50,2 -60,14 -24,6"/>
+  <path d="M10 -6 C6 -34 -10 -58 -46 -72 C-30 -48 -22 -28 -18 -6Z"/>
+</g></defs>
+<g clip-path="url(#c)"><rect width="512" height="512" fill="#1f4fd8"/>
+<use href="#b" transform="translate(96 118) scale(0.7 .7)" fill="#e6efff"/>
+<use href="#b" transform="translate(256 118) scale(-0.7 .7)" fill="#e6efff"/>
+<use href="#b" transform="translate(416 118) scale(0.7 .7)" fill="#e6efff"/>
+<use href="#b" transform="translate(136 258) scale(-0.7 .7)" fill="#e6efff"/>
+<use href="#b" transform="translate(296 258) scale(0.7 .7)" fill="#ffc13b"/>
+<use href="#b" transform="translate(456 258) scale(-0.7 .7)" fill="#e6efff"/>
+<use href="#b" transform="translate(96 398) scale(0.7 .7)" fill="#e6efff"/>
+<use href="#b" transform="translate(256 398) scale(-0.7 .7)" fill="#e6efff"/>
+<use href="#b" transform="translate(416 398) scale(0.7 .7)" fill="#e6efff"/></g>
+</svg>

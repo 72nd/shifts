@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Icon-Entwürfe</title>
+<style>
+body{font:15px system-ui;margin:24px;background:#fff;color:#222}
+.dark{background:#111;color:#eee}
+.row{display:flex;gap:24px;align-items:flex-end;flex-wrap:wrap;padding:16px 0;border-bottom:1px solid #8884}
+figure{margin:0;display:flex;flex-direction:column;gap:6px}
+.s{display:flex;gap:12px;align-items:flex-end}
+</style></head><body>
+<script>
+const names=["5a-wellen-linien","5b-wellen-schichten","6a-mosaik-luecke","6b-mosaik-kreis","7a-tag-nacht-kreis","7b-tag-nacht-horizont","8a-voegel-formation","8b-ameisenstrasse","9a-voegel-schwarm","9b-vogel-wellen","10a-punktstrom","10b-s-kette","10c-wirbel","11a-biene-wabe","11b-eule-tag-nacht","11c-schildkroete-mosaik","12a-voegel-ring-abend","12b-voegel-v-formation","12c-voegel-raster-ich","13a-eule-hell","13b-eule-tag-nacht-augen","13c-eule-nacht","13d-eule-creme-auf-indigo"];
+for(const n of names){document.body.insertAdjacentHTML("beforeend",
+`<div class="row"><figure><div class="s"><img src="${n}.svg" width="128"><img src="${n}.svg" width="48"><img src="${n}.svg" width="16"></div><figcaption>${n}</figcaption></figure></div>`)}
+</script></body></html>

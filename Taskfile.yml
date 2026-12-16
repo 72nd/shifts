@@ -96,6 +96,16 @@ tasks:
     cmds:
       - '{{.TAILWIND_BIN}} -c tailwind.config.js -i {{.CSS_INPUT}} -o {{.CSS_OUTPUT}} --watch'
 
+  icons:
+    desc: Build the owl icon set and test page into scripts/icons/out (not part of the normal build; needs rsvg-convert and ImageMagick)
+    cmds:
+      - python3 scripts/icons/build.py
+
+  icons:install:
+    desc: Build the icons and copy the files the app uses into internal/web/static/img (commit the result)
+    cmds:
+      - python3 scripts/icons/build.py --install
+
   check-version:
     desc: Fail if internal/web/version.go differs from the newest CHANGELOG.md release heading
     silent: true

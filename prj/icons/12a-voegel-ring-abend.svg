@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a2c91"/><stop offset=".55" stop-color="#e2556b"/><stop offset="1" stop-color="#ffb347"/></linearGradient><g id="b">
+  <ellipse cx="0" cy="0" rx="30" ry="11" transform="rotate(-8)"/>
+  <circle cx="30" cy="-6" r="9"/>
+  <polygon points="37,-10 53,-4 37,0"/>
+  <polygon points="-24,-2 -60,-12 -50,2 -60,14 -24,6"/>
+  <path d="M10 -6 C6 -34 -10 -58 -46 -72 C-30 -48 -22 -28 -18 -6Z"/>
+</g></defs>
+<rect width="512" height="512" rx="112" fill="url(#g)"/>
+<circle cx="256" cy="256" r="74" fill="#fff1c9" fill-opacity=".9"/>
+<use href="#b" transform="translate(256.0 106.0) rotate(0.0) scale(.82)" fill="#fff1c9"/>
+<use href="#b" transform="translate(373.3 162.5) rotate(51.4) scale(.82)" fill="#2a0f3d"/>
+<use href="#b" transform="translate(402.2 289.4) rotate(102.9) scale(.82)" fill="#2a0f3d"/>
+<use href="#b" transform="translate(321.1 391.1) rotate(154.3) scale(.82)" fill="#2a0f3d"/>
+<use href="#b" transform="translate(190.9 391.1) rotate(205.7) scale(.82)" fill="#2a0f3d"/>
+<use href="#b" transform="translate(109.8 289.4) rotate(257.1) scale(.82)" fill="#2a0f3d"/>
+<use href="#b" transform="translate(138.7 162.5) rotate(308.6) scale(.82)" fill="#2a0f3d"/>
+</svg>

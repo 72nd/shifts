@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs><clipPath id="c"><rect width="512" height="512" rx="112"/></clipPath></defs>
+  <g clip-path="url(#c)"><rect width="512" height="512" fill="#eeeaff"/>
+  <path d="M0 120 C90 70 170 70 256 120 S420 170 512 110 V512 H0Z" fill="#e0d9fc"/>
+  <path d="M0 220 C90 170 170 170 256 220 S420 270 512 210 V512 H0Z" fill="#cfc6f9"/>
+  <g fill="#6a52e6">
+    <ellipse cx="146" cy="150" rx="40" ry="62" transform="rotate(-48 146 150)"/>
+    <ellipse cx="366" cy="150" rx="40" ry="62" transform="rotate(48 366 150)"/>
+    <ellipse cx="150" cy="384" rx="34" ry="54" transform="rotate(48 150 384)"/>
+    <ellipse cx="362" cy="384" rx="34" ry="54" transform="rotate(-48 362 384)"/>
+    <circle cx="256" cy="84" r="46"/>
+  </g>
+  <circle cx="240" cy="76" r="9" fill="#fff"/><circle cx="272" cy="76" r="9" fill="#fff"/>
+  <ellipse cx="256" cy="264" rx="140" ry="162" fill="#1d1450"/>
+  <polygon points="256.0,214.0 299.3,239.0 366.9,189.0 256.0,114.0" fill="#6a52e6"/>
+<polygon points="299.3,239.0 299.3,289.0 366.9,339.0 366.9,189.0" fill="#422ad5"/>
+<polygon points="299.3,289.0 256.0,314.0 256.0,414.0 366.9,339.0" fill="#9c8cf0"/>
+<polygon points="256.0,314.0 212.7,289.0 145.1,339.0 256.0,414.0" fill="#6a52e6"/>
+<polygon points="212.7,289.0 212.7,239.0 145.1,189.0 145.1,339.0" fill="#422ad5"/>
+<polygon points="212.7,239.0 256.0,214.0 256.0,114.0 145.1,189.0" fill="#9c8cf0"/>
+  <polygon points="256.0,214.0 299.3,239.0 299.3,289.0 256.0,314.0 212.7,289.0 212.7,239.0" fill="#ffc13b"/>
+  </g>
+</svg>

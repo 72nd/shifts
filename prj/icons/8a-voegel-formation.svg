@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <path id="b" d="M-40 6 Q-20 -30 0 -4 Q20 -30 40 6" fill="none" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#422ad5"/>
+  <g stroke="#fff">
+    <use href="#b" x="256" y="130" stroke="#ffc13b"/>
+    <use href="#b" x="186" y="206"/>
+    <use href="#b" x="326" y="206"/>
+    <use href="#b" x="116" y="282"/>
+    <use href="#b" x="396" y="282"/>
+    <use href="#b" x="256" y="300" stroke-opacity=".6"/>
+    <use href="#b" x="186" y="376" stroke-opacity=".6"/>
+    <use href="#b" x="326" y="376" stroke-opacity=".6"/>
+  </g>
+</svg>
