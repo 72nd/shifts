@@ -219,7 +219,7 @@ Commit the regenerated `tailwind.css` together with the change.
 
 ## Releases
 
-GitHub Actions builds everything that is shipped. Every push to `main` or `v2` and every pull request runs the tests and builds the binaries and the image (`.github/workflows/ci.yml`). Pushing a tag `vX.Y.Z` that matches `internal/web/version.go` publishes the image to `ghcr.io` and creates a draft release with the binaries, their checksums and the changelog section (`.github/workflows/release.yml`); the draft is then published by hand.
+GitHub Actions builds everything that is shipped. Every push to `main` or `v2` and every pull request runs the tests and builds the binaries and the image (`.github/workflows/ci.yml`). Pushing a tag `vX.Y.Z` that matches `internal/web/version.go` publishes the image to `ghcr.io` and creates a draft release with the binaries and their checksums; its text is the section of that version in `CHANGELOG.md` (`.github/workflows/release.yml`). The draft is then published by hand.
 
 `task dist` builds the same static binaries locally into `dist/`. It needs a Linux host (amd64) with the cross compiler for arm64 (Debian / Ubuntu: `sudo apt install gcc-aarch64-linux-gnu libc6-dev-arm64-cross`).
 

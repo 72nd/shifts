@@ -15,6 +15,7 @@ Publishing is two separate user requests (finalize, then bump). Do not combine t
 ## Format of `CHANGELOG.md`
 
 - English. One section per release: `## vX.Y.Z – Short summary` (en dash). Oldest first, newest last. Two blank lines between sections.
+- A finalized release has a summary paragraph between its heading and the first bullet (see Finalize). The `Release` workflow uses the whole section as the text of the draft GitHub release and fails without the summary.
 - `## Feature Request / Backlog` is always the last section. New release headings go **before** it. Only change the backlog when the user asks.
 - Bullet format: `- **Type: Short title** One or two sentences.` Allowed types: `Feature`, `Enhancement`, `Fix`, `Refactor`, `Development`. Always bold the `Type: Title` part, always capitalise the type.
 - Write for the person using or operating the app. Say what is new or different and where to find it (UI element, API endpoint, `config.toml` key). No empty adjectives ("much better", "robust") unless the same sentence states the concrete behaviour.
@@ -27,8 +28,8 @@ Publishing is two separate user requests (finalize, then bump). Do not combine t
 2. Compare the bullets with `git log <last-tag>..HEAD`. Report missing or wrong entries; add them only if the commits make the content unambiguous.
 3. Check that the feature list in `README.md` and `internal/web/docs/help-{de,en}.md` match the release's `Feature` bullets.
 4. Run `go vet ./...` and `task build`. If either fails, report it instead of finalizing.
-5. Write a release summary in the chat: English, pragmatic, at most four sentences, what changes for users and operators (incl. anything they must do, e.g. renamed config keys). The user pastes it at the top of the draft GitHub release. It is not added to `CHANGELOG.md`.
-6. Stop. Do **not** add the next heading, bump, commit, tag or push. Tell the user to: commit the finalize, create the tag `vX.Y.Z`, push it, wait for the `Release` workflow (`.github/workflows/release.yml`: tests, Docker image to `ghcr.io`, draft release with binaries, checksums and changelog section), then paste the summary at the top of the draft and publish it. Do not build or attach binaries by hand. Wait for the bump request.
+5. Write a release summary as one paragraph between the release heading and the first bullet, with a blank line before and after: English, pragmatic, at most four sentences, what changes for users and operators (incl. anything they must do, e.g. renamed config keys). Repeat it in the chat.
+6. Stop. Do **not** add the next heading, bump, commit, tag or push. Tell the user to: check the summary, commit the finalize, create the tag `vX.Y.Z` and push it. The `Release` workflow (`.github/workflows/release.yml`) then runs the tests, pushes the Docker image to `ghcr.io` and creates a draft GitHub release with the changelog section, binaries and checksums. The user checks the draft and publishes it; nothing is built, attached or written by hand. Wait for the bump request.
 
 ## 2. Bump (user asks after the tag is pushed)
 

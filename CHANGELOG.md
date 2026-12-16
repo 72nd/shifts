@@ -301,4 +301,4 @@ This release was prepared for 39c3 and now contains (hopefully) all features nec
 - **Enhancement: Wider toolbar on tablets** The name search and the label of the active view now stay visible from a window width of 768 px instead of 1024 px and 1280 px.
 - **Feature: Published Docker images** Every release publishes an image for linux/amd64 and linux/arm64 to `ghcr.io/72nd/shifts`. `docker-compose.yml` uses it; `docker compose up -d --build` still builds from the sources.
 - **Enhancement: Static release binaries** The binaries of a release are statically linked and therefore run on any Linux distribution. They come with a `SHA256SUMS` file.
-- **Development: GitHub Actions** Pushes and pull requests are tested and built automatically; a release tag creates a draft release with the binaries.
+- **Development: GitHub Actions** Pushes and pull requests are tested and built automatically; a release tag creates a draft release with the changelog section and the binaries.
