@@ -28,7 +28,8 @@
                     <div class="w-48" x-show="type.shifts && type.shifts.length > 0">
                         <progress class="progress w-full h-1.5 transition-all duration-300"
                             :class="getShiftTypeProgress(type).background"
-                            :value="getShiftTypeProgress(type).percentage" max="100">
+                            :value="getShiftTypeProgress(type).percentage" max="100"
+                            :aria-label="$t('a11y.staffing_progress')"></progress>
                         </progress>
                     </div>
                 </div>
@@ -38,49 +39,55 @@
             <div class="flex items-center">
                 <div x-show="isAdmin" class="hidden md:flex btn-group mr-2">
                     <button @click.stop="openShiftModal(null, type); $event.stopPropagation();"
-                        class="btn btn-square btn-outline btn-success mr-1">
+                        class="btn btn-square btn-outline btn-success mr-1"
+                        :aria-label="$t('shift_plans.view.add_shift')">
                         {{ template "icon-plus" "" }}
                     </button>
                     <button @click.stop="openShiftTypeModal(type); $event.stopPropagation();"
-                        class="btn btn-square btn-outline mr-1">
+                        class="btn btn-square btn-outline mr-1"
+                        :aria-label="$t('shift_plans.view.edit_shift_type')">
                         {{ template "icon-pencil" "" }}
                     </button>
                     <button @click.stop="openDeleteShiftTypeModal(type); $event.stopPropagation();"
-                        class="btn btn-square btn-outline text-error">
+                        class="btn btn-square btn-outline text-error"
+                        :aria-label="$t('shift_plans.view.delete_shift_type')">
                         {{ template "icon-trash" "" }}
                     </button>
                 </div>
 
                 <!-- Admin buttons (mobile dropdown) - positioned to the left of the toggle -->
                 <div x-show="isAdmin" class="md:hidden dropdown dropdown-end mr-2">
-                    <label tabindex="0" class="btn btn-outline btn-square">
+                    <button type="button" tabindex="0" class="btn btn-outline btn-square"
+                        :aria-label="$t('shift_plans.view.type_options', { title: plan.is_multilingual ? ($locale() === 'de' ? type.title_de : type.title_en) : type.title_en })">
                         {{ template "icon-dots-vertical" "" }}
-                    </label>
+                    </button>
                     <ul tabindex="0" class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-52">
                         <li>
-                            <a @click.stop="openShiftModal(null, type); $event.stopPropagation();" class="text-success">
+                            <button type="button" @click.stop="openShiftModal(null, type); $event.stopPropagation();" class="text-success">
                                 {{ template "icon-plus" "" }}
                                 <span x-text="$t('shift_plans.view.add_shift')"></span>
-                            </a>
+                            </button>
                         </li>
                         <li>
-                            <a @click.stop="openShiftTypeModal(type); $event.stopPropagation();">
+                            <button type="button" @click.stop="openShiftTypeModal(type); $event.stopPropagation();">
                                 {{ template "icon-pencil" "" }}
                                 <span x-text="$t('shift_plans.view.edit_shift_type')"></span>
-                            </a>
+                            </button>
                         </li>
                         <li>
-                            <a @click.stop="openDeleteShiftTypeModal(type); $event.stopPropagation();"
+                            <button type="button" @click.stop="openDeleteShiftTypeModal(type); $event.stopPropagation();"
                                 class="text-error">
                                 {{ template "icon-trash" "" }}
                                 <span x-text="$t('shift_plans.view.delete_shift_type')"></span>
-                            </a>
+                            </button>
                         </li>
                     </ul>
                 </div>
 
                 <!-- Toggle Button for Type Card (always at the right edge) -->
-                <button @click.stop="isTypeExpanded = !isTypeExpanded" class="btn btn-ghost btn-square">
+                <button type="button" @click.stop="isTypeExpanded = !isTypeExpanded" class="btn btn-ghost btn-square"
+                    :aria-expanded="isTypeExpanded ? 'true' : 'false'"
+                    :aria-label="$t('a11y.toggle_type', { title: plan.is_multilingual ? ($locale() === 'de' ? type.title_de : type.title_en) : type.title_en })">
                     <span class="inline-flex transition-transform duration-200" :class="{ 'rotate-180': isTypeExpanded }">{{ template "icon-chevron-down" "icon-lg" }}</span>
                 </button>
             </div>
@@ -102,11 +109,11 @@
                     </div>
 
                     <!-- Toggle Button for Description (only shown if description is actually long) -->
-                    <button @click.stop="isDescriptionExpanded = !isDescriptionExpanded; $event.stopPropagation();"
+                    <button type="button" @click.stop="isDescriptionExpanded = !isDescriptionExpanded; $event.stopPropagation();"
+                        :aria-expanded="isDescriptionExpanded ? 'true' : 'false'"
                         class="text-xs font-medium text-primary hover:text-primary-focus transition-colors mt-1 inline-flex items-center gap-1"
                         x-show="isDescriptionLong">
-                        <span x-text="isDescriptionExpanded ? $t('common.show_less') : $t('common.show_more')">Mehr
-                            anzeigen</span>
+                        <span x-text="isDescriptionExpanded ? $t('common.show_less') : $t('common.show_more')"></span>
                         <span class="inline-flex transition-transform duration-200" :class="{ 'rotate-180': isDescriptionExpanded }">{{ template "icon-chevron-down" "" }}</span>
                     </button>
                 </div>
@@ -134,9 +141,9 @@
                                 <tr>
                                     <th class="w-16 md:w-48 px-2 md:px-4" x-text="$t('shift_plans.view.time')"></th>
                                     <th class="w-16 hidden md:table-cell" x-text="$t('shift_plans.view.duration')"></th>
-                                    <th class="w-12 md:w-14 text-center px-1 md:px-2">Status</th>
+                                    <th class="w-12 md:w-14 text-center px-1 md:px-2" x-text="$t('a11y.col_status')"></th>
                                     <th class="px-2 md:px-4" x-text="$t('shift_plans.view.participants')"></th>
-                                    <th class="w-10 md:w-12 px-1 md:px-2"></th>
+                                    <th class="w-10 md:w-12 px-1 md:px-2"><span class="sr-only" x-text="$t('a11y.col_actions')"></span></th>
                                 </tr>
                             </thead>
                             <!-- Each shift gets its own tbody -->

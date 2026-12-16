@@ -50,7 +50,7 @@
                     x-show="timetableModel.days.length > 0">
                     <template x-for="type in timetableModel.normalizedTypes" :key="`header-${type.id}`">
                         <div class="timetable-column-header" :data-tone="type.tone">
-                            <h3 class="min-w-0 flex-1 truncate text-sm font-medium" :title="type.title" x-text="type.title"></h3>
+                            <h2 class="min-w-0 flex-1 truncate text-sm font-medium" :title="type.title" x-text="type.title"></h2>
                             <!-- Admin menu: add a shift of this type, edit the type -->
                             <div class="dropdown dropdown-end shrink-0" x-show="isAdmin">
                                 <button type="button" tabindex="0" class="btn btn-ghost btn-square"
@@ -59,16 +59,16 @@
                                 </button>
                                 <ul tabindex="0" class="dropdown-content menu z-10 w-max min-w-52 whitespace-nowrap rounded-box bg-base-100 p-2 shadow">
                                     <li>
-                                        <a @click.stop="document.activeElement.blur(); openShiftModal(null, shiftTypes.find(t => t.id === type.id))">
+                                        <button type="button" @click.stop="document.activeElement.blur(); openShiftModal(null, shiftTypes.find(t => t.id === type.id))">
                                             {{ template "icon-plus" "" }}
                                             <span x-text="$t('shift_plans.view.add_shift')"></span>
-                                        </a>
+                                        </button>
                                     </li>
                                     <li>
-                                        <a @click.stop="document.activeElement.blur(); openShiftTypeModal(shiftTypes.find(t => t.id === type.id))">
+                                        <button type="button" @click.stop="document.activeElement.blur(); openShiftTypeModal(shiftTypes.find(t => t.id === type.id))">
                                             {{ template "icon-pencil" "" }}
                                             <span x-text="$t('shift_plans.view.edit_shift_type')"></span>
-                                        </a>
+                                        </button>
                                     </li>
                                 </ul>
                             </div>

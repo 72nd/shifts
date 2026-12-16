@@ -1,7 +1,7 @@
 {{ define "shift-multi-modal" }}
-<dialog id="shift_multi_modal" class="modal">
+<dialog id="shift_multi_modal" class="modal" aria-labelledby="shift_multi_modal-title">
     <div class="modal-box max-w-3xl">
-        <h3 class="text-lg font-semibold mb-4" x-text="$t('shift_plans.view.multi_title')"></h3>
+        <h2 id="shift_multi_modal-title" class="text-lg font-semibold mb-4" x-text="$t('shift_plans.view.multi_title')"></h2>
 
         {{ template "error-display" "shiftModal.multi" }}
 
@@ -11,7 +11,9 @@
                 <label for="multi_type" class="text-sm font-medium" x-text="$t('shift_plans.view.shift_type')"></label>
                 <select id="multi_type" x-model="shiftModal.multi.type_id"
                         class="select select-bordered w-full"
-                        :class="{ 'select-error': shiftModal.multi.typeError }">
+                        :class="{ 'select-error': shiftModal.multi.typeError }"
+                        :aria-invalid="!!shiftModal.multi.typeError"
+                        :aria-describedby="shiftModal.multi.typeError ? 'multi-type-error' : null">
                     <option value="" disabled x-text="$t('shift_plans.view.select_shift_type')"></option>
                     <template x-for="type in shiftTypes" :key="type.id">
                         <option :value="type.id"
@@ -19,7 +21,7 @@
                         </option>
                     </template>
                 </select>
-                <span class="text-xs text-error" x-show="shiftModal.multi.typeError" x-text="shiftModal.multi.typeError"></span>
+                <span id="multi-type-error" class="text-xs text-error" x-show="shiftModal.multi.typeError" x-text="shiftModal.multi.typeError"></span>
             </div>
 
             <!-- Rows: date, time, duration, participants. Column labels once at the top from sm: on, per field below. -->
@@ -36,25 +38,37 @@
                             <span class="text-sm font-medium sm:sr-only" x-text="$t('shift_plans.view.multi_date')"></span>
                             <input type="date" x-model="row.date" :min="shiftModal.planStartDate"
                                    class="input input-bordered w-full min-w-0"
-                                   :class="{ 'input-error': shiftModal.multi.bad(row, 'start') }" />
+                                   :class="{ 'input-error': shiftModal.multi.bad(row, 'start') }"
+                                   :aria-label="$t('a11y.multi_row_field', { field: $t('shift_plans.view.multi_date'), row: i + 1 })"
+                                   :aria-invalid="!!shiftModal.multi.bad(row, 'start')"
+                                   :aria-describedby="row.error ? 'shift-multi-row-' + (i + 1) + '-error' : null" />
                         </label>
                         <label class="flex flex-col gap-1 min-w-0">
                             <span class="text-sm font-medium sm:sr-only" x-text="$t('shift_plans.view.multi_time')"></span>
                             <input type="time" x-model="row.time"
                                    class="input input-bordered w-full min-w-0"
-                                   :class="{ 'input-error': shiftModal.multi.bad(row, 'start') }" />
+                                   :class="{ 'input-error': shiftModal.multi.bad(row, 'start') }"
+                                   :aria-label="$t('a11y.multi_row_field', { field: $t('shift_plans.view.multi_time'), row: i + 1 })"
+                                   :aria-invalid="!!shiftModal.multi.bad(row, 'start')"
+                                   :aria-describedby="row.error ? 'shift-multi-row-' + (i + 1) + '-error' : null" />
                         </label>
                         <label class="flex flex-col gap-1 min-w-0">
                             <span class="text-sm font-medium sm:sr-only" x-text="$t('shift_plans.view.duration') + ' (' + $t('shift_plans.view.duration_unit') + ')'"></span>
                             <input type="number" min="1" x-model="row.duration"
                                    class="input input-bordered w-full min-w-0"
-                                   :class="{ 'input-error': shiftModal.multi.bad(row, 'duration') }" />
+                                   :class="{ 'input-error': shiftModal.multi.bad(row, 'duration') }"
+                                   :aria-label="$t('a11y.multi_row_field', { field: $t('shift_plans.view.duration') + ' (' + $t('shift_plans.view.duration_unit') + ')', row: i + 1 })"
+                                   :aria-invalid="!!shiftModal.multi.bad(row, 'duration')"
+                                   :aria-describedby="row.error ? 'shift-multi-row-' + (i + 1) + '-error' : null" />
                         </label>
                         <label class="flex flex-col gap-1 min-w-0">
                             <span class="text-sm font-medium sm:sr-only" x-text="$t('shift_plans.view.multi_participants')"></span>
                             <input type="number" min="-1" x-model="row.required"
                                    class="input input-bordered w-full min-w-0"
-                                   :class="{ 'input-error': shiftModal.multi.bad(row, 'required') }" />
+                                   :class="{ 'input-error': shiftModal.multi.bad(row, 'required') }"
+                                   :aria-label="$t('a11y.multi_row_field', { field: $t('shift_plans.view.multi_participants'), row: i + 1 })"
+                                   :aria-invalid="!!shiftModal.multi.bad(row, 'required')"
+                                   :aria-describedby="row.error ? 'shift-multi-row-' + (i + 1) + '-error' : null" />
                         </label>
                         <div class="flex flex-col sm:flex-row justify-end gap-1 row-span-2 sm:row-span-1 row-start-1 col-start-3 sm:col-start-auto sm:row-start-auto self-center sm:self-end">
                             <button type="button" class="btn btn-ghost btn-square"
@@ -72,7 +86,7 @@
                                 {{ template "icon-trash" "" }}
                             </button>
                         </div>
-                        <p class="col-span-full text-xs text-error" x-show="row.error" x-text="row.error"></p>
+                        <p :id="'shift-multi-row-' + (i + 1) + '-error'" class="col-span-full text-xs text-error" x-show="row.error" x-text="row.error"></p>
                     </div>
                 </template>
             </div>
@@ -96,8 +110,10 @@
             <div x-show="shiftModal.multi.pasteOpen" class="flex flex-col gap-2">
                 <textarea x-model="shiftModal.multi.pasteText" class="textarea textarea-bordered w-full h-24 font-mono"
                           autocomplete="off" spellcheck="false"
-                          :aria-label="$t('shift_plans.view.multi_paste_hint')"></textarea>
-                <p class="text-xs text-error" role="alert" x-show="shiftModal.multi.pasteError" x-text="shiftModal.multi.pasteError"></p>
+                          :aria-label="$t('shift_plans.view.multi_paste_hint')"
+                          :aria-invalid="!!shiftModal.multi.pasteError"
+                          :aria-describedby="shiftModal.multi.pasteError ? 'multi-paste-error' : null"></textarea>
+                <p id="multi-paste-error" class="text-xs text-error" role="alert" x-show="shiftModal.multi.pasteError" x-text="shiftModal.multi.pasteError"></p>
                 <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
                     <p class="text-xs text-base-content/70 sm:flex-1 min-w-0" x-text="$t('shift_plans.view.multi_paste_syntax')"></p>
                     <pre class="text-xs font-mono bg-base-200 rounded-inner p-2 overflow-x-auto min-w-0 sm:shrink-0" x-text="$t('shift_plans.view.multi_paste_example')"></pre>
@@ -120,7 +136,7 @@
         </form>
     </div>
     <form method="dialog" class="modal-backdrop">
-        <button>close</button>
+        <button x-text="$t('a11y.close_dialog')"></button>
     </form>
 </dialog>
 {{ end }}

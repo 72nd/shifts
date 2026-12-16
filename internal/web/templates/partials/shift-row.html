@@ -12,7 +12,7 @@
                     <div class="whitespace-nowrap font-medium"
                         x-text="formatTime(shift.start_time, shift.duration)"></div>
                     <!-- Lock icon for locked shifts -->
-                    <span class="inline-flex text-info" x-show="shift.is_locked" :title="$t('shift_plans.view.shift_locked')">{{ template "icon-lock" "" }}</span>
+                    <span class="inline-flex text-info" x-show="shift.is_locked" role="img" :aria-label="$t('shift_plans.view.shift_locked')" :title="$t('shift_plans.view.shift_locked')">{{ template "icon-lock" "" }}</span>
                 </div>
                 <!-- Comment preview -->
                 <div x-show="!isExpanded && (plan.is_multilingual ? (shift.comment_de || shift.comment_en) : shift.comment_en)"
@@ -31,7 +31,7 @@
                         <div class="flex items-center gap-1">
                             <span class="text-base-content/70" x-text="formatTimeOnly(addMinutes(shift.start_time, shift.duration))"></span>
                             <!-- Lock icon for locked shifts (mobile) - rechts neben End-Zeit -->
-                            <span class="inline-flex text-info flex-shrink-0" x-show="shift.is_locked">{{ template "icon-lock" "" }}</span>
+                            <span class="inline-flex text-info flex-shrink-0" x-show="shift.is_locked" role="img" :aria-label="$t('shift_plans.view.shift_locked')">{{ template "icon-lock" "" }}</span>
                         </div>
                     </div>
                 </div>
@@ -67,7 +67,7 @@
                             <button @click.stop="openRemoveModal(shift, participant)"
                                     x-show="!shift.is_locked || isAdmin"
                                     class="inline-flex items-center justify-center h-3.5 w-3.5 md:h-4 md:w-4 rounded-inner hover:bg-base-content/10 text-base-content/70 hover:text-error transition-colors"
-                                    :aria-label="$t('shift_plans.view.remove_participant')">
+                                    :aria-label="$t('common.remove') + ': ' + participant.name">
                                 {{ template "icon-close" "" }}
                             </button>
                         </div>
@@ -83,7 +83,7 @@
                                 <button @click.stop="openRemoveModal(shift, participant)"
                                         x-show="isAdmin"
                                         class="inline-flex items-center justify-center h-3.5 w-3.5 md:h-4 md:w-4 rounded-inner hover:bg-base-content/10 text-base-content/70 hover:text-error transition-colors"
-                                        :aria-label="$t('shift_plans.view.remove_participant')">
+                                        :aria-label="$t('common.remove') + ': ' + participant.name">
                                     {{ template "icon-close" "" }}
                                 </button>
                             </div>
@@ -132,7 +132,7 @@
         :class="{ 'border-b-0': index === dateGroup.shifts.length - 1 }">
         <td colspan="{{ if . }}6{{ else }}5{{ end }}" class="px-2 md:px-4 py-2 text-xs md:text-sm text-base-content/80">
             <div class="flex items-start gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mt-0.5 flex-shrink-0 text-base-content/70" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mt-0.5 flex-shrink-0 text-base-content/70" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
                 </svg>
                 <div>

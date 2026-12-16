@@ -22,7 +22,7 @@
                 <th scope="col" class="text-right" :title="$t('coord.col_hours')" x-text="$t('coord.col_hours_short')"></th>
                 <th scope="col" class="text-right" :title="$t('coord.col_load')" x-text="$t('coord.col_load_short')"></th>
                 <th scope="col" class="text-right" :title="$t('coord.col_avg_factor')" x-text="$t('coord.col_avg_short')"></th>
-                <th scope="col" class="text-right" x-show="model.flags.anyPopular" role="img" :aria-label="$t('coord.col_popular')" :title="$t('coord.col_popular')">★</th>
+                <th scope="col" class="text-right" x-show="model.flags.anyPopular" :title="$t('coord.col_popular')"><span aria-hidden="true">★</span><span class="sr-only" x-text="$t('coord.col_popular')"></span></th>
             </tr>
         </thead>
         <tbody>
@@ -68,10 +68,10 @@
     <section x-show="detail" class="border-t border-base-300 pt-2 space-y-2" aria-live="polite">
         <template x-if="detail">
             <div class="space-y-2">
-                <h3 class="font-medium flex flex-wrap items-center gap-2">
+                <h2 class="font-medium flex flex-wrap items-center gap-2">
                     <span class="truncate min-w-0" x-text="detail?.name" :title="detail?.name"></span>
                     <span x-show="model.experience.field && detail?.level >= 0">{{ template "coord-level-badge" "(detail?.level ?? -1)" }}</span>
-                </h3>
+                </h2>
                 <table class="table table-xs">
                     <thead>
                         <tr>

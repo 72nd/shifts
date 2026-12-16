@@ -6,18 +6,18 @@
     <div role="alert" class="alert alert-error mb-2">
         {{ template "icon-x-circle" "icon-lg shrink-0" }}
         <div>
-            <h3 class="font-bold" x-text="{{ . }}.errorTitle"></h3>
+            <p class="font-bold" x-text="{{ . }}.errorTitle"></p>
             <div class="text-xs" x-text="$t('common.error_report_instruction')"></div>
         </div>
     </div>
     
     <!-- Technical details -->
-    <div role="alert" class="alert alert-warning flex flex-col items-start">
+    <div class="alert alert-warning flex flex-col items-start">
         <!-- Header row with toggle and copy buttons -->
         <div class="flex w-full items-center">
             {{ template "icon-warning" "icon-lg shrink-0" }}
             <div class="flex-1 ml-2">
-                <button type="button" @click.prevent="{{ . }}.showTechnicalDetails = !{{ . }}.showTechnicalDetails" class="font-bold flex items-center">
+                <button type="button" @click.prevent="{{ . }}.showTechnicalDetails = !{{ . }}.showTechnicalDetails" :aria-expanded="{{ . }}.showTechnicalDetails" class="font-bold flex items-center">
                     <span x-text="$t('common.technical_details')"></span>
                     <span class="inline-flex ml-1" x-show="!{{ . }}.showTechnicalDetails">{{ template "icon-chevron-down" "" }}</span>
                     <span class="inline-flex ml-1" x-show="{{ . }}.showTechnicalDetails">{{ template "icon-chevron-up" "" }}</span>

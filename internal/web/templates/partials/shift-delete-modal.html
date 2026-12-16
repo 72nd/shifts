@@ -1,7 +1,7 @@
 {{ define "shift-delete-modal" }}
-<dialog id="delete_shift_modal" class="modal">
+<dialog id="delete_shift_modal" class="modal" aria-labelledby="delete_shift_modal-title">
     <div class="modal-box max-w-md">
-        <h3 class="text-lg font-semibold mb-4" x-text="$t('shift_plans.view.delete_shift')"></h3>
+        <h2 id="delete_shift_modal-title" class="text-lg font-semibold mb-4" x-text="$t('shift_plans.view.delete_shift')"></h2>
 
         <!-- Error Display -->
         {{ template "error-display" "deleteShiftModal" }}
@@ -26,7 +26,7 @@
         </form>
     </div>
     <form method="dialog" class="modal-backdrop">
-        <button @click="deleteShiftModal.close()">close</button>
+        <button @click="deleteShiftModal.close()" x-text="$t('a11y.close_dialog')"></button>
     </form>
 </dialog>
 {{ end }}

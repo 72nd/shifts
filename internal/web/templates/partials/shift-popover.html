@@ -14,7 +14,7 @@
             <!-- What, when, how full -->
             <header class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
-                    <h3 class="text-base font-semibold leading-tight truncate" :title="shiftPopoverShift?.typeTitle" x-text="shiftPopoverShift?.typeTitle"></h3>
+                    <h2 class="text-base font-semibold leading-tight truncate" :title="shiftPopoverShift?.typeTitle" x-text="shiftPopoverShift?.typeTitle"></h2>
                     <p class="text-sm leading-5 text-base-content/70 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span class="tabular-nums" x-text="shiftPopoverShift?.displayTime"></span>
                         <span class="badge badge-sm h-5"
@@ -47,7 +47,7 @@
 
             <!-- Participants: one row per name -->
             <section>
-                <h4 class="sr-only" x-text="$t('shift_plans.view.participants')"></h4>
+                <h3 class="sr-only" x-text="$t('shift_plans.view.participants')"></h3>
                 <p x-show="shiftPopoverShift?.participants.length === 0" class="text-sm text-base-content/70"
                     x-text="$t('shift_plans.view.timetable_no_participants')"></p>
                 <ul class="flex flex-wrap gap-1">

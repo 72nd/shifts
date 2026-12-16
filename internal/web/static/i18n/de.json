@@ -887,5 +887,23 @@
         "optional": "optional",
         "disabled_notice": "Koordination ist für diesen Plan ausgeschaltet.",
         "enable": "Koordination einschalten"
+    },
+    "a11y": {
+        "close_dialog": "Dialog schließen",
+        "skip_to_content": "Zum Inhalt springen",
+        "language": "Sprache wählen",
+        "copy_plan_url": "Plan-URL kopieren",
+        "copy_admin_password": "Admin-Passwort kopieren",
+        "stats_people_filter": "Personen filtern",
+        "stats_people_table": "Kennzahlen pro Person",
+        "toggle_type": "{title} ein- oder ausklappen",
+        "staffing_progress": "Besetzungsfortschritt",
+        "move_type_up": "{title} nach oben verschieben",
+        "move_type_down": "{title} nach unten verschieben",
+        "move_type_result": "{title} ist jetzt auf Position {position} von {total}",
+        "opens_new_tab": "(öffnet in neuem Tab)",
+        "col_status": "Status",
+        "col_actions": "Aktionen",
+        "multi_row_field": "{field}, Zeile {row}"
     }
 }

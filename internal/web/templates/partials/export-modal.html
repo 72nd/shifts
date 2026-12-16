@@ -1,7 +1,7 @@
 {{ define "export-modal" }}
-<dialog id="export_modal" class="modal">
+<dialog id="export_modal" class="modal" aria-labelledby="export_modal-title">
     <div class="modal-box w-11/12 max-w-4xl p-0 flex flex-col overflow-hidden">
-        <h3 class="text-lg font-semibold px-4 pt-4 sm:px-6 sm:pt-6" x-text="$t('shift_plans.view.export_modal.title')"></h3>
+        <h2 id="export_modal-title" class="text-lg font-semibold px-4 pt-4 sm:px-6 sm:pt-6" x-text="$t('shift_plans.view.export_modal.title')"></h2>
 
         <div class="flex-1 overflow-y-auto px-4 py-4 sm:px-6">
             {{ template "error-display" "exportModal" }}
@@ -34,10 +34,10 @@
 
                 <!-- Detail: description and options of the chosen format -->
                 <section class="min-w-0 md:min-h-80" aria-live="polite">
-                    <h4 class="font-semibold flex items-center gap-2">
+                    <h3 class="font-semibold flex items-center gap-2">
                         <span x-text="$t('shift_plans.view.export_modal.format_' + exportModal.exportFormat)"></span>
                         <span class="badge badge-ghost badge-sm" x-text="exportModal.current().badge"></span>
-                    </h4>
+                    </h3>
                     <p class="text-sm text-base-content/70 mt-1"
                        x-text="$t('shift_plans.view.export_modal.format_' + exportModal.exportFormat + '_description')"></p>
                     <div x-show="exportModal.coordinationOff()" x-cloak role="alert" class="alert alert-warning mt-3 text-sm">
@@ -210,7 +210,7 @@
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">
-        <button>close</button>
+        <button :aria-label="$t('a11y.close_dialog')">close</button>
     </form>
 </dialog>
 {{ end }}

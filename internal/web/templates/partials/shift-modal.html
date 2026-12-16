@@ -1,7 +1,7 @@
 {{ define "shift-modal" }}
-<dialog id="shift_modal" class="modal">
+<dialog id="shift_modal" class="modal" aria-labelledby="shift_modal-title">
     <div class="modal-box max-w-2xl">
-        <h3 class="text-lg font-semibold mb-4" x-text="shiftModal.isDuplicating ? $t('shift_plans.view.duplicate_shift') : (shiftModal.currentShift ? $t('shift_plans.view.edit_shift') : $t('shift_plans.view.new_shift'))"></h3>
+        <h2 id="shift_modal-title" class="text-lg font-semibold mb-4" x-text="shiftModal.isDuplicating ? $t('shift_plans.view.duplicate_shift') : (shiftModal.currentShift ? $t('shift_plans.view.edit_shift') : $t('shift_plans.view.new_shift'))"></h2>
         
         <!-- Error Display -->
         {{ template "error-display" "shiftModal" }}
@@ -9,35 +9,39 @@
         <form @submit.prevent="shiftModal.submit()" class="flex flex-col gap-4">
             <!-- Shift Type Selector (only shown when creating a new shift) -->
             <div x-show="!shiftModal.currentShift" class="flex flex-col gap-1 w-full">
-                <label class="flex items-baseline gap-2">
+                <label for="shift-modal-type" class="flex items-baseline gap-2">
                     <span class="text-sm font-medium" x-text="$t('shift_plans.view.shift_type')"></span>
                 </label>
-                <select x-model="shiftModal.type_id" 
+                <select id="shift-modal-type" x-model="shiftModal.type_id" 
                         class="select select-bordered w-full"
-                        :class="{ 'select-error': shiftModal.errors.type_id }">
+                        :class="{ 'select-error': shiftModal.errors.type_id }"
+                        :aria-invalid="!!shiftModal.errors.type_id"
+                        :aria-describedby="shiftModal.errors.type_id ? 'shift-modal-type-error' : null">
                     <option value="" disabled x-text="$t('shift_plans.view.select_shift_type')"></option>
                     <template x-for="type in shiftTypes" :key="type.id">
-                        <option :value="type.id" 
+                        <option :value="type.id"
                                 x-text="plan.is_multilingual ? ($locale() === 'de' ? type.title_de : type.title_en) : type.title_en">
                         </option>
                     </template>
                 </select>
-                <label x-show="shiftModal.errors.type_id">
+                <p id="shift-modal-type-error" x-show="shiftModal.errors.type_id">
                     <span class="text-xs text-error" x-text="shiftModal.errors.type_id"></span>
-                </label>
+                </p>
             </div>
 
             <!-- Time Related Fields -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <!-- Start Time with Day Helper -->
                 <div class="flex flex-col gap-1 w-full">
-                    <label class="flex items-baseline gap-2">
+                    <label for="shift-modal-start-time" class="flex items-baseline gap-2">
                         <span class="text-sm font-medium" x-text="$t('shift_plans.view.start_time')"></span>
                     </label>
-                    <input type="datetime-local" 
+                    <input id="shift-modal-start-time" type="datetime-local" 
                            x-model="shiftModal.start_time"
                            class="input input-bordered w-full"
-                           :class="{ 'input-error': shiftModal.errors.start_time }" />
+                           :class="{ 'input-error': shiftModal.errors.start_time }"
+                           :aria-invalid="!!shiftModal.errors.start_time"
+                           :aria-describedby="shiftModal.errors.start_time ? 'shift-modal-start-time-error' : null" />
                     <!-- Day Helper Component -->
                     <div class="mt-1 flex items-center gap-2">
                         <label for="shift_relative_day" class="text-xs text-base-content/60" x-text="$t('shift_plans.view.relative_day')"></label>
@@ -46,44 +50,48 @@
                                @input="shiftModal.updateStartTimeFromRelativeDay()"
                                class="input input-bordered w-20" />
                     </div>
-                    <label x-show="shiftModal.errors.start_time">
+                    <p id="shift-modal-start-time-error" x-show="shiftModal.errors.start_time">
                         <span class="text-xs text-error" x-text="shiftModal.errors.start_time"></span>
-                    </label>
+                    </p>
                 </div>
 
                 <!-- Duration -->
                 <div class="flex flex-col gap-1 w-full">
-                    <label class="flex items-baseline gap-2">
+                    <label for="shift-modal-duration" class="flex items-baseline gap-2">
                         <span class="text-sm font-medium" x-text="$t('shift_plans.view.duration')"></span>
                         <span class="text-xs text-base-content/60" x-text="$t('shift_plans.view.duration_unit')"></span>
                     </label>
                     <input type="number" 
-                           x-model="shiftModal.duration"
+                           id="shift-modal-duration" x-model="shiftModal.duration"
                            min="1"
                            class="input input-bordered w-full"
-                           :class="{ 'input-error': shiftModal.errors.duration }" />
-                    <label x-show="shiftModal.errors.duration">
+                           :class="{ 'input-error': shiftModal.errors.duration }"
+                           :aria-invalid="!!shiftModal.errors.duration"
+                           :aria-describedby="shiftModal.errors.duration ? 'shift-modal-duration-error' : null" />
+                    <p id="shift-modal-duration-error" x-show="shiftModal.errors.duration">
                         <span class="text-xs text-error" x-text="shiftModal.errors.duration"></span>
-                    </label>
+                    </p>
                 </div>
             </div>
 
             <!-- Required Participants -->
             <div class="flex flex-col gap-1 w-full">
-                <label class="flex items-baseline gap-2">
+                <label for="shift-modal-required" class="flex items-baseline gap-2">
                     <span class="text-sm font-medium" x-text="$t('shift_plans.view.required_participants')"></span>
                 </label>
                 <div class="flex flex-col gap-2">
                     <input type="number" 
-                           x-model="shiftModal.required"
+                           id="shift-modal-required" x-model="shiftModal.required"
                            min="1"
                            class="input input-bordered w-full"
                            :class="{ 'input-error': shiftModal.errors.required }"
                            :disabled="shiftModal.isUnlimited"
+                           :aria-invalid="!!shiftModal.errors.required"
+                           :aria-describedby="shiftModal.errors.required ? 'shift-modal-required-error' : null"
                            :placeholder="shiftModal.isUnlimited ? '∞' : ''" />
-                    <label x-show="shiftModal.errors.required">
+                    <p id="shift-modal-required-error" x-show="shiftModal.errors.required">
                         <span class="text-xs text-error" x-text="shiftModal.errors.required"></span>
-                    </label>
+                    </p>
                     <!-- Unlimited Helper -->
                     <label class="cursor-pointer flex items-center gap-2 text-sm">
                         <input type="checkbox"
@@ -100,11 +108,11 @@
                 <template x-if="plan.is_multilingual">
                     <!-- German Comment -->
                     <div class="flex flex-col gap-1 w-full">
-                        <label class="flex items-baseline gap-2">
+                        <label for="shift-modal-comment-de" class="flex items-baseline gap-2">
                             <span class="text-sm font-medium" x-text="$t('shift_plans.view.comment_de')"></span>
                             <span class="text-xs text-base-content/60" x-text="$t('common.optional')"></span>
                         </label>
-                        <textarea x-model="shiftModal.comment_de"
+                        <textarea id="shift-modal-comment-de" x-model="shiftModal.comment_de"
                                   class="textarea textarea-bordered w-full h-20"
                                   :class="{ 'textarea-error': shiftModal.errors.comment_de }"></textarea>
                     </div>
@@ -112,11 +120,11 @@
 
                 <!-- English Comment -->
                 <div class="flex flex-col gap-1 w-full" :class="{ 'md:col-span-2': !plan.is_multilingual }">
-                    <label class="flex items-baseline gap-2">
+                    <label for="shift-modal-comment-en" class="flex items-baseline gap-2">
                         <span class="text-sm font-medium" x-text="plan.is_multilingual ? $t('shift_plans.view.comment_en') : $t('shift_plans.view.comment')"></span>
                         <span class="text-xs text-base-content/60" x-text="$t('common.optional')"></span>
                     </label>
-                    <textarea x-model="shiftModal.comment_en"
+                    <textarea id="shift-modal-comment-en" x-model="shiftModal.comment_en"
                               class="textarea textarea-bordered w-full h-20"
                               :class="{ 'textarea-error': shiftModal.errors.comment_en }"></textarea>
                 </div>
@@ -131,13 +139,13 @@
                 </summary>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
                     <div class="flex flex-col gap-1">
-                        <label class="flex items-baseline gap-2"><span class="text-sm font-medium" x-text="$t('coord.load_factor')"></span></label>
-                        <input type="text" inputmode="decimal" x-model="shiftModal.load_factor" class="input input-bordered w-full"
+                        <label for="shift-modal-load-factor" class="flex items-baseline gap-2"><span class="text-sm font-medium" x-text="$t('coord.load_factor')"></span></label>
+                        <input type="text" inputmode="decimal" id="shift-modal-load-factor" x-model="shiftModal.load_factor" class="input input-bordered w-full"
                                :placeholder="$t('coord.inherit_type', { value: shiftModal.currentShiftType?.load_factor ?? 1 })" />
                     </div>
                     <div class="flex flex-col gap-1">
-                        <label class="flex items-baseline gap-2"><span class="text-sm font-medium" x-text="$t('coord.popularity')"></span></label>
-                        <select x-model="shiftModal.popularity" class="select select-bordered w-full">
+                        <label for="shift-modal-popularity" class="flex items-baseline gap-2"><span class="text-sm font-medium" x-text="$t('coord.popularity')"></span></label>
+                        <select id="shift-modal-popularity" x-model="shiftModal.popularity" class="select select-bordered w-full">
                             <option value="" x-text="$t('coord.inherit_type', { value: $t('coord.popularity_' + (shiftModal.currentShiftType?.popularity || 'auto')) })"></option>
                             <option value="auto" x-text="$t('coord.popularity_auto')"></option>
                             <option value="popular" x-text="$t('coord.popularity_popular')"></option>
@@ -148,13 +156,13 @@
                     <fieldset class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4" x-show="experienceOptions().length">
                         <legend class="text-sm font-medium mb-1" x-text="$t('coord.exp_need')"></legend>
                         <div class="flex flex-col gap-1">
-                            <label class="flex items-baseline gap-2"><span class="text-sm" x-text="$t('coord.exp_min_count')"></span></label>
-                            <input type="number" min="0" x-model="shiftModal.exp_min_count" class="input input-bordered w-full"
+                            <label for="shift-modal-exp-min-count" class="flex items-baseline gap-2"><span class="text-sm" x-text="$t('coord.exp_min_count')"></span></label>
+                            <input type="number" min="0" id="shift-modal-exp-min-count" x-model="shiftModal.exp_min_count" class="input input-bordered w-full"
                                    :placeholder="$t('coord.inherit_type', { value: shiftModal.currentShiftType?.exp_min_count ?? 0 })" />
                         </div>
                         <div class="flex flex-col gap-1">
-                            <label class="flex items-baseline gap-2"><span class="text-sm" x-text="$t('coord.exp_min_level')"></span></label>
-                            <select x-model="shiftModal.exp_min_level" class="select select-bordered w-full">
+                            <label for="shift-modal-exp-min-level" class="flex items-baseline gap-2"><span class="text-sm" x-text="$t('coord.exp_min_level')"></span></label>
+                            <select id="shift-modal-exp-min-level" x-model="shiftModal.exp_min_level" class="select select-bordered w-full">
                                 <option value="" x-text="$t('coord.field_unset')"></option>
                                 <template x-for="o in experienceOptions()" :key="o.id">
                                     <option :value="o.id" :selected="shiftModal.exp_min_level === o.id" x-text="optionLabel(o)"></option>
@@ -176,7 +184,7 @@
         </form>
     </div>
     <form method="dialog" class="modal-backdrop">
-        <button>close</button>
+        <button x-text="$t('a11y.close_dialog')"></button>
     </form>
 </dialog>
 {{ template "shift-multi-modal" . }}

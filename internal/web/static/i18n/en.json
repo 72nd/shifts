@@ -887,5 +887,23 @@
         "optional": "optional",
         "disabled_notice": "Coordination is switched off for this plan.",
         "enable": "Switch on coordination"
+    },
+    "a11y": {
+        "close_dialog": "Close dialog",
+        "skip_to_content": "Skip to content",
+        "language": "Choose language",
+        "copy_plan_url": "Copy plan URL",
+        "copy_admin_password": "Copy admin password",
+        "stats_people_filter": "Filter people",
+        "stats_people_table": "Figures per person",
+        "toggle_type": "Expand or collapse {title}",
+        "staffing_progress": "Staffing progress",
+        "move_type_up": "Move {title} up",
+        "move_type_down": "Move {title} down",
+        "move_type_result": "{title} is now at position {position} of {total}",
+        "opens_new_tab": "(opens in a new tab)",
+        "col_status": "Status",
+        "col_actions": "Actions",
+        "multi_row_field": "{field}, row {row}"
     }
 }

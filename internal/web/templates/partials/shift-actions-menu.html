@@ -8,31 +8,31 @@
     </button>
     <ul tabindex="0" class="dropdown-content menu z-[40] p-2 shadow bg-base-100 rounded-box w-52">
         <li class="md:hidden">
-            <a @click.stop="openShiftModal(shift, type); document.activeElement?.blur()">
+            <button type="button" @click.stop="openShiftModal(shift, type); document.activeElement?.blur()">
                 {{ template "icon-pencil" "" }}
                 <span x-text="$t('shift_plans.view.edit')"></span>
-            </a>
+            </button>
         </li>
         <li>
-            <a @click.stop="openShiftModal(shift, type, true); document.activeElement?.blur()">
+            <button type="button" @click.stop="openShiftModal(shift, type, true); document.activeElement?.blur()">
                 {{ template "icon-copy" "" }}
                 <span x-text="$t('shift_plans.view.duplicate_shift')"></span>
-            </a>
+            </button>
         </li>
         <!-- Lock/Unlock (only in collaborative mode) -->
         <li x-show="plan.collaborative_mode">
-            <a @click.stop="shift.is_locked ? unlockShift(shift, type) : lockShift(shift, type); document.activeElement?.blur()"
+            <button type="button" @click.stop="shift.is_locked ? unlockShift(shift, type) : lockShift(shift, type); document.activeElement?.blur()"
                :class="shift.is_locked ? 'text-info' : ''">
                 <span class="inline-flex" x-show="!shift.is_locked">{{ template "icon-lock-open" "" }}</span>
                 <span class="inline-flex" x-show="shift.is_locked">{{ template "icon-lock" "" }}</span>
                 <span x-text="shift.is_locked ? $t('shift_plans.view.unlock_shift') : $t('shift_plans.view.lock_shift')"></span>
-            </a>
+            </button>
         </li>
         <li class="border-t border-base-content/20 mt-1 pt-1">
-            <a @click.stop="openDeleteShiftModal(shift, type); document.activeElement?.blur()" class="text-error">
+            <button type="button" @click.stop="openDeleteShiftModal(shift, type); document.activeElement?.blur()" class="text-error">
                 {{ template "icon-trash" "" }}
                 <span x-text="$t('shift_plans.view.delete_shift')"></span>
-            </a>
+            </button>
         </li>
     </ul>
 </div>

@@ -29,8 +29,8 @@
                     <th scope="col" class="text-right" x-text="$t('coord.col_hours')"></th>
                     <th scope="col" class="text-right" x-text="$t('coord.col_load')"></th>
                     <th scope="col" class="text-right" x-show="model.flags.anyFactor" :title="$t('coord.col_avg_factor')" x-text="$t('coord.col_avg_short')"></th>
-                    <th scope="col" class="text-right" role="img" :aria-label="$t('coord.col_popular')" :title="$t('coord.col_popular')">★</th>
-                    <th scope="col" class="text-right" role="img" :aria-label="$t('coord.col_declined')" :title="$t('coord.col_declined')">✗</th>
+                    <th scope="col" class="text-right" :title="$t('coord.col_popular')"><span aria-hidden="true">★</span><span class="sr-only" x-text="$t('coord.col_popular')"></span></th>
+                    <th scope="col" class="text-right" :title="$t('coord.col_declined')"><span aria-hidden="true">✗</span><span class="sr-only" x-text="$t('coord.col_declined')"></span></th>
                     <template x-for="f in plan.fields.filter(f => f.id !== plan.experience_field_id)" :key="f.id">
                         <th scope="col" class="max-w-40 truncate" :title="fieldLabel(f)" x-text="fieldLabel(f)"></th>
                     </template>

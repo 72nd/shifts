@@ -16,7 +16,7 @@
                     </svg>
                     <input type="search" class="grow min-w-0" x-model="search" :placeholder="$t('stats.people_search')" :aria-label="$t('stats.people_search')">
                 </label>
-                <div class="join" role="group">
+                <div class="join" role="group" :aria-label="$t('a11y.stats_people_filter')">
                     <button type="button" class="join-item btn" :class="{ 'btn-active btn-primary': quick === 'all' }" :aria-pressed="quick === 'all'" @click="quick = 'all'">
                         <span x-text="$t('stats.people_all')"></span>
                     </button>
@@ -29,9 +29,9 @@
                         <span class="badge badge-sm" x-text="singleCount(model.people)"></span>
                     </button>
                 </div>
-                <label class="flex items-center gap-2 md:hidden w-full">
-                    <span class="text-sm shrink-0" x-text="$t('stats.sort_by')"></span>
-                    <select class="select select-bordered grow min-w-0" :value="sortKey" @change="setSortKey($event.target.value)">
+                <div class="flex items-center gap-2 md:hidden w-full">
+                    <label for="stats-people-sort" class="text-sm shrink-0" x-text="$t('stats.sort_by')"></label>
+                    <select id="stats-people-sort" class="select select-bordered grow min-w-0" :value="sortKey" @change="setSortKey($event.target.value)">
                         <template x-for="c in cols" :key="c.key">
                             <option :value="c.key" :selected="c.key === sortKey" x-text="$t('stats.' + c.label)"></option>
                         </template>
@@ -39,7 +39,7 @@
                     <button type="button" class="btn btn-square min-h-11" :aria-label="$t(sortDesc ? 'stats.sort_asc' : 'stats.sort_desc')" :title="$t(sortDesc ? 'stats.sort_asc' : 'stats.sort_desc')" @click="sortDesc = !sortDesc">
                         <span aria-hidden="true" x-text="sortDesc ? '↓' : '↑'"></span>
                     </button>
-                </label>
+                </div>
             </div>
 
             <template x-if="rows(model.people).length === 0">
@@ -51,6 +51,7 @@
 
             <div class="overflow-x-auto" x-show="rows(model.people).length > 0">
                 <table class="table w-full">
+                    <caption class="sr-only" x-text="$t('a11y.stats_people_table')"></caption>
                     <thead>
                         <tr>
                             <template x-for="c in cols" :key="c.key">

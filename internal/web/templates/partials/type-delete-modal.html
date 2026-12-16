@@ -1,8 +1,8 @@
 {{ define "shift-type-delete-modal" }}
 <!-- Delete Shift Type Modal -->
-<dialog id="delete_shift_type_modal" class="modal">
+<dialog id="delete_shift_type_modal" class="modal" aria-labelledby="delete_shift_type_modal-title">
     <div class="modal-box max-w-md">
-        <h3 class="text-lg font-semibold mb-4" x-text="$t('shift_plans.view.delete_shift_type')"></h3>
+        <h2 id="delete_shift_type_modal-title" class="text-lg font-semibold mb-4" x-text="$t('shift_plans.view.delete_shift_type')"></h2>
 
         <!-- Error Display -->
         {{ template "error-display" "deleteTypeModal" }}
@@ -28,7 +28,7 @@
         </form>
     </div>
     <form method="dialog" class="modal-backdrop">
-        <button @click="deleteTypeModal.close()">close</button>
+        <button @click="deleteTypeModal.close()" x-text="$t('a11y.close_dialog')"></button>
     </form>
 </dialog>
 {{ end }}

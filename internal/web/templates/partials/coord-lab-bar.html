@@ -1,9 +1,9 @@
 {{ define "coord-lab-bar" }}
 {{/* Lab bar: variant, day, number of changes, undo, discard, save, more, apply (the only primary action). */}}
 <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-    <label class="flex items-center gap-2 text-sm min-w-0">
+    <label class="flex items-center gap-2 text-sm min-w-0" for="coord-lab-bar-variant">
         <span class="shrink-0" x-text="$t('coord.lab_variant')"></span>
-        <select class="select select-bordered max-w-64 min-w-0" @change="onVariantChange($event)" :disabled="labBusy">
+        <select id="coord-lab-bar-variant" class="select select-bordered max-w-64 min-w-0" @change="onVariantChange($event)" :disabled="labBusy">
             <option value="" :selected="draftId === null" x-text="$t('coord.lab_unsaved')"></option>
             <template x-for="d in drafts" :key="d.id">
                 <option :value="d.id" :selected="draftId === d.id" x-text="draftLabel(d)"></option>

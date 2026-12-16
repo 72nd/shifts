@@ -38,9 +38,9 @@
             @click="shiftTimelineDay(1)"><span aria-hidden="true">›</span></button>
     </div>
     <!-- People view: sort (the matrix replaces the person column) and "only free" -->
-    <label x-show="activeView === 'people'" class="flex items-center gap-2 text-sm">
+    <label x-show="activeView === 'people'" class="flex items-center gap-2 text-sm" for="coord-filters-sort">
         <span class="shrink-0" x-text="$t('coord.people_sort')"></span>
-        <select class="select select-bordered" x-model="personSort">
+        <select id="coord-filters-sort" class="select select-bordered" x-model="personSort">
             <option value="load" x-text="$t('coord.sort_load')"></option>
             <template x-if="model.experience.field">
                 <option value="experience" x-text="$t('coord.sort_experience')"></option>

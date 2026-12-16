@@ -1,7 +1,7 @@
 {{ define "settings-modal" }}
-<dialog id="settings_modal" class="modal">
+<dialog id="settings_modal" class="modal" aria-labelledby="settings_modal-title">
     <div class="modal-box max-w-4xl">
-        <h3 class="text-lg font-semibold mb-4" x-text="$t('shift_plans.view.settings')"></h3>
+        <h2 id="settings_modal-title" class="text-lg font-semibold mb-4" x-text="$t('shift_plans.view.settings')"></h2>
 
         <!-- Error Display -->
         {{ template "error-display" "settingsModal" }}
@@ -9,30 +9,34 @@
         <form @submit.prevent="settingsModal.submit()" class="flex flex-col gap-4">
             <!-- Titles and descriptions -->
             <section class="flex flex-col gap-4">
-                <h4 class="text-sm font-medium" x-text="$t('shift_plans.settings.group_texts')"></h4>
+                <h3 class="text-sm font-medium" x-text="$t('shift_plans.settings.group_texts')"></h3>
 
                 <!-- Title Fields -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <template x-if="settingsModal.is_multilingual">
                         <div class="flex flex-col gap-1 w-full">
-                            <label class="text-sm font-medium" x-text="$t('shift_plans.new.title_de')"></label>
-                            <input type="text"
+                            <label class="text-sm font-medium" for="settings-modal-title-de" x-text="$t('shift_plans.new.title_de')"></label>
+                            <input type="text" id="settings-modal-title-de"
                                    x-model="settingsModal.title_de"
                                    class="input input-bordered w-full"
                                    :class="{ 'input-error': settingsModal.errors.title_de }"
+                                   :aria-invalid="!!settingsModal.errors.title_de"
+                                   :aria-describedby="settingsModal.errors.title_de ? 'settings-modal-title-de-error' : null"
                                    required />
-                            <p class="text-xs text-error" x-show="settingsModal.errors.title_de" x-text="settingsModal.errors.title_de"></p>
+                            <p id="settings-modal-title-de-error" class="text-xs text-error" x-show="settingsModal.errors.title_de" x-text="settingsModal.errors.title_de"></p>
                         </div>
                     </template>
 
                     <div class="flex flex-col gap-1 w-full" :class="{ 'md:col-span-2': !settingsModal.is_multilingual }">
-                        <label class="text-sm font-medium" x-text="settingsModal.is_multilingual ? $t('shift_plans.new.title_en') : $t('shift_plans.new.title_field')"></label>
-                        <input type="text"
+                        <label class="text-sm font-medium" for="settings-modal-title-en" x-text="settingsModal.is_multilingual ? $t('shift_plans.new.title_en') : $t('shift_plans.new.title_field')"></label>
+                        <input type="text" id="settings-modal-title-en"
                                x-model="settingsModal.title_en"
                                class="input input-bordered w-full"
                                :class="{ 'input-error': settingsModal.errors.title_en }"
+                               :aria-invalid="!!settingsModal.errors.title_en"
+                               :aria-describedby="settingsModal.errors.title_en ? 'settings-modal-title-en-error' : null"
                                required />
-                        <p class="text-xs text-error" x-show="settingsModal.errors.title_en" x-text="settingsModal.errors.title_en"></p>
+                        <p id="settings-modal-title-en-error" class="text-xs text-error" x-show="settingsModal.errors.title_en" x-text="settingsModal.errors.title_en"></p>
                     </div>
                 </div>
 
@@ -40,72 +44,82 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <template x-if="settingsModal.is_multilingual">
                         <div class="flex flex-col gap-1 w-full">
-                            <label class="text-sm font-medium">
+                            <label class="text-sm font-medium" for="settings-modal-description-de">
                                 <span x-text="$t('shift_plans.new.description_de')"></span>
                                 <span class="text-xs font-normal text-base-content/60" x-text="$t('common.optional')"></span>
                             </label>
-                            <textarea x-model="settingsModal.description_de"
+                            <textarea id="settings-modal-description-de" x-model="settingsModal.description_de"
                                       class="textarea textarea-bordered w-full h-32"
-                                      :class="{ 'textarea-error': settingsModal.errors.description_de }"></textarea>
-                            <p class="text-xs text-error" x-show="settingsModal.errors.description_de" x-text="settingsModal.errors.description_de"></p>
+                                      :class="{ 'textarea-error': settingsModal.errors.description_de }"
+                                      :aria-invalid="!!settingsModal.errors.description_de"
+                                      :aria-describedby="settingsModal.errors.description_de ? 'settings-modal-description-de-error' : null"></textarea>
+                            <p id="settings-modal-description-de-error" class="text-xs text-error" x-show="settingsModal.errors.description_de" x-text="settingsModal.errors.description_de"></p>
                         </div>
                     </template>
 
                     <div class="flex flex-col gap-1 w-full" :class="{ 'md:col-span-2': !settingsModal.is_multilingual }">
-                        <label class="text-sm font-medium">
+                        <label class="text-sm font-medium" for="settings-modal-description-en">
                             <span x-text="settingsModal.is_multilingual ? $t('shift_plans.new.description_en') : $t('shift_plans.new.description')"></span>
                             <span class="text-xs font-normal text-base-content/60" x-text="$t('common.optional')"></span>
                         </label>
-                        <textarea x-model="settingsModal.description_en"
+                        <textarea id="settings-modal-description-en" x-model="settingsModal.description_en"
                                   class="textarea textarea-bordered w-full h-32"
-                                  :class="{ 'textarea-error': settingsModal.errors.description_en }"></textarea>
-                        <p class="text-xs text-error" x-show="settingsModal.errors.description_en" x-text="settingsModal.errors.description_en"></p>
+                                  :class="{ 'textarea-error': settingsModal.errors.description_en }"
+                                  :aria-invalid="!!settingsModal.errors.description_en"
+                                  :aria-describedby="settingsModal.errors.description_en ? 'settings-modal-description-en-error' : null"></textarea>
+                        <p id="settings-modal-description-en-error" class="text-xs text-error" x-show="settingsModal.errors.description_en" x-text="settingsModal.errors.description_en"></p>
                     </div>
                 </div>
             </section>
 
             <!-- Period and day boundary -->
             <section class="flex flex-col gap-4 border-t border-base-content/20 pt-4">
-                <h4 class="text-sm font-medium" x-text="$t('shift_plans.settings.group_period')"></h4>
+                <h3 class="text-sm font-medium" x-text="$t('shift_plans.settings.group_period')"></h3>
 
                 <!-- Date Fields -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="flex flex-col gap-1 w-full">
-                        <label class="text-sm font-medium" x-text="$t('shift_plans.new.start_date')"></label>
-                        <input type="date"
+                        <label class="text-sm font-medium" for="settings-modal-start-date" x-text="$t('shift_plans.new.start_date')"></label>
+                        <input type="date" id="settings-modal-start-date"
                                x-model="settingsModal.start_date"
                                class="input input-bordered w-full"
                                :class="{ 'input-error': settingsModal.errors.start_date }"
+                               :aria-invalid="!!settingsModal.errors.start_date"
+                               :aria-describedby="settingsModal.errors.start_date ? 'settings-modal-start-date-error' : null"
                                required />
-                        <p class="text-xs text-error" x-show="settingsModal.errors.start_date" x-text="settingsModal.errors.start_date"></p>
+                        <p id="settings-modal-start-date-error" class="text-xs text-error" x-show="settingsModal.errors.start_date" x-text="settingsModal.errors.start_date"></p>
                     </div>
 
                     <div class="flex flex-col gap-1 w-full">
-                        <label class="text-sm font-medium" x-text="$t('shift_plans.new.end_date')"></label>
-                        <input type="date"
+                        <label class="text-sm font-medium" for="settings-modal-end-date" x-text="$t('shift_plans.new.end_date')"></label>
+                        <input type="date" id="settings-modal-end-date"
                                x-model="settingsModal.end_date"
                                class="input input-bordered w-full"
                                :class="{ 'input-error': settingsModal.errors.end_date }"
+                               :aria-invalid="!!settingsModal.errors.end_date"
+                               :aria-describedby="settingsModal.errors.end_date ? 'settings-modal-end-date-error' : null"
                                required />
-                        <p class="text-xs text-error" x-show="settingsModal.errors.end_date" x-text="settingsModal.errors.end_date"></p>
+                        <p id="settings-modal-end-date-error" class="text-xs text-error" x-show="settingsModal.errors.end_date" x-text="settingsModal.errors.end_date"></p>
                     </div>
                 </div>
 
                 <!-- Day Boundary Time -->
                 <div class="flex flex-col gap-1 w-full max-w-xs">
-                    <label class="text-sm font-medium" x-text="$t('shift_plans.settings.day_boundary_time')"></label>
-                    <input type="time"
+                    <label class="text-sm font-medium" for="settings-modal-day-boundary-time" x-text="$t('shift_plans.settings.day_boundary_time')"></label>
+                    <input type="time" id="settings-modal-day-boundary-time"
                            x-model="settingsModal.day_boundary_time"
                            class="input input-bordered w-full"
-                           :class="{ 'input-error': settingsModal.errors.day_boundary_time }" />
+                           :class="{ 'input-error': settingsModal.errors.day_boundary_time }"
+                           :aria-invalid="!!settingsModal.errors.day_boundary_time"
+                           :aria-describedby="settingsModal.errors.day_boundary_time ? 'settings-modal-day-boundary-time-error' : null" />
                     <p class="text-xs text-base-content/60" x-text="$t('shift_plans.settings.day_boundary_time_help')"></p>
-                    <p class="text-xs text-error" x-show="settingsModal.errors.day_boundary_time" x-text="settingsModal.errors.day_boundary_time"></p>
+                    <p id="settings-modal-day-boundary-time-error" class="text-xs text-error" x-show="settingsModal.errors.day_boundary_time" x-text="settingsModal.errors.day_boundary_time"></p>
                 </div>
             </section>
 
             <!-- Options -->
             <section class="flex flex-col gap-4 border-t border-base-content/20 pt-4">
-                <h4 class="text-sm font-medium" x-text="$t('shift_plans.settings.group_options')"></h4>
+                <h3 class="text-sm font-medium" x-text="$t('shift_plans.settings.group_options')"></h3>
 
                 <!-- Language Selection -->
                 <div class="flex flex-col gap-1">
@@ -154,7 +168,7 @@
 
             <!-- Danger zone: delete plan (kept apart from the footer) -->
             <section class="flex flex-col gap-4 border-t border-base-content/20 pt-4">
-                <h4 class="text-sm font-medium" x-text="$t('shift_plans.settings.delete_plan')"></h4>
+                <h3 class="text-sm font-medium" x-text="$t('shift_plans.settings.delete_plan')"></h3>
                 <p class="text-xs text-base-content/60" x-show="!settingsModal.showDeleteConfirm" x-text="$t('shift_plans.settings.delete_warning')"></p>
                 <div>
                     <button type="button"
@@ -172,9 +186,12 @@
                         <input type="password"
                                x-model="settingsModal.deletePassword"
                                :placeholder="$t('shift_plans.view.admin_password')"
+                               :aria-label="$t('shift_plans.view.admin_password')"
                                :class="{ 'input-error': settingsModal.deleteError }"
+                               :aria-invalid="!!settingsModal.deleteError"
+                               :aria-describedby="settingsModal.deleteError ? 'settings-modal-delete-password-error' : null"
                                class="input input-bordered w-full" />
-                        <p class="text-xs text-error" x-show="settingsModal.deleteError" x-text="settingsModal.deleteError"></p>
+                        <p id="settings-modal-delete-password-error" class="text-xs text-error" x-show="settingsModal.deleteError" x-text="settingsModal.deleteError"></p>
                     </div>
                     <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                         <button type="button"
@@ -200,7 +217,7 @@
         </form>
     </div>
     <form method="dialog" class="modal-backdrop">
-        <button>close</button>
+        <button x-text="$t('a11y.close_dialog')"></button>
     </form>
 </dialog>
 {{ end }}

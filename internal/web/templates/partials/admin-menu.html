@@ -1,23 +1,23 @@
 {{/* One admin menu for desktop and phone; guests get a lock that opens the login. Alpine scope: shiftPlanView. */}}
 {{ define "admin-menu" }}
-<div class="dropdown dropdown-end" x-show="isAdmin" x-cloak>
-    <div tabindex="0" role="button" class="btn gap-1.5" aria-haspopup="menu" :aria-label="$t('shift_plans.view.admin_menu')">
+<div class="dropdown dropdown-end" x-data="{ open: false }" @focusin="open = true" @focusout="open = $el.contains($event.relatedTarget)" @keydown.escape="document.activeElement?.blur()" x-show="isAdmin" x-cloak>
+    <div tabindex="0" role="button" class="btn gap-1.5" aria-haspopup="menu" :aria-expanded="open" :aria-label="$t('shift_plans.view.admin_menu')">
         {{ template "icon-menu" "" }}
         <span class="hidden md:inline" x-text="$t('shift_plans.view.admin_menu')"></span>
         {{ template "icon-chevron-down" "hidden md:block" }}
     </div>
     <ul tabindex="0" role="menu" class="dropdown-content z-[40] menu mt-1 w-64 rounded-box bg-base-100 p-2 shadow"
         @click="document.activeElement?.blur()">
-        <li class="lg:hidden"><a role="menuitem" @click="openShiftModal(null)">{{ template "icon-plus" "" }}<span x-text="$t('shift_plans.view.add_shift')"></span></a></li>
-        <li><a role="menuitem" @click="openShiftTypeModal()">{{ template "icon-folder-plus" "" }}<span x-text="$t('shift_plans.view.add_shift_type')"></span></a></li>
-        <li><a role="menuitem" @click="openSortTypesModal()">{{ template "icon-sort" "" }}<span x-text="$t('shift_plans.view.sort_types')"></span></a></li>
-        <li><a role="menuitem" @click="openSettingsModal()">{{ template "icon-settings" "" }}<span x-text="$t('shift_plans.view.settings')"></span></a></li>
-        <li><a role="menuitem" @click="openExportModal()">{{ template "icon-download" "" }}<span x-text="$t('shift_plans.view.export')"></span></a></li>
+        <li class="lg:hidden"><button type="button" role="menuitem" @click="openShiftModal(null)">{{ template "icon-plus" "" }}<span x-text="$t('shift_plans.view.add_shift')"></span></button></li>
+        <li><button type="button" role="menuitem" @click="openShiftTypeModal()">{{ template "icon-folder-plus" "" }}<span x-text="$t('shift_plans.view.add_shift_type')"></span></button></li>
+        <li><button type="button" role="menuitem" @click="openSortTypesModal()">{{ template "icon-sort" "" }}<span x-text="$t('shift_plans.view.sort_types')"></span></button></li>
+        <li><button type="button" role="menuitem" @click="openSettingsModal()">{{ template "icon-settings" "" }}<span x-text="$t('shift_plans.view.settings')"></span></button></li>
+        <li><button type="button" role="menuitem" @click="openExportModal()">{{ template "icon-download" "" }}<span x-text="$t('shift_plans.view.export')"></span></button></li>
         <li class="mt-1 border-t border-base-content/15 pt-1" x-show="plan.coordination_enabled"><a role="menuitem" :href="'/plans/' + plan.token + '/coordinate'">{{ template "icon-users" "" }}<span x-text="$t('shift_plans.view.coordination')"></span></a></li>
         <li :class="{ 'mt-1 border-t border-base-content/15 pt-1': !plan.coordination_enabled }"><a role="menuitem" :href="'/plans/' + plan.token + '/stats'">{{ template "icon-chart" "" }}<span x-text="$t('shift_plans.view.statistics')"></span></a></li>
         <!-- The footer is hidden while the timetable fills the viewport (see .view-fill in timetable.css) -->
         <li class="mt-1 border-t border-base-content/15 pt-1" x-show="isTimetableView || isTimelineView"><a role="menuitem" href="/plans/new">{{ template "icon-plus" "" }}<span x-text="$t('common.footer_new_plan')"></span></a></li>
-        <li class="mt-1 border-t border-base-content/15 pt-1"><a role="menuitem" @click="logoutAdmin()">{{ template "icon-logout" "" }}<span x-text="$t('shift_plans.view.admin_logout')"></span></a></li>
+        <li class="mt-1 border-t border-base-content/15 pt-1"><button type="button" role="menuitem" @click="logoutAdmin()">{{ template "icon-logout" "" }}<span x-text="$t('shift_plans.view.admin_logout')"></span></button></li>
     </ul>
 </div>
 <button type="button" class="btn btn-ghost btn-square" x-show="!isAdmin" x-cloak @click="openAdminModal()"

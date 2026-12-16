@@ -60,6 +60,9 @@
 </head>
 
 <body class="min-h-screen bg-base-100" x-data>
+    <!-- Skip link: first focusable element, visible on keyboard focus -->
+    <a href="#main" class="absolute -left-[9999px] top-2 z-50 rounded-btn bg-primary px-4 py-2 text-primary-content focus:left-2" x-text="$t('a11y.skip_to_content')"></a>
+
     <!-- Navigation -->
     <nav class="navbar bg-base-300 {{ block "nav-class" . }}{{ end }}">
         <div class="container">
@@ -100,7 +103,8 @@
                 </a>
                 <!-- Language selector -->
                 <div class="dropdown dropdown-end" x-data="{ open: false }">
-                    <button tabindex="0" class="btn btn-ghost btn-circle text-base-content" @click="open = !open">
+                    <button tabindex="0" class="btn btn-ghost btn-circle text-base-content" @click="open = !open"
+                        :aria-label="$t('a11y.language')" :aria-expanded="open">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -110,16 +114,16 @@
                     <ul tabindex="0" class="dropdown-content menu p-2 shadow bg-base-100 rounded-box w-52 z-50"
                         x-show="open" @click.away="open = false">
                         <li>
-                            <a @click="$locale('de'); open = false">
+                            <button type="button" @click="$locale('de'); open = false">
                                 <span class="inline-block w-4 text-center font-medium" aria-hidden="true" x-text="$locale() === 'de' ? '✓' : ''"></span>
                                 Deutsch
-                            </a>
+                            </button>
                         </li>
                         <li>
-                            <a @click="$locale('en'); open = false">
+                            <button type="button" @click="$locale('en'); open = false">
                                 <span class="inline-block w-4 text-center font-medium" aria-hidden="true" x-text="$locale() === 'en' ? '✓' : ''"></span>
                                 English
-                            </a>
+                            </button>
                         </li>
                     </ul>
                 </div>
@@ -157,7 +161,7 @@
     </nav>
 
     <!-- Main content -->
-    <main class="{{ block "main-class" . }}container{{ end }} py-8 px-3 flex-grow">
+    <main id="main" class="{{ block "main-class" . }}container{{ end }} py-8 px-3 flex-grow">
         {{ template "content" . }}
     </main>
 
@@ -168,7 +172,7 @@
                 <span x-text="$t('common.made_with')">Shifts – Collaborative Shift Plans</span> — <a
                     class="link link-primary" href="/plans/new" x-text="$t('common.footer_new_plan')">New Shift Plan</a>
             </p>
-            <p class="text-sm opacity-60">
+            <p class="text-sm opacity-80">
                 {{ .Version }} · <a class="link" href="https://github.com/72nd/schipla" target="_blank"
                     rel="noopener noreferrer">GitHub</a>
             </p>

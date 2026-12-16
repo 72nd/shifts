@@ -86,18 +86,18 @@
         <div class="space-y-4">
             <template x-if="isMultilingual">
                 <div class="form-control">
-                    <label class="label">
+                    <label class="label" for="new-title-de">
                         <span class="label-text" x-text="$t('shift_plans.new.title_de')">Title (German)</span>
                     </label>
-                    <input type="text" x-model="titleDE" class="input input-bordered" required />
+                    <input type="text" id="new-title-de" x-model="titleDE" class="input input-bordered" required />
                 </div>
             </template>
             
             <div class="form-control">
-                <label class="label">
+                <label class="label" for="new-title-en">
                     <span class="label-text" x-text="isMultilingual ? $t('shift_plans.new.title_en') : $t('shift_plans.new.title_field')">Title</span>
                 </label>
-                <input type="text" x-model="titleEN" class="input input-bordered" required />
+                <input type="text" id="new-title-en" x-model="titleEN" class="input input-bordered" required />
             </div>
         </div>
 
@@ -105,37 +105,37 @@
         <div class="space-y-4">
             <template x-if="isMultilingual">
                 <div class="form-control">
-                    <label class="label">
+                    <label class="label" for="new-description-de">
                         <span class="label-text" x-text="$t('shift_plans.new.description_de')">Description (German)</span>
-                        <span class="label-text-alt opacity-60" x-text="$t('common.optional')">Optional</span>
+                        <span class="label-text-alt opacity-80" x-text="$t('common.optional')">Optional</span>
                     </label>
-                    <textarea x-model="descriptionDE" class="textarea textarea-bordered h-24"></textarea>
+                    <textarea id="new-description-de" x-model="descriptionDE" class="textarea textarea-bordered h-24"></textarea>
                 </div>
             </template>
             
             <div class="form-control">
-                <label class="label">
+                <label class="label" for="new-description-en">
                     <span class="label-text" x-text="isMultilingual ? $t('shift_plans.new.description_en') : $t('shift_plans.new.description')">Description</span>
-                    <span class="label-text-alt opacity-60" x-text="$t('common.optional')">Optional</span>
+                    <span class="label-text-alt opacity-80" x-text="$t('common.optional')">Optional</span>
                 </label>
-                <textarea x-model="descriptionEN" class="textarea textarea-bordered h-24"></textarea>
+                <textarea id="new-description-en" x-model="descriptionEN" class="textarea textarea-bordered h-24"></textarea>
             </div>
         </div>
 
         <!-- Date Fields -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="form-control">
-                <label class="label">
+                <label class="label" for="new-start-date">
                     <span class="label-text" x-text="$t('shift_plans.new.start_date')">Start Date</span>
                 </label>
-                <input type="date" x-model="startDate" class="input input-bordered" required />
+                <input type="date" id="new-start-date" x-model="startDate" class="input input-bordered" required />
             </div>
             
             <div class="form-control">
-                <label class="label">
+                <label class="label" for="new-end-date">
                     <span class="label-text" x-text="$t('shift_plans.new.end_date')">End Date</span>
                 </label>
-                <input type="date" x-model="endDate" class="input input-bordered" required />
+                <input type="date" id="new-end-date" x-model="endDate" class="input input-bordered" required />
             </div>
         </div>
 
@@ -149,9 +149,9 @@
                     <option :value="zone" x-text="zone" :selected="zone === timeZone"></option>
                 </template>
             </select>
-            <label class="label" for="plan_time_zone">
-                <span id="plan_time_zone_help" class="label-text-alt opacity-60 whitespace-normal" x-text="$t('shift_plans.new.time_zone_help')"></span>
-            </label>
+            <div class="label">
+                <span id="plan_time_zone_help" class="label-text-alt opacity-80 whitespace-normal" x-text="$t('shift_plans.new.time_zone_help')"></span>
+            </div>
         </div>
 
         <div class="form-control mt-6">

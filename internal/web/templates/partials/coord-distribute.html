@@ -25,9 +25,9 @@
             </div>
 
             <!-- Phone: select instead of the list -->
-            <label class="md:hidden flex flex-col gap-1 text-sm" x-show="shiftList.length">
+            <label class="md:hidden flex flex-col gap-1 text-sm" x-show="shiftList.length" for="coord-distribute-shift">
                 <span x-text="$t('coord.shift')"></span>
-                <select class="select select-bordered w-full" @change="selectShift(Number($event.target.value) || null)">
+                <select id="coord-distribute-shift" class="select select-bordered w-full" @change="selectShift(Number($event.target.value) || null)">
                     <option value="" :selected="!selectedShiftId" x-text="$t('coord.select_shift_short')"></option>
                     <template x-for="cs in shiftList" :key="cs.id">
                         <option :value="cs.id" :selected="cs.id === selectedShiftId" x-text="shiftLabel(cs) + ' ' + occupancyBadge(cs, occupancy(cs))"></option>
@@ -39,7 +39,7 @@
                 @keydown="const id = neighbourShift($event, shiftList, selectedShiftId); if (id) { $event.preventDefault(); selectShift(id); $nextTick(() => $el.querySelector('[data-shift=\'' + id + '\']')?.focus()); }">
                 <template x-for="g in shiftGroups(shiftList)" :key="g.day">
                     <section>
-                        <h3 class="sticky top-0 z-10 bg-base-100 px-2 py-1 text-sm font-medium" x-text="dayLabel(g.day)"></h3>
+                        <h2 class="sticky top-0 z-10 bg-base-100 px-2 py-1 text-sm font-medium" x-text="dayLabel(g.day)"></h2>
                         <ul class="divide-y divide-base-300">
                             <template x-for="cs in g.shifts" :key="cs.id">
                                 <li>
@@ -265,7 +265,7 @@
 
             <!-- Persons: collapsible below on narrower screens -->
             <details x-show="activeView !== 'people'" class="xl:hidden min-w-0">
-                <summary class="min-h-11 flex items-center cursor-pointer font-medium" x-text="$t('coord.people_title') + ' (' + personList.length + ')'"></summary>
+                <summary class="min-h-11 flex items-center cursor-pointer font-medium"><h2 class="font-medium" x-text="$t('coord.people_title') + ' (' + personList.length + ')'"></h2></summary>
                 <div class="max-h-[60vh] overflow-y-auto">
                     {{ template "coord-persons-column" . }}
                 </div>

@@ -20,7 +20,7 @@
                 <dt class="text-sm text-base-content/70" x-text="$t('stats.kpi_open_slots')"></dt>
                 <dd class="text-3xl font-bold tabular-nums">
                     <span x-text="number(model.totals.open)"></span>
-                    <span x-show="model.totals.unlimitedShifts > 0" class="text-base font-normal"
+                    <span x-show="model.totals.unlimitedShifts > 0" class="text-base font-normal" role="img"
                         :title="$t('stats.unlimited')" :aria-label="$t('stats.unlimited')">+ ∞</span>
                 </dd>
             </div>

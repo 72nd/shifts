@@ -71,7 +71,7 @@
                         <template x-for="row in timelineRows" :key="`row-${row.id}`">
                             <section class="timeline-row">
                                 <div class="timeline-caption" :data-tone="row.tone">
-                                    <h3 class="min-w-0 truncate text-sm font-medium" :title="row.title" x-text="row.title"></h3>
+                                    <h2 class="min-w-0 truncate text-sm font-medium" :title="row.title" x-text="row.title"></h2>
                                     <button type="button" x-show="isAdmin"
                                         @click="openShiftTypeModal(shiftTypes.find(t => t.id === row.id))"
                                         class="btn btn-ghost btn-xs btn-circle opacity-60 hover:opacity-100"

@@ -1,8 +1,8 @@
 {{ define "coord-paste-modal" }}
 <div x-data="coordPasteModal" @coord-paste.window="open($refs.dlg)">
-    <dialog x-ref="dlg" class="modal">
+    <dialog x-ref="dlg" class="modal" aria-labelledby="coord-paste-modal-title">
         <div class="modal-box max-w-md">
-            <h3 class="text-lg font-semibold mb-4" x-text="$t('coord.people_paste')"></h3>
+            <h2 id="coord-paste-modal-title" class="text-lg font-semibold mb-4" x-text="$t('coord.people_paste')"></h2>
             {{ template "error-display" "modalError" }}
             <div class="flex flex-col gap-4">
                 <template x-if="!result">
@@ -21,7 +21,7 @@
             </div>
         </div>
         <form method="dialog" class="modal-backdrop">
-            <button @click="clearErrors()">close</button>
+            <button @click="clearErrors()" x-text="$t('a11y.close_dialog')"></button>
         </form>
     </dialog>
 </div>
