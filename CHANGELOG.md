@@ -285,3 +285,6 @@ This release was prepared for 39c3 and now contains (hopefully) all features nec
 - **Enhancement: Text contrast meets WCAG AA** Grey hints and the error, warning, info and success texts now reach a contrast of 4.5:1 against their background in both themes.
 - **Enhancement: Sort shift types with the keyboard** Every row in the sort dialog has move up and move down buttons next to the drag handle. A screen reader announces the new position.
 - **Development: Slimmer Dockerfile** The Dockerfile no longer installs the Swagger tooling, which the project dropped earlier.
+
+
+## v0.19.0
