@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="internal/web/static/img/favicon.svg" alt="Shifts Logo" style="width: 120px;" />
+  <img src="internal/web/static/img/web-app-manifest-512x512-any.png" alt="Shifts Logo" style="width: 120px;" />
 </p>
 
 # Shifts - Collaborative Shift Planning
