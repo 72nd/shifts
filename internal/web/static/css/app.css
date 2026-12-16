@@ -193,3 +193,11 @@
     scroll-margin-top: 5.5rem; /* sticky navbar only */
   }
 }
+
+/* Contrast (WCAG AA, 4.5:1): the daisyUI status colours are too light as text on the
+   light theme (error 3.1:1, warning 1.7:1, info 2.3:1, success 3.0:1 on base-100).
+   Darker text variants for the light theme only; backgrounds and the dark theme keep the tokens. */
+[data-theme="light"] .text-error { color: oklch(0.51 0.21 22); }
+[data-theme="light"] .text-warning { color: oklch(0.49 0.19 84); }
+[data-theme="light"] .text-info { color: oklch(0.45 0.18 232); }
+[data-theme="light"] .text-success { color: oklch(0.46 0.14 160); }
