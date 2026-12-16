@@ -294,3 +294,6 @@ This release was prepared for 39c3 and now contains (hopefully) all features nec
 - **Enhancement: Owl on the start page** The hero of the start page now shows the owl as its main element. Its pupils follow the mouse pointer. It stands large and cropped at the bottom edge next to the headline from 1024 px width and as a smaller corner owl on narrower screens. On touch devices and with reduced motion enabled it looks straight ahead.
 - **Enhancement: Plan views slideshow in the feature grid** The slideshow of the five plan views moved from the hero into the first tile of the feature grid below, with a short text next to it. Its behaviour is unchanged.
 - **Development: Hero owl from the icon script** `task icons:install` now also writes the template `internal/web/templates/partials/owl-hero.html`, so the hero owl comes from the same colour and shape tokens as the icons.
+
+
+## v0.20.0
