@@ -172,7 +172,7 @@ def owl_svg(light, dark, detail, *, bleed=False, owl_scale=None, canvas=(512, 51
         f'<rect class="bg" width="{w}" height="{h}"/>'
         f'<g transform="translate({w/2:g} {h/2:g}) scale({s}) translate({-cx} {-cy})">'
         f'<g clip-path="url(#owl)"><rect class="body" width="512" height="512"/>{bands}</g>'
-        f'{eyes}{beak}</g></g></svg>\n'
+        f'{beak}{eyes}</g></g></svg>\n'
     )
 
 
@@ -202,7 +202,7 @@ def owl_hero_svg():
         f'<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="{HERO_VIEWBOX}">'
         f'<defs>{defs}</defs>'
         f'<g clip-path="url(#owl-hero-silhouette)"><rect fill="{pal["body"]}" width="512" height="512"/>{bands}</g>'
-        f'{eyes}{beak}</svg>'
+        f'{beak}{eyes}</svg>'
     )
 
 
@@ -249,8 +249,8 @@ def logo_nav_svg():
         f'<defs><clipPath id="owl"><path d="{OWL}"/></clipPath></defs>'
         '<g clip-path="url(#owl)">'
         f'<rect class="brand-l0" width="512" height="512"/>{bands}</g>'
-        f'{eyes}'
-        f'<path d="{d["beak"]}" fill="{dk["beak"]}" stroke="{dk["beak_line"]}" stroke-width="8" stroke-linejoin="round"/></svg>\n'
+        f'<path d="{d["beak"]}" fill="{dk["beak"]}" stroke="{dk["beak_line"]}" stroke-width="8" stroke-linejoin="round"/>'
+        f'{eyes}</svg>\n'
     )
 
 
