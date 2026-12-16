@@ -281,3 +281,6 @@ This release was prepared for 39c3 and now contains (hopefully) all features nec
 
 - **Enhancement: First-visit hint for the views** When someone opens a plan for the first time, the page dims and a bubble points at the view switcher with the available views as buttons to try right away. It closes with a click, the ✕ or Esc and does not return in that browser.
 - **Fix: Green pill for full shifts** The fill pill ("n/m") of a shift that has all its participants is green again in the list, chronological, timetable and timeline views. It had turned neutral grey.
+- **Enhancement: Accessibility for screen readers and keyboard** Form fields are linked to their labels and their inline error messages, dialogs have a name, icon-only buttons are labelled, menu entries are real buttons, heading levels no longer skip, and a "Skip to content" link appears on the first Tab press. The admin menu and the view switcher report whether they are open.
+- **Enhancement: Text contrast meets WCAG AA** Grey hints and the error, warning, info and success texts now reach a contrast of 4.5:1 against their background in both themes.
+- **Enhancement: Sort shift types with the keyboard** Every row in the sort dialog has move up and move down buttons next to the drag handle. A screen reader announces the new position.
