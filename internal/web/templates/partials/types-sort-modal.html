@@ -1,18 +1,22 @@
 {{ define "sort-types-modal" }}
-<dialog id="sort_types_modal" class="modal">
+<dialog id="sort_types_modal" class="modal" aria-labelledby="sort_types_modal-title">
     <div class="modal-box max-w-md">
-        <h3 class="text-lg font-semibold mb-4" x-text="$t('shift_plans.view.sort_types')"></h3>
+        <h2 id="sort_types_modal-title" class="text-lg font-semibold mb-4" x-text="$t('shift_plans.view.sort_types')"></h2>
 
         <!-- Error Display -->
         {{ template "error-display" "sortTypesModal" }}
 
+        <!-- Live region: announces the result of each keyboard move -->
+        <p class="sr-only" role="status" aria-live="polite" x-text="sortTypesModal.announcement"></p>
+
         <!-- Sortable List -->
-        <div class="space-y-2"
+        <div id="sort_types_list" class="space-y-2"
              x-sort="sortTypesModal.handleSort.bind($data)"
              x-sort.ghost
              x-sort:config="{ animation: 150 }">
             <template x-for="(type, index) in sortTypesModal.localTypes" :key="type.id + '-' + index">
                 <div x-sort:item="type.id"
+                     x-data="{ get title() { return plan.is_multilingual ? ($locale() === 'de' ? type.title_de : type.title_en) : type.title_en } }"
                      class="flex items-center gap-2 p-2 bg-base-200 rounded-btn [body:not(.sorting)_&]:hover:bg-base-300">
                     <!-- Drag Handle -->
                     <div x-sort:handle class="flex-none cursor-move">
@@ -20,7 +24,19 @@
                     </div>
 
                     <!-- Type Title -->
-                    <span x-text="plan.is_multilingual ? ($locale() === 'de' ? type.title_de : type.title_en) : type.title_en"></span>
+                    <span class="min-w-0 flex-1 truncate" x-text="title"></span>
+
+                    <!-- Keyboard move buttons -->
+                    <span class="flex shrink-0">
+                        <button type="button" data-move="up" class="btn btn-ghost btn-xs btn-square min-h-11 min-w-11 lg:min-h-8 lg:min-w-8 disabled:bg-transparent disabled:border-transparent disabled:opacity-30" :disabled="index === 0"
+                            :aria-label="$t('a11y.move_type_up', { title })" @click="sortTypesModal.moveType(index, -1, title)">
+                            {{ template "icon-chevron-up" "" }}
+                        </button>
+                        <button type="button" data-move="down" class="btn btn-ghost btn-xs btn-square min-h-11 min-w-11 lg:min-h-8 lg:min-w-8 disabled:bg-transparent disabled:border-transparent disabled:opacity-30" :disabled="index === sortTypesModal.localTypes.length - 1"
+                            :aria-label="$t('a11y.move_type_down', { title })" @click="sortTypesModal.moveType(index, 1, title)">
+                            {{ template "icon-chevron-down" "" }}
+                        </button>
+                    </span>
                 </div>
             </template>
         </div>
@@ -40,7 +56,7 @@
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">
-        <button @click="sortTypesModal.close()">close</button>
+        <button @click="sortTypesModal.close()" :aria-label="$t('a11y.close_dialog')">close</button>
     </form>
 </dialog>
 

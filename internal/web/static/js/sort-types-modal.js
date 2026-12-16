@@ -13,6 +13,7 @@ export class SortTypesModal extends Modal {
         super.clearError();
         this.localTypes = []; // Local copy for managing changes within the modal
         this.originalTypes = []; // Backup of original order
+        this.announcement = ''; // Screen reader text for the last keyboard move
     }
 
     openWith(types) {
@@ -50,6 +51,47 @@ export class SortTypesModal extends Modal {
 
         // Update our local types array with the new order
         this.sortTypesModal.localTypes = newTypes;
+    }
+
+    /**
+     * Moves a type one place up (delta -1) or down (delta 1) for keyboard users.
+     * Uses the same array as handleSort, so the saved order matches drag and drop.
+     * @param {number} index - Current index of the type in localTypes
+     * @param {number} delta - -1 to move up, 1 to move down
+     * @param {string} title - Display title of the type, used for the announcement
+     */
+    moveType(index, delta, title) {
+        const types = this.localTypes;
+        const target = index + delta;
+        if (target < 0 || target >= types.length) {
+            return;
+        }
+
+        const newTypes = [...types];
+        [newTypes[index], newTypes[target]] = [newTypes[target], newTypes[index]];
+        this.localTypes = newTypes;
+
+        this.announcement = AlpineI18n.t('a11y.move_type_result', {
+            title: title,
+            position: target + 1,
+            total: types.length
+        });
+
+        // Rows are re-rendered after the move, so the pressed button is gone.
+        // Focus the same control on the row's new position.
+        const direction = delta < 0 ? 'up' : 'down';
+        const otherDirection = delta < 0 ? 'down' : 'up';
+        Alpine.nextTick(() => {
+            const row = document.getElementById('sort_types_list')?.children[target];
+            if (!row) {
+                return;
+            }
+            let next = row.querySelector(`[data-move="${direction}"]`);
+            if (!next || next.disabled) {
+                next = row.querySelector(`[data-move="${otherDirection}"]`);
+            }
+            next?.focus();
+        });
     }
 
     async submit() {
