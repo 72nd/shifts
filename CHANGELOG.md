@@ -297,3 +297,5 @@ This release was prepared for 39c3 and now contains (hopefully) all features nec
 
 
 ## v0.20.0
+
+- **Enhancement: Wider toolbar on tablets** The name search and the label of the active view now stay visible from a window width of 768 px instead of 1024 px and 1280 px.
