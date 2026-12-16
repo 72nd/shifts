@@ -16,7 +16,7 @@ For a new page or a larger component run the `ui-plan` skill first and wait for 
 
 - daisyUI components (`btn`, `modal`, `badge`, `alert`, …) before custom CSS. Tailwind utilities before `static/css/timetable.css`. New CSS only if utilities cannot do it; mind selector specificity there.
 - Colours only through daisyUI theme tokens (`base-100`, `primary`, `error`, …), never raw colour classes or hex values. Light and dark theme (`data-theme`) must both work.
-- Exception start page (`index.html`): the hero slideshow changes slides by itself while the pointer is not on it (never under `prefers-reduced-motion`), slides cross-fade over 0.7 s, and the hero screenshot has a shadow and a ring. Nowhere else.
+- Exception start page (`index.html`): the plan-view slideshow in the first bento tile changes slides by itself while the pointer is not on it (never under `prefers-reduced-motion`) and cross-fades over 0.7 s. The hero owl (generated partial `owl-hero`, main element of the hero) is big from `lg` up, a corner owl growing with the width below, and follows the mouse with its pupils; static on touch and under `prefers-reduced-motion`. Nowhere else.
 - Alpine renders (templating in the HTML), JS models hold state and talk to the server. No hand-built DOM in JS.
 - No npm, no new vendored asset without asking.
 

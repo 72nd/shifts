@@ -249,6 +249,8 @@
         "feature_stats_title": "Gaps at a glance",
         "feature_stats_desc": "Statistics on hours, fill rates and collisions. Hatching shows where people are still missing.",
         "feature_stats_alt": "Statistics view: fill rates per day and area and a heat map of missing places per hour",
+        "feature_views_title": "Five views, one plan",
+        "feature_views_desc": "Timeline, timetable, list, statistics and coordination: everyone picks the view that fits right now.",
         "features_help": "And more: all features in the help"
     },
     "shift_plans": {

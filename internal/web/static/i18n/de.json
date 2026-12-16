@@ -249,6 +249,8 @@
         "feature_stats_title": "Lücken auf einen Blick",
         "feature_stats_desc": "Statistik zu Stunden, Belegung und Kollisionen. Die Schraffur zeigt, wo noch Leute fehlen.",
         "feature_stats_alt": "Statistik-Ansicht: Belegung je Tag und Bereich sowie eine Heatmap der fehlenden Plätze pro Stunde",
+        "feature_views_title": "Fünf Ansichten, ein Plan",
+        "feature_views_desc": "Zeitstrahl, Zeittafel, Liste, Statistik und Koordination: Jede:r nimmt die Ansicht, die gerade passt.",
         "features_help": "Das ist nicht alles: alle Funktionen in der Hilfe"
     },
     "shift_plans": {

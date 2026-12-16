@@ -11,29 +11,24 @@
 
 {{ define "content" }}
 <div x-data="indexPage" class="space-y-10">
-    <!-- Hero: primary action left, both views right -->
-    <section class="bg-primary text-primary-content rounded-box">
-        <div class="px-6 py-10 sm:px-10 lg:py-16 grid gap-10 lg:grid-cols-2 items-center">
-            <div class="min-w-0">
+    <!-- Hero: primary action left, the owl as main element right. Below lg the owl sits in the bottom right corner (out of the grid flow), 5 rem on phones and growing with the width from sm; from lg the big one is a grid item whose negative bottom margin lets the section crop its lower part -->
+    <section class="relative overflow-hidden bg-primary text-primary-content rounded-box">
+        <div class="px-6 pt-10 sm:px-10 lg:pt-16 grid gap-10 lg:grid-cols-2 items-center">
+            <div class="min-w-0 pb-10 lg:pb-16">
                 <h1 class="text-4xl md:text-5xl font-bold mb-4" x-text="$t('home.title')">Shift planning for events.</h1>
-                <p class="text-lg md:text-xl mb-8 max-w-xl" x-text="$t('home.subtitle')">A free tool to coordinate who covers which shift - no accounts needed for participants.</p>
+                <p class="text-lg md:text-xl mb-8 max-w-xl md:max-w-md lg:max-w-xl" x-text="$t('home.subtitle')">A free tool to coordinate who covers which shift - no accounts needed for participants.</p>
                 <button @click="createNewPlan" class="btn btn-lg gap-2 border-0 bg-primary-content text-primary">
                     {{ template "icon-plus" "icon-lg" }}
                     <span x-text="$t('home.create_plan')">Create New Plan</span>
                 </button>
-                <p class="mt-4" x-text="$t('home.join_hint')">Got a link? Open it directly.</p>
+                <p class="mt-4 pr-24 sm:pr-0" x-text="$t('home.join_hint')">Got a link? Open it directly.</p>
             </div>
-            <figure class="min-w-0" x-data="heroSlides" @pointerenter="pause()" @pointerleave="start()">
-                <div class="relative aspect-[5/3] overflow-hidden rounded-lg ring-4 ring-primary-content/20 shadow-2xl">
-                    <template x-for="(view, i) in views" :key="view.id">
-                        <img :src="`/static/img/home/view-${view.id}-${$locale()}.png`" :alt="$t(view.labelKey)"
-                            :loading="i === 0 ? 'eager' : 'lazy'" :aria-hidden="i !== current" width="1000" height="600"
-                            class="absolute inset-0 w-full h-full transition-opacity duration-700 motion-reduce:transition-none"
-                            :class="i === current ? 'opacity-100' : 'opacity-0'">
-                    </template>
-                </div>
-                <figcaption class="mt-3 text-sm font-medium" x-text="$t(views[current].labelKey)"></figcaption>
-            </figure>
+            <!-- Decorative: pupils follow the mouse (owlLook) -->
+            <div class="pointer-events-none absolute bottom-0 right-6 w-20 translate-y-[12%] sm:w-[26vw] sm:translate-y-1/4 lg:static lg:-mb-28 lg:w-full lg:max-w-[28rem] lg:translate-y-0 lg:justify-self-end lg:self-end"
+                x-data="owlLook" @pointermove.window="look($event)"
+                :style="{ '--owl-dx': dx, '--owl-dy': dy }" aria-hidden="true">
+                {{ template "owl-hero" "block w-full h-auto" }}
+            </div>
         </div>
     </section>
 
@@ -70,6 +65,24 @@
     <section>
         <div>
             <div class="grid gap-px overflow-hidden rounded-box border border-base-300 bg-base-300 lg:grid-cols-3">
+                <!-- Views: the slideshow of the five plan views -->
+                <article class="min-w-0 bg-base-100 p-6 sm:p-10 lg:col-span-3 grid gap-6 lg:grid-cols-3 lg:items-center">
+                    <figure class="min-w-0 lg:col-span-2" x-data="heroSlides" @pointerenter="pause()" @pointerleave="start()">
+                        <div class="relative aspect-[5/3] overflow-hidden border border-base-300">
+                            <template x-for="(view, i) in views" :key="view.id">
+                                <img :src="`/static/img/home/view-${view.id}-${$locale()}.png`" :alt="$t(view.labelKey)"
+                                    loading="lazy" :aria-hidden="i !== current" width="1000" height="600"
+                                    class="absolute inset-0 w-full h-full transition-opacity duration-700 motion-reduce:transition-none"
+                                    :class="i === current ? 'opacity-100' : 'opacity-0'">
+                            </template>
+                        </div>
+                        <figcaption class="mt-3 text-sm font-medium" x-text="$t(views[current].labelKey)"></figcaption>
+                    </figure>
+                    <div class="min-w-0">
+                        <h2 class="text-xl font-bold" x-text="$t('home.feature_views_title')">Five views, one plan</h2>
+                        <p class="mt-1 opacity-80" x-text="$t('home.feature_views_desc')">Timeline, timetable, list, statistics and coordination: everyone picks the view that fits right now.</p>
+                    </div>
+                </article>
                 <!-- Poster: the export that needs no phone -->
                 <article class="min-w-0 bg-base-100 p-6 sm:p-10 lg:col-span-2 lg:row-span-2">
                     <h2 class="text-xl font-bold" x-text="$t('home.feature_poster_title')">Print it, pin it up</h2>
