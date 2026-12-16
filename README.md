@@ -28,18 +28,18 @@ A full list of features can be found [below](#features).
       <br /><em>Create a new shift plan.</em>
     </td>
     <td align="center" width="50%">
-      <img src="opt/showcase-02.png" alt="List view" width="100%" />
-      <br /><em>List view</em>
+      <img src="opt/showcase-02.png" alt="Grouped list view on a phone." width="100%" />
+      <br /><em>Grouped list view on a phone.</em>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="opt/showcase-03.png" alt="Table view." width="100%" />
-      <br /><em>Table view.</em>
+      <img src="opt/showcase-03.png" alt="Timeline view." width="100%" />
+      <br /><em>Timeline view.</em>
     </td>
     <td align="center" width="50%">
-      <img src="opt/showcase-04.png" alt="Edit shifts and shift types." width="100%" />
-      <br /><em>Edit shifts and shift types.</em>
+      <img src="opt/showcase-04.png" alt="Timetable view with organiser tools." width="100%" />
+      <br /><em>Timetable view with organiser tools to add and edit shifts.</em>
     </td>
   </tr>
   <tr>
