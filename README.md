@@ -59,7 +59,7 @@ A full list of features can be found [below](#features).
 
 ### Deployment
 
-- **Docker:** A `Dockerfile` and a `docker-compose.yml` are included; the whole configuration works via environment variables (see [Docker](#docker)).
+- **Docker:** Images for linux/amd64 and linux/arm64 are published with every release, a `docker-compose.yml` is included, and the whole configuration works via environment variables (see [Docker](#docker)).
 - **Behind a login proxy:** The whole app can run behind oauth2-proxy (or a similar proxy). The user name is suggested as nickname, and the navigation offers a logout (see [Behind oauth2-proxy](#behind-oauth2-proxy)).
 - **Single binary deployment:** Written in Go, with SQLite as the database backend. Deployment requires just a single binary.
 - **Unlimited shift plans per instance:** A single Shifts instance manages any number of independent shift schedules. No login is required to create them.
@@ -99,11 +99,13 @@ A full list of features can be found [below](#features).
 
 ## Installation
 
-Pre-built binaries are available on the [GitHub Releases](https://github.com/72nd/shifts/releases) page. Because the SQLite driver relies on CGo, cross-compilation is not straightforward, and only Linux builds for **amd64** and **arm64** are provided. For all other platforms — including macOS and Windows — the binary must be compiled locally as described in the [Build](#build) section below.
+Every [GitHub release](https://github.com/72nd/shifts/releases) contains binaries for Linux on **amd64** (`shifts-linux-amd64`) and **arm64** (`shifts-linux-arm64`, e.g. a Raspberry Pi with a 64-bit system). They are statically linked, so they run on any distribution (including Alpine) without further libraries. For all other platforms (including macOS, Windows and 32-bit ARM) the binary must be compiled locally as described in the [Build](#build) section below.
 
-To install a pre-built release, download the appropriate binary and make it executable.
+To install a release, download the binary for your architecture, optionally verify it against `SHA256SUMS` from the same release, rename it and make it executable.
 
 ```bash
+sha256sum --check --ignore-missing SHA256SUMS
+mv shifts-linux-amd64 shifts
 chmod +x shifts
 ```
 
@@ -126,7 +128,9 @@ Run the application:
 docker compose up -d
 ```
 
-builds the image and starts the app on port 8080. The database lives in the volume `shifts-data` (mounted at `/data`); back it up with the volume snapshot or `sqlite3 shifts.db ".backup ..."`, not by copying the file while the app runs. Run exactly one instance per database.
+starts the released image `ghcr.io/72nd/shifts` on port 8080 (platforms linux/amd64 and linux/arm64). The tags are the release version (`0.20.0`), the minor version (`0.20`) and `latest`; pin one of the version tags in `docker-compose.yml` if updates should be a deliberate step. Update with `docker compose pull && docker compose up -d`. To build the image from the checked out sources instead, run `docker compose up -d --build`.
+
+The database lives in the volume `shifts-data` (mounted at `/data`); back it up with the volume snapshot or `sqlite3 shifts.db ".backup ..."`, not by copying the file while the app runs. Run exactly one instance per database.
 
 Configure through the `environment:` block of `docker-compose.yml`; all options and the `SHIFTS_*` naming are described under [Configuration](#configuration). The image presets `SHIFTS_HOST=0.0.0.0` and `SHIFTS_DB_PATH=/data/shifts.db`. The app does not speak TLS itself, so put a reverse proxy with TLS in front; what it has to pass through unbuffered is described under [Live Updates: Notes for Operators](#live-updates-notes-for-operators). Do not publish the metrics port; set `SHIFTS_METRICS_ENABLED=true` and `SHIFTS_METRICS_HOST=0.0.0.0` and let Prometheus scrape it inside the Docker network.
 
@@ -213,9 +217,16 @@ task css:watch    # regenerate on every change while developing
 Commit the regenerated `tailwind.css` together with the change.
 
 
+## Releases
+
+GitHub Actions builds everything that is shipped. Every push to `main` or `v2` and every pull request runs the tests and builds the binaries and the image (`.github/workflows/ci.yml`). Pushing a tag `vX.Y.Z` that matches `internal/web/version.go` publishes the image to `ghcr.io` and creates a draft release with the binaries, their checksums and the changelog section (`.github/workflows/release.yml`); the draft is then published by hand.
+
+`task dist` builds the same static binaries locally into `dist/`. It needs a Linux host (amd64) with the cross compiler for arm64 (Debian / Ubuntu: `sudo apt install gcc-aarch64-linux-gnu libc6-dev-arm64-cross`).
+
+
 ## Updating
 
-To update an existing installation to the latest release, run:
+Docker installations are updated as described under [Docker](#docker), installations from a release binary by replacing the binary. To update a source checkout to the latest release, run:
 
 ```bash
 task all
@@ -332,7 +343,7 @@ Example `docker-compose.yml` (OIDC, shortened):
 ```yaml
 services:
   shifts:
-    build: .
+    image: ghcr.io/72nd/shifts:latest
     environment:
       SHIFTS_AUTH_PROXY_ENABLED: "true"
     volumes:

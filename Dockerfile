@@ -1,14 +1,26 @@
 # Build: docker build -t shifts .
-# Run:   docker compose up -d   (see docker-compose.yml and the README)
+# Run:   docker compose up -d --build   (see docker-compose.yml and the README)
 
-FROM golang:1.26-bookworm AS build
+# Runs on the build machine and cross-compiles for the target platform (no emulation).
+FROM --platform=$BUILDPLATFORM golang:1.26-bookworm AS build
+ARG BUILDARCH
+ARG TARGETARCH
+RUN if [ "$TARGETARCH" != "$BUILDARCH" ]; then \
+      apt-get update && apt-get install -y --no-install-recommends "crossbuild-essential-$TARGETARCH"; \
+    fi
+
 WORKDIR /src
-
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
 
-RUN CGO_ENABLED=1 go build -trimpath -o /shifts ./cmd/shifts
+RUN case "$TARGETARCH" in \
+      "$BUILDARCH") cc=gcc ;; \
+      amd64) cc=x86_64-linux-gnu-gcc ;; \
+      arm64) cc=aarch64-linux-gnu-gcc ;; \
+      *) echo "unsupported architecture: $TARGETARCH"; exit 1 ;; \
+    esac \
+    && CC="$cc" CGO_ENABLED=1 GOOS=linux GOARCH="$TARGETARCH" go build -trimpath -o /shifts ./cmd/shifts
 
 
 FROM debian:bookworm-slim

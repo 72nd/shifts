@@ -1,5 +1,7 @@
 services:
   shifts:
+    # Released image; "docker compose up -d --build" builds from the sources instead.
+    image: ghcr.io/72nd/shifts:latest
     build: .
     restart: unless-stopped
     ports:

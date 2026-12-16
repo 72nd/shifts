@@ -27,7 +27,8 @@ Publishing is two separate user requests (finalize, then bump). Do not combine t
 2. Compare the bullets with `git log <last-tag>..HEAD`. Report missing or wrong entries; add them only if the commits make the content unambiguous.
 3. Check that the feature list in `README.md` and `internal/web/docs/help-{de,en}.md` match the release's `Feature` bullets.
 4. Run `go vet ./...` and `task build`. If either fails, report it instead of finalizing.
-5. Stop. Do **not** add the next heading, bump, commit, tag or push. Tell the user to: commit the finalize, create the tag `vX.Y.Z`, push it, run `task dist` and attach the Linux binaries (amd64, arm64) to the GitHub release. Wait for the bump request.
+5. Write a release summary in the chat: English, pragmatic, at most four sentences, what changes for users and operators (incl. anything they must do, e.g. renamed config keys). The user pastes it at the top of the draft GitHub release. It is not added to `CHANGELOG.md`.
+6. Stop. Do **not** add the next heading, bump, commit, tag or push. Tell the user to: commit the finalize, create the tag `vX.Y.Z`, push it, wait for the `Release` workflow (`.github/workflows/release.yml`: tests, Docker image to `ghcr.io`, draft release with binaries, checksums and changelog section), then paste the summary at the top of the draft and publish it. Do not build or attach binaries by hand. Wait for the bump request.
 
 ## 2. Bump (user asks after the tag is pushed)
 

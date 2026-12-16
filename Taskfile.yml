@@ -154,14 +154,18 @@ tasks:
       - go run {{.GO_MAIN}} {{.CLI_ARGS}}
 
   # Requires the cross-compiler aarch64-linux-gnu-gcc for the arm64 build.
+  # Linked statically, so the binaries do not depend on the glibc version of the target system.
+  # The tags avoid the glibc functions (user and name lookup, extension loading) that break static linking.
   dist:
-    desc: Cross-compile for linux/amd64 and linux/arm64 into dist/
+    desc: Cross-compile static binaries for linux/amd64 and linux/arm64 into dist/
+    vars:
+      STATIC: -tags netgo,osusergo,sqlite_omit_load_extension -ldflags '-linkmode external -extldflags "-static"'
     cmds:
       - mkdir -p dist
       - echo "Building linux/amd64..."
-      - CGO_ENABLED=1 GOOS=linux GOARCH=amd64 go build -o dist/{{.GO_OUTPUT}}-linux-amd64 {{.GO_MAIN}}
+      - CGO_ENABLED=1 GOOS=linux GOARCH=amd64 go build {{.STATIC}} -o dist/{{.GO_OUTPUT}}-linux-amd64 {{.GO_MAIN}}
       - echo "Building linux/arm64..."
-      - CGO_ENABLED=1 GOOS=linux GOARCH=arm64 CC=aarch64-linux-gnu-gcc go build -o dist/{{.GO_OUTPUT}}-linux-arm64 {{.GO_MAIN}}
+      - CGO_ENABLED=1 GOOS=linux GOARCH=arm64 CC=aarch64-linux-gnu-gcc go build {{.STATIC}} -o dist/{{.GO_OUTPUT}}-linux-arm64 {{.GO_MAIN}}
       - ls -lh dist/
 
   status:
