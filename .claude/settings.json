@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(go vet ./...)",
+      "Bash(task test)",
+      "Bash(task test-js)",
+      "Bash(task build)"
+    ]
+  }
+}

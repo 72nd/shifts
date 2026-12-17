@@ -33,6 +33,7 @@ The original design brief is `opt/v2-grundprompt.txt` (German). Read it before m
 
 - `task` lists tasks (`Taskfile.yml`). `task install` and `task build` build (`CGO_ENABLED=1`); `task run` starts the app from the sources; `task css` regenerates the Tailwind stylesheet; `task dist` cross-compiles the static Linux release binaries (amd64, arm64; needs cross compilers).
 - `go vet ./...` for static checks.
+- Read files with `Read`/`Grep`, not with `sed`/`cat`/`head` in Bash. Bash commands use literal paths only, no variables or command substitution in paths (they cannot be checked against the working directory and trigger permission prompts).
 - Tests: `task test` (`go test ./...`, standard library only, no frameworks). `internal/web/testhelper_test.go` provides `newTestEnv` (server on a temporary SQLite DB, requests straight to the router) for API integration tests; unit tests sit next to the code (`internal/validation`, `internal/model`, `internal/db`). Write a failing test first for every bug fix. `task test-js` runs `scripts/js-tests/` (Node's built-in test runner, no npm) for `datetime.js` in four process time zones. Not tested on purpose: Alpine components and PDF layouts (`scripts/export-preview/`). `load-test/` holds a Locust script. Verify changes with `go vet ./...`, `task test`, `task build` and by running `./shifts` (port from `config.toml`) and exercising the feature.
 
 ## Do not touch / do not read
