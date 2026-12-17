@@ -1,5 +1,5 @@
 # A pushed release tag (vX.Y.Z) publishes the Docker image to ghcr.io and creates a draft GitHub
-# release with the binaries. Its text is the version's section in CHANGELOG.md, publishing is a manual step.
+# release with the binaries. Its title is the version's heading and its text the section in CHANGELOG.md, publishing is a manual step.
 name: Release
 
 on:
@@ -27,8 +27,9 @@ jobs:
         with:
           go-version: '1.26'
       # Fails before anything is published if the release was not finalized.
-      - name: Take the release notes from the changelog
+      - name: Take the release notes and title from the changelog
         run: |
+          awk -v v="$GITHUB_REF_NAME" '/^## /{if ($2 == v) {sub(/^## /, ""); print; exit}}' CHANGELOG.md > "$RUNNER_TEMP/title.txt"
           awk -v v="$GITHUB_REF_NAME" '/^## /{p = ($2 == v); next} p' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           case "$(grep -m1 . "$RUNNER_TEMP/notes.md" || true)" in
             ''|'- '*) echo "CHANGELOG.md has no release summary for $GITHUB_REF_NAME"; exit 1 ;;
@@ -69,5 +70,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" \
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$(cat "$RUNNER_TEMP/title.txt")" \
             --notes-file "$RUNNER_TEMP/notes.md" dist/shifts-linux-* dist/SHA256SUMS
