@@ -54,6 +54,8 @@ curl -X POST https://example.org/api/plans -H 'Content-Type: application/json' -
 - `type_ids`: comma-separated shift type IDs.
 - `search`: search text.
 
+The JSON export of the whole plan (without `day`, `status`, `type_ids` and `search`) also contains `fields` (the person fields with their option IDs) and `people` (the stored person records: attendance, target, field values). `scripts/import-export/import.py` uses them to move a plan to another instance. The personal plan never contains them.
+
 ### Live updates
 
 `GET /plans/{token}/events` is a Server-Sent Events stream (404 if realtime is disabled). Events:

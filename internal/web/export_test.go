@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"encoding/json"
 	"net/http"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -85,4 +86,79 @@ func TestExportRequiresAdminAndContainsParticipants(t *testing.T) {
 			t.Error("vacancies export is empty")
 		}
 	})
+}
+
+func TestJSONExportContainsFieldsAndPeopleButPersonalDoesNot(t *testing.T) {
+	e := newTestEnv(t)
+	token, pw := e.createPlan()
+	typeID := createType(t, e, token, pw)
+	shiftID := createShift(t, e, token, pw, typeID, "2030-06-01T10:00:00", 3)
+	wantStatus(t, signUp(e, token, shiftID, "Anna"), http.StatusOK)
+
+	rec := e.do("POST", "/api/plans/"+token+"/fields", pw, map[string]any{
+		"label_de": "Erfahrung", "label_en": "Experience", "kind": "choice", "editable_by": "admin",
+		"options": []map[string]string{{"de": "Neu", "en": "New"}, {"de": "Profi", "en": "Pro"}},
+	})
+	wantStatus(t, rec, http.StatusOK)
+	var field struct {
+		ID      int64 `json:"id"`
+		Options []struct {
+			ID string `json:"id"`
+		} `json:"options"`
+	}
+	decode(t, rec, &field)
+	fieldKey := strconv.FormatInt(field.ID, 10)
+
+	wantStatus(t, e.do("PUT", "/api/plans/"+token+"/people", pw, map[string]any{
+		"name": "Anna", "target_minutes": 600, "prefers_long_days": true,
+		"available_from": "2030-06-01T08:00:00",
+		"values":         map[string]any{fieldKey: field.Options[1].ID},
+	}), http.StatusOK)
+
+	rec = e.do("GET", "/api/plans/"+token+"/export?format=json", pw, nil)
+	wantStatus(t, rec, http.StatusOK)
+	var doc struct {
+		Fields []struct {
+			ID      int64  `json:"id"`
+			LabelEN string `json:"label_en"`
+			Kind    string `json:"kind"`
+			Options []struct {
+				ID string `json:"id"`
+				EN string `json:"en"`
+			} `json:"options"`
+			EditableBy string `json:"editable_by"`
+		} `json:"fields"`
+		People []struct {
+			Name            string         `json:"name"`
+			AvailableFrom   string         `json:"available_from"`
+			TargetMinutes   *int           `json:"target_minutes"`
+			PrefersLongDays bool           `json:"prefers_long_days"`
+			Values          map[string]any `json:"values"`
+		} `json:"people"`
+	}
+	decode(t, rec, &doc)
+	if len(doc.Fields) != 1 || doc.Fields[0].ID != field.ID || doc.Fields[0].Kind != "choice" ||
+		doc.Fields[0].LabelEN != "Experience" || doc.Fields[0].EditableBy != "admin" || len(doc.Fields[0].Options) != 2 {
+		t.Fatalf("fields = %+v", doc.Fields)
+	}
+	if len(doc.People) != 1 {
+		t.Fatalf("people = %+v", doc.People)
+	}
+	p := doc.People[0]
+	if p.Name != "Anna" || p.TargetMinutes == nil || *p.TargetMinutes != 600 || !p.PrefersLongDays ||
+		p.AvailableFrom != "2030-06-01T08:00:00" || p.Values[fieldKey] != field.Options[1].ID {
+		t.Errorf("person = %+v", p)
+	}
+
+	// The personal plan needs no admin login and must not carry other people's data
+	rec = e.do("GET", "/api/plans/"+token+"/personal?name=Anna", "", nil)
+	wantStatus(t, rec, http.StatusOK)
+	var personal map[string]any
+	decode(t, rec, &personal)
+	if _, ok := personal["people"]; ok {
+		t.Error("personal export contains people")
+	}
+	if _, ok := personal["fields"]; ok {
+		t.Error("personal export contains fields")
+	}
 }

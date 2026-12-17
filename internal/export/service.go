@@ -57,6 +57,10 @@ type ExportData struct {
 	ShiftTypes    []*ShiftTypeWithDays `json:"shift_types"`
 	ExportedAt    time.Time            `json:"exported_at"`
 	AppliedFilter *ExportFilter        `json:"applied_filter,omitempty"`
+	// Fields and People are only set by the admin export (ExportPlanWithFilter). Filters and the
+	// personal plan build new ExportData without them, so no person data reaches participants.
+	Fields []model.PlanFieldResponse `json:"fields,omitempty"`
+	People []model.PersonResponse    `json:"people,omitempty"`
 }
 
 // NewExportData creates a new ExportData instance and validates the input
@@ -181,7 +185,35 @@ func (s *Service) ExportPlanWithFilter(token string, adminToken string, filter *
 		exportData.AppliedFilter = filter
 	}
 
+	if err := s.loadPeople(plan, exportData); err != nil {
+		return nil, err
+	}
 	return exportData, nil
+}
+
+// loadPeople adds the person fields and the stored person records of the plan.
+func (s *Service) loadPeople(plan *db.ShiftPlan, data *ExportData) error {
+	for _, f := range plan.Fields {
+		options := make([]model.FieldOption, len(f.Options))
+		for i, o := range f.Options {
+			options[i] = model.FieldOption{ID: o.ID, DE: o.DE, EN: o.EN}
+		}
+		data.Fields = append(data.Fields, model.PlanFieldResponse{
+			ID: f.ID, SortOrder: f.SortOrder, LabelDE: f.LabelDE, LabelEN: f.LabelEN, Kind: f.Kind,
+			Options: options, EditableBy: f.EditableBy, Required: f.Required,
+		})
+	}
+	people, err := s.db.ListPeople(plan.ID)
+	if err != nil {
+		return NewError(ErrLoadingParticipants, "Failed to load people", err)
+	}
+	for _, p := range people {
+		data.People = append(data.People, model.PersonResponse{
+			Name: p.DisplayName, AvailableFrom: p.AvailableFrom, AvailableUntil: p.AvailableUntil,
+			TargetMinutes: p.TargetMinutes, PrefersLongDays: p.PrefersLongDays, Values: p.Values,
+		})
+	}
+	return nil
 }
 
 // loadExportData loads all shift types with sorted shifts and participants of a plan.

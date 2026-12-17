@@ -11,12 +11,13 @@ Always creates a new plan (new token, new admin password); the old plan is not t
 Needs only Python 3, no packages.
 
 What is carried over: plan texts and settings (day boundary, time zone, collaborative mode,
-attendance and coordination limits), shift types (incl. coordination settings), shifts
+attendance and coordination limits), person fields (incl. the experience field), person
+records (attendance, target, field values), shift types (incl. coordination settings), shifts
 (incl. lock and overrides) and sign-ups with their status.
 
-What is not in the export and therefore lost: person fields and person records (targets,
-absences), shift type passwords, coordination drafts. Because the experience field is
-gone, the experience settings ("exp_min_level") are dropped as well.
+What is not in the export and therefore lost: shift type passwords and coordination drafts.
+An export made before person data was added has no "fields" and "people"; then the experience
+settings ("exp_min_level") are dropped, as there is no experience field to refer to.
 """
 
 import argparse
@@ -94,13 +95,30 @@ def build(api, export, days):
     for t in api.call("GET", f"{base}/types") or []:
         api.call("DELETE", f"{base}/types/{t['id']}", admin=True)
 
-    # Coordination settings (the experience field does not exist in the new plan)
+    # Person fields. IDs of fields and options are new, so keep a map from old to new.
+    field_ids, option_ids = {}, {}
+    for f in sorted(export.get("fields") or [], key=lambda f: f["sort_order"]):
+        new = api.call("POST", f"{base}/fields", {
+            "label_de": f["label_de"], "label_en": f["label_en"], "kind": f["kind"],
+            "options": [{"de": o["de"], "en": o["en"]} for o in f.get("options") or []],
+            "editable_by": f["editable_by"], "required": f["required"],
+        }, admin=True) or {}
+        field_ids[str(f["id"])] = new.get("id", f["id"])
+        for old, o in zip(f.get("options") or [], new.get("options") or []):
+            option_ids[old["id"]] = o["id"]
+    experience = field_ids.get(str(plan.get("experience_field_id")))
+
+    def level(value):
+        """Map an experience option ID of the old plan; unknown or empty stays empty."""
+        return option_ids.get(value) if value else None
+
+    # Coordination settings
     if plan.get("coordination_enabled"):
         api.call("PUT", base, {
             **texts, "start_date": start, "end_date": end,
             "is_multilingual": plan["is_multilingual"], "collaborative_mode": plan["collaborative_mode"],
             "day_boundary_time": plan["day_boundary_time"],
-            "coordination_enabled": True, "experience_field_id": None,
+            "coordination_enabled": True, "experience_field_id": experience,
             "attendance_mode": plan["attendance_mode"],
             "default_target_minutes": plan["default_target_minutes"],
             "min_rest_minutes": plan["min_rest_minutes"], "max_day_minutes": plan["max_day_minutes"],
@@ -114,7 +132,7 @@ def build(api, export, days):
         type_id = api.call("POST", f"{base}/types", {
             **{k: t[k] for k in ("title_de", "title_en", "description_de", "description_en",
                                  "location_de", "location_en", "load_factor", "popularity", "exp_min_count")},
-            "exp_min_level": "",
+            "exp_min_level": level(t.get("exp_min_level")) or "",
         }, admin=True)["id"]
 
         shifts = [s for day in t.get("shift_days") or [] for s in day["shifts"]]
@@ -130,6 +148,8 @@ def build(api, export, days):
                 n_shifts += 1
                 # The batch endpoint ignores per-shift overrides, so those shifts are updated one by one.
                 overrides = {k: s[k] for k in ("load_factor", "popularity", "exp_min_count") if s.get(k) is not None}
+                if level(s.get("exp_min_level")):
+                    overrides["exp_min_level"] = level(s["exp_min_level"])
                 if overrides:
                     api.call("PUT", f"{base}/shifts/{new['id']}", {
                         "type_id": type_id, "start_time": shift_date(s["start_time"], days),
@@ -143,13 +163,27 @@ def build(api, export, days):
                 if s.get("is_locked"):
                     locked.append(new["id"])
 
+    # Person records. Sign-ups above only create names; this adds the stored data.
+    n_people = 0
+    for p in export.get("people") or []:
+        api.call("PUT", f"{base}/people", {
+            "name": p["name"],
+            "available_from": shift_date(p["available_from"], days) if p.get("available_from") else None,
+            "available_until": shift_date(p["available_until"], days) if p.get("available_until") else None,
+            "target_minutes": p.get("target_minutes"),
+            "prefers_long_days": p.get("prefers_long_days", False),
+            "values": {field_ids[k]: option_ids.get(v, v) if isinstance(v, str) else v
+                       for k, v in (p.get("values") or {}).items() if k in field_ids},
+        }, admin=True)
+        n_people += 1
+
     # Statuses (assigned, declined, ...) can only be set through the coordination endpoint
     if assignments:
         api.call("POST", f"{base}/coordination/apply", {"ops": assignments, "lock": []}, admin=True)
     for shift_id in locked:
         api.call("POST", f"{base}/shifts/{shift_id}/lock", admin=True)
 
-    return token, api.admin, n_shifts, n_signups
+    return token, api.admin, n_shifts, n_signups, n_people
 
 
 def main():
@@ -168,9 +202,9 @@ def main():
         sys.exit(f"{args.file} is not a plan export: {err}")
 
     api = Api(args.host, args.dry_run, make_auth(args))
-    token, password, n_shifts, n_signups = build(api, export, args.shift_days)
+    token, password, n_shifts, n_signups, n_people = build(api, export, args.shift_days)
     verb = "Would create" if args.dry_run else "Created"
-    print(f"{verb} a plan ({api.requests} requests, {n_shifts} shifts, {n_signups} sign-ups)")
+    print(f"{verb} a plan ({api.requests} requests, {n_shifts} shifts, {n_signups} sign-ups, {n_people} people)")
     if not args.dry_run:
         print(f"Plan:     {api.host}/plans/{token}")
         print(f"Password: {password}")

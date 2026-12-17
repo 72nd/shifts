@@ -17,8 +17,8 @@ If the instance sits behind oauth2-proxy, pass credentials with `--bearer-token 
 
 ## What is carried over
 
-Plan texts and settings (day boundary, time zone, collaborative mode, attendance and coordination limits), shift types (incl. load factor, popularity, experience count), shifts (incl. lock and per-shift overrides) and sign-ups with their status (signed up / assigned / declined).
+Plan texts and settings (day boundary, time zone, collaborative mode, attendance and coordination limits), person fields (with the experience field and the experience levels of shift types and shifts), person records (attendance, target, field values), shift types (incl. load factor, popularity, experience count), shifts (incl. lock and per-shift overrides) and sign-ups with their status (signed up / assigned / declined).
 
 ## What is lost (not part of the export)
 
-Person fields and person records (targets, absences), shift type passwords, coordination drafts. Without the experience field the experience level settings (`exp_min_level`) are dropped, `exp_min_count` is kept.
+Shift type passwords and coordination drafts. Exports made before the person data were added have no `fields` and `people`; importing them drops the experience level settings (`exp_min_level`), `exp_min_count` is kept.
