@@ -21,7 +21,7 @@
 //   experience requirements are not printed.
 
 import { formatDate, formatTime, parseDateTime, addMinutes } from '../datetime.js';
-import { pick, t } from './common.js';
+import { pick, pickPlain, t } from './common.js';
 import { SIZE, PAGE_MARGIN, GRAY, ALERT } from './tokens.js';
 import { exportStamp, footer, tableLayout, headCell, participantNames, staffBar, COL_OVERHEAD } from './parts.js';
 
@@ -178,7 +178,7 @@ function dayTable(date, rows, { lang, multi, messages }) {
         const start = parseDateTime(shift.start_time);
         const end = addMinutes(start, shift.duration);
         const location = pick(type, 'location', lang, multi);
-        const comment = cut(pick(shift, 'comment', lang, multi), areaPerLine * MAX_COMMENT_LINES);
+        const comment = cut(pickPlain(shift, 'comment', lang, multi), areaPerLine * MAX_COMMENT_LINES);
         const missing = shift.required - names.length;
         body.push([
             { text: formatTime(start, lang) + '–' + formatTime(end, lang), bold: true },

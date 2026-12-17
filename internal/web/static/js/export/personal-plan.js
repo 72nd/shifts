@@ -36,7 +36,7 @@
 // - Footer: plan title and "Personal plan", export time, page counter of the whole PDF.
 
 import { formatDate, formatTime, parseDateTime, parseDate, addMinutes } from '../datetime.js';
-import { pick, t } from './common.js';
+import { pick, pickPlain, t } from './common.js';
 import { SIZE, PAGE_MARGIN, GRAY, LINE, INK, PAPER, TYPE_COLORS } from './tokens.js';
 import { exportStamp, footer, tableLayout, COL_OVERHEAD } from './parts.js';
 
@@ -339,7 +339,7 @@ function dayTable(date, rows, { name, lang, multi, messages }) {
         const start = parseDateTime(r.shift.start_time);
         const end = addMinutes(start, r.shift.duration);
         const location = pick(r.type, 'location', lang, multi);
-        const comment = cut(pick(r.shift, 'comment', lang, multi), perLine * MAX_COMMENT_LINES);
+        const comment = cut(pickPlain(r.shift, 'comment', lang, multi), perLine * MAX_COMMENT_LINES);
         body.push([
             { canvas: statusBox(r.wish, r.typeIdx), margin: [0, 1, 0, 0] },
             { text: formatTime(start, lang) + '–' + formatTime(end, lang), bold: !r.wish },

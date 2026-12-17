@@ -26,7 +26,7 @@
 // - Footer on every page: plan title and document type, export time, page.
 
 import { formatDate, formatTime, parseDateTime, addMinutes } from '../datetime.js';
-import { pick, t } from './common.js';
+import { pick, pickPlain, t } from './common.js';
 import { SIZE, PAGE_MARGIN, GRAY } from './tokens.js';
 import { exportStamp, footer, tableLayout, headCell, participantNames, staffBar, COL_OVERHEAD } from './parts.js';
 
@@ -188,7 +188,7 @@ function dayTable(date, rows, { lang, multi, messages, type: barType = null, typ
         const start = parseDateTime(shift.start_time);
         const end = addMinutes(start, shift.duration);
         const location = pick(type, 'location', lang, multi);
-        const comment = cut(pick(shift, 'comment', lang, multi), commentPerLine * MAX_COMMENT_LINES);
+        const comment = cut(pickPlain(shift, 'comment', lang, multi), commentPerLine * MAX_COMMENT_LINES);
         body.push([
             { text: formatTime(start, lang) + '–' + formatTime(end, lang), bold: true },
             ...(byType ? [] : [{

@@ -37,6 +37,30 @@ export function pick(obj, field, lang, multilingual) {
     return obj[field + '_en'] || obj[field + '_de'] || '';
 }
 
+/**
+ * Markdown to plain text for places without room for formatting (comments in tables): emphasis,
+ * headings, quotes, code marks and HTML tags are dropped, links keep their text, list items
+ * become "• ", line breaks become spaces.
+ */
+export function plainText(md) {
+    return String(md || '')
+        .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+        .replace(/<[^>]+>/g, '')
+        .replace(/^\s{0,3}#{1,6}\s+/gm, '')
+        .replace(/^\s{0,3}>\s?/gm, '')
+        .replace(/^\s*[-*+]\s+/gm, '• ')
+        .replace(/^\s*\d+\.\s+/gm, '')
+        .replace(/(\*\*|__|~~|`)/g, '')
+        .replace(/(^|[\s(])[*_]+([^*_\n]+?)[*_]+(?=$|[\s).,;:!?])/g, '$1$2')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+/** Like pick(), but as plain text (for Markdown fields such as comments). */
+export function pickPlain(obj, field, lang, multilingual) {
+    return plainText(pick(obj, field, lang, multilingual));
+}
+
 /** Lower-case file name part without special characters. */
 export function slug(text) {
     const s = String(text).normalize('NFKD').replace(/[̀-ͯ]/g, '')

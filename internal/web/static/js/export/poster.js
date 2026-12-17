@@ -20,7 +20,7 @@
 // - Experience requirements are not printed.
 
 import { formatDate, formatTime, parseDateTime, addMinutes } from '../datetime.js';
-import { pick, t } from './common.js';
+import { pick, pickPlain, t } from './common.js';
 import { SIZE, MIN_SIZE, PAGE_MARGIN, GRAY, LINE, CELL_PAD } from './tokens.js';
 import { exportStamp, footer, tableLayout, headCell, participantNames, COL_OVERHEAD } from './parts.js';
 
@@ -175,7 +175,7 @@ function buildSheet(c) {
         s.unlimited = s.shift.required === -1;
         if (s.unlimited) s.slots = Math.max(2, Math.ceil(s.names.length / nCols) + 1) * nCols;
     }
-    const hasComments = shifts.some((s) => pick(s.shift, 'comment', lang, multi));
+    const hasComments = shifts.some((s) => pickPlain(s.shift, 'comment', lang, multi));
     const totalRows = shifts.reduce((sum, s) => sum + Math.ceil(s.slots / nCols), 0);
     const baseRow = Math.max(MIN_ROW, Math.min(MAX_ROW, Math.floor((TABLE_HEIGHT - HEAD_ROW) / totalRows)));
 
@@ -195,7 +195,7 @@ function buildSheet(c) {
         const note = shift.is_locked
             ? t(messages, 'shift_plans.view.shift_locked')
             : unlimited ? t(messages, 'export_pdf.unlimited') : '';
-        const comment = shortenComment(pick(shift, 'comment', lang, multi), timeWidth);
+        const comment = shortenComment(pickPlain(shift, 'comment', lang, multi), timeWidth);
 
         // The time column stacks time, note and comment. If that is taller than the rows of the
         // shift, the rows grow.
