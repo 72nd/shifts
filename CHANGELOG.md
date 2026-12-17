@@ -342,3 +342,6 @@ This release polishes the timeline and the fill indicators. The page footer is v
 - **Fix: Shifts over midnight in the timeline** Count, time and names of a shift that runs over midnight are shown on its longer part, so a short part before midnight no longer hides them.
 - **Enhancement: Overbooked shifts in light green** A shift with more sign-ups than places now shows its count in light green instead of orange in the grouped list, chronological list, timetable and timeline, clearly apart from the dark green of a full shift.
 - **Enhancement: Clearer day separator in the timeline** The line between two days in the timeline is now drawn in the brand colour, and the lines at 00:00, 06:00, 12:00 and 18:00 are lighter, so the day change is no longer mistaken for an hour line.
+
+
+## v0.23.1
