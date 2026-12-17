@@ -332,3 +332,6 @@ Admins behind a login proxy get an activity log that shows who signed up, remove
 - **Enhancement: Easier to read the time in the timeline** Every 6th hour (00, 06, 12, 18) has a stronger grid line and a bold label in the ruler, so the time of a bar in a lower row can be counted off. The shift under the pointer, in keyboard focus or open in its window is marked by a band in the ruler.
 - **Fix: Join dialog and parallel shifts in the timetable** In the sign-up dialog the "change details" button now sits on its own row under a divider and no longer wraps awkwardly. In the timetable, only shifts that really overlap share a column; before, one overlap made every shift of that day narrow.
 - **Development: Credentials from a copied cURL command** The scripts `scenarios/scenario.py` and `import-export/import.py` take `--curl-file FILE` (`-` for stdin) to read the proxy credentials (Authorization, Cookie, X-* headers) from a request copied as cURL in the browser dev tools.
+
+
+## v0.23.0
