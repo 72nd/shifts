@@ -748,7 +748,7 @@ body.view-fill .timeline-head {
   position: absolute;
   inset: 0 auto 0 0;
   width: 1px;
-  background: oklch(var(--bc) / 0.3);
+  background: oklch(var(--p) / 0.6); /* brand colour: the only line in this colour, so it cannot be mistaken for an hour line */
   z-index: 1;
 }
 
@@ -777,7 +777,7 @@ body.view-fill .timeline-head {
   /* hour lines, first line at the first full hour of the segment; every 6th hour (00, 06, 12, 18) a stronger one,
      so the reader counts groups instead of single lines */
   background-image:
-    linear-gradient(to right, oklch(var(--bc) / 0.3) 0 1px, transparent 1px),
+    linear-gradient(to right, oklch(var(--bc) / 0.22) 0 1px, transparent 1px),
     linear-gradient(to right, oklch(var(--bc) / 0.12) 0 1px, transparent 1px);
   background-size:
     calc(24 * var(--timeline-slot-width)) 100%,
@@ -812,7 +812,7 @@ body.view-fill .timeline-head {
 }
 
 .timeline-slot.is-major {
-  border-left-color: oklch(var(--bc) / 0.6);
+  border-left-color: oklch(var(--bc) / 0.4);
   font-weight: 600;
   color: oklch(var(--bc));
 }
