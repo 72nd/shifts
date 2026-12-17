@@ -408,7 +408,7 @@ Notes:
 - **Do not set `--api-routes`** for `/api/`: the page recognises an expired session by the redirect, a 401 would be indistinguishable from a wrong admin password.
 - **Event stream.** The proxy chain must not buffer `/api/plans/{token}/events`, see below.
 - **Metrics.** The metrics port is separate and not behind the login; do not publish it.
-- **Scripts.** `scripts/scenarios/scenario.py` and `scripts/import-export/import.py` take `--bearer-token` (or `SHIFTS_BEARER_TOKEN`), `--cookie` (or `SHIFTS_COOKIE`) and repeatable `--header 'Name: value'`. A token works with oauth2-proxy's `--skip-jwt-bearer-tokens` (OIDC); otherwise copy the session cookie (`_oauth2_proxy`) from the browser. Alternatively run the scripts against the app inside the internal network, bypassing the proxy.
+- **Scripts.** `scripts/scenarios/scenario.py` and `scripts/import-export/import.py` take `--bearer-token` (or `SHIFTS_BEARER_TOKEN`), `--cookie` (or `SHIFTS_COOKIE`) and repeatable `--header 'Name: value'`, or `--curl-file FILE` with a request copied as cURL from the browser dev tools (its Authorization, Cookie and X-* headers are used). A token works with oauth2-proxy's `--skip-jwt-bearer-tokens` (OIDC); otherwise copy the session cookie (`_oauth2_proxy`) from the browser. Alternatively run the scripts against the app inside the internal network, bypassing the proxy.
 
 Example `docker-compose.yml` (OIDC, shortened):
 

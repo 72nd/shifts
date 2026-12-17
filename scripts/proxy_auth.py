@@ -8,11 +8,15 @@ Credentials (flag or environment variable, the flag wins):
     --bearer-token / SHIFTS_BEARER_TOKEN   "Authorization: Bearer ..." (oauth2-proxy with --skip-jwt-bearer-tokens)
     --cookie / SHIFTS_COOKIE               session cookie copied from the browser, e.g. "_oauth2_proxy=..."
     --header "Name: value"                 any further header, repeatable (e.g. for a service token of the proxy)
+    --curl-file FILE                       a "Copy as cURL" command from the browser dev tools (FILE, or - for stdin);
+                                           its Authorization, Cookie and X-* headers are used. The flags above win.
 
 Redirects are not followed: a redirect to the login page of the proxy is reported as such.
 """
 
 import os
+import re
+import shlex
 import sys
 import urllib.error
 import urllib.request
@@ -23,9 +27,40 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+def parse_curl(text):
+    """Headers of a "Copy as cURL" command (bash flavour) that identify the user to a proxy.
+
+    Only Authorization, Cookie and X-* headers are kept; the others (Accept-Encoding, Content-Length, Host, ...)
+    would break our own requests. The cookie flag -b/--cookie becomes a Cookie header."""
+    text = re.sub(r"\\\r?\n", " ", text).replace("$'", "'")  # line continuations, ANSI-C quoting
+    try:
+        words = shlex.split(text)
+    except ValueError as err:
+        sys.exit(f"--curl-file: cannot read the cURL command: {err}")
+    if not words or os.path.basename(words[0]) != "curl":
+        sys.exit("--curl-file: the text does not start with 'curl'")
+    found, i = {}, 1
+    while i < len(words):
+        word, value = words[i], words[i + 1] if i + 1 < len(words) else ""
+        if word in ("-H", "--header"):
+            name, sep, content = value.partition(":")
+            name = name.strip()
+            if sep and (name.lower() in ("authorization", "cookie") or name.lower().startswith("x-")):
+                found[name.title()] = content.strip()
+            i += 2
+        elif word in ("-b", "--cookie"):
+            found["Cookie"] = value
+            i += 2
+        else:
+            i += 1
+    if not found:
+        sys.exit("--curl-file: the cURL command has no Authorization, Cookie or X-* header")
+    return found
+
+
 class Auth:
-    def __init__(self, bearer_token="", cookie="", headers=()):
-        self.headers = {}
+    def __init__(self, bearer_token="", cookie="", headers=(), curl=""):
+        self.headers = parse_curl(curl) if curl else {}
         if bearer_token:
             self.headers["Authorization"] = f"Bearer {bearer_token}"
         if cookie:
@@ -57,8 +92,17 @@ def add_args(ap):
     ap.add_argument("--header", action="append", default=[], metavar="'NAME: VALUE'",
                     help="send an additional request header, repeatable")
 
+    ap.add_argument("--curl-file", default="", metavar="FILE",
+                    help="read the credentials from a 'Copy as cURL' command of the browser dev tools (- = stdin)")
+
     def build(args):
+        curl = ""
+        if args.curl_file:
+            try:
+                curl = sys.stdin.read() if args.curl_file == "-" else open(args.curl_file, encoding="utf-8").read()
+            except OSError as err:
+                sys.exit(f"--curl-file: {err}")
         return Auth(args.bearer_token or os.environ.get("SHIFTS_BEARER_TOKEN", ""),
-                    args.cookie or os.environ.get("SHIFTS_COOKIE", ""), args.header)
+                    args.cookie or os.environ.get("SHIFTS_COOKIE", ""), args.header, curl)
 
     return build
