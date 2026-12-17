@@ -82,6 +82,22 @@ export function assignOverlapLanes(shifts) {
     shifts.forEach(shift => {
         shift.laneCount = laneCount;
     });
+
+    // clusterLanes: lanes of the group of mutually overlapping shifts a shift belongs to, so only
+    // shifts that actually overlap get narrower (laneCount is the maximum over the whole column).
+    let cluster = [];
+    let clusterEnd = 0;
+    const closeCluster = () => {
+        const lanes = cluster.reduce((max, s) => Math.max(max, s.laneIndex + 1), 1);
+        cluster.forEach(s => { s.clusterLanes = lanes; });
+        cluster = [];
+    };
+    sorted.forEach(shift => {
+        if (cluster.length && shift.startMinutes >= clusterEnd) closeCluster();
+        cluster.push(shift);
+        clusterEnd = cluster.length === 1 ? shift.endMinutes : Math.max(clusterEnd, shift.endMinutes);
+    });
+    closeCluster();
     return laneCount;
 }
 

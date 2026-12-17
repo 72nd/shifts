@@ -12,3 +12,14 @@ test('a continuation keeps the fixed lane and other shifts use the free lanes', 
     assert.equal(later.laneIndex, 0);
     assert.equal(count, 2);
 });
+
+test('only shifts that overlap share lanes (clusterLanes)', () => {
+    const a = { startMinutes: 0, endMinutes: 60, durationMinutes: 60 };
+    const b = { startMinutes: 30, endMinutes: 90, durationMinutes: 60 };
+    const c = { startMinutes: 200, endMinutes: 260, durationMinutes: 60 };
+    const count = assignOverlapLanes([a, b, c]);
+    assert.equal(count, 2);
+    assert.equal(a.clusterLanes, 2);
+    assert.equal(b.clusterLanes, 2);
+    assert.equal(c.clusterLanes, 1);
+});

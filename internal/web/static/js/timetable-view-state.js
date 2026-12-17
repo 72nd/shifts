@@ -119,7 +119,7 @@ export function timetableViewState() {
             // segmentTop: start relative to the visible segment (empty stretches are collapsed)
             const top = `calc(${Math.max(0, shift.segmentTop ?? shift.startMinutes ?? 0)} * ${slot} / 15)`;
             const height = `max(${slot}, calc(${shift.durationMinutes || 15} * ${slot} / 15))`;
-            const laneCount = Math.max(shift.laneCount || 1, 1);
+            const laneCount = Math.max(shift.clusterLanes || shift.laneCount || 1, 1);
             const laneIndex = Math.min(shift.laneIndex || 0, laneCount - 1);
             const widthPercent = 100 / laneCount;
             const leftPercent = widthPercent * laneIndex;
