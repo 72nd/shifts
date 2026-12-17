@@ -334,7 +334,9 @@ Admins behind a login proxy get an activity log that shows who signed up, remove
 - **Development: Credentials from a copied cURL command** The scripts `scenarios/scenario.py` and `import-export/import.py` take `--curl-file FILE` (`-` for stdin) to read the proxy credentials (Authorization, Cookie, X-* headers) from a request copied as cURL in the browser dev tools.
 
 
-## v0.23.0
+## v0.23.0 – Timeline polish
+
+This release polishes the timeline and the fill indicators. The page footer is visible again below the timetable and timeline, shifts over midnight show their details on the longer part, and overbooked shifts are shown in light green. The day change in the timeline is easier to spot. No action is needed when updating.
 
 - **Fix: Footer in timetable and timeline** The page footer stays visible below the timetable and the timeline instead of being hidden; the "New shift plan" entry in the admin menu is gone again as the footer link is back.
 - **Fix: Shifts over midnight in the timeline** Count, time and names of a shift that runs over midnight are shown on its longer part, so a short part before midnight no longer hides them.
