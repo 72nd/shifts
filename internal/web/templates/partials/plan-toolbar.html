@@ -88,6 +88,16 @@
                 {{ template "icon-plus" "" }}
                 <span class="hidden lg:inline" x-text="$t('shift_plans.view.add_shift')"></span>
             </button>
+            <!-- Participants: personal shift sheet (dialog), in the slot of the admin action -->
+            <button type="button" class="btn btn-outline gap-1.5 border-base-content/20" x-show="!isAdmin && planHasParticipants" x-cloak
+                    aria-haspopup="dialog" @click="myPlanModal.open()"
+                    :aria-label="$t('shift_plans.view.my_plan_button') + (myShiftCount ? ' (' + myShiftCount + ')' : '')"
+                    :title="$t('shift_plans.view.my_plan_button')">
+                {{ template "icon-download" "" }}
+                <span class="lg:hidden" x-text="$t('shift_plans.view.my_plan_button_short')"></span>
+                <span class="hidden lg:inline" x-text="$t('shift_plans.view.my_plan_button')"></span>
+                <span x-show="myShiftCount > 0" x-cloak class="badge badge-sm" aria-hidden="true" x-text="myShiftCount"></span>
+            </button>
             {{ template "admin-menu" . }}
         </div>
     </div>

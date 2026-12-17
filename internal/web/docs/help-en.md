@@ -67,7 +67,7 @@ If the shift has become full in the meantime, the dialog warns you. Choose anoth
 
 **Comment:** In the list, shifts with a comment can be expanded with the arrow. In the timetable and the timeline the whole comment is in the shift's window.
 
-**My plan:** If you have signed up under a name this browser knows and have shifts, the plan header shows "Name: n shifts" with the button "Download as PDF". It produces your shifts to take with you.
+**My plan:** As soon as somebody is signed up in the plan, the bar above the shifts has the button "My shifts as PDF". It opens a small window: you choose your name (preset with the name you signed up with last, or your login name), see your shifts and hours, and download them as an A5 sheet to take with you.
 
 ### Views
 
@@ -285,7 +285,7 @@ One or more A5 pages per person with their own shifts: a time strip per day and 
 
 [![Example personal plan: a timeline per day and below it a list of the own shifts](/images/export-personal-plan-en.png)](/images/export-personal-plan-en.png)
 
-Participants without the admin password can load their own plan: the plan header shows "Name: n shifts" with the button "Download as PDF" once you have signed up with your name. The plan is fetched by nickname only; there is no further protection.
+Participants without the admin password can load their own plan: the button "My shifts as PDF" in the bar above the shifts opens a window where you choose your name and download the plan. The plan is fetched by nickname only; there is no further protection.
 
 ### Coordination: Person List (PDF)
 

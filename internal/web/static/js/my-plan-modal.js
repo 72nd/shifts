@@ -1,0 +1,145 @@
+// "My shifts" dialog for participants (no admin login): shows which shifts a nickname has in the plan and
+// downloads the personal PDF sheet. The person is identified by nickname only; the name is chosen here.
+//
+// Default name, first non-empty wins: the name chosen for this plan (`my_name_<token>`), the name from the
+// authenticating proxy (<meta name="auth-nickname">), the name last used to sign up anywhere.
+
+import { Modal } from './modal.js';
+import { Combobox } from './combobox.js';
+import { downloadPersonalPlan } from './export/personal-download.js';
+import { parseDateTime, addMinutes, formatTime, formatDate } from './datetime.js';
+
+function read(key) {
+    try {
+        return (localStorage.getItem(key) || '').trim();
+    } catch (e) {
+        return '';
+    }
+}
+
+/** Remembers the name for this plan (called after joining a shift and after a download). */
+export function rememberMyName(planToken, name) {
+    try {
+        localStorage.setItem('my_name_' + planToken, name.trim());
+    } catch (e) { /* storage unavailable */ }
+}
+
+/** The name this browser most likely signed up with in the plan; empty if unknown. */
+export function resolveMyName(planToken) {
+    return read('my_name_' + planToken)
+        || (document.querySelector('meta[name="auth-nickname"]')?.content || '').trim()
+        || read('last_participant_name');
+}
+
+export class MyPlanModal extends Modal {
+    /**
+     * @param {string} planToken
+     * @param {object} env access to the plan view: `types()` shift types, `typeTitle(type)`, `locale()`,
+     *   `collaborative()`, `onName(name)` called when the name was used for a download
+     */
+    constructor(planToken, env) {
+        super('my_plan_modal');
+        this.planToken = planToken;
+        this.env = env;
+        this.box = new Combobox({
+            id: 'my_plan_name', freeText: true,
+            labelKey: 'shift_plans.view.my_plan_name', placeholderKey: 'shift_plans.view.my_plan_name_placeholder',
+        });
+        this.busy = false;
+        this.error = '';
+    }
+
+    /** The chosen name (what is typed in the combobox). */
+    get name() {
+        return this.box.query;
+    }
+
+    open() {
+        this.box.names = Object.freeze(this.names());
+        this.box.set(resolveMyName(this.planToken));
+        this.error = '';
+        super.open();
+    }
+
+    /** Distinct names signed up in the plan (declined excluded; they are visible to every visitor anyway). */
+    names() {
+        const seen = new Map();
+        for (const type of this.env.types()) {
+            for (const shift of type.shifts || []) {
+                for (const p of shift.participants || []) {
+                    const n = (p.name || '').trim();
+                    if (n && !seen.has(n.toLowerCase())) seen.set(n.toLowerCase(), n);
+                }
+            }
+        }
+        return [...seen.values()].sort((a, b) => a.localeCompare(b, this.env.locale()));
+    }
+
+    /** The shifts of the chosen name (case-insensitive like the server), sorted by start, ready to display. */
+    rows() {
+        const wanted = this.name.trim().toLowerCase();
+        if (!wanted) return [];
+        const locale = this.env.locale();
+        const collaborative = this.env.collaborative();
+        const rows = [];
+        for (const type of this.env.types()) {
+            for (const shift of type.shifts || []) {
+                const mine = (shift.participants || []).find((p) => (p.name || '').trim().toLowerCase() === wanted);
+                if (!mine) continue;
+                const start = parseDateTime(shift.start_time);
+                if (!start) continue;
+                const end = addMinutes(start, shift.duration || 0);
+                rows.push({
+                    id: shift.id,
+                    sort: shift.start_time,
+                    minutes: shift.duration || 0,
+                    day: formatDate(shift.start_time, locale, { weekday: 'short', day: '2-digit', month: '2-digit' }),
+                    time: `${formatTime(start, locale)} – ${formatTime(end, locale)}`,
+                    title: this.env.typeTitle(type),
+                    open: collaborative && mine.status !== 'assigned',
+                });
+            }
+        }
+        return rows.sort((a, b) => a.sort.localeCompare(b.sort));
+    }
+
+    /** "3 shifts, 7.5 hours" */
+    summary() {
+        const rows = this.rows();
+        const hours = new Intl.NumberFormat(this.env.locale(), { maximumFractionDigits: 1 })
+            .format(rows.reduce((sum, r) => sum + r.minutes, 0) / 60);
+        const key = rows.length === 1 ? 'my_plan_summary_one' : 'my_plan_summary';
+        return AlpineI18n.t('shift_plans.view.' + key, { count: rows.length, hours });
+    }
+
+    /** "2 assigned, 1 open", only in collaborative plans where some shift is still open. */
+    split() {
+        if (!this.env.collaborative()) return '';
+        const rows = this.rows();
+        const wishes = rows.filter((r) => r.open).length;
+        if (wishes === 0) return '';
+        return AlpineI18n.t('shift_plans.view.my_plan_split', { assigned: rows.length - wishes, wishes });
+    }
+
+    get canDownload() {
+        return !this.busy && this.rows().length > 0;
+    }
+
+    async download() {
+        if (!this.canDownload) return;
+        const name = this.name.trim();
+        this.busy = true;
+        this.error = '';
+        try {
+            const locale = this.env.locale();
+            await downloadPersonalPlan(this.planToken, name, locale === 'en' ? 'en' : 'de');
+            rememberMyName(this.planToken, name);
+            this.env.onName(name);
+        } catch (e) {
+            const key = e.code === 'empty' ? 'my_plan_empty' : 'my_plan_error';
+            this.error = AlpineI18n.t('shift_plans.view.' + key, { name, detail: e.message });
+        } finally {
+            this.busy = false;
+        }
+    }
+}

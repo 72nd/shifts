@@ -104,35 +104,7 @@
                         <template x-if="exportModal.has('person')">
                             <div class="flex flex-col gap-1 sm:col-span-2">
                                 <label class="text-sm font-medium" for="export_person" x-text="$t('shift_plans.view.export_modal.personal_person')"></label>
-                                <div class="relative" @click.outside="exportModal.personOpen = false">
-                                    <input id="export_person" type="text" class="input input-bordered w-full" autocomplete="off"
-                                           role="combobox" aria-autocomplete="list" aria-controls="export_person_list"
-                                           :aria-expanded="exportModal.personOpen"
-                                           :aria-activedescendant="exportModal.personOpen ? 'export_person_opt_' + exportModal.personActive : null"
-                                           :placeholder="$t('shift_plans.view.export_modal.personal_all')"
-                                           x-model="exportModal.personQuery"
-                                           @focus="exportModal.openPersonList(); $event.target.select()"
-                                           @click="exportModal.openPersonList()"
-                                           @input="exportModal.typePerson()"
-                                           @keydown="exportModal.personKey($event)">
-                                    <span x-show="exportModal.personLoading" x-cloak class="loading loading-spinner loading-sm absolute right-3 top-1/2 -translate-y-1/2"></span>
-                                    <ul id="export_person_list" role="listbox" x-show="exportModal.personOpen" x-cloak
-                                        :aria-label="$t('shift_plans.view.export_modal.personal_person')"
-                                        class="menu bg-base-100 rounded-box border border-base-300 shadow w-full max-h-60 overflow-y-auto flex-nowrap absolute z-10 mt-1">
-                                        <template x-for="(name, i) in exportModal.personOptions()" :key="name">
-                                            <li role="presentation">
-                                                <button type="button" role="option" tabindex="-1" class="min-h-11"
-                                                        :id="'export_person_opt_' + i"
-                                                        :aria-selected="name === exportModal.person"
-                                                        :class="i === exportModal.personActive ? 'menu-active' : ''"
-                                                        @click="exportModal.choosePerson(name)"
-                                                        x-text="name === '' ? $t('shift_plans.view.export_modal.personal_all') : name"></button>
-                                            </li>
-                                        </template>
-                                        <li x-show="exportModal.personOptions().length === 1 && exportModal.personQuery.trim() !== '' && exportModal.personTyped" class="px-4 py-2 text-sm text-base-content/70"
-                                            x-text="$t('shift_plans.view.export_modal.personal_no_match')"></li>
-                                    </ul>
-                                </div>
+                                {{ template "combobox" "exportModal.personBox" }}
                                 <div x-show="exportModal.personError" x-cloak role="alert" class="alert alert-error mt-2 text-sm">
                                     <span class="flex-1" x-text="exportModal.personError"></span>
                                     <button type="button" class="btn" @click="exportModal.loadPersonNames(true)"

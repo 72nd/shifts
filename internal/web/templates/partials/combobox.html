@@ -1,0 +1,42 @@
+{{/* Combobox: text input with a filterable list of names. The argument is the path of a Combobox object
+     (static/js/combobox.js) in the Alpine scope, e.g. "exportModal.personBox". The caller renders the
+     <label for="..."> with the id of the object. */}}
+{{ define "combobox" }}
+<div class="relative" @click.outside="{{ . }}.isOpen = false">
+    <input type="text" class="input input-bordered w-full pr-9" autocomplete="off"
+           role="combobox" aria-autocomplete="list"
+           :id="{{ . }}.id" :aria-controls="{{ . }}.id + '_list'"
+           :aria-expanded="{{ . }}.isOpen"
+           :aria-activedescendant="{{ . }}.isOpen ? {{ . }}.id + '_opt_' + {{ . }}.active : null"
+           :placeholder="$t({{ . }}.placeholderKey)"
+           x-model="{{ . }}.query"
+           @focus="{{ . }}.openList(); $event.target.select()"
+           @click="{{ . }}.openList()"
+           @input="{{ . }}.type()"
+           @keydown="{{ . }}.key($event)">
+    <span x-show="{{ . }}.loading" x-cloak class="loading loading-spinner loading-sm absolute right-9 top-1/2 -translate-y-1/2"></span>
+    <!-- Dropdown arrow: shows that there is a list; the keyboard uses the input (arrow keys), so no tab stop -->
+    <button type="button" tabindex="-1" :aria-label="$t('a11y.open_list')"
+            class="btn btn-ghost btn-xs btn-square absolute right-1 top-1/2 -translate-y-1/2"
+            @mousedown.prevent
+            @click="{{ . }}.isOpen ? {{ . }}.isOpen = false : ($el.parentElement.querySelector('input').focus(), {{ . }}.openList())">
+        <span class="inline-flex transition-transform duration-200 motion-reduce:transition-none" :class="{ 'rotate-180': {{ . }}.isOpen }">{{ template "icon-chevron-down" "" }}</span>
+    </button>
+    <ul role="listbox" :id="{{ . }}.id + '_list'" x-show="{{ . }}.isOpen && ({{ . }}.options().length > 0 || {{ . }}.noMatch)" x-cloak
+        :aria-label="$t({{ . }}.labelKey)"
+        class="menu bg-base-100 rounded-box border border-base-300 shadow w-full max-h-60 overflow-y-auto flex-nowrap absolute z-10 mt-1">
+        <template x-for="(name, i) in {{ . }}.options()" :key="name">
+            <li role="presentation">
+                <button type="button" role="option" tabindex="-1" class="justify-start"
+                        :id="{{ . }}.id + '_opt_' + i"
+                        :aria-selected="name === {{ . }}.value"
+                        :class="i === {{ . }}.active ? 'menu-active' : ''"
+                        @click="{{ . }}.choose(name)"
+                        x-text="{{ . }}.optionLabel(name)"></button>
+            </li>
+        </template>
+        <li x-show="{{ . }}.noMatch" class="px-4 py-2 text-sm text-base-content/70"
+            x-text="$t({{ . }}.noMatchKey)"></li>
+    </ul>
+</div>
+{{ end }}

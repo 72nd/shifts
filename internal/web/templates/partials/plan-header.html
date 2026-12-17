@@ -1,4 +1,4 @@
-{{/* Flat plan header (no card): title, meta line, personal line. Scrolls away with the page; the toolbar below stays.
+{{/* Flat plan header (no card): title, meta line. Scrolls away with the page; the toolbar below stays.
      Alpine scope: shiftPlanView. Hidden in focus mode. */}}
 {{ define "plan-header" }}
 <header class="flex flex-col gap-1.5" x-data="{ detailsOpen: false }" data-focus-hide>
@@ -54,23 +54,6 @@
             {{ template "icon-warning" "" }}
             <span x-text="$t('realtime.status_offline_hint')"></span>
         </span>
-    </div>
-
-    <!-- Personal line for participants whose nickname is known and who have shifts -->
-    <div x-show="!isAdmin && myName && myShiftCount > 0" x-cloak class="flex flex-col gap-1">
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span class="text-sm font-medium" x-text="myShiftsLine"></span>
-            <button type="button" class="btn btn-outline gap-1.5" :disabled="myPlanBusy" @click="downloadMyPlan()"
-                :aria-label="$t('shift_plans.view.my_shifts_pdf_label')" :title="$t('shift_plans.view.my_shifts_pdf_label')">
-                <span x-show="myPlanBusy" class="loading loading-spinner loading-xs" aria-hidden="true"></span>
-                <span class="inline-flex" x-show="!myPlanBusy">{{ template "icon-download" "" }}</span>
-                <span x-text="$t('shift_plans.view.my_shifts_pdf')"></span>
-            </button>
-        </div>
-        <p x-show="myPlanError" x-cloak role="alert" class="flex items-center gap-1.5 text-sm text-error">
-            {{ template "icon-alert-circle" "" }}
-            <span x-text="myPlanError"></span>
-        </p>
     </div>
 </header>
 {{ end }}

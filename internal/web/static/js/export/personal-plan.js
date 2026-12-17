@@ -31,7 +31,7 @@
 // - Nothing planned: the page says so and still carries name, plan and QR code.
 // - Selection: opts.person = nickname or null for all persons (one page each, alphabetical).
 // - Legend (box for wish) only if the person has open wishes.
-// - Access: admins via the export modal (all persons or one), participants without login via "Download my plan" in the plan view
+// - Access: admins via the export modal (all persons or one), participants without login via "My shifts as PDF" (toolbar button and dialog with name choice) in the plan view
 //   (nickname only, data from GET /api/plans/{token}/personal with just that person's shifts and entry; no extra privacy protection, Nr. 41).
 // - Footer: plan title and "Personal plan", export time, page counter of the whole PDF.
 

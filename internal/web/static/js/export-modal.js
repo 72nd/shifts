@@ -1,4 +1,5 @@
 import { Modal } from './modal.js';
+import { Combobox } from './combobox.js';
 import { loadPdfMake, downloadBlob, slug, loadPersonData, loadLogo } from './export/common.js';
 
 // Browser PDF formats: builder module, builder function and file name prefix.
@@ -39,9 +40,6 @@ const FORMATS = Object.fromEntries(GROUPS.flatMap((g) => g.formats).map((f) => [
 const DEFAULT_FORMAT = 'shift_list';
 const STORE_KEY = 'shifts.export';
 
-// Memo of the person combobox options (kept outside the reactive modal object so reading it does not trigger effects).
-let optionsMemo = { names: null, query: null, typed: null, result: [''] };
-
 export class ExportModal extends Modal {
     constructor(planToken, adminToken, filterManager) {
         super('export_modal');
@@ -73,13 +71,13 @@ export class ExportModal extends Modal {
         }
         this.timelineNames = typeof saved.timelineNames === 'boolean' ? saved.timelineNames : false;
         this.timelineAxis = ['day', 'common'].includes(saved.timelineAxis) ? saved.timelineAxis : 'day';
-        this.person = ''; // personal plan: '' = all persons
-        this.personNames = Object.freeze([]);
-        this.personQuery = '';
-        this.personTyped = false;
-        this.personOpen = false;
-        this.personActive = 0;
-        this.personLoading = false;
+        // personal plan: value '' = all persons
+        this.personBox = new Combobox({
+            id: 'export_person', emptyKey: 'shift_plans.view.export_modal.personal_all',
+            labelKey: 'shift_plans.view.export_modal.personal_person',
+            placeholderKey: 'shift_plans.view.export_modal.personal_all',
+            noMatchKey: 'shift_plans.view.export_modal.personal_no_match',
+        });
         this.personError = '';
     }
 
@@ -180,8 +178,8 @@ export class ExportModal extends Modal {
 
     /** Fills the person selection of the personal plan from the plan's participants. */
     async loadPersonNames(force = false) {
-        if (this.personLoading || (!force && this.personNames.length > 0)) return;
-        this.personLoading = true;
+        if (this.personBox.loading || (!force && this.personBox.names.length > 0)) return;
+        this.personBox.loading = true;
         this.personError = '';
         const tr = (key, params) => AlpineI18n.t('shift_plans.view.export_modal.' + key, params);
         try {
@@ -194,64 +192,11 @@ export class ExportModal extends Modal {
                 return;
             }
             const { personalPeople } = await import('./export/personal-people.js');
-            this.personNames = Object.freeze(personalPeople(await response.json()).map((p) => p.name));
+            this.personBox.names = Object.freeze(personalPeople(await response.json()).map((p) => p.name));
         } catch (e) {
             this.personError = tr('personal_load_failed', { reason: e.message });
         } finally {
-            this.personLoading = false;
-        }
-    }
-
-    /** Names matching the filter text of the person combobox (all of them while the text is not being edited). */
-    filteredPersonNames() {
-        const q = this.personQuery.trim().toLocaleLowerCase();
-        return this.personTyped && q ? this.personNames.filter((n) => n.toLocaleLowerCase().includes(q)) : this.personNames;
-    }
-
-    /** Options of the combobox: "all persons" (value '') first, then the filtered names. */
-    personOptions() {
-        const { personNames: names, personQuery: query, personTyped: typed } = this;
-        if (optionsMemo.names !== names || optionsMemo.query !== query || optionsMemo.typed !== typed) {
-            optionsMemo = { names, query, typed, result: ['', ...this.filteredPersonNames()] };
-        }
-        return optionsMemo.result;
-    }
-
-    openPersonList() {
-        this.personOpen = true;
-        this.personActive = Math.max(0, this.personOptions().indexOf(this.person));
-    }
-
-    typePerson() {
-        this.personTyped = true;
-        this.personOpen = true;
-        this.personActive = this.filteredPersonNames().length > 0 ? 1 : 0;
-    }
-
-    choosePerson(name) {
-        this.person = name;
-        this.personQuery = name;
-        this.personTyped = false;
-        this.personOpen = false;
-    }
-
-    /** Keyboard handling of the combobox input: arrows move, Enter chooses, Escape closes the list only. */
-    personKey(event) {
-        const options = this.personOptions();
-        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-            event.preventDefault();
-            if (!this.personOpen) return this.openPersonList();
-            const step = event.key === 'ArrowDown' ? 1 : -1;
-            this.personActive = (this.personActive + step + options.length) % options.length;
-        } else if (event.key === 'Enter' && this.personOpen) {
-            event.preventDefault();
-            this.choosePerson(options[this.personActive] ?? '');
-        } else if (event.key === 'Escape' && this.personOpen) {
-            event.stopPropagation(); // do not close the dialog
-            event.preventDefault();
-            this.personOpen = false;
-            this.personQuery = this.person;
-            this.personTyped = false;
+            this.personBox.loading = false;
         }
     }
 
@@ -369,7 +314,7 @@ export class ExportModal extends Modal {
         if (spec.personal) {
             const { personalPeople } = await import('./export/personal-people.js');
             opts.people = personalPeople(data);
-            opts.person = this.person || null;
+            opts.person = this.personBox.value || null;
         }
         const doc = builders[spec.build](data, opts, messages, logo);
         if (doc.content.length === 0) {

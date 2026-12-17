@@ -1,0 +1,59 @@
+{{/* "My shifts as PDF" for participants: choose the name, see the shifts the sheet contains, download it.
+     Alpine scope: shiftPlanView (myPlanModal). */}}
+{{ define "my-plan-modal" }}
+<dialog id="my_plan_modal" class="modal" aria-labelledby="my_plan_modal-title">
+    <div class="modal-box max-w-md">
+        <h2 id="my_plan_modal-title" class="mb-4 text-lg font-semibold" x-text="$t('shift_plans.view.my_plan_title')"></h2>
+
+        <div class="flex flex-col gap-1">
+            <label class="text-sm font-medium" for="my_plan_name" x-text="$t('shift_plans.view.my_plan_name')"></label>
+            {{ template "combobox" "myPlanModal.box" }}
+        </div>
+
+        <div class="mt-4 min-h-12" aria-live="polite">
+            <template x-if="!myPlanModal.name.trim()">
+                <p class="text-sm text-base-content/70" x-text="$t('shift_plans.view.my_plan_name_required')"></p>
+            </template>
+            <template x-if="myPlanModal.name.trim() && myPlanModal.rows().length === 0">
+                <p class="text-sm text-base-content/70" x-text="$t('shift_plans.view.my_plan_empty', { name: myPlanModal.name.trim() })"></p>
+            </template>
+            <template x-if="myPlanModal.rows().length > 0">
+                <div>
+                    <p class="font-semibold" x-text="myPlanModal.summary()"></p>
+                    <p class="text-sm text-base-content/70" x-show="myPlanModal.split()" x-text="myPlanModal.split()"></p>
+                </div>
+            </template>
+        </div>
+
+        <ul x-show="myPlanModal.rows().length > 0" x-cloak class="mt-2 max-h-60 divide-y divide-base-content/10 overflow-y-auto border-y border-base-content/10 text-sm">
+            <template x-for="row in myPlanModal.rows()" :key="row.id">
+                <li class="flex items-baseline gap-2 py-1.5">
+                    <span class="w-20 shrink-0 font-medium" x-text="row.day"></span>
+                    <span class="shrink-0 tabular-nums" x-text="row.time"></span>
+                    <span class="min-w-0 flex-1 truncate" :title="row.title" x-text="row.title"></span>
+                    <span x-show="row.open" class="badge badge-ghost badge-sm shrink-0" x-text="$t('shift_plans.view.my_plan_wish')"></span>
+                </li>
+            </template>
+        </ul>
+
+        <p class="mt-4 text-sm text-base-content/70" x-text="$t('shift_plans.view.my_plan_pdf_hint')"></p>
+
+        <p x-show="myPlanModal.error" x-cloak role="alert" class="mt-3 flex items-center gap-1.5 text-sm text-error">
+            {{ template "icon-alert-circle" "" }}
+            <span x-text="myPlanModal.error"></span>
+        </p>
+
+        <div class="modal-action mt-4 flex flex-col-reverse gap-2 border-t border-base-content/20 pt-4 sm:flex-row sm:justify-end">
+            <button type="button" class="btn" @click="myPlanModal.close()" x-text="$t('common.close')"></button>
+            <button type="button" class="btn btn-primary gap-1.5" :disabled="!myPlanModal.canDownload" @click="myPlanModal.download()">
+                <span x-show="myPlanModal.busy" class="loading loading-spinner loading-xs" aria-hidden="true"></span>
+                <span class="inline-flex" x-show="!myPlanModal.busy">{{ template "icon-download" "" }}</span>
+                <span x-text="$t('shift_plans.view.my_plan_download')"></span>
+            </button>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button @click="myPlanModal.close()" x-text="$t('a11y.close_dialog')"></button>
+    </form>
+</dialog>
+{{ end }}

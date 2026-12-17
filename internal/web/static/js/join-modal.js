@@ -333,6 +333,7 @@ export class JoinModal extends Modal {
         
         // Save name to localStorage after successful join
         localStorage.setItem('last_participant_name', this.name.trim());
+        localStorage.setItem('my_name_' + this.planToken, this.name.trim());
 
         // Update the current shift's participants
         this.currentShift.participants = this.currentShift.participants || [];

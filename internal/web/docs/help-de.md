@@ -67,7 +67,7 @@ Ist die Schicht inzwischen voll, warnt Dich der Dialog. Wähle dann eine andere 
 
 **Kommentar:** In der Liste lassen sich Schichten mit Kommentar über den Pfeil aufklappen. In Zeittafel und Zeitstrahl steht der ganze Kommentar im Fenster der Schicht.
 
-**Mein Plan:** Hast Du Dich mit einem Namen eingetragen, den dieser Browser kennt, und hast Du Schichten, zeigt die Kopfzeile des Plans die Zeile »Name: n Schichten« mit dem Knopf »Als PDF laden«. Er erzeugt Deine Schichten zum Mitnehmen.
+**Mein Plan:** Sobald jemand im Plan eingetragen ist, gibt es in der Leiste über den Schichten den Knopf »Meine Schichten als PDF«. Er öffnet ein kleines Fenster: Dort wählst Du Deinen Namen (vorbelegt mit dem Namen, mit dem Du Dich zuletzt eingetragen hast, oder mit Deinem Anmeldenamen), siehst Deine Schichten und die Stundenzahl und lädst Deine Schichten als A5-Blatt zum Mitnehmen herunter.
 
 ### Ansichten
 
@@ -284,7 +284,7 @@ Eine oder mehrere A5-Seiten pro Person mit den eigenen Schichten: ein Zeitstrahl
 
 [![Beispiel eines persönlichen Plans: Zeitstrahl pro Tag und darunter eine Liste der eigenen Schichten](/images/export-personal-plan-de.png)](/images/export-personal-plan-de.png)
 
-Teilnehmende ohne Adminpasswort können ihren eigenen Plan selbst laden: In der Kopfzeile des Plans erscheint die Zeile „Dein Name: n Schichten“ mit dem Knopf „Als PDF laden“, sobald Du Dich einmal mit Deinem Namen eingetragen hast. Der Plan wird nur über den Spitznamen abgerufen, es gibt dafür keinen weiteren Schutz.
+Teilnehmende ohne Adminpasswort können ihren eigenen Plan selbst laden: Der Knopf „Meine Schichten als PDF“ in der Leiste über den Schichten öffnet ein Fenster, in dem Du Deinen Namen wählst und den Plan herunterlädst. Der Plan wird nur über den Spitznamen abgerufen, es gibt dafür keinen weiteren Schutz.
 
 ### Koordination: Personenliste (PDF)
 

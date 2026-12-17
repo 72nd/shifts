@@ -19,7 +19,7 @@ import {
 } from './datetime.js';
 import { parseBoundaryTime } from './timetable-view-layout.js';
 import { fillState } from './timetable-view-model.js';
-import { downloadPersonalPlan } from './export/personal-download.js';
+import { MyPlanModal, resolveMyName } from './my-plan-modal.js';
 import { PlanRealtime } from './realtime.js';
 
 /** Adds the properties of `mixin` to `view`, keeping getters and setters (a spread would evaluate them). */
@@ -55,9 +55,8 @@ document.addEventListener('alpine:init', () => {
         sortTypesModal: null,
         settingsModal: null,
         exportModal: null,
+        myPlanModal: null,
         myName: '',
-        myPlanBusy: false,
-        myPlanError: '',
 
         // Chrome state: focus mode (only the shifts, see timetable.css body.focus-mode) and the filter panel/sheet
         focusMode: false,
@@ -112,9 +111,9 @@ document.addEventListener('alpine:init', () => {
             return count;
         },
 
-        get myShiftsLine() {
-            const key = this.myShiftCount === 1 ? 'my_shifts_line_one' : 'my_shifts_line';
-            return this.$t('shift_plans.view.' + key, { name: this.myName, count: this.myShiftCount });
+        /** Whether anybody is signed up in the plan (otherwise there is no personal sheet to offer). */
+        get planHasParticipants() {
+            return this.shiftTypes.some(t => (t.shifts || []).some(s => (s.participants || []).length > 0));
         },
 
         get viewersText() {
@@ -305,7 +304,14 @@ document.addEventListener('alpine:init', () => {
                 this.handleSettingsSuccess.bind(this)
             );
             this.exportModal = new ExportModal(token, this.adminToken, this.filterManager);
-            this.refreshMyName();
+            this.myPlanModal = new MyPlanModal(token, {
+                types: () => this.shiftTypes,
+                typeTitle: (type) => this.typeTitle(type),
+                locale: () => this.$locale(),
+                collaborative: () => !!this.plan?.collaborative_mode,
+                onName: () => this.refreshMyName(),
+            });
+            this.myName = resolveMyName(token);
 
             // Load initial data
             this.loadPlan(token);
@@ -1129,27 +1135,9 @@ document.addEventListener('alpine:init', () => {
         },
 
         // Helper function to update a shift in the shiftTypes array
-        /** The nickname the participant used last (saved by the join dialog); empty if unknown. */
+        /** The nickname this browser most likely uses in the plan (see my-plan-modal.js); empty if unknown. */
         refreshMyName() {
-            try {
-                this.myName = (localStorage.getItem('last_participant_name') || '').trim();
-            } catch (e) {
-                this.myName = '';
-            }
-        },
-
-        async downloadMyPlan() {
-            this.myPlanBusy = true;
-            this.myPlanError = '';
-            try {
-                const locale = window.AlpineI18n && window.AlpineI18n.locale;
-                await downloadPersonalPlan(this.plan.token, this.myName, locale === 'en' ? 'en' : 'de');
-            } catch (e) {
-                const key = e.code === 'empty' ? 'my_plan_empty' : 'my_plan_error';
-                this.myPlanError = AlpineI18n.t('shift_plans.view.' + key, { name: this.myName, detail: e.message });
-            } finally {
-                this.myPlanBusy = false;
-            }
+            this.myName = resolveMyName(this.planToken || this.plan?.token || '');
         },
 
         handleShiftUpdate(updatedShift) {
