@@ -307,7 +307,9 @@ Releases are now built and published automatically with GitHub Actions: a Docker
 - **Enhancement: Complete `docker-compose.yml` and clearer configuration docs** The compose file now lists every option as `SHIFTS_*` variable with its default, including the abuse protection (`SHIFTS_CLIENT_IP_HEADER`), API and CORS settings. The Configuration section of the README is restructured as a reference table with the environment variable name of every option, and the README has a quick navigation at the top.
 
 
-## v0.21.0
+## v0.21.0 – Personal PDF in the toolbar and proxy user display
+
+The personal PDF sheet is now the toolbar button "My shifts as PDF", which opens a dialog where you choose your name. Behind an auth proxy the plan header shows the logged-in user, and the new option `auth_proxy_dev_user` lets you try this without a proxy (development only, leave it empty in production). The web app manifest is now fetched with credentials, which fixes 403 errors behind access protection. No action is needed when updating.
 
 - **Fix: Web app manifest behind access protection** The manifest link now sends credentials with its request. Before, a reverse proxy with access protection could answer the manifest request with 403, because browsers fetch it without credentials by default.
 - **Enhancement: Simulate the proxy user in development** The new option `auth_proxy_dev_user` supplies a user name when the request has no user header, so the nickname suggestion and the logged-in user display can be tried without a proxy. A real header always wins; the app logs a warning at start while the option is set.
