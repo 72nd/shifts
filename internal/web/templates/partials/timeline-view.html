@@ -121,7 +121,8 @@
     :aria-label="shiftLabel(shift)"
     :class="{ 'is-dimmed': shift.dimmed, 'is-match': shift.highlighted, 'is-locked': shift.isLocked, 'has-collision': shiftHasCollision(shift.id), 'shift-changed': isRecentlyChanged(shift.id), 'is-selected': shiftPopoverId === shift.id, 'is-continuation': shift.isContinuation, 'is-continued': shift.overflowMinutes > 0 }"
     @click="openShiftPopover(shift)">
-    <span class="flex items-center gap-1 font-semibold">
+    <!-- The continuation part after midnight shows no second pill: it is one shift -->
+    <span class="flex items-center gap-1 font-semibold" x-show="!shift.isContinuation">
         {{ template "fill-pill" "shift" }}
     </span>
     <!-- Markers sit in the corner so narrow bars do not cut them off -->

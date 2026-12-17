@@ -268,12 +268,21 @@ export function buildTimetableModel({
         });
     });
 
+    // Lane of every shift that continues into the next day, so its continuation can take the same lane
+    const continuedLanes = new Map();
+
     const days = Array.from(dayMap.values())
         .sort((a, b) => a.dateKey.localeCompare(b.dateKey))
         .map(dayEntry => {
             const columns = normalizedTypes.map(typeMeta => {
                 const column = dayEntry.columns.get(typeMeta.id) || newColumn(typeMeta);
+                column.shifts.forEach(shift => {
+                    if (shift.isContinuation) shift.fixedLane = continuedLanes.get(shift.id);
+                });
                 assignOverlapLanes(column.shifts);
+                column.shifts.forEach(shift => {
+                    if (shift.overflowMinutes > 0) continuedLanes.set(shift.id, shift.laneIndex);
+                });
                 return {
                     ...column,
                     hasShifts: column.shifts.length > 0

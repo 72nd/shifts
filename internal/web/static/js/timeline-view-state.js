@@ -97,15 +97,18 @@ export function timelineViewState() {
 
         timelineBarStyle(shift) {
             const slot = 'var(--timeline-slot-width)';
+            // The two parts of a shift over midnight meet without a gap and cover the day separator
+            const gapLeft = shift.isContinuation ? 0 : 1;
+            const gapRight = shift.overflowMinutes > 0 ? 0 : 1;
             return {
-                left: `calc(${shift.segmentTop ?? 0} * ${slot} / 15 + 1px)`,
-                width: `max(${slot}, calc(${shift.durationMinutes || 15} * ${slot} / 15) - 2px)`,
+                left: `calc(${shift.segmentTop ?? 0} * ${slot} / 15 + ${gapLeft}px)`,
+                width: `max(${slot}, calc(${shift.durationMinutes || 15} * ${slot} / 15) - ${gapLeft + gapRight}px)`,
                 top: `calc(${shift.laneIndex || 0} * var(--timeline-lane-height) + 2px)`
             };
         },
 
         timelineBarShowsNames(shift) {
-            return shift.durationMinutes >= SHORT_BAR_MINUTES;
+            return !shift.isContinuation && shift.durationMinutes >= SHORT_BAR_MINUTES;
         },
 
         /** Short label of a day for the jump buttons, e.g. "Sa., 20.12." */

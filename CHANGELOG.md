@@ -323,3 +323,4 @@ The personal PDF sheet is now the toolbar button "My shifts as PDF", which opens
 
 - **Enhancement: Person data in the JSON export and import** The JSON export of a plan now includes the person fields and the stored person records (attendance, target, field values). `scripts/import-export/import.py` recreates them, including the experience field and the experience levels, when it creates the plan on another instance.
 - **Fix: Markdown in PDF comments** Shift comments in the PDF exports (shift list, open shifts, poster, personal plan) no longer show Markdown codes. Formatting is dropped, list items become "•" and links keep their text.
+- **Fix: Shifts over midnight in the timeline** A shift that runs past midnight now looks like one bar: the two parts meet without a gap, only the first shows the fill and names, and the selection frame surrounds both. The second part keeps the lane of the first, so overlapping shifts of the same type no longer jump between rows.

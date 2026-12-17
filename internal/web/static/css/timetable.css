@@ -907,6 +907,21 @@ button.timeline-chip {
   z-index: 3;
 }
 
+/* Selected shift over midnight: frame the joined bar, not the seam between its parts */
+.timeline-bar.is-selected.is-continued {
+  outline: none;
+  box-shadow: 0 -2px 0 0 oklch(var(--p)), 0 2px 0 0 oklch(var(--p)), -2px 0 0 0 oklch(var(--p));
+}
+
+.timeline-bar.is-selected.is-continuation {
+  outline: none;
+  box-shadow: 0 -2px 0 0 oklch(var(--p)), 0 2px 0 0 oklch(var(--p)), 2px 0 0 0 oklch(var(--p));
+}
+
+.timeline-bar.is-selected.is-continued.is-continuation {
+  box-shadow: 0 -2px 0 0 oklch(var(--p)), 0 2px 0 0 oklch(var(--p));
+}
+
 /* A shift running over the day boundary continues in the next day without a seam */
 .timeline-bar.is-continued {
   border-top-right-radius: 0;
@@ -918,6 +933,7 @@ button.timeline-chip {
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
   border-left-width: 0;
+  z-index: 2; /* covers the day separator */
 }
 
 /* Current time in the plan's zone */

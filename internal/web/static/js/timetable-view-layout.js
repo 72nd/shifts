@@ -59,7 +59,15 @@ export function assignOverlapLanes(shifts) {
         return a.startMinutes - b.startMinutes;
     });
 
+    // A continuation keeps the lane of its first part, so the shift stays one bar across midnight.
+    // Lanes below a fixed one stay free (end 0) for the other shifts.
     sorted.forEach(shift => {
+        if (Number.isInteger(shift.fixedLane)) {
+            while (laneEndTimes.length <= shift.fixedLane) laneEndTimes.push(0);
+            shift.laneIndex = shift.fixedLane;
+            laneEndTimes[shift.fixedLane] = shift.endMinutes;
+            return;
+        }
         const laneIndex = laneEndTimes.findIndex(end => shift.startMinutes >= end);
         if (laneIndex === -1) {
             shift.laneIndex = laneEndTimes.length;
