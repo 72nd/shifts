@@ -83,8 +83,12 @@
                                                 </template>
                                                 <template x-if="segment.kind === 'visible'">
                                                     <div class="timeline-slots">
+                                                        <!-- Time range of the shift under the pointer, in focus or open in the popover -->
+                                                        <template x-for="box in timelineMarkBoxes(segment)" :key="`mark-${box.cellKey}`">
+                                                            <div class="timeline-ruler-mark" :style="timelineMarkStyle(box)" aria-hidden="true"></div>
+                                                        </template>
                                                         <template x-for="slot in segment.slots" :key="slot.minute">
-                                                            <div class="timeline-slot" :class="{ 'is-hour': slot.isHour }">
+                                                            <div class="timeline-slot" :class="{ 'is-hour': slot.isHour, 'is-major': timelineSlotIsMajor(slot) }">
                                                                 <span x-show="slot.isHour" x-text="slot.label"></span>
                                                             </div>
                                                         </template>
@@ -151,7 +155,9 @@
     :title="timelineBarLabel(shift)"
     :aria-label="timelineBarLabel(shift)"
     :class="{ 'is-dimmed': shift.dimmed, 'is-match': shift.highlighted, 'is-locked': shift.isLocked, 'has-collision': shiftHasCollision(shift.id), 'shift-changed': isRecentlyChanged(shift.id), 'is-selected': shiftPopoverId === shift.id, 'is-continuation': shift.isContinuation, 'is-continued': shift.overflowMinutes > 0, 'is-mine': isMyShift(shift), 'is-over': isShiftOverbooked(shift), 'is-narrow': timelineBarIsNarrow(shift) }"
-    @click="openShiftPopover(shift)">
+    @click="openShiftPopover(shift)"
+    @mouseenter="timelineMarkId = shift.id" @mouseleave="timelineMarkId = null"
+    @focus="timelineMarkId = shift.id" @blur="timelineMarkId = null">
     <!-- The continuation part after midnight shows no second count: it is one shift -->
     <span class="timeline-bar-main" x-show="!shift.isContinuation">
         <!-- Narrow bars: count over need, stacked -->

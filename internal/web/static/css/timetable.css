@@ -764,13 +764,18 @@ body.view-fill .timeline-head {
   position: relative;
   flex: none;
   width: calc(var(--slots) * var(--timeline-slot-width));
-  /* hour lines, first line at the first full hour of the segment */
-  background-image: repeating-linear-gradient(
-    to right,
-    oklch(var(--bc) / 0.12) 0 1px,
-    transparent 1px calc(4 * var(--timeline-slot-width))
-  );
-  background-position-x: calc(var(--hour-offset, 0) * var(--timeline-slot-width));
+  /* hour lines, first line at the first full hour of the segment; every 6th hour (00, 06, 12, 18) a stronger one,
+     so the reader counts groups instead of single lines */
+  background-image:
+    linear-gradient(to right, oklch(var(--bc) / 0.3) 0 1px, transparent 1px),
+    linear-gradient(to right, oklch(var(--bc) / 0.12) 0 1px, transparent 1px);
+  background-size:
+    calc(24 * var(--timeline-slot-width)) 100%,
+    calc(4 * var(--timeline-slot-width)) 100%;
+  background-repeat: repeat-x;
+  background-position-x:
+    calc(var(--major-offset, 0) * var(--timeline-slot-width)),
+    calc(var(--hour-offset, 0) * var(--timeline-slot-width));
 }
 
 .timeline-ruler .timeline-seg {
@@ -794,6 +799,21 @@ body.view-fill .timeline-head {
 .timeline-slot.is-hour {
   border-left: 1px solid oklch(var(--bc) / 0.3);
   padding-left: 2px;
+}
+
+.timeline-slot.is-major {
+  border-left-color: oklch(var(--bc) / 0.6);
+  font-weight: 600;
+  color: oklch(var(--bc));
+}
+
+/* Time range of the shift under the pointer or in focus, or open in the popover: a band behind the hour labels */
+.timeline-ruler-mark {
+  position: absolute;
+  inset-block: 0;
+  background: oklch(var(--p) / 0.2);
+  border-bottom: 3px solid oklch(var(--p));
+  pointer-events: none;
 }
 
 /* Collapsed empty stretch: a band over the full height of the row */

@@ -15,6 +15,7 @@ import {
 const NOW_REFRESH_MS = 60 * 1000;
 const ZOOM_KEY = 'timeline_zoom';
 const WHEEL_STEP_DELTA = 120; // wheel distance of one zoom level
+const MAJOR_HOURS = 6; // stronger grid line every 6 hours
 const WIDE_SCREEN = '(min-width: 768px)'; // zoom is a desktop feature (Tailwind md)
 const DAY_SWITCH_SHARE = 0.25; // the day under the left quarter of the viewport counts as the active one
 const JUMP_LOCK_MS = 700; // scroll events of a smooth jump must not flip the active day on the way
@@ -56,6 +57,7 @@ export function timelineViewState() {
         timelineZoom: loadZoom(), // rem per hour, one of ZOOM_LEVELS
         timelineZoomNotice: '', // live region text for screen readers
         timelineWheelDelta: 0,
+        timelineMarkId: null, // shift under the pointer or focus; its time range is marked in the ruler
 
         initTimelineModel() {
             Alpine.effect(() => {
@@ -105,11 +107,41 @@ export function timelineViewState() {
             return { width: `calc(${day.visibleSlots} * var(--timeline-slot-width) + ${day.gapCount} * var(--timeline-gap-width))` };
         },
 
-        /** Width in slots; the first full hour sets the grid lines of the segment. */
+        /**
+         * Width in slots; the first full hour sets the grid lines of the segment, and the first clock hour
+         * divisible by 6 (00, 06, 12, 18) the stronger lines (one every 24 slots).
+         */
         timelineSegmentStyle(segment) {
             if (segment.kind !== 'visible') return {};
             const firstHour = segment.slots.findIndex(slot => slot.isHour);
-            return { '--slots': segment.slotCount, '--hour-offset': Math.max(firstHour, 0) };
+            if (firstHour < 0) return { '--slots': segment.slotCount, '--hour-offset': 0, '--major-offset': 0 };
+            const clockHour = parseInt(segment.slots[firstHour].label, 10);
+            const major = (firstHour + ((MAJOR_HOURS - clockHour % MAJOR_HOURS) % MAJOR_HOURS) * 4) % (MAJOR_HOURS * 4);
+            return { '--slots': segment.slotCount, '--hour-offset': firstHour, '--major-offset': major };
+        },
+
+        /** Hour label at 00, 06, 12 or 18: drawn stronger in the ruler, like its grid line. */
+        timelineSlotIsMajor(slot) {
+            return slot.isHour && parseInt(slot.label, 10) % MAJOR_HOURS === 0;
+        },
+
+        /** Boxes of the marked shift (hover, focus or open popover) in a segment, for the band in the ruler. */
+        timelineMarkBoxes(segment) {
+            const id = this.timelineMarkId ?? this.shiftPopoverId;
+            if (id === null || id === undefined || segment.kind !== 'visible') return [];
+            const boxes = [];
+            (segment.columns || []).forEach(column => (column?.shifts || []).forEach(shift => {
+                if (shift.id === id) boxes.push(shift);
+            }));
+            return boxes;
+        },
+
+        timelineMarkStyle(shift) {
+            const slot = 'var(--timeline-slot-width)';
+            return {
+                left: `calc(${shift.segmentTop ?? 0} * ${slot} / 15)`,
+                width: `max(${slot}, calc(${shift.durationMinutes || 15} * ${slot} / 15))`
+            };
         },
 
         timelineBarStyle(shift) {
