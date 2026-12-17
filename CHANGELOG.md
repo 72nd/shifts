@@ -308,3 +308,5 @@ Releases are now built and published automatically with GitHub Actions: a Docker
 
 
 ## v0.21.0
+
+- **Fix: Web app manifest behind access protection** The manifest link now sends credentials with its request. Before, a reverse proxy with access protection could answer the manifest request with 403, because browsers fetch it without credentials by default.
