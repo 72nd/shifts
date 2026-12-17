@@ -4,6 +4,8 @@
 
 # Shifts - Collaborative Shift Planning
 
+**Jump to:** [Features](#features) · [Installation](#installation) · [Docker](#docker) · [Configuration](#configuration)
+
 The Shifts shift planning web application enables the collaborative coordination of shift cover for an event in real time. Organisers simply need to share a URL with participants. Participants can then easily sign up using a nickname of their choice. Organisers always have a clear overview of how many shifts have already been filled. They are also supported with complex shift allocations. The application also offers exports in various formats as well as printable PDFs.
 
 The application was developed out of frustration that existing tools were either too complicated for participants to use (login, email, etc.) or simply could not handle more complex events with numerous shifts and shift types.
@@ -243,76 +245,141 @@ The database schema is upgraded automatically on startup. Before the first migra
 
 ## Configuration
 
-The application is configured through a TOML file, environment variables, or both. By default, it looks for a `config.toml` file in the current working directory; if there is none, the defaults apply. You can specify a different file with the `--config` flag (that file must exist).
+**Sources.** Shifts reads its settings from three sources. Later sources override earlier ones:
 
-Every option can also be set with an environment variable named `SHIFTS_` plus the upper-cased option name (`db_path` becomes `SHIFTS_DB_PATH`, `metrics_port` becomes `SHIFTS_METRICS_PORT`). The environment overrides the file. Invalid values (e.g. `SHIFTS_PORT=abc`) stop the start with an error.
+1. built-in defaults,
+2. the TOML file `config.toml`,
+3. environment variables.
+
+**Config file.** Shifts looks for `config.toml` in the current working directory. If there is none, it starts without it. `--config /path/to/file.toml` names another file. That file must exist, otherwise the start fails.
+
+**Environment variables.** Every option has a variable named `SHIFTS_` plus the option name in upper case: `db_path` becomes `SHIFTS_DB_PATH`. The tables below list every name. An empty variable counts as unset, so it cannot clear a value set in the file. Booleans accept `true`/`false` (also `1`/`0`, `t`/`f`, `TRUE`/`FALSE`). In `docker-compose.yml`, quote booleans and numbers (`"true"`, `"9090"`).
+
+**Docker.** The image needs no config file. It presets `SHIFTS_HOST=0.0.0.0` and `SHIFTS_DB_PATH=/data/shifts.db`. Set everything else in the `environment:` block of `docker-compose.yml` (see [below](#environment-variables-for-docker) and [Docker](#docker)).
+
+**Invalid values.** These stop the start with an error:
+
+- a config file that cannot be parsed, or a `--config` file that does not exist,
+- an environment variable that is not a valid number or boolean (e.g. `SHIFTS_PORT=abc`),
+- an unknown `default_view` or `timezone`.
+
+An unknown `log_level` does not stop the start: Shifts logs a warning and uses `info`. Unknown keys in the TOML file are ignored silently, so check the spelling.
+
+### Options
+
+Production-relevant settings are marked **Production**.
+
+**Server**
+
+| TOML key | Environment variable | Default | Description |
+|---|---|---|---|
+| `host` | `SHIFTS_HOST` | `localhost` | Address the web server listens on. Use `0.0.0.0` to accept connections from other hosts or containers (preset in the Docker image). |
+| `port` | `SHIFTS_PORT` | `8080` | Port of the web server. The app speaks plain HTTP; **Production:** put a reverse proxy with TLS in front. |
+
+**Database**
+
+| TOML key | Environment variable | Default | Description |
+|---|---|---|---|
+| `db_path` | `SHIFTS_DB_PATH` | `data/shifts.db` | Path of the SQLite database file, relative to the working directory or absolute. The directory is created if missing (owner-only permissions). Docker: `/data/shifts.db` (preset). |
+
+**Logging**
+
+| TOML key | Environment variable | Default | Description |
+|---|---|---|---|
+| `log_level` | `SHIFTS_LOG_LEVEL` | `info` | Minimum level written to stdout: `debug`, `info`, `warn` or `error`. Use `debug` only for troubleshooting. |
+
+**Behaviour and defaults**
+
+| TOML key | Environment variable | Default | Description |
+|---|---|---|---|
+| `default_view` | `SHIFTS_DEFAULT_VIEW` | `timetable` | View a shift plan opens in when the URL has no `?view=` and the visitor has no saved choice: `timetable`, `chrono`, `timeline` or `list`. |
+| `timezone` | `SHIFTS_TIMEZONE` | `Europe/Berlin` | IANA time zone preselected for new plans. Each plan stores its own zone, so changing this does not affect existing plans. It was also used once to convert existing plans during the migration to v0.6.0. |
+| `realtime_enabled` | `SHIFTS_REALTIME_ENABLED` | `true` | Live updates via Server-Sent Events (`GET /api/plans/{token}/events`). With `false` the endpoint returns 404 and pages show changes only after a reload. See [Live Updates: Notes for Operators](#live-updates-notes-for-operators). |
+
+**Abuse protection**
+
+The limits apply to the open endpoints (plan creation, sign-ups) and to the failed admin password count. They are counted per client address.
+
+| TOML key | Environment variable | Default | Description |
+|---|---|---|---|
+| `client_ip_header` | `SHIFTS_CLIENT_IP_HEADER` | empty (connection address) | Request header that carries the client address, e.g. `X-Real-IP` or `X-Forwarded-For` (last entry is used). **Production:** set it behind a reverse proxy, otherwise all visitors count as one client and share the limits. Set it only if the app is reachable exclusively through that proxy, otherwise clients can forge their address. |
+| `plans_per_hour` | `SHIFTS_PLANS_PER_HOUR` | `30` | Plans one client address may create per hour. `0` = unlimited. |
+| `joins_per_minute` | `SHIFTS_JOINS_PER_MINUTE` | `120` | Sign-ups one client address may make per minute. `0` = unlimited. |
+
+**API**
+
+| TOML key | Environment variable | Default | Description |
+|---|---|---|---|
+| `api_docs_enabled` | `SHIFTS_API_DOCS_ENABLED` | `true` | Serve the API reference at `/api-docs`. **Production:** set `false` on public instances if you do not want to publish the API shape. |
+| `cors_allow_origin` | `SHIFTS_CORS_ALLOW_ORIGIN` | empty (no CORS headers) | Value of `Access-Control-Allow-Origin` on the API: `*` or one origin such as `https://tools.example.org`. Only needed for browser-based API clients on another origin; the web UI needs no CORS. |
+
+**Metrics**
+
+| TOML key | Environment variable | Default | Description |
+|---|---|---|---|
+| `metrics_enabled` | `SHIFTS_METRICS_ENABLED` | `false` | Serve Prometheus metrics at `/metrics` on a separate port (see [Metrics](#metrics)). |
+| `metrics_host` | `SHIFTS_METRICS_HOST` | `localhost` | Address the metrics server listens on. In a container use `0.0.0.0` so Prometheus can scrape it from the Docker network. |
+| `metrics_port` | `SHIFTS_METRICS_PORT` | `9090` | Port of the metrics server. **Production:** never make it public; it has no authentication and is not behind an auth proxy. |
+
+**Auth proxy**
+
+| TOML key | Environment variable | Default | Description |
+|---|---|---|---|
+| `auth_proxy_enabled` | `SHIFTS_AUTH_PROXY_ENABLED` | `false` | The whole app runs behind an authenticating proxy such as oauth2-proxy, see [Behind oauth2-proxy](#behind-oauth2-proxy). **Production:** the app trusts the user header, so it must be reachable only through the proxy. |
+| `auth_proxy_user_header` | `SHIFTS_AUTH_PROXY_USER_HEADER` | `X-Forwarded-Preferred-Username` | Request header with the user name; it is suggested as nickname. With oauth2-proxy also `X-Forwarded-User` or `X-Forwarded-Email` (cut at the `@`), depending on the provider. |
+| `auth_proxy_logout_url` | `SHIFTS_AUTH_PROXY_LOGOUT_URL` | `/oauth2/sign_out` | Target of the logout link in the navigation. |
+
+### Environment Variables for Docker
+
+All variables with their defaults, in the order of `docker-compose.yml`. Uncomment what you change.
+
+```yaml
+    environment:
+      SHIFTS_LOG_LEVEL: info
+      SHIFTS_TIMEZONE: Europe/Berlin
+      # SHIFTS_DEFAULT_VIEW: timetable
+      # SHIFTS_REALTIME_ENABLED: "true"
+
+      # Abuse protection: behind a reverse proxy set the header with the client address
+      # SHIFTS_CLIENT_IP_HEADER: X-Real-IP
+      # SHIFTS_PLANS_PER_HOUR: "30"
+      # SHIFTS_JOINS_PER_MINUTE: "120"
+
+      # SHIFTS_API_DOCS_ENABLED: "true"
+      # SHIFTS_CORS_ALLOW_ORIGIN: ""
+
+      # Prometheus metrics (default off); reachable from other containers only, do not publish the port
+      # SHIFTS_METRICS_ENABLED: "true"
+      # SHIFTS_METRICS_HOST: 0.0.0.0
+      # SHIFTS_METRICS_PORT: "9090"
+
+      # Behind oauth2-proxy (then remove "ports:", only the proxy is public)
+      # SHIFTS_AUTH_PROXY_ENABLED: "true"
+      # SHIFTS_AUTH_PROXY_USER_HEADER: X-Forwarded-Preferred-Username
+      # SHIFTS_AUTH_PROXY_LOGOUT_URL: /oauth2/sign_out
+
+      # Preset by the image, normally left alone
+      # SHIFTS_HOST: 0.0.0.0
+      # SHIFTS_DB_PATH: /data/shifts.db
+      # SHIFTS_PORT: "8080"
+```
 
 ### Configuration File
 
-Copy the template configuration file to create your own:
+[`config.template.toml`](config.template.toml) lists every option with a comment. Copy it and adjust:
+
 ```bash
 cp config.template.toml config.toml
 ```
 
-Available configuration options:
+Note: the template enables metrics (`metrics_enabled = true`, on `localhost`), unlike the built-in default. You may also keep only the keys you change; everything else uses the defaults. A typical production file behind a reverse proxy:
 
-- `host`: Server host address (default: "localhost")
-- `port`: Server port (default: 8080)
-- `db_path`: Path to the SQLite database file (default: "data/shifts.db")
-- `log_level`: Logging level (default: "info")
-- `metrics_enabled`: Enable Prometheus metrics endpoint (default: false)
-- `metrics_host`: Address the metrics endpoint listens on (default: "localhost"; use "0.0.0.0" inside a container)
-- `metrics_port`: Port for the Prometheus metrics endpoint (default: 9090)
-- `default_view`: Default view for shift plans when the visitor has no `?view=` or saved preference (`"timetable"`, `"chrono"`, `"timeline"` or `"list"`) (default: "timetable")
-- `timezone`: IANA time zone preselected when creating a shift plan. Existing plans are converted with this zone during the database migration to v0.6.0. Each plan stores its own zone afterwards, so this option does not change existing plans (default: "Europe/Berlin")
-- `realtime_enabled`: Enable live updates via Server-Sent Events at `GET /api/plans/{token}/events`. When `false`, the endpoint returns 404 and pages only show changes after a reload (default: true)
-- `client_ip_header`: Request header with the client address when the app runs behind a reverse proxy (e.g. `"X-Real-IP"`, or `"X-Forwarded-For"`, where the last entry is used). It is the key for the abuse limits below and for the failed-password count: without it all visitors behind the proxy look like one client. Set it only if the app is reachable exclusively through that proxy, otherwise clients can forge their address (default: empty, the connection address is used)
-- `plans_per_hour`: Plans one client address may create per hour; `0` = unlimited (default: 30)
-- `joins_per_minute`: Sign-ups one client address may make per minute; `0` = unlimited (default: 120)
-- `api_docs_enabled`: Serve the API reference under `/api-docs`. Set `false` on public instances if you do not want to publish the API shape (default: true)
-- `cors_allow_origin`: Value of the `Access-Control-Allow-Origin` header on the API (`"*"` or one origin such as `"https://tools.example.org"`). Only needed for browser based API clients on another origin; the web UI itself needs no CORS (default: empty, no CORS headers)
-
-- `auth_proxy_enabled`: The app runs behind an authenticating proxy such as oauth2-proxy, see [Behind oauth2-proxy](#behind-oauth2-proxy) (default: false)
-- `auth_proxy_user_header`: Request header with the user name of the proxy (default: "X-Forwarded-Preferred-Username")
-- `auth_proxy_logout_url`: Target of the logout link (default: "/oauth2/sign_out")
-
-
-Example configuration:
 ```toml
-# Server configuration
-host = "localhost"
+host = "127.0.0.1"
 port = 8080
-
-# Database configuration
-db_path = "data/shifts.db"
-
-# Logging configuration
-log_level = "info"
-
-# Metrics configuration
-metrics_enabled = true
-metrics_port = 9090
-
-# Default view for shift plans when the visitor has no ?view= or saved preference ("timetable", "chrono", "timeline" or "list")
-default_view = "timetable"
-
-# Default IANA time zone for new plans and for converting existing plans during migration
-timezone = "Europe/Berlin"
-
-# Live updates via Server-Sent Events (GET /api/plans/{token}/events). false = endpoint returns 404.
-realtime_enabled = true
-
-# Abuse protection of the open endpoints (see README, Configuration)
-client_ip_header = ""
-plans_per_hour = 30
-joins_per_minute = 120
-api_docs_enabled = true
-cors_allow_origin = ""
-
-# Behind an authenticating proxy such as oauth2-proxy (see "Behind oauth2-proxy")
-auth_proxy_enabled = false
-auth_proxy_user_header = "X-Forwarded-Preferred-Username"
-auth_proxy_logout_url = "/oauth2/sign_out"
+db_path = "/var/lib/shifts/shifts.db"
+client_ip_header = "X-Real-IP"
+api_docs_enabled = false
 ```
 
 ### Behind oauth2-proxy
