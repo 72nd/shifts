@@ -6,16 +6,34 @@ services:
     restart: unless-stopped
     ports:
       - "8080:8080"
+    # Every option of config.template.toml is available as SHIFTS_<OPTION> (see README "Configuration").
+    # Commented lines show the default, except metrics and auth proxy (default off, values shown are for
+    # use in a container). SHIFTS_HOST and SHIFTS_DB_PATH are preset by the image.
     environment:
       SHIFTS_LOG_LEVEL: info
       SHIFTS_TIMEZONE: Europe/Berlin
       # SHIFTS_DEFAULT_VIEW: timetable
       # SHIFTS_REALTIME_ENABLED: "true"
+
+      # Abuse protection. Behind a reverse proxy set the header with the client address
+      # (e.g. X-Real-IP), otherwise all visitors count as one client and share the limits.
+      # SHIFTS_CLIENT_IP_HEADER: ""
+      # SHIFTS_PLANS_PER_HOUR: "30"
+      # SHIFTS_JOINS_PER_MINUTE: "120"
+
+      # API reference under /api-docs and CORS for browser clients on another origin
+      # SHIFTS_API_DOCS_ENABLED: "true"
+      # SHIFTS_CORS_ALLOW_ORIGIN: ""
+
       # Prometheus metrics: reachable from other containers only, do not publish the port
       # SHIFTS_METRICS_ENABLED: "true"
       # SHIFTS_METRICS_HOST: 0.0.0.0
+      # SHIFTS_METRICS_PORT: "9090"
+
       # Behind oauth2-proxy (then remove "ports:" above, only the proxy is public; see README "Behind oauth2-proxy")
       # SHIFTS_AUTH_PROXY_ENABLED: "true"
+      # SHIFTS_AUTH_PROXY_USER_HEADER: X-Forwarded-Preferred-Username
+      # SHIFTS_AUTH_PROXY_LOGOUT_URL: /oauth2/sign_out
     volumes:
       - shifts-data:/data
     stop_grace_period: 15s
