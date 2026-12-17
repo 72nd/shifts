@@ -16,6 +16,7 @@ type AuthProxyConfig struct {
 	Enabled    bool
 	UserHeader string // request header carrying the user name
 	LogoutURL  string // target of the logout link
+	DevUser    string // development only: user name used when the header is missing or empty
 }
 
 // authPageData is available in templates as .Auth.
@@ -31,9 +32,22 @@ func (c AuthProxyConfig) pageData(r *http.Request) authPageData {
 	}
 	return authPageData{
 		Enabled:   true,
-		Nickname:  nicknameFromUser(r.Header.Get(c.UserHeader)),
+		Nickname:  c.user(r),
 		LogoutURL: c.LogoutURL,
 	}
+}
+
+// user returns the user name of the request (shortened like a nickname), "" if the
+// auth proxy is not enabled or neither the header nor the development user is set.
+func (c AuthProxyConfig) user(r *http.Request) string {
+	if !c.Enabled {
+		return ""
+	}
+	user := r.Header.Get(c.UserHeader)
+	if strings.TrimSpace(user) == "" {
+		user = c.DevUser
+	}
+	return nicknameFromUser(user)
 }
 
 // nicknameFromUser turns a proxy user name into a nickname suggestion: an e-mail

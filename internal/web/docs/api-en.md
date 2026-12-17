@@ -58,9 +58,11 @@ curl -X POST https://example.org/api/plans -H 'Content-Type: application/json' -
 
 `GET /plans/{token}/events` is a Server-Sent Events stream (404 if realtime is disabled). Events:
 
-- `hello`: `{instance, rev, viewers}`, sent first.
-- `change`: `{rev, scope, viewers}`. `scope` is `participants`, `shifts`, `types`, `plan` or `deleted`. Clients reload the affected data.
-- `presence`: `{viewers}`.
+- `hello`: `{instance, rev, viewers, names}`, sent first.
+- `change`: `{rev, scope, viewers, names}`. `scope` is `participants`, `shifts`, `types`, `plan` or `deleted`. Clients reload the affected data.
+- `presence`: `{viewers, names}`.
+
+`names` lists the distinct user names of the viewers (from the auth proxy header, see `auth_proxy_enabled`); it is empty without an auth proxy.
 
 ## Shift types
 

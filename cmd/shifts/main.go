@@ -69,11 +69,16 @@ func main() {
 	}
 	defer database.Close()
 
+	if cfg.AuthProxyEnabled && cfg.AuthProxyDevUser != "" {
+		logger.Warn("auth_proxy_dev_user is set: requests without user header count as this user (development only)", "user", cfg.AuthProxyDevUser)
+	}
+
 	// Create server
 	server, err := web.NewServer(database, logger, cfg.DefaultView, loc.String(), cfg.RealtimeOn(), web.AuthProxyConfig{
 		Enabled:    cfg.AuthProxyEnabled,
 		UserHeader: cfg.AuthProxyUserHeader,
 		LogoutURL:  cfg.AuthProxyLogoutURL,
+		DevUser:    cfg.AuthProxyDevUser,
 	}, web.Limits{
 		ClientIPHeader:  cfg.ClientIPHeader,
 		PlansPerHour:    cfg.PlansPerHour,

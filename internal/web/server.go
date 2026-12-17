@@ -38,6 +38,7 @@ type Server struct {
 
 	hub             *realtimeHub
 	realtimeEnabled bool
+	auth            AuthProxyConfig
 
 	limits        Limits
 	createLimiter rateLimiter // plan creation per client address
@@ -67,6 +68,7 @@ func NewServer(db *db.DB, logger *slog.Logger, defaultView, defaultZone string, 
 
 		hub:             newRealtimeHub(),
 		realtimeEnabled: realtimeEnabled,
+		auth:            auth,
 		limits:          limits,
 	}
 	s.middleware.clientIP = s.clientIP

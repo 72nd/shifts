@@ -48,3 +48,6 @@ cors_allow_origin = ""
 auth_proxy_enabled = false
 auth_proxy_user_header = "X-Forwarded-Preferred-Username"
 auth_proxy_logout_url = "/oauth2/sign_out"
+# Development only: user name used when the request carries no user header, so the proxy features can be tried
+# without a proxy. A real header always wins. Leave empty in production.
+auth_proxy_dev_user = ""

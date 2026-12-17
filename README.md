@@ -328,6 +328,7 @@ The limits apply to the open endpoints (plan creation, sign-ups) and to the fail
 | `auth_proxy_enabled` | `SHIFTS_AUTH_PROXY_ENABLED` | `false` | The whole app runs behind an authenticating proxy such as oauth2-proxy, see [Behind oauth2-proxy](#behind-oauth2-proxy). **Production:** the app trusts the user header, so it must be reachable only through the proxy. |
 | `auth_proxy_user_header` | `SHIFTS_AUTH_PROXY_USER_HEADER` | `X-Forwarded-Preferred-Username` | Request header with the user name; it is suggested as nickname. With oauth2-proxy also `X-Forwarded-User` or `X-Forwarded-Email` (cut at the `@`), depending on the provider. |
 | `auth_proxy_logout_url` | `SHIFTS_AUTH_PROXY_LOGOUT_URL` | `/oauth2/sign_out` | Target of the logout link in the navigation. |
+| `auth_proxy_dev_user` | `SHIFTS_AUTH_PROXY_DEV_USER` | empty | **Development only:** user name used when a request carries no user header, to try the auth proxy features without a proxy (with `auth_proxy_enabled`). A real header wins. **Production:** leave empty, otherwise every request without header counts as this user. |
 
 ### Environment Variables for Docker
 
@@ -393,6 +394,7 @@ SHIFTS_AUTH_PROXY_ENABLED=true
 With `auth_proxy_enabled` the app
 
 - suggests the user name from the header `auth_proxy_user_header` as nickname in the join form (an e-mail address is cut at the `@`, the result is shortened to 20 characters; a nickname used before in this browser wins),
+- lists the user names of the viewers behind the viewer counter in the plan header ("3 watching: anna, bob"),
 - shows a logout link in the navigation (`auth_proxy_logout_url`, the oauth2-proxy endpoint `/oauth2/sign_out`),
 - reloads the page when the proxy session has expired (an API call is answered with a redirect to the login), which leads to the login instead of an error.
 

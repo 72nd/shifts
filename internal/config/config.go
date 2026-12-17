@@ -51,6 +51,7 @@ type Config struct {
 	AuthProxyEnabled    bool   `toml:"auth_proxy_enabled"`
 	AuthProxyUserHeader string `toml:"auth_proxy_user_header"` // request header with the user name
 	AuthProxyLogoutURL  string `toml:"auth_proxy_logout_url"`  // target of the logout link
+	AuthProxyDevUser    string `toml:"auth_proxy_dev_user"`    // development only: user name used when the header is missing
 }
 
 // RealtimeOn reports whether live updates are enabled (default true).

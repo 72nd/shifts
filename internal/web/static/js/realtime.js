@@ -6,9 +6,10 @@
  * Promise: reloads are serialised on it (one at a time, at most one follow-up).
  *
  * Server events on /api/plans/{token}/events:
- *   hello    {"instance","rev","viewers"}
- *   change   {"rev","scope","viewers"}
- *   presence {"viewers"}
+ *   hello    {"instance","rev","viewers","names"}
+ *   change   {"rev","scope","viewers","names"}
+ *   presence {"viewers","names"}
+ * names: user names of the viewers (only behind an auth proxy, otherwise empty).
  */
 
 const JITTER_MAX_MS = 400;
@@ -21,7 +22,7 @@ export class PlanRealtime {
    * @param {string} token plan token
    * @param {{onChange?: (scope: string, rev: number) => (void|Promise<void>),
    *          onStatus?: (status: 'live'|'connecting'|'offline') => void,
-   *          onViewers?: (count: number) => void}} handlers
+   *          onViewers?: (count: number, names: string[]) => void}} handlers
    */
   constructor(token, { onChange, onStatus, onViewers } = {}) {
     this.token = token;
@@ -96,7 +97,7 @@ export class PlanRealtime {
       this.rev = data.rev;
       this.helloSeen = true;
       this.setStatus('live');
-      this.onViewers(data.viewers);
+      this.onViewers(data.viewers, data.names || []);
       if (restarted) {
         this.schedule('plan');
       } else if (reconnect) {
@@ -109,7 +110,7 @@ export class PlanRealtime {
       if (!data) return;
       const restarted = this.rev !== null && data.rev < this.rev;
       this.rev = data.rev;
-      if (typeof data.viewers === 'number') this.onViewers(data.viewers);
+      if (typeof data.viewers === 'number') this.onViewers(data.viewers, data.names || []);
       if (data.scope === 'deleted') {
         // Plan is gone: no jitter, nothing to coalesce.
         clearTimeout(this.timer);
@@ -123,7 +124,7 @@ export class PlanRealtime {
 
     es.addEventListener('presence', (e) => {
       const data = parse(e);
-      if (data && typeof data.viewers === 'number') this.onViewers(data.viewers);
+      if (data && typeof data.viewers === 'number') this.onViewers(data.viewers, data.names || []);
     });
 
     es.onerror = () => {
