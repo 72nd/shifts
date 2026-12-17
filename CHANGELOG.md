@@ -317,3 +317,6 @@ The personal PDF sheet is now the toolbar button "My shifts as PDF", which opens
 - **Enhancement: "My shifts as PDF" in the toolbar** The personal PDF sheet for participants moved from its own row in the plan header to a toolbar button. It opens a small dialog where you choose the name (preset with the name chosen for this plan, else the proxy user name, else the name you signed up with last), see your shifts and hours, and download the sheet. The plan header is one row shorter.
 - **Enhancement: Combobox with dropdown arrow** The person field of the personal plan export and the name field of "My shifts" now share one combobox component. It shows a dropdown arrow, filters while you type and works with the arrow keys, Enter and Esc.
 - **Enhancement: Menu rows as high as form controls** Rows of menus and dropdown lists now have the height of form controls (32 px, 44 px on touch devices) instead of 36 px, so a list row is as high as the field that opens it.
+
+
+## v0.22.0
