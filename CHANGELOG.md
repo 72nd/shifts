@@ -296,9 +296,12 @@ This release was prepared for 39c3 and now contains (hopefully) all features nec
 - **Development: Hero owl from the icon script** `task icons:install` now also writes the template `internal/web/templates/partials/owl-hero.html`, so the hero owl comes from the same colour and shape tokens as the icons.
 
 
-## v0.20.0
+## v0.20.0 – Docker images and static binaries
+
+Releases are now built and published automatically with GitHub Actions: a Docker image for linux/amd64 and linux/arm64 on `ghcr.io/72nd/shifts` and statically linked Linux binaries with a `SHA256SUMS` file. `docker-compose.yml` now pulls the published image, so run `docker compose pull && docker compose up -d` to update (`docker compose up -d --build` still builds from the sources). In the app, the name search and the active view label in the toolbar now stay visible on tablets (from 768 px).
 
 - **Enhancement: Wider toolbar on tablets** The name search and the label of the active view now stay visible from a window width of 768 px instead of 1024 px and 1280 px.
 - **Feature: Published Docker images** Every release publishes an image for linux/amd64 and linux/arm64 to `ghcr.io/72nd/shifts`. `docker-compose.yml` uses it; `docker compose up -d --build` still builds from the sources.
 - **Enhancement: Static release binaries** The binaries of a release are statically linked and therefore run on any Linux distribution. They come with a `SHA256SUMS` file.
 - **Development: GitHub Actions** Pushes and pull requests are tested and built automatically; a release tag creates a draft release with the changelog section and the binaries.
+- **Enhancement: Complete `docker-compose.yml` and clearer configuration docs** The compose file now lists every option as `SHIFTS_*` variable with its default, including the abuse protection (`SHIFTS_CLIENT_IP_HEADER`), API and CORS settings. The Configuration section of the README is restructured as a reference table with the environment variable name of every option, and the README has a quick navigation at the top.
