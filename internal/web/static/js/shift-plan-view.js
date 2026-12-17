@@ -83,7 +83,6 @@ document.addEventListener('alpine:init', () => {
         realtimeStatus: null, // null until the first status report, then live|connecting|offline
         realtimeEverLive: false,
         viewers: 0,
-        viewerNames: [],
         recentlyChanged: new Set(), // shift ids whose participants changed, highlighted for 1.5 s
 
         get realtimeVisible() {
@@ -119,10 +118,9 @@ document.addEventListener('alpine:init', () => {
         },
 
         get viewersText() {
-            const text = this.viewers === 1
+            return this.viewers === 1
                 ? this.$t('realtime.viewers_one')
                 : this.$t('realtime.viewers_other', { count: this.viewers });
-            return this.viewerNames.length ? `${text}: ${this.viewerNames.join(', ')}` : text;
         },
 
         // Computed property für den Ladezustand
@@ -423,7 +421,7 @@ document.addEventListener('alpine:init', () => {
                     this.realtimeStatus = status;
                     if (status === 'live') this.realtimeEverLive = true;
                 },
-                onViewers: (count, names) => { this.viewers = count; this.viewerNames = names; }
+                onViewers: (count) => { this.viewers = count; }
             });
             this.realtime.start();
             window.addEventListener('pagehide', () => this.realtime?.stop());

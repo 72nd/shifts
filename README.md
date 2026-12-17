@@ -394,7 +394,7 @@ SHIFTS_AUTH_PROXY_ENABLED=true
 With `auth_proxy_enabled` the app
 
 - suggests the user name from the header `auth_proxy_user_header` as nickname in the join form (an e-mail address is cut at the `@`, the result is shortened to 20 characters; a nickname used before in this browser wins),
-- lists the user names of the viewers behind the viewer counter in the plan header ("3 watching: anna, bob"),
+- shows the logged-in user name (the full header value) in the meta line of the plan header, next to the viewer counter,
 - shows a logout link in the navigation (`auth_proxy_logout_url`, the oauth2-proxy endpoint `/oauth2/sign_out`),
 - reloads the page when the proxy session has expired (an API call is answered with a redirect to the login), which leads to the login instead of an error.
 

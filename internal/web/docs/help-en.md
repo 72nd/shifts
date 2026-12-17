@@ -102,7 +102,7 @@ Open the filters with the "Filter" button in the toolbar: on larger screens a pa
 Changes made by other people appear automatically in the open shift plan, without you having to reload the page. This applies to sign-ups and removals, new, changed and deleted shifts and shift types, changes to the plan settings, locking shifts and deleting the plan. Changes usually show up in less than a second.
 
 - **Connection warning:** Nothing is shown while the connection is up. If it drops, a warning appears, and until the connection is back, changes by other people show up only after you reload the page. The page tries to reconnect by itself.
-- **Viewer counter:** The plan header also shows how many people are currently watching the plan, for example "3 people are watching". It counts the open tabs of this plan. People are not identified, except when the instance runs behind a login (oauth2-proxy): then the user names of the viewers are listed after the counter.
+- **Viewer counter:** The plan header also shows how many people are currently watching the plan, for example "3 people are watching". It counts the open tabs of this plan. People are neither identified nor shown.
 - **Changed shifts:** Shifts that have just changed are briefly highlighted, so you can spot the change quickly.
 - **Open dialogs:** If you are about to sign up for or remove yourself from a shift and that shift has meanwhile become full or been deleted, the dialog warns you. It stays open, so you decide how to proceed.
 - **Statistics:** The statistics page updates live as well.

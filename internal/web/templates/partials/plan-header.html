@@ -28,7 +28,7 @@
         </p>
     </div>
 
-    <!-- Meta line: dates, viewers, collaborative mode, connection trouble (only when there is trouble) -->
+    <!-- Meta line: dates, viewers, proxy user, collaborative mode, connection trouble (only when there is trouble) -->
     <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-base-content/80">
         <span class="inline-flex items-center gap-1.5">
             {{ template "icon-calendar" "" }}
@@ -38,6 +38,14 @@
             {{ template "icon-eye" "" }}
             <span x-text="viewersText"></span>
         </span>
+        {{ if .Auth.User }}
+        <!-- Logged in at the authenticating proxy (name from the proxy header) -->
+        <span class="inline-flex min-w-0 items-center gap-1.5" title="{{ .Auth.User }}">
+            {{ template "icon-user" "" }}
+            <span class="sr-only" x-text="$t('shift_plans.view.logged_in_as')"></span>
+            <span class="min-w-0 max-w-48 truncate">{{ .Auth.User }}</span>
+        </span>
+        {{ end }}
         <span x-show="plan.collaborative_mode" x-cloak class="inline-flex items-center gap-1.5">
             {{ template "icon-users" "" }}
             <span x-text="$t('shift_plans.view.collab_hint')"></span>

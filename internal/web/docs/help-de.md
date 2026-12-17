@@ -102,7 +102,7 @@ Die Filter öffnest Du über den Knopf »Filter« in der Werkzeugleiste: Auf gr�
 Änderungen anderer Personen erscheinen im geöffneten Schichtplan automatisch, ohne dass du die Seite neu laden musst. Das gilt für Ein- und Austragungen, neue, geänderte und gelöschte Schichten und Schichttypen, Änderungen an den Plan-Einstellungen, das Sperren von Schichten und das Löschen des Plans. Meist dauert es weniger als eine Sekunde, bis die Änderung sichtbar ist.
 
 - **Verbindungswarnung:** Solange die Verbindung besteht, erscheint kein Hinweis. Bricht sie ab, erscheint eine Warnung. Die Seite versucht dann, die Verbindung selbst wiederherzustellen. Bis dahin siehst du Änderungen anderer erst nach dem Neuladen der Seite.
-- **Zähler:** Die Kopfzeile des Plans zeigt außerdem, wie viele Personen den Plan gerade ansehen, etwa »3 Personen sehen gerade zu«. Gezählt werden die geöffneten Tabs dieses Plans. Personen werden nicht erkannt, außer die Instanz läuft hinter einem Login (oauth2-proxy): Dann stehen die Benutzernamen der Zuschauenden hinter dem Zähler.
+- **Zähler:** Die Kopfzeile des Plans zeigt außerdem, wie viele Personen den Plan gerade ansehen, etwa »3 Personen sehen gerade zu«. Gezählt werden die geöffneten Tabs dieses Plans. Personen werden dabei weder erkannt noch angezeigt.
 - **Geänderte Schichten:** Schichten, die sich gerade verändert haben, werden kurz hervorgehoben, damit du die Änderung schnell findest.
 - **Offene Dialoge:** Wenn du gerade eine Schicht ein- oder austragen möchtest und die Schicht inzwischen voll oder gelöscht ist, warnt dich der Dialog. Er bleibt geöffnet, du entscheidest also selbst, wie es weitergeht.
 - **Statistik:** Auch die Statistik aktualisiert sich live.

@@ -356,6 +356,7 @@
             "my_shifts_pdf": "Download as PDF",
             "my_shifts_pdf_label": "Download my shifts as PDF",
             "collab_hint": "Collaborative planning",
+            "logged_in_as": "Logged in as",
             "collab_hint_text": "You can also sign up for shifts that are already full. The organisers make the final assignment afterwards.",
             "admin_menu": "Manage",
             "admin_login_lock": "Sign in as organiser",

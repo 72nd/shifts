@@ -310,5 +310,5 @@ Releases are now built and published automatically with GitHub Actions: a Docker
 ## v0.21.0
 
 - **Fix: Web app manifest behind access protection** The manifest link now sends credentials with its request. Before, a reverse proxy with access protection could answer the manifest request with 403, because browsers fetch it without credentials by default.
-- **Enhancement: Viewer names behind oauth2-proxy** With `auth_proxy_enabled` the plan header lists the user names of the viewers behind the viewer counter (for example "3 watching: anna, bob"). The names also come with the `names` field of the events on `/api/plans/{token}/events`. Without an auth proxy nothing changes.
-- **Enhancement: Simulate the proxy user in development** The new option `auth_proxy_dev_user` supplies a user name when the request has no user header, so the nickname suggestion and the viewer names can be tried without a proxy. A real header always wins; the app logs a warning at start while the option is set.
+- **Enhancement: Simulate the proxy user in development** The new option `auth_proxy_dev_user` supplies a user name when the request has no user header, so the nickname suggestion and the logged-in user display can be tried without a proxy. A real header always wins; the app logs a warning at start while the option is set.
+- **Enhancement: Logged-in user in the plan header** With `auth_proxy_enabled` the plan header shows a user icon and the user name from the proxy header next to the viewer counter, so you can see which account you are using.

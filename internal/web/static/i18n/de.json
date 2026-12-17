@@ -355,6 +355,7 @@
             "my_shifts_pdf": "Als PDF laden",
             "my_shifts_pdf_label": "Meine Schichten als PDF laden",
             "collab_hint": "Kollaborative Planung",
+            "logged_in_as": "Angemeldet als",
             "collab_hint_text": "Du kannst Dich auch für Schichten eintragen, die schon voll sind. Die Organisation teilt danach verbindlich ein.",
             "admin_menu": "Verwaltung",
             "admin_login_lock": "Als Organisator:in anmelden",

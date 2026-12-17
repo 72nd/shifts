@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"sort"
 	"sync"
 	"time"
 )
@@ -47,7 +46,6 @@ type realtimeEvent struct {
 	Rev     uint64
 	Scope   string
 	Viewers int
-	Names   []string // distinct user names of the viewers (auth proxy only)
 }
 
 // realtimeSub is one subscription to a plan. Read events from C, call Close when done.
@@ -56,8 +54,6 @@ type realtimeSub struct {
 	Done    chan struct{}      // closed when the hub shuts down
 	Rev     uint64             // revision at subscribe time
 	Viewers int                // subscriber count at subscribe time
-	Names   []string           // distinct viewer names at subscribe time
-	User    string             // user name from the auth proxy, "" if unknown
 	hub     *realtimeHub
 	planID  int64
 	once    sync.Once
@@ -90,20 +86,6 @@ func newRealtimeHub() *realtimeHub {
 	b := make([]byte, 8)
 	_, _ = rand.Read(b)
 	return &realtimeHub{instance: hex.EncodeToString(b), plans: map[int64]*realtimePlan{}}
-}
-
-// names returns the distinct, sorted user names of the subscribers. Caller holds h.mu.
-func (p *realtimePlan) names() []string {
-	seen := map[string]bool{}
-	names := []string{}
-	for sub := range p.subs {
-		if sub.User != "" && !seen[sub.User] {
-			seen[sub.User] = true
-			names = append(names, sub.User)
-		}
-	}
-	sort.Strings(names)
-	return names
 }
 
 // plan returns the state of a plan, creating it if needed. Caller holds h.mu.
@@ -147,7 +129,7 @@ func (h *realtimeHub) Publish(planID int64, scope string) {
 }
 
 // Subscribe registers a subscriber, or returns errRealtimeFull when a limit is hit.
-func (h *realtimeHub) Subscribe(planID int64, user string) (*realtimeSub, error) {
+func (h *realtimeHub) Subscribe(planID int64) (*realtimeSub, error) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	p := h.plan(planID)
@@ -156,11 +138,11 @@ func (h *realtimeHub) Subscribe(planID int64, user string) (*realtimeSub, error)
 	}
 	sub := &realtimeSub{
 		C: make(chan realtimeEvent, 1), Done: make(chan struct{}),
-		hub: h, planID: planID, User: user,
+		hub: h, planID: planID,
 	}
 	p.subs[sub] = struct{}{}
 	h.total++
-	sub.Rev, sub.Viewers, sub.Names = p.rev, len(p.subs), p.names()
+	sub.Rev, sub.Viewers = p.rev, len(p.subs)
 	p.presence = true
 	h.arm(planID, p)
 	return sub, nil
@@ -195,7 +177,7 @@ func (h *realtimeHub) flush(planID int64) {
 		return
 	}
 	p.timerOpen = false
-	ev := realtimeEvent{Kind: realtimeEventPresence, Rev: p.rev, Viewers: len(p.subs), Names: p.names()}
+	ev := realtimeEvent{Kind: realtimeEventPresence, Rev: p.rev, Viewers: len(p.subs)}
 	if p.scope != "" {
 		ev.Kind, ev.Scope = realtimeEventChange, p.scope
 	} else if !p.presence {
@@ -246,7 +228,7 @@ func (s *Server) handlePlanEvents(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	sub, err := s.hub.Subscribe(plan.ID, s.auth.user(r))
+	sub, err := s.hub.Subscribe(plan.ID)
 	if err != nil {
 		w.Header().Set("Retry-After", "10")
 		http.Error(w, "Too many realtime connections", http.StatusServiceUnavailable)
@@ -272,7 +254,7 @@ func (s *Server) handlePlanEvents(w http.ResponseWriter, r *http.Request) {
 		}
 		return rc.Flush() == nil
 	}
-	hello, _ := json.Marshal(map[string]any{"instance": s.hub.instance, "rev": sub.Rev, "viewers": sub.Viewers, "names": sub.Names})
+	hello, _ := json.Marshal(map[string]any{"instance": s.hub.instance, "rev": sub.Rev, "viewers": sub.Viewers})
 	if !send("event: hello\ndata: %s\n\n", hello) {
 		return
 	}
@@ -292,11 +274,10 @@ func (s *Server) handlePlanEvents(w http.ResponseWriter, r *http.Request) {
 		case ev := <-sub.C:
 			var okSend bool
 			if ev.Kind == realtimeEventChange {
-				data, _ := json.Marshal(map[string]any{"rev": ev.Rev, "scope": ev.Scope, "viewers": ev.Viewers, "names": ev.Names})
+				data, _ := json.Marshal(map[string]any{"rev": ev.Rev, "scope": ev.Scope, "viewers": ev.Viewers})
 				okSend = send("id: %d\nevent: change\ndata: %s\n\n", ev.Rev, data)
 			} else {
-				data, _ := json.Marshal(map[string]any{"viewers": ev.Viewers, "names": ev.Names})
-				okSend = send("event: presence\ndata: %s\n\n", data)
+				okSend = send("event: presence\ndata: {\"viewers\":%d}\n\n", ev.Viewers)
 			}
 			if !okSend {
 				return

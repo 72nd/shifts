@@ -22,6 +22,7 @@ type AuthProxyConfig struct {
 // authPageData is available in templates as .Auth.
 type authPageData struct {
 	Enabled   bool
+	User      string // full user name as the proxy delivered it, shown in the navigation
 	Nickname  string // suggestion for the nickname, may be empty
 	LogoutURL string
 }
@@ -32,7 +33,8 @@ func (c AuthProxyConfig) pageData(r *http.Request) authPageData {
 	}
 	return authPageData{
 		Enabled:   true,
-		Nickname:  c.user(r),
+		User:      c.rawUser(r),
+		Nickname:  nicknameFromUser(c.rawUser(r)),
 		LogoutURL: c.LogoutURL,
 	}
 }
@@ -43,11 +45,16 @@ func (c AuthProxyConfig) user(r *http.Request) string {
 	if !c.Enabled {
 		return ""
 	}
-	user := r.Header.Get(c.UserHeader)
-	if strings.TrimSpace(user) == "" {
-		user = c.DevUser
+	return nicknameFromUser(c.rawUser(r))
+}
+
+// rawUser returns the trimmed user name of the request: the header, else the development user.
+func (c AuthProxyConfig) rawUser(r *http.Request) string {
+	user := strings.TrimSpace(r.Header.Get(c.UserHeader))
+	if user == "" {
+		user = strings.TrimSpace(c.DevUser)
 	}
-	return nicknameFromUser(user)
+	return user
 }
 
 // nicknameFromUser turns a proxy user name into a nickname suggestion: an e-mail
