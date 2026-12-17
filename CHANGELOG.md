@@ -345,3 +345,5 @@ This release polishes the timeline and the fill indicators. The page footer is v
 
 
 ## v0.23.1
+
+- **Fix: Footer hidden in timetable and timeline again** The page footer is no longer shown below the timetable and the timeline, so the table keeps its full height. "Create a new shift plan" is back in the management menu there.

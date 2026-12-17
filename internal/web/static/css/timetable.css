@@ -37,9 +37,8 @@
 }
 
 /* Timetable and timeline fill the viewport: the page itself does not scroll, the table is the only scroll area
-   (both axes). Navbar and footer stay visible. body.view-fill is set by view.html while the timetable or timeline is
-   shown. The chain body > main > plan root > content > container is a flex column; the table takes what the header,
-   toolbar and footer leave. */
+   (both axes). body.view-fill is set by view.html while the timetable or timeline is shown. The chain body > main >
+   plan root > content > container is a flex column; the table takes what the header and toolbar leave. */
 body.view-fill {
   height: 100dvh;
   min-height: 0;
@@ -48,21 +47,12 @@ body.view-fill {
   overflow: hidden;
 }
 
-body.view-fill > nav,
-body.view-fill > footer {
+body.view-fill > nav {
   flex: none;
 }
 
-/* Compact footer: both lines side by side, so the table keeps its height */
 body.view-fill > footer {
-  padding-block: 0.5rem;
-}
-
-body.view-fill > footer > div {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0 0.75rem;
+  display: none;
 }
 
 body.view-fill > main,
