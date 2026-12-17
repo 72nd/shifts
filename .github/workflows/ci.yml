@@ -3,12 +3,29 @@ name: CI
 on:
   push:
     branches: [main, v2]
+    paths-ignore:
+      - '**.md'
+      - 'prj/**'
+      - 'opt/**'
+      - 'scripts/screenshot/**'
+      - 'scripts/icons/**'
   pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'prj/**'
+      - 'opt/**'
+      - 'scripts/screenshot/**'
+      - 'scripts/icons/**'
   # Called by release.yml, so a release runs the same checks.
   workflow_call:
 
 permissions:
   contents: read
+
+# A newer push to the same branch or PR cancels the run still in progress (never for tags).
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 jobs:
   test:
@@ -31,6 +48,9 @@ jobs:
       - run: task test-js
 
   build:
+    # A release builds the binaries and the image itself (release.yml), so skip it there.
+    # In a called workflow the context is the caller's: a tag push.
+    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

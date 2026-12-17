@@ -44,4 +44,4 @@ The original design brief is `opt/v2-grundprompt.txt` (German). Read it before m
 
 ## Releases
 
-A pushed tag `vX.Y.Z` makes GitHub Actions (`.github/workflows/`) publish the Docker image and create a draft release (text: the version's `CHANGELOG.md` section) with the binaries (built by `task dist`; the image by the `Dockerfile`). Changelog format and the finalize/bump workflow are in `.claude/rules/changelog-publish.md`. Never bump the version, tag or push unless asked.
+A pushed tag `vX.Y.Z` makes GitHub Actions (`.github/workflows/`) publish the Docker image and create a draft release (text: the version's `CHANGELOG.md` section) with the binaries (built by `task dist`; the image packages those binaries via `Dockerfile.release`; `Dockerfile` is the self-contained build for local use). Changelog format and the finalize/bump workflow are in `.claude/rules/changelog-publish.md`. Never bump the version, tag or push unless asked.
