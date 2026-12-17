@@ -56,6 +56,7 @@
                 <div class="flex flex-wrap gap-0.5 md:gap-1.5">
                     <template x-for="participant in shift.participants || []" :key="participant.id">
                         <div class="inline-flex items-center gap-1 md:gap-1.5 px-1.5 md:px-2 py-0.5 bg-base-200 hover:bg-base-300 rounded-btn text-xs md:text-sm transition-colors border"
+                             :title="addedByTitle(participant)"
                              :class="hasCollision(participant.name, shift.id) ? 'border-warning' : 'border-base-content/20'">
                             <span x-show="planHasStatuses && participant.status === 'assigned'" role="img" class="inline-flex text-success"
                                   :aria-label="$t('shift_plans.view.status_assigned')" :title="$t('shift_plans.view.status_assigned')">

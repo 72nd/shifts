@@ -1,0 +1,67 @@
+{{/* The entries of an activity log, grouped by day. Shared by the activity page and the per-shift dialog.
+     Alpine scope must provide: log (ActivityLog) and showShift (bool, show the shift of an entry). */}}
+{{ define "activity-list" }}
+<div>
+    <div x-show="log.loading" class="flex justify-center py-8">
+        <span class="loading loading-spinner loading-lg" role="status" :aria-label="$t('activity.loading')"></span>
+    </div>
+
+    <div x-show="!log.loading && log.error" role="alert" class="alert alert-error">
+        <span x-text="$t('activity.error_load')"></span>
+        <button type="button" class="btn" @click="log.load()" x-text="$t('activity.reload')"></button>
+    </div>
+
+    <div x-show="!log.loading && !log.error && log.loaded && log.entries.length === 0" class="py-6 text-center text-base-content/70">
+        <p x-show="log.hasFilter" x-text="$t('activity.empty_filter')"></p>
+        <button type="button" class="btn btn-sm mt-2" x-show="log.hasFilter" @click="log.resetFilter()" x-text="$t('activity.reset_filter')"></button>
+        <p x-show="!log.hasFilter && log.shiftId" x-text="$t('activity.empty_shift')"></p>
+        <p x-show="!log.hasFilter && !log.shiftId" x-text="$t('activity.empty_plan')"></p>
+    </div>
+
+    <div x-show="!log.loading">
+        <template x-for="group in log.groups" :key="group.key">
+            <section class="mt-4 first:mt-0">
+                <h2 class="border-b border-base-content/15 pb-1 text-sm font-semibold text-base-content/70" x-text="group.label"></h2>
+                <ol class="divide-y divide-base-content/10">
+                    <template x-for="entry in group.entries" :key="entry.id">
+                        <li class="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 py-1.5 text-sm sm:grid-cols-[3rem_9rem_minmax(0,1fr)_auto]">
+                            <time class="tabular-nums text-base-content/70" :datetime="log.isoTime(entry)" x-text="log.time(entry)"></time>
+                            <!-- Phone: user and action run together in one line; from sm up they are two columns (contents) -->
+                            <span class="col-start-2 min-w-0 break-words sm:contents">
+                            <span class="mr-1 inline-flex max-w-[10rem] items-center gap-1 align-bottom font-medium sm:mr-0 sm:flex sm:max-w-none" :class="{ 'text-base-content/60 font-normal': !entry.actor }">
+                                <span class="truncate" :title="log.actorTitle(entry)" x-text="log.actor(entry)"></span>
+                                <span x-show="entry.as_admin" class="inline-flex shrink-0 text-base-content/60" role="img" :aria-label="$t('activity.as_admin')" :title="$t('activity.as_admin')">{{ template "icon-key" "" }}</span>
+                            </span>
+                            <span class="min-w-0 break-words">
+                                <span x-text="log.text(entry)"></span>
+                                <details x-show="entry.children && entry.children.length" class="mt-1">
+                                    <summary class="link link-hover cursor-pointer" x-text="$t('activity.show_changes', { n: entry.children?.length })"></summary>
+                                    <ul class="mt-1 space-y-0.5 border-l border-base-content/15 pl-3">
+                                        <template x-for="child in (entry.children || [])" :key="child.id">
+                                            <li class="break-words">
+                                                <span x-text="log.text(child)"></span>
+                                                <span class="text-base-content/60" x-show="child.shift_id" x-text="log.shiftLabel(child)"></span>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                </details>
+                            </span>
+                            </span>
+                            <span x-show="showShift && entry.shift_id" class="col-start-2 min-w-0 truncate text-base-content/70 sm:col-start-auto sm:max-w-[16rem] sm:text-right"
+                                :title="log.shiftLabel(entry)" x-text="log.shiftLabel(entry)"></span>
+                        </li>
+                    </template>
+                </ol>
+            </section>
+        </template>
+
+        <div class="mt-4 flex justify-center" x-show="log.nextBefore !== null">
+            <button type="button" class="btn" :disabled="log.loadingMore" :aria-busy="log.loadingMore" @click="log.loadMore()">
+                <span class="loading loading-spinner loading-xs" x-show="log.loadingMore"></span>
+                <span x-text="$t('activity.load_more')"></span>
+            </button>
+        </div>
+        <p class="mt-4 text-sm text-base-content/60" x-show="log.recordedSince" x-text="log.recordedSinceText"></p>
+    </div>
+</div>
+{{ end }}

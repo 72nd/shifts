@@ -17,6 +17,9 @@ type AuthProxyConfig struct {
 	UserHeader string // request header carrying the user name
 	LogoutURL  string // target of the logout link
 	DevUser    string // development only: user name used when the header is missing or empty
+	// ActivityDays is how long the activity log keeps its entries, 0 = until the plan is deleted.
+	// The log is written whenever Enabled is true.
+	ActivityDays int
 }
 
 // authPageData is available in templates as .Auth.

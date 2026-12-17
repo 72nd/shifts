@@ -34,6 +34,7 @@ func (s *Server) handleGetShiftTypes(w http.ResponseWriter, r *http.Request) {
 
 	// Convert to response DTOs
 	response := ShiftTypesToResponse(types)
+	s.addAttribution(r, plan, response)
 	s.respondJSON(w, response)
 }
 

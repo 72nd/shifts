@@ -113,6 +113,8 @@ Die Live-Aktualisierung kann von den Betreiber:innen der Instanz abgeschaltet we
 
 Organisator:innen verwalten den Plan mit dem Adminpasswort, das beim Anlegen vergeben wird. Solange Du nicht angemeldet bist, zeigt die Werkzeugleiste ein Schloss; ein Klick darauf öffnet den Admin-Login. Der Browser merkt sich die Anmeldung, bis Du Dich mit »Logout« abmeldest. Danach erscheinen »Neue Schicht« in der Werkzeugleiste und das Menü »Verwaltung« mit neuen Schichttypen, Sortierung, Einstellungen, Export, Koordination (falls eingeschaltet), Statistik und Logout. Admins können außerdem Eintragungen in fixierten Schichten ändern.
 
+**Protokoll (nur hinter einem Login-Proxy):** Läuft die Instanz hinter einem Login-Proxy, sehen Admins, wer eine Person eingetragen, ausgetragen oder eingeteilt, wer eine Schicht fixiert und wer die Koordination übernommen hat. Du öffnest es pro Schicht mit dem Uhr-Knopf im Fenster der Schicht (in Liste und Chronologie: »Protokoll« im ⋮-Menü der Schicht) oder für den ganzen Plan mit »Protokoll« im Menü »Verwaltung«. Dort suchst Du nach einem Namen, filterst nach der Art der Änderung und blendest alles aus, was Leute für sich selbst getan haben. In Zeitplan und Liste zeigt der Mauszeiger auf einem Namen, wer die Person eingetragen hat. Das sehen nur Admins. Die Benutzernamen sind personenbezogene Daten und werden nach der Frist gelöscht, die die Betreiber:innen eingestellt haben.
+
 ### Neuer Plan anlegen
 
 Den Plan legst Du über »Neuer Schichtplan erstellen« am Seitenende an. Du brauchst:

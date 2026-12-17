@@ -190,6 +190,12 @@ func (s *Server) handleDeleteShift(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Describe the shift for the activity log while it still exists
+	var snap activityShift
+	if s.auth.Enabled {
+		snap = s.shiftSnapshot(plan.ID, shiftID)
+	}
+
 	// Delete the shift
 	if err := s.db.DeleteShift(shiftID); err != nil {
 		s.RespondWithError(w, NewAppError(
@@ -202,6 +208,9 @@ func (s *Server) handleDeleteShift(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.notifyPlanChanged(plan.ID, scopeShifts)
+	if s.auth.Enabled {
+		s.recordActivity(plan.ID, s.activityEntry(r, db.ActivityShiftDeleted, &snap, "", true))
+	}
 
 	// Track metrics
 	shiftsDeletedTotal.WithLabelValues(planLabel(plan)).Inc()
@@ -239,6 +248,10 @@ func (s *Server) handleLockShift(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.notifyPlanChanged(plan.ID, scopeShifts)
+	if s.auth.Enabled {
+		snap := s.shiftSnapshot(plan.ID, shiftID)
+		s.recordActivity(plan.ID, s.activityEntry(r, db.ActivityLock, &snap, "", true))
+	}
 	s.respondNoContent(w)
 }
 
@@ -272,6 +285,10 @@ func (s *Server) handleUnlockShift(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.notifyPlanChanged(plan.ID, scopeShifts)
+	if s.auth.Enabled {
+		snap := s.shiftSnapshot(plan.ID, shiftID)
+		s.recordActivity(plan.ID, s.activityEntry(r, db.ActivityUnlock, &snap, "", true))
+	}
 	s.respondNoContent(w)
 }
 

@@ -1,0 +1,52 @@
+{{ template "base.html" . }}
+
+{{ define "content" }}
+<div x-data="activityPage" class="w-full max-w-5xl space-y-4">
+    <header class="flex min-w-0 flex-col gap-1.5">
+        <a :href="backUrl()" class="link link-hover inline-flex min-h-11 w-fit items-center gap-1 text-sm">
+            {{ template "icon-chevron-left" "" }}
+            <span x-text="$t('activity.back_to_plan')"></span>
+        </a>
+        {{ template "page-title" . }}
+        <p class="text-sm text-base-content/70" x-text="$t('activity.title')"></p>
+    </header>
+
+    <div x-show="denied" role="alert" class="alert alert-warning">
+        <span x-text="$t('activity.admin_only')"></span>
+        <a :href="backUrl()" class="btn" x-text="$t('activity.back_to_plan')"></a>
+    </div>
+
+    <template x-if="isAdmin && log">
+        <div class="space-y-4">
+            <form class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end" @submit.prevent="log.load()">
+                <label class="flex min-w-0 flex-1 flex-col gap-1 sm:min-w-56">
+                    <span class="text-sm" x-text="$t('activity.search_label')"></span>
+                    <input type="search" class="input input-bordered w-full" x-model="log.filter.q" @input.debounce.300ms="log.load()"
+                        :placeholder="$t('activity.search_placeholder')" maxlength="100">
+                </label>
+                <label class="flex flex-col gap-1">
+                    <span class="text-sm" x-text="$t('activity.filter_kind')"></span>
+                    <select class="select select-bordered w-full sm:w-auto" x-model="log.filter.kind" @change="log.load()">
+                        <option value="" x-text="$t('activity.kind_all')"></option>
+                        <option value="signups" x-text="$t('activity.kind_signups')"></option>
+                        <option value="removals" x-text="$t('activity.kind_removals')"></option>
+                        <option value="decisions" x-text="$t('activity.kind_decisions')"></option>
+                        <option value="locks" x-text="$t('activity.kind_locks')"></option>
+                        <option value="coordination" x-text="$t('activity.kind_coordination')"></option>
+                        <option value="edits" x-text="$t('activity.kind_edits')"></option>
+                    </select>
+                </label>
+                <label class="flex min-h-11 items-center gap-2">
+                    <input type="checkbox" class="checkbox" x-model="log.filter.others" @change="log.load()">
+                    <span class="text-sm" x-text="$t('activity.only_others')"></span>
+                </label>
+            </form>
+            {{ template "activity-list" . }}
+        </div>
+    </template>
+</div>
+{{ end }}
+
+{{ define "scripts" }}
+<script type="module" src="/static/js/activity-page.js"></script>
+{{ end }}

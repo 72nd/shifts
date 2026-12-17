@@ -51,3 +51,7 @@ auth_proxy_logout_url = "/oauth2/sign_out"
 # Development only: user name used when the request carries no user header, so the proxy features can be tried
 # without a proxy. A real header always wins. Leave empty in production.
 auth_proxy_dev_user = ""
+# With the proxy on, admins get an activity log per plan: which proxy user signed up, removed, assigned or
+# locked what. Names of the proxy users are personal data: mention the log in your privacy notice.
+# Days an entry is kept; 0 = until the plan is deleted.
+auth_proxy_activity_days = 60

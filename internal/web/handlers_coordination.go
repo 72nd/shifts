@@ -66,6 +66,7 @@ func (s *Server) handleApplyCoordination(w http.ResponseWriter, r *http.Request)
 		s.RespondWithError(w, NewAppError(ErrDatabaseError, "Failed to apply operations", http.StatusInternalServerError, err))
 		return
 	}
+	s.recordCoordination(r, plan.ID, ops, req.Lock)
 	s.notifyPlanChanged(plan.ID, scopeParticipants)
 	if len(req.Lock) > 0 {
 		s.notifyPlanChanged(plan.ID, scopeShifts)

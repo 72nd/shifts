@@ -32,4 +32,7 @@ type ParticipantResponse struct {
 	StatusChangedAt *time.Time `json:"status_changed_at,omitempty"`
 	// Whether the coordination added this person without a request
 	AddedByAdmin bool `json:"added_by_admin"`
+	// Proxy user who signed this person up for someone else. Only in admin responses behind an
+	// auth proxy and only when the sign-up was recorded in the activity log.
+	AddedBy string `json:"added_by,omitempty"`
 }

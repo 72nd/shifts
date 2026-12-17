@@ -135,6 +135,10 @@ func (s *Server) handleAddParticipant(w http.ResponseWriter, r *http.Request) {
 
 	// Track successful join
 	participantJoinsTotal.WithLabelValues(planLabel(plan), "success").Inc()
+	if s.auth.Enabled {
+		snap := s.shiftSnapshot(plan.ID, shiftID)
+		s.recordActivity(plan.ID, s.activityEntry(r, db.ActivitySignup, &snap, participant.Name, s.isAdminRequest(r, plan)))
+	}
 	s.notifyPlanChanged(plan.ID, scopeParticipants)
 
 	s.respondJSON(w, participant)
@@ -243,6 +247,10 @@ func (s *Server) handleRemoveParticipant(w http.ResponseWriter, r *http.Request)
 
 	// Track metrics
 	participantRemovalsTotal.WithLabelValues(planLabel(plan)).Inc()
+	if s.auth.Enabled {
+		snap := s.shiftSnapshot(plan.ID, shiftID)
+		s.recordActivity(plan.ID, s.activityEntry(r, db.ActivityRemove, &snap, participantName, s.isAdminRequest(r, plan)))
+	}
 	s.notifyPlanChanged(plan.ID, scopeParticipants)
 
 	s.respondNoContent(w)

@@ -23,13 +23,19 @@ type testEnv struct {
 // newTestEnv builds a server with a throwaway SQLite file (migrations included), no rate limits.
 func newTestEnv(t *testing.T) *testEnv {
 	t.Helper()
+	return newTestEnvAuth(t, AuthProxyConfig{})
+}
+
+// newTestEnvAuth is newTestEnv behind an auth proxy configuration.
+func newTestEnvAuth(t *testing.T, auth AuthProxyConfig) *testEnv {
+	t.Helper()
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	database, err := db.New(filepath.Join(t.TempDir(), "test.db"), logger)
 	if err != nil {
 		t.Fatalf("open db: %v", err)
 	}
 	t.Cleanup(func() { database.Close() })
-	s, err := NewServer(database, logger, "list", "Europe/Berlin", false, AuthProxyConfig{}, Limits{})
+	s, err := NewServer(database, logger, "list", "Europe/Berlin", false, auth, Limits{})
 	if err != nil {
 		t.Fatalf("new server: %v", err)
 	}
@@ -39,6 +45,12 @@ func newTestEnv(t *testing.T) *testEnv {
 // do sends a JSON request (body may be nil) and returns the recorded response.
 // adminPassword is sent as X-Admin-Token when not empty.
 func (e *testEnv) do(method, path, adminPassword string, body any) *httptest.ResponseRecorder {
+	e.t.Helper()
+	return e.doAs("", method, path, adminPassword, body)
+}
+
+// doAs is do with the user header of an auth proxy (X-User) set to user when it is not empty.
+func (e *testEnv) doAs(user, method, path, adminPassword string, body any) *httptest.ResponseRecorder {
 	e.t.Helper()
 	var rd io.Reader
 	if body != nil {
@@ -54,6 +66,9 @@ func (e *testEnv) do(method, path, adminPassword string, body any) *httptest.Res
 	}
 	if adminPassword != "" {
 		req.Header.Set("X-Admin-Token", adminPassword)
+	}
+	if user != "" {
+		req.Header.Set("X-User", user)
 	}
 	rec := httptest.NewRecorder()
 	e.server.router.ServeHTTP(rec, req)

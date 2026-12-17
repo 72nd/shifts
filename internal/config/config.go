@@ -48,10 +48,11 @@ type Config struct {
 	CORSAllowOrigin string `toml:"cors_allow_origin"` // Access-Control-Allow-Origin of the API; empty = no CORS headers
 
 	// Operation behind an authenticating reverse proxy such as oauth2-proxy (see README)
-	AuthProxyEnabled    bool   `toml:"auth_proxy_enabled"`
-	AuthProxyUserHeader string `toml:"auth_proxy_user_header"` // request header with the user name
-	AuthProxyLogoutURL  string `toml:"auth_proxy_logout_url"`  // target of the logout link
-	AuthProxyDevUser    string `toml:"auth_proxy_dev_user"`    // development only: user name used when the header is missing
+	AuthProxyEnabled      bool   `toml:"auth_proxy_enabled"`
+	AuthProxyUserHeader   string `toml:"auth_proxy_user_header"`   // request header with the user name
+	AuthProxyLogoutURL    string `toml:"auth_proxy_logout_url"`    // target of the logout link
+	AuthProxyDevUser      string `toml:"auth_proxy_dev_user"`      // development only: user name used when the header is missing
+	AuthProxyActivityDays int    `toml:"auth_proxy_activity_days"` // days the activity log keeps its entries; 0 = until the plan is deleted
 }
 
 // RealtimeOn reports whether live updates are enabled (default true).
@@ -76,8 +77,9 @@ func DefaultConfig() Config {
 		JoinsPerMinute: 120,
 		APIDocsEnabled: true,
 
-		AuthProxyUserHeader: "X-Forwarded-Preferred-Username",
-		AuthProxyLogoutURL:  "/oauth2/sign_out",
+		AuthProxyUserHeader:   "X-Forwarded-Preferred-Username",
+		AuthProxyLogoutURL:    "/oauth2/sign_out",
+		AuthProxyActivityDays: 60,
 	}
 }
 

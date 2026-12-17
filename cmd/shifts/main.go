@@ -75,10 +75,11 @@ func main() {
 
 	// Create server
 	server, err := web.NewServer(database, logger, cfg.DefaultView, loc.String(), cfg.RealtimeOn(), web.AuthProxyConfig{
-		Enabled:    cfg.AuthProxyEnabled,
-		UserHeader: cfg.AuthProxyUserHeader,
-		LogoutURL:  cfg.AuthProxyLogoutURL,
-		DevUser:    cfg.AuthProxyDevUser,
+		Enabled:      cfg.AuthProxyEnabled,
+		UserHeader:   cfg.AuthProxyUserHeader,
+		LogoutURL:    cfg.AuthProxyLogoutURL,
+		DevUser:      cfg.AuthProxyDevUser,
+		ActivityDays: cfg.AuthProxyActivityDays,
 	}, web.Limits{
 		ClientIPHeader:  cfg.ClientIPHeader,
 		PlansPerHour:    cfg.PlansPerHour,

@@ -58,7 +58,7 @@
                                 class="timeline-chip"
                                 :class="{ 'has-collision': hasCollision(participant.name, shiftPopoverShift?.id) }"
                                 :aria-label="$t('common.remove') + ': ' + participant.name"
-                                :title="participant.name + ' – ' + $t('common.remove')"
+                                :title="participant.name + ' – ' + $t('common.remove') + addedByTitle(participant, ' – ')"
                                 @click="shiftPopoverAction(handleTimetableParticipantRemove, shiftPopoverShift, participant, $event)">
                                 <span class="inline-flex text-success shrink-0" x-show="planHasStatuses && participant.status === 'assigned'">{{ template "icon-check" "" }}</span>
                                 <span class="truncate" x-text="participant.name"></span>
@@ -114,6 +114,11 @@
                     @click="handleTimetableShiftToggleLock(shiftPopoverShift)">
                     <span class="inline-flex" x-show="!shiftPopoverShift?.isLocked">{{ template "icon-lock-open" "icon-lg" }}</span>
                     <span class="inline-flex" x-show="shiftPopoverShift?.isLocked">{{ template "icon-lock" "icon-lg" }}</span>
+                </button>
+                <button type="button" class="btn btn-ghost btn-square btn-sm" x-show="authEnabled"
+                    :aria-label="$t('activity.open_shift')" :title="$t('activity.open_shift')"
+                    @click="shiftPopoverAction(handleTimetableShiftActivity, shiftPopoverShift)">
+                    {{ template "icon-history" "icon-lg" }}
                 </button>
                 <button type="button" class="btn btn-ghost btn-square btn-sm ml-1 text-error"
                     :aria-label="$t('shift_plans.view.delete_shift')" :title="$t('shift_plans.view.delete_shift')"

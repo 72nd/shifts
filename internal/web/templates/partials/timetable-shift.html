@@ -23,7 +23,7 @@
         x-show="shift.participants.length > 0"
         :class="{ 'hidden': shift.durationMinutes < 45, 'max-md:hidden': shift.durationMinutes < 60 }">
         <template x-for="participant in shift.participants" :key="participant.id">
-            <span class="timetable-shift-name"><span x-text="participant.name"></span><span class="inline-flex ml-1 align-[-0.1em] text-success" x-show="planHasStatuses && participant.status === 'assigned'">{{ template "icon-check" "" }}</span><span class="inline-flex ml-1 align-[-0.1em] text-warning" x-show="hasCollision(participant.name, shift.id)">{{ template "icon-warning" "" }}</span></span>
+            <span class="timetable-shift-name" :title="addedByTitle(participant)"><span x-text="participant.name"></span><span class="inline-flex ml-1 align-[-0.1em] text-success" x-show="planHasStatuses && participant.status === 'assigned'">{{ template "icon-check" "" }}</span><span class="inline-flex ml-1 align-[-0.1em] text-warning" x-show="hasCollision(participant.name, shift.id)">{{ template "icon-warning" "" }}</span></span>
         </template>
     </span>
     <!-- One line of the comment from 90 minutes on (same threshold as the timeline) -->

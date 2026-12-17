@@ -298,6 +298,11 @@ export function timetableViewState() {
             if (found) this.openDeleteShiftModal(found.shift, found.type);
         },
 
+        handleTimetableShiftActivity(shift) {
+            const found = this.findShiftAndType(shift?.id);
+            if (found) this.openShiftActivity(found.shift, found.type);
+        },
+
         handleTimetableShiftToggleLock(shift) {
             const found = this.findShiftAndType(shift?.id);
             if (!found) return;

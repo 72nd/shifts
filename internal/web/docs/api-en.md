@@ -27,6 +27,7 @@ Everything the web interface does is also available as a JSON API under `/api`. 
 | `POST /plans/{token}/verify-admin` | open | Check the admin password. Body `{"password": "..."}`, returns `{"token": "..."}`. |
 | `GET /plans/{token}/stats` | open | Statistics (overview, helpers, types, days). Meant for API clients; the web UI computes its own. |
 | `GET /plans/{token}/export` | admin | Export as JSON, CSV or text list of open shifts, see below. |
+| `GET /plans/{token}/activity` | admin | Activity log, only behind an auth proxy (otherwise 404), see below. |
 | `GET /plans/{token}/personal?name=` | open | The export structure reduced to one person: only that person's shifts and entry. The nickname is matched as a normalised name (see Participants). |
 | `GET /plans/{token}/events` | open | Server-Sent Events stream with live changes, see below. |
 
@@ -45,6 +46,16 @@ curl -X POST https://example.org/api/plans -H 'Content-Type: application/json' -
 ```
 
 ### Export
+
+### Activity log
+
+`GET /plans/{token}/activity` (admin) lists who did what, newest first. It exists only when the app runs behind an auth proxy (`auth_proxy_enabled`); without one the endpoint answers 404 and nothing is recorded. Recorded are sign-ups, removals, assignments and declines of the coordination, locking and unlocking, coordination runs and deleted shifts. The actor is the user name the proxy delivered (empty if it delivered none). Entries are deleted after `auth_proxy_activity_days` days (0 = with the plan).
+
+Query parameters, all optional: `shift` (ID, only this shift; the single changes of a coordination run are then listed as normal entries), `kind` (`signups`, `removals`, `decisions`, `locks`, `coordination`, `edits`), `q` (search in person and user name), `others=1` (hide changes the user made for themselves), `before` (entry ID, returns older entries) and `limit` (default 50, at most 200).
+
+Response: `{"entries": [...], "next_before": 123 | null, "recorded_since": "<instant>" | null}`. Pass `next_before` as `before` to load the next page. An entry has `id`, `at` (instant, UTC), `actor`, `actor_short` (e-mail address cut at the `@`), `as_admin` (done with the admin password), `action`, `shift_id`, `shift_title_de`, `shift_title_en`, `shift_start` (snapshot, the shift may be deleted: `shift_deleted`), `name` (the person concerned), `self`, and for a coordination run `count` and `children`.
+
+Admin responses of `GET /plans/{token}/types` carry `added_by` on a participant when somebody else signed that person up (behind an auth proxy only). Participants never receive actor names, neither in the plan data nor in live updates or exports.
 
 `GET /plans/{token}/export` takes these query parameters, all optional:
 

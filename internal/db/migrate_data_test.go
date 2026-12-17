@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -513,8 +514,8 @@ func TestMigrationPersonKeysRecomputedAndDuplicatesMerged(t *testing.T) {
 		t.Fatalf("plan_people after migration = %v, want %v", got, want)
 	}
 
-	if got := versionsIn(t, d.DB); got[len(got)-1] != personKeyVersion {
-		t.Fatalf("latest applied version = %v, want %d", got, personKeyVersion)
+	if got := versionsIn(t, d.DB); !slices.Contains(got, personKeyVersion) {
+		t.Fatalf("applied versions = %v, want %d among them", got, personKeyVersion)
 	}
 	if n := len(listBackups(t, dbPath)); n != 1 {
 		t.Fatalf("backups = %d, want 1", n)

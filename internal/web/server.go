@@ -39,6 +39,7 @@ type Server struct {
 	hub             *realtimeHub
 	realtimeEnabled bool
 
+	auth          AuthProxyConfig
 	limits        Limits
 	createLimiter rateLimiter // plan creation per client address
 	joinLimiter   rateLimiter // participant sign-ups per client address
@@ -58,6 +59,7 @@ func NewServer(db *db.DB, logger *slog.Logger, defaultView, defaultZone string, 
 		db:            db,
 		logger:        logger,
 		templates:     newTemplateManager(logger, auth),
+		auth:          auth,
 		docs:          newDocumentationManager(logger),
 		middleware:    newMiddlewareManager(logger, db),
 		router:        mux.NewRouter(),
@@ -105,6 +107,7 @@ func (s *Server) setupRoutes() {
 	s.router.HandleFunc("/plans/{token}", s.handleViewShiftPlan).Methods("GET")
 	s.router.HandleFunc("/plans/{token}/stats", s.handleShiftPlanStats).Methods("GET")
 	s.router.HandleFunc("/plans/{token}/coordinate", s.handleCoordinationPage).Methods("GET")
+	s.router.HandleFunc("/plans/{token}/activity", s.handleActivityPage).Methods("GET")
 	s.router.HandleFunc("/help", s.handleHelp).Methods("GET")
 	if s.limits.APIDocsEnabled {
 		s.router.HandleFunc("/api-docs", s.handleAPIDocs).Methods("GET")
@@ -134,6 +137,7 @@ func (s *Server) setupRoutes() {
 	api.HandleFunc("/plans/{token}/verify-admin", s.handleVerifyAdmin).Methods("POST")
 	api.HandleFunc("/plans/{token}/stats", s.handleGetShiftPlanStats).Methods("GET")
 	api.HandleFunc("/plans/{token}/export", s.middleware.adminMiddleware(s.handleExportPlan)).Methods("GET")
+	api.HandleFunc("/plans/{token}/activity", s.middleware.adminMiddleware(s.handleGetActivity)).Methods("GET")
 
 	api.HandleFunc("/plans/{token}/events", s.handlePlanEvents).Methods("GET")
 
@@ -226,6 +230,7 @@ func (s *Server) Start(host string, port int) error {
 	defer stop()
 	errCh := make(chan error, 1)
 	go func() { errCh <- srv.ListenAndServe() }()
+	go s.runActivityPurge(ctx)
 
 	select {
 	case err := <-errCh:

@@ -1,0 +1,26 @@
+{{/* Activity log of one shift (admin, auth proxy). Alpine scope: shiftPlanView (activityModal). */}}
+{{ define "shift-activity-modal" }}
+<dialog id="shift_activity_modal" class="modal" aria-labelledby="shift_activity_modal-title">
+    <div class="modal-box max-w-2xl" x-data="{ get log() { return activityModal?.log }, showShift: false }">
+        <template x-if="activityModal">
+            <div>
+                <header class="mb-4 flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <h2 id="shift_activity_modal-title" class="text-lg font-semibold" x-text="$t('activity.title')"></h2>
+                        <p class="truncate text-sm text-base-content/70" :title="activityModal.title + ', ' + activityModal.when">
+                            <span x-text="activityModal.title"></span>, <span class="tabular-nums" x-text="activityModal.when"></span>
+                        </p>
+                    </div>
+                    <button type="button" class="btn btn-ghost btn-circle btn-sm -mr-1 -mt-1 shrink-0" :aria-label="$t('common.close')" @click="activityModal.close()">
+                        {{ template "icon-close" "" }}
+                    </button>
+                </header>
+                {{ template "activity-list" . }}
+            </div>
+        </template>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button x-text="$t('a11y.close_dialog')"></button>
+    </form>
+</dialog>
+{{ end }}

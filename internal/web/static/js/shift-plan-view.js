@@ -3,6 +3,7 @@ import { ShiftModal } from './shift-modal.js';
 import { ShiftTypeModal } from './shift-type-modal.js';
 import { DeleteTypeModal } from './delete-type-modal.js';
 import { DeleteShiftModal } from './delete-shift-modal.js';
+import { ActivityModal } from './activity-modal.js';
 import { JoinModal } from './join-modal.js';
 import { RemoveModal } from './remove-modal.js';
 import { AdminModal } from './admin-modal.js';
@@ -49,6 +50,7 @@ document.addEventListener('alpine:init', () => {
         shiftTypeModal: null,
         deleteTypeModal: null,
         deleteShiftModal: null,
+        activityModal: null, // created on first use (admin behind an auth proxy only)
         joinModal: null,
         removeModal: null,
         adminModal: null,
@@ -439,6 +441,7 @@ document.addEventListener('alpine:init', () => {
                 window.location.href = '/plan-deleted';
                 return;
             }
+            this.activityModal?.refresh();
             return this.refreshData(scope);
         },
 
@@ -1114,6 +1117,23 @@ document.addEventListener('alpine:init', () => {
         },
 
         // Delete Shift Modal functions
+        /** The activity log exists only behind an auth proxy (the layout then carries the nickname meta tag). */
+        get authEnabled() {
+            return this.isAdmin && !!document.querySelector('meta[name="auth-nickname"]');
+        },
+
+        /** Tooltip of a name for admins behind an auth proxy: who signed the person up. Empty if unknown. */
+        addedByTitle(participant, prefix = '') {
+            return participant?.added_by ? prefix + AlpineI18n.t('activity.added_by', { user: participant.added_by }) : '';
+        },
+
+        openShiftActivity(shift, type) {
+            if (!this.activityModal) {
+                this.activityModal = new ActivityModal(this.plan.token, this.adminToken, () => this.plan.time_zone);
+            }
+            this.activityModal.openWith(shift, type, this.adminToken);
+        },
+
         openDeleteShiftModal(shift, type) {
             this.deleteShiftModal.openWith(shift, type);
         },
