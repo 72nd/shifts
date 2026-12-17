@@ -668,6 +668,32 @@ body.view-fill .timeline-head {
   --timeline-gap-width: 3rem; /* band for a collapsed empty stretch */
 }
 
+/* Desktop: the scale (rem per hour, set inline by timeline-view-state.js) sets the slot width; phones keep the default.
+   Compact (the "Compact" switch) makes the lanes lower for a mouse. */
+@media (min-width: 768px) {
+  .timeline {
+    --timeline-slot-width: calc(var(--timeline-zoom, 3.5) * 0.25rem);
+  }
+
+  /* The smallest scale leaves 2.5 rem per hour: smaller hour labels so they do not touch */
+  .timeline[data-zoom="2.5"] .timeline-slot {
+    font-size: 0.6875rem;
+  }
+}
+
+@media (min-width: 768px) and (pointer: fine) {
+  .timeline.is-compact {
+    --timeline-lane-height: 2rem;
+  }
+
+  .timeline.is-compact .timeline-bar {
+    flex-direction: row;
+    align-items: center;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+
 .timeline-scroll {
   overflow-x: auto;
   max-width: 100%;
@@ -851,6 +877,86 @@ body.view-fill .timeline-head {
   cursor: pointer;
 }
 
+/* Count line of a bar: pill or stacked fraction, "+" when overbooked, time range */
+.timeline-bar-main {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.timeline-bar-time {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Narrow bar: people over need, a 1 px rule between; coloured like the pill by the fill status */
+.timeline-frac {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0.5rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.timeline-frac > :first-child {
+  padding-bottom: 1px;
+  border-bottom: 1px solid currentColor;
+}
+
+.timeline-frac > :last-child {
+  padding-top: 1px;
+}
+
+.timeline-bar[data-fill-status="empty"] .timeline-frac { color: oklch(var(--er)); }
+.timeline-bar[data-fill-status="partial"] .timeline-frac { color: oklch(var(--wa)); }
+.timeline-bar[data-fill-status="full"] .timeline-frac { color: oklch(var(--su)); }
+
+/* No people yet: dashed border, readable without colour */
+.timeline-bar[data-fill-status="empty"] {
+  border-style: dashed;
+  border-color: oklch(var(--er));
+}
+
+/* More people than places: the count turns to the warning colour and gets a "+" */
+.timeline-bar.is-over .fill-pill {
+  background: oklch(var(--wa));
+  color: oklch(var(--wac));
+}
+
+.timeline-bar.is-over .timeline-frac { color: oklch(var(--wa)); }
+
+.timeline-over {
+  margin-left: -0.125rem;
+  margin-right: 0.25rem; /* the time range keeps its distance, so "+" reads as part of the count */
+  font-weight: 700;
+}
+
+/* Bottom strip as wide as the share of taken places */
+.timeline-bar-fill {
+  position: absolute;
+  inset: auto auto 0 0;
+  height: 3px;
+  background: oklch(var(--bc) / 0.55);
+}
+
+/* Own sign-up: thick edge in the brand colour on the left, inset so narrow bars keep their width
+   (the user icon in the marks corner adds to it) */
+.timeline-bar.is-mine:not(.is-continuation) {
+  box-shadow: inset 4px 0 0 oklch(var(--p));
+}
+
+.timeline-bar.is-narrow {
+  align-items: center;
+  padding-inline: 0;
+}
+
 /* Lock and collision markers: top-right corner of the bar, on the bar background */
 .timeline-bar-marks {
   position: absolute;
@@ -934,6 +1040,30 @@ button.timeline-chip {
   border-bottom-left-radius: 0;
   border-left-width: 0;
   z-index: 2; /* covers the day separator */
+}
+
+/* Zoom control above the timeline: three equal outlined buttons; the middle one turns to the brand colour while the
+   scale is changed, a button at the end of the range is just dimmed */
+.timeline .timeline-zoom .btn {
+  background: transparent;
+  border-color: oklch(var(--bc) / 0.2);
+  color: oklch(var(--bc));
+  box-shadow: none;
+}
+
+.timeline .timeline-zoom .btn:hover:not(:disabled) {
+  background: oklch(var(--bc) / 0.08);
+}
+
+.timeline .timeline-zoom .btn:disabled {
+  background: transparent;
+  border-color: oklch(var(--bc) / 0.2);
+  color: oklch(var(--bc) / 0.35);
+}
+
+.timeline .timeline-zoom .btn.is-changed {
+  border-color: oklch(var(--p));
+  color: oklch(var(--p));
 }
 
 /* Current time in the plan's zone */

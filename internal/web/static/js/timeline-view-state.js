@@ -7,9 +7,15 @@
 // Rendering lives in templates/partials/timeline-view.html (the popover is shared, see shift-popover-state.js).
 import { nowInZone } from './datetime.js';
 import { parseBoundaryTime, resolveDayContext } from './timetable-view-layout.js';
+import {
+    ZOOM_DEFAULT, NARROW_BAR_REM, NAMES_BAR_REM, TIME_BAR_REM,
+    sanitizeZoom, stepZoom, zoomPercent, barWidthRem, anchoredScrollLeft
+} from './timeline-zoom.js';
 
 const NOW_REFRESH_MS = 60 * 1000;
-const SHORT_BAR_MINUTES = 90; // shorter bars show only the fill, names are in the popover
+const ZOOM_KEY = 'timeline_zoom';
+const WHEEL_STEP_DELTA = 120; // wheel distance of one zoom level
+const WIDE_SCREEN = '(min-width: 768px)'; // zoom is a desktop feature (Tailwind md)
 const DAY_SWITCH_SHARE = 0.25; // the day under the left quarter of the viewport counts as the active one
 const JUMP_LOCK_MS = 700; // scroll events of a smooth jump must not flip the active day on the way
 
@@ -31,6 +37,14 @@ export function buildTimelineRows(model) {
     }).filter(row => row.hasShifts);
 }
 
+function loadZoom() {
+    try {
+        return sanitizeZoom(localStorage.getItem(ZOOM_KEY));
+    } catch (e) {
+        return ZOOM_DEFAULT; // storage blocked: the zoom just does not persist
+    }
+}
+
 /** Returns a fresh object per component: state must not be shared between instances. */
 export function timelineViewState() {
     return {
@@ -39,6 +53,9 @@ export function timelineViewState() {
         timelineNow: null, // { dateKey, offset } of the current minute in the plan's zone
         timelineJumpUntil: 0,
         timelineScrollFrame: 0,
+        timelineZoom: loadZoom(), // rem per hour, one of ZOOM_LEVELS
+        timelineZoomNotice: '', // live region text for screen readers
+        timelineWheelDelta: 0,
 
         initTimelineModel() {
             Alpine.effect(() => {
@@ -102,13 +119,114 @@ export function timelineViewState() {
             const gapRight = shift.overflowMinutes > 0 ? 0 : 1;
             return {
                 left: `calc(${shift.segmentTop ?? 0} * ${slot} / 15 + ${gapLeft}px)`,
-                width: `max(${slot}, calc(${shift.durationMinutes || 15} * ${slot} / 15) - ${gapLeft + gapRight}px)`,
+                width: `max(max(${slot}, 0.75rem), calc(${shift.durationMinutes || 15} * ${slot} / 15) - ${gapLeft + gapRight}px)`,
                 top: `calc(${shift.laneIndex || 0} * var(--timeline-lane-height) + 2px)`
             };
         },
 
+        /** Rem per hour in effect: phones keep the default scale. */
+        get timelineScale() {
+            return window.matchMedia(WIDE_SCREEN).matches ? this.timelineZoom : ZOOM_DEFAULT;
+        },
+
+        get timelineZoomPercent() {
+            return zoomPercent(this.timelineZoom);
+        },
+
+        /** Scale for timetable.css, which derives the slot width from it (desktop only). */
+        timelineZoomStyle() {
+            return { '--timeline-zoom': this.timelineZoom };
+        },
+
+        /** Narrow bars (under ~3 rem) show the count as a stacked fraction, the rest as a pill. */
+        timelineBarIsNarrow(shift) {
+            return barWidthRem(shift.durationMinutes, this.timelineScale) < NARROW_BAR_REM;
+        },
+
         timelineBarShowsNames(shift) {
-            return !shift.isContinuation && shift.durationMinutes >= SHORT_BAR_MINUTES;
+            return !shift.isContinuation && barWidthRem(shift.durationMinutes, this.timelineScale) >= NAMES_BAR_REM;
+        },
+
+        timelineBarShowsTime(shift) {
+            return !shift.isContinuation && barWidthRem(shift.durationMinutes, this.timelineScale) >= TIME_BAR_REM;
+        },
+
+        /** Behind an auth proxy the proxy user is the identity; the remembered nickname only suggests names when signing up. */
+        isMyShift(shift) {
+            const proxyName = (document.querySelector('meta[name="auth-nickname"]')?.content || '').trim();
+            const name = (proxyName || this.myName || '').trim().toLowerCase();
+            return Boolean(name) && shift.participants.some(p => (p.name || '').trim().toLowerCase() === name);
+        },
+
+        /** Screen reader and tooltip text of a bar: the shift label plus the own sign-up. */
+        timelineBarLabel(shift) {
+            const label = this.shiftLabel(shift);
+            return this.isMyShift(shift) ? `${label} (${this.$t('shift_plans.view.timeline_mine')})` : label;
+        },
+
+        /** Change the zoom (a level value from stepZoom/reset) and keep the viewed time in place. */
+        setTimelineZoom(zoom, anchorClientX = null) {
+            zoom = sanitizeZoom(zoom);
+            if (zoom === this.timelineZoom) return;
+            const scroller = this.$refs.timelineScroll;
+            const anchor = scroller ? this.timelineZoomAnchor(scroller, anchorClientX) : null;
+            this.timelineZoom = zoom;
+            try {
+                localStorage.setItem(ZOOM_KEY, String(zoom));
+            } catch (e) { /* not persisted */ }
+            this.timelineZoomNotice = this.$t('shift_plans.view.timeline_zoom_level', { percent: zoomPercent(zoom) });
+            if (!anchor) return;
+            this.timelineJumpUntil = Date.now() + JUMP_LOCK_MS; // the active day tab must not flicker
+            this.$nextTick(() => {
+                const head = scroller.querySelector(`[data-day-key="${anchor.dayKey}"]`);
+                if (head) scroller.scrollLeft = anchoredScrollLeft(head.offsetLeft, head.offsetWidth, anchor.fraction, anchor.x);
+                if (this.shiftPopoverId !== null) this.positionShiftPopover();
+            });
+        },
+
+        zoomTimeline(direction, anchorClientX = null) {
+            this.setTimelineZoom(stepZoom(this.timelineZoom, direction), anchorClientX);
+        },
+
+        resetTimelineZoom() {
+            this.setTimelineZoom(ZOOM_DEFAULT);
+        },
+
+        /** The point that stays put: the pointer, else the now line, else the middle of the viewport. */
+        timelineZoomAnchor(scroller, clientX) {
+            const box = scroller.getBoundingClientRect();
+            let x = clientX === null ? null : clientX - box.left;
+            if (x === null) {
+                const now = scroller.querySelector('.timeline-now');
+                const nowX = now ? now.getBoundingClientRect().left - box.left : null;
+                x = nowX !== null && nowX >= 0 && nowX <= box.width ? nowX : box.width / 2;
+            }
+            const point = scroller.scrollLeft + x;
+            let head = null;
+            scroller.querySelectorAll('.timeline-head-day').forEach(el => {
+                if (el.offsetLeft <= point) head = el;
+            });
+            if (!head) return null;
+            return { dayKey: head.dataset.dayKey, fraction: (point - head.offsetLeft) / head.offsetWidth, x };
+        },
+
+        /** Ctrl/Cmd + wheel (macOS pinch included) zooms one level per ~120 of wheel distance. */
+        handleTimelineWheel(event) {
+            if (!(event.ctrlKey || event.metaKey) || !window.matchMedia(WIDE_SCREEN).matches) return;
+            event.preventDefault();
+            this.timelineWheelDelta += event.deltaY;
+            if (Math.abs(this.timelineWheelDelta) < WHEEL_STEP_DELTA) return;
+            this.zoomTimeline(this.timelineWheelDelta < 0 ? 1 : -1, event.clientX);
+            this.timelineWheelDelta = 0;
+        },
+
+        /** + / - / 0 while the focus is inside the timeline. */
+        handleTimelineKey(event) {
+            if (event.ctrlKey || event.metaKey || event.altKey || !window.matchMedia(WIDE_SCREEN).matches) return;
+            if (event.target.closest?.('input, textarea, select, [contenteditable]')) return;
+            if (event.key === '+' || event.key === '=') this.zoomTimeline(1);
+            else if (event.key === '-') this.zoomTimeline(-1);
+            else if (event.key === '0') this.resetTimelineZoom();
         },
 
         /** Short label of a day for the jump buttons, e.g. "Sa., 20.12." */

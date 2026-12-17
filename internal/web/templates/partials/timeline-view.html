@@ -3,7 +3,9 @@
      Built from the timetable model (days, segments, lanes). Shifts open the shift popover. -->
 <template x-if="isTimelineView">
     <!-- timetable-container: same full-width breakout as the timetable; only .timeline-scroll scrolls horizontally -->
-    <div class="timeline timetable-container" x-init="initTimeline()">
+    <div class="timeline timetable-container" x-init="initTimeline()"
+        :style="timelineZoomStyle()" :data-zoom="timelineZoom" :class="{ 'is-compact': timetableDensity === 'compact' }"
+        @keydown="handleTimelineKey($event)">
         <template x-if="!timetableModel.hasAnyShifts">
             <div class="card card-bordered border-base-content/10 shadow">
                 <div class="card-body p-4 flex-row flex-wrap items-center gap-3 text-sm text-base-content/70">
@@ -20,11 +22,39 @@
             <div class="flex min-w-0 flex-col gap-2">
                 <!-- Jump to a day; the active one follows the scroll position -->
                 <!-- The tab row has the control height, so the tabs keep a touch-sized hit area -->
-                <div class="flex h-[var(--ctl-h)] min-w-0">
-                    {{ template "day-tabs" . }}
+                <div class="flex h-[var(--ctl-h)] min-w-0 items-center gap-2">
+                    <div class="flex h-full min-w-0 flex-1">
+                        {{ template "day-tabs" . }}
+                    </div>
+                    <!-- Desktop only: lane height and time scale. The middle button shows the scale and resets it. -->
+                    <label class="flex shrink-0 cursor-pointer items-center gap-2 text-sm max-md:hidden">
+                        <span x-text="$t('shift_plans.view.timetable_compact')"></span>
+                        <input type="checkbox" class="toggle toggle-sm toggle-primary"
+                            :checked="timetableDensity === 'compact'"
+                            @change="toggleTimetableDensity()">
+                    </label>
+                    <div class="join timeline-zoom shrink-0 max-md:hidden" role="group" :aria-label="$t('shift_plans.view.timeline_zoom')">
+                        <button type="button" class="btn join-item btn-square" :disabled="timelineZoom <= 2.5"
+                            :aria-label="$t('shift_plans.view.timeline_zoom_out')" :title="$t('shift_plans.view.timeline_zoom_out')"
+                            @click="zoomTimeline(-1)">
+                            {{ template "icon-minus" "" }}
+                        </button>
+                        <button type="button" class="btn join-item min-w-[4.5rem] whitespace-nowrap tabular-nums"
+                            :class="{ 'is-changed': timelineZoom !== 3.5 }"
+                            :aria-label="$t('shift_plans.view.timeline_zoom_reset', { percent: timelineZoomPercent })"
+                            :title="$t('shift_plans.view.timeline_zoom_reset', { percent: timelineZoomPercent })"
+                            @click="resetTimelineZoom()"
+                            x-text="timelineZoomPercent + ' %'"></button>
+                        <button type="button" class="btn join-item btn-square" :disabled="timelineZoom >= 7"
+                            :aria-label="$t('shift_plans.view.timeline_zoom_in')" :title="$t('shift_plans.view.timeline_zoom_in')"
+                            @click="zoomTimeline(1)">
+                            {{ template "icon-plus" "" }}
+                        </button>
+                    </div>
+                    <div class="sr-only" aria-live="polite" x-text="timelineZoomNotice"></div>
                 </div>
 
-                <div class="timeline-scroll" x-ref="timelineScroll" @scroll.passive="handleTimelineScroll()">
+                <div class="timeline-scroll" x-ref="timelineScroll" @scroll.passive="handleTimelineScroll()" @wheel="handleTimelineWheel($event)">
                     <div class="timeline-canvas">
                         <!-- Days and hour ruler -->
                         <div class="timeline-head">
@@ -109,7 +139,8 @@
 {{ end }}
 
 {{ define "timeline-bar" }}
-<!-- One shift bar. Alpine scope: `shift` (a box of the timetable model). Opens the shift popover. -->
+<!-- One shift bar. Alpine scope: `shift` (a box of the timetable model). Opens the shift popover.
+     Content by priority when the bar is short: count, fill strip, own edge, marks, time, names. -->
 <button type="button" class="timeline-bar"
     :style="timelineBarStyle(shift)"
     :data-fill-status="shift.fillStatus"
@@ -117,16 +148,27 @@
     :data-cell-key="shift.cellKey"
     aria-haspopup="dialog"
     :aria-expanded="shiftPopoverId === shift.id ? 'true' : 'false'"
-    :title="shiftLabel(shift)"
-    :aria-label="shiftLabel(shift)"
-    :class="{ 'is-dimmed': shift.dimmed, 'is-match': shift.highlighted, 'is-locked': shift.isLocked, 'has-collision': shiftHasCollision(shift.id), 'shift-changed': isRecentlyChanged(shift.id), 'is-selected': shiftPopoverId === shift.id, 'is-continuation': shift.isContinuation, 'is-continued': shift.overflowMinutes > 0 }"
+    :title="timelineBarLabel(shift)"
+    :aria-label="timelineBarLabel(shift)"
+    :class="{ 'is-dimmed': shift.dimmed, 'is-match': shift.highlighted, 'is-locked': shift.isLocked, 'has-collision': shiftHasCollision(shift.id), 'shift-changed': isRecentlyChanged(shift.id), 'is-selected': shiftPopoverId === shift.id, 'is-continuation': shift.isContinuation, 'is-continued': shift.overflowMinutes > 0, 'is-mine': isMyShift(shift), 'is-over': isShiftOverbooked(shift), 'is-narrow': timelineBarIsNarrow(shift) }"
     @click="openShiftPopover(shift)">
-    <!-- The continuation part after midnight shows no second pill: it is one shift -->
-    <span class="flex items-center gap-1 font-semibold" x-show="!shift.isContinuation">
-        {{ template "fill-pill" "shift" }}
+    <!-- The continuation part after midnight shows no second count: it is one shift -->
+    <span class="timeline-bar-main" x-show="!shift.isContinuation">
+        <!-- Narrow bars: count over need, stacked -->
+        <span class="timeline-frac" x-show="timelineBarIsNarrow(shift)" aria-hidden="true">
+            <span x-text="shift.participantsCount"></span>
+            <span x-text="shift.unlimited ? '∞' : shift.required"></span>
+        </span>
+        <span class="inline-flex" x-show="!timelineBarIsNarrow(shift)">{{ template "fill-pill" "shift" }}</span>
+        <span class="timeline-over" x-show="isShiftOverbooked(shift)" aria-hidden="true">+</span>
+        <span class="timeline-bar-time" x-show="timelineBarShowsTime(shift)" x-text="shift.displayTime"></span>
     </span>
-    <!-- Markers sit in the corner so narrow bars do not cut them off -->
-    <span class="timeline-bar-marks" x-show="shift.isLocked || shiftHasCollision(shift.id)">
+    <!-- Share of the places taken: its length carries the meaning, colour only reinforces -->
+    <span class="timeline-bar-fill" x-show="!shift.isContinuation && !shift.unlimited && shift.fillRatio > 0"
+        :style="{ width: (shift.fillRatio * 100) + '%' }" aria-hidden="true"></span>
+    <!-- Markers sit in the corner so narrow bars do not cut them off; narrow bars keep only the border -->
+    <span class="timeline-bar-marks" x-show="!timelineBarIsNarrow(shift) && (shift.isLocked || shiftHasCollision(shift.id) || isMyShift(shift))">
+        <span x-show="isMyShift(shift)" class="inline-flex text-primary">{{ template "icon-user" "" }}</span>
         <span x-show="shift.isLocked" class="text-info">{{ template "lock-icon" }}</span>
         <span class="inline-flex text-warning" x-show="shiftHasCollision(shift.id)">{{ template "icon-warning" "" }}</span>
     </span>
