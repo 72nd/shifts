@@ -305,3 +305,6 @@ Releases are now built and published automatically with GitHub Actions: a Docker
 - **Enhancement: Static release binaries** The binaries of a release are statically linked and therefore run on any Linux distribution. They come with a `SHA256SUMS` file.
 - **Development: GitHub Actions** Pushes and pull requests are tested and built automatically; a release tag creates a draft release with the changelog section and the binaries.
 - **Enhancement: Complete `docker-compose.yml` and clearer configuration docs** The compose file now lists every option as `SHIFTS_*` variable with its default, including the abuse protection (`SHIFTS_CLIENT_IP_HEADER`), API and CORS settings. The Configuration section of the README is restructured as a reference table with the environment variable name of every option, and the README has a quick navigation at the top.
+
+
+## v0.21.0
