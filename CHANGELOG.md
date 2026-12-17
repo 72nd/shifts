@@ -335,3 +335,7 @@ Admins behind a login proxy get an activity log that shows who signed up, remove
 
 
 ## v0.23.0
+
+- **Fix: Footer in timetable and timeline** The page footer stays visible below the timetable and the timeline instead of being hidden; the "New shift plan" entry in the admin menu is gone again as the footer link is back.
+- **Fix: Shifts over midnight in the timeline** Count, time and names of a shift that runs over midnight are shown on its longer part, so a short part before midnight no longer hides them.
+- **Enhancement: Overbooked shifts in light green** A shift with more sign-ups than places now shows its count in light green instead of orange in the grouped list, chronological list, timetable and timeline, clearly apart from the dark green of a full shift.

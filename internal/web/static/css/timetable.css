@@ -37,8 +37,9 @@
 }
 
 /* Timetable and timeline fill the viewport: the page itself does not scroll, the table is the only scroll area
-   (both axes). body.view-fill is set by view.html while the timetable or timeline is shown. The chain body > main >
-   plan root > content > container is a flex column; the table takes what the header and toolbar leave. */
+   (both axes). Navbar and footer stay visible. body.view-fill is set by view.html while the timetable or timeline is
+   shown. The chain body > main > plan root > content > container is a flex column; the table takes what the header,
+   toolbar and footer leave. */
 body.view-fill {
   height: 100dvh;
   min-height: 0;
@@ -47,12 +48,21 @@ body.view-fill {
   overflow: hidden;
 }
 
-body.view-fill > nav {
+body.view-fill > nav,
+body.view-fill > footer {
   flex: none;
 }
 
+/* Compact footer: both lines side by side, so the table keeps its height */
 body.view-fill > footer {
-  display: none;
+  padding-block: 0.5rem;
+}
+
+body.view-fill > footer > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.75rem;
 }
 
 body.view-fill > main,
@@ -944,13 +954,8 @@ body.view-fill .timeline-head {
   border-color: oklch(var(--er));
 }
 
-/* More people than places: the count turns to the warning colour and gets a "+" */
-.timeline-bar.is-over .fill-pill {
-  background: oklch(var(--wa));
-  color: oklch(var(--wac));
-}
-
-.timeline-bar.is-over .timeline-frac { color: oklch(var(--wa)); }
+/* More people than places: the pill is light green (see .fill-pill[data-over]), a stacked fraction is tinted alike, and a "+" follows */
+.timeline-bar.is-over .timeline-frac { color: color-mix(in oklab, oklch(var(--su)) 55%, oklch(var(--bc))); }
 
 .timeline-over {
   margin-left: -0.125rem;
@@ -968,7 +973,7 @@ body.view-fill .timeline-head {
 
 /* Own sign-up: thick edge in the brand colour on the left, inset so narrow bars keep their width
    (the user icon in the marks corner adds to it) */
-.timeline-bar.is-mine:not(.is-continuation) {
+.timeline-bar.is-mine.is-main {
   box-shadow: inset 4px 0 0 oklch(var(--p));
 }
 

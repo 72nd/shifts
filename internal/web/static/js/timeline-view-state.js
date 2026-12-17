@@ -176,11 +176,11 @@ export function timelineViewState() {
         },
 
         timelineBarShowsNames(shift) {
-            return !shift.isContinuation && barWidthRem(shift.durationMinutes, this.timelineScale) >= NAMES_BAR_REM;
+            return shift.isMain && barWidthRem(shift.durationMinutes, this.timelineScale) >= NAMES_BAR_REM;
         },
 
         timelineBarShowsTime(shift) {
-            return !shift.isContinuation && barWidthRem(shift.durationMinutes, this.timelineScale) >= TIME_BAR_REM;
+            return shift.isMain && barWidthRem(shift.durationMinutes, this.timelineScale) >= TIME_BAR_REM;
         },
 
         /** Behind an auth proxy the proxy user is the identity; the remembered nickname only suggests names when signing up. */

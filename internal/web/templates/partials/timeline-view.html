@@ -154,12 +154,12 @@
     :aria-expanded="shiftPopoverId === shift.id ? 'true' : 'false'"
     :title="timelineBarLabel(shift)"
     :aria-label="timelineBarLabel(shift)"
-    :class="{ 'is-dimmed': shift.dimmed, 'is-match': shift.highlighted, 'is-locked': shift.isLocked, 'has-collision': shiftHasCollision(shift.id), 'shift-changed': isRecentlyChanged(shift.id), 'is-selected': shiftPopoverId === shift.id, 'is-continuation': shift.isContinuation, 'is-continued': shift.overflowMinutes > 0, 'is-mine': isMyShift(shift), 'is-over': isShiftOverbooked(shift), 'is-narrow': timelineBarIsNarrow(shift) }"
+    :class="{ 'is-dimmed': shift.dimmed, 'is-match': shift.highlighted, 'is-locked': shift.isLocked, 'has-collision': shiftHasCollision(shift.id), 'shift-changed': isRecentlyChanged(shift.id), 'is-selected': shiftPopoverId === shift.id, 'is-continuation': shift.isContinuation, 'is-main': shift.isMain, 'is-continued': shift.overflowMinutes > 0, 'is-mine': isMyShift(shift), 'is-over': isShiftOverbooked(shift), 'is-narrow': timelineBarIsNarrow(shift) }"
     @click="openShiftPopover(shift)"
     @mouseenter="timelineMarkId = shift.id" @mouseleave="timelineMarkId = null"
     @focus="timelineMarkId = shift.id" @blur="timelineMarkId = null">
-    <!-- The continuation part after midnight shows no second count: it is one shift -->
-    <span class="timeline-bar-main" x-show="!shift.isContinuation">
+    <!-- A shift over midnight is one shift: only its longest part shows count, time and names -->
+    <span class="timeline-bar-main" x-show="shift.isMain">
         <!-- Narrow bars: count over need, stacked -->
         <span class="timeline-frac" x-show="timelineBarIsNarrow(shift)" aria-hidden="true">
             <span x-text="shift.participantsCount"></span>
@@ -170,10 +170,10 @@
         <span class="timeline-bar-time" x-show="timelineBarShowsTime(shift)" x-text="shift.displayTime"></span>
     </span>
     <!-- Share of the places taken: its length carries the meaning, colour only reinforces -->
-    <span class="timeline-bar-fill" x-show="!shift.isContinuation && !shift.unlimited && shift.fillRatio > 0"
+    <span class="timeline-bar-fill" x-show="shift.isMain && !shift.unlimited && shift.fillRatio > 0"
         :style="{ width: (shift.fillRatio * 100) + '%' }" aria-hidden="true"></span>
     <!-- Markers sit in the corner so narrow bars do not cut them off; narrow bars keep only the border -->
-    <span class="timeline-bar-marks" x-show="!timelineBarIsNarrow(shift) && (shift.isLocked || shiftHasCollision(shift.id) || isMyShift(shift))">
+    <span class="timeline-bar-marks" x-show="shift.isMain && !timelineBarIsNarrow(shift) && (shift.isLocked || shiftHasCollision(shift.id) || isMyShift(shift))">
         <span x-show="isMyShift(shift)" class="inline-flex text-primary">{{ template "icon-user" "" }}</span>
         <span x-show="shift.isLocked" class="text-info">{{ template "lock-icon" }}</span>
         <span class="inline-flex text-warning" x-show="shiftHasCollision(shift.id)">{{ template "icon-warning" "" }}</span>

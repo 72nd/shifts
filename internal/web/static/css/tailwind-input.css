@@ -99,6 +99,13 @@
         background: oklch(var(--su));
         color: oklch(var(--suc));
     }
+    /* Overbooked: light green, clearly apart from the dark green of "full". oklab, because oklch would interpolate the
+       hue through orange. The "+" next to the count (timeline) and the title carry the meaning too. */
+    .fill-pill[data-over],
+    .badge.badge-over {
+        background: color-mix(in oklab, oklch(var(--su)) 35%, oklch(var(--b1)));
+        color: oklch(var(--bc));
+    }
 
     /* Rows of menus and dropdown lists follow the control height too, so a list row is as high as the field that
        opens it (daisyUI's default is 36 px). Specificity 0,1,2 beats daisyUI's :where() rules. */

@@ -27,7 +27,8 @@ export function fillState(count, required) {
     } else if (count >= required) {
         status = 'full';
     }
-    return { status, text: `${count}/${required}` };
+    // over: more people than places (never for unlimited shifts); shown light green in all views
+    return { status, text: `${count}/${required}`, over: required > 0 && count > required };
 }
 
 function getLocalizedValue({ de, en }, isMultilingual, locale) {
@@ -132,6 +133,7 @@ function normalizeShift({
         startTime: shift.start_time,
         overflowMinutes: fullDuration - durationMinutes,
         isContinuation: false,
+        isMain: true, // the part of a midnight shift that carries count, time and names (see below)
         displayTime: formatTimeRange(parseDateTime(shift.start_time), fullDuration, locale),
         participants,
         declinedParticipants,
@@ -248,6 +250,7 @@ export function buildTimetableModel({
 
             // A shift reaching past the end of its day continues at the top of the following day(s)
             let rest = normalized.overflowMinutes;
+            const parts = [normalized];
             let continuationDate = normalizedDate;
             while (rest > 0) {
                 continuationDate = addDays(continuationDate, 1);
@@ -255,7 +258,7 @@ export function buildTimetableModel({
                 const nextColumn = getColumn(getDay(dayMap, key, continuationDate), typeMeta);
                 const visible = Math.min(rest, MINUTES_PER_DAY);
                 rest -= visible;
-                nextColumn.shifts.push({
+                const continuation = {
                     ...normalized,
                     startMinutes: 0,
                     endMinutes: Math.max(visible, 5),
@@ -263,8 +266,14 @@ export function buildTimetableModel({
                     overflowMinutes: rest,
                     isContinuation: true,
                     cellKey: `${normalized.id}@${key}`
-                });
+                };
+                nextColumn.shifts.push(continuation);
+                parts.push(continuation);
             }
+            // Count, time and names go on the longest part (the first one on a tie), so a short part before
+            // midnight does not hide them
+            const main = parts.reduce((best, part) => part.durationMinutes > best.durationMinutes ? part : best);
+            parts.forEach(part => { part.isMain = part === main; });
         });
     });
 
