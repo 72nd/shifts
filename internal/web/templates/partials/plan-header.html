@@ -1,12 +1,12 @@
 {{/* Flat plan header (no card): title, meta line. Scrolls away with the page; the toolbar below stays.
      Alpine scope: shiftPlanView. Hidden in focus mode. */}}
 {{ define "plan-header" }}
-<header class="flex flex-col gap-1.5" x-data="{ detailsOpen: false }" data-focus-hide>
+<header class="flex flex-col gap-1" x-data="{ detailsOpen: false }" data-focus-hide>
     <div class="flex items-center gap-2">
         <h1 class="min-w-0 flex-1 truncate text-xl font-bold md:text-2xl"
             :title="plan.is_multilingual ? ($locale() === 'de' ? plan.title_de : plan.title_en) : plan.title_en"
             x-text="plan.is_multilingual ? ($locale() === 'de' ? plan.title_de : plan.title_en) : plan.title_en"></h1>
-        <button type="button" class="btn btn-ghost btn-square shrink-0"
+        <button type="button" class="btn btn-ghost btn-square shrink-0 max-sm:-my-1.5"
             x-show="plan.description_en || plan.description_de || plan.collaborative_mode"
             @click="detailsOpen = !detailsOpen"
             :aria-expanded="detailsOpen" :aria-label="$t('shift_plans.view.toggle_description')">
