@@ -263,6 +263,11 @@ func BatchShiftCreateRequestToNewShifts(items []model.ShiftCreateRequest) []db.N
 			Required:  item.Required,
 			CommentDE: item.CommentDE,
 			CommentEN: item.CommentEN,
+
+			LoadFactor:  item.LoadFactor,
+			Popularity:  item.Popularity,
+			ExpMinCount: item.ExpMinCount,
+			ExpMinLevel: emptyToNil(item.ExpMinLevel),
 		}
 	}
 	return newShifts

@@ -2,6 +2,7 @@ package web
 
 import (
 	"net/http"
+	"strconv"
 	"strings"
 
 	"github.com/72nd/shifts/internal/db"
@@ -314,6 +315,16 @@ func (s *Server) handleBatchCreateShifts(w http.ResponseWriter, r *http.Request)
 
 	// Map to DB models
 	newShifts := BatchShiftCreateRequestToNewShifts(req.Shifts)
+
+	// Validate the per-shift overrides like the single create does
+	overrides := validation.NewResult()
+	for i := range newShifts {
+		overrides.MergeWithPrefix(validateShiftOverrides(&newShifts[i], plan), "shifts["+strconv.Itoa(i)+"].")
+	}
+	if overrides.HasErrors() {
+		s.respondValidationError(w, overrides)
+		return
+	}
 
 	// Call DB layer
 	result, err := s.db.CreateShiftsBatch(newShifts, plan.ID)

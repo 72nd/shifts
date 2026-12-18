@@ -365,3 +365,5 @@ The timetable and the timeline now scroll with the page, with their headers stic
 
 
 ## v0.25.0
+
+- **Enhancement: Overrides in batch shift creation** `POST /api/plans/{token}/shifts/batch` now accepts the per-shift overrides `load_factor`, `popularity`, `exp_min_count` and `exp_min_level` (they were silently ignored before) and returns them in the response.

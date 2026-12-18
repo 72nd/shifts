@@ -94,7 +94,7 @@ The JSON export of the whole plan (without `day`, `status`, `type_ids` and `sear
 | `DELETE /plans/{token}/shifts/{shiftId}` | admin | Delete a shift and its participants. |
 | `POST /plans/{token}/shifts/{shiftId}/lock` | admin | Lock a shift: only admins can then add or remove participants. |
 | `POST /plans/{token}/shifts/{shiftId}/unlock` | admin | Unlock a shift. |
-| `POST /plans/{token}/shifts/batch` | admin | Create up to 100 shifts in one transaction. Body `{"shifts": [...]}`. |
+| `POST /plans/{token}/shifts/batch` | admin | Create up to 100 shifts in one transaction. Body `{"shifts": [...]}`. Items take the same fields as `POST /plans/{token}/shifts`, including the overrides `load_factor`, `popularity`, `exp_min_count` and `exp_min_level`. |
 | `PUT /plans/{token}/shifts/batch` | admin | Update up to 100 shifts. Items carry the shift `id` and only the fields to change. |
 | `DELETE /plans/{token}/shifts/batch` | admin | Delete up to 100 shifts. Body `{"shift_ids": [...]}`. |
 
