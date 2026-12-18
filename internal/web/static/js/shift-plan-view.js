@@ -772,12 +772,18 @@ document.addEventListener('alpine:init', () => {
          * Days before the start get no prefix.
          */
         withEventDay(text, date) {
-            if (!text || !this.plan?.show_event_day || !this.plan.start_date) return text;
+            const label = this.eventDayLabel(date);
+            return text && label ? `${label} \u00B7 ${text}` : text;
+        },
+
+        /** "Day 3" when the plan shows event days and the date is on or after the start, else ''. */
+        eventDayLabel(date) {
+            if (!this.plan?.show_event_day || !this.plan.start_date) return '';
             const day = typeof date === 'string' ? parseDate(date.slice(0, 10)) : date;
             const start = parseDate(this.plan.start_date);
-            if (!(day instanceof Date) || !start) return text;
+            if (!(day instanceof Date) || !start) return '';
             const n = daysBetween(start, day) + 1;
-            return n >= 1 ? `${this.$t('shift_plans.view.event_day', { n })} \u00B7 ${text}` : text;
+            return n >= 1 ? this.$t('shift_plans.view.event_day', { n }) : '';
         },
 
         formatDate(dateStr) {

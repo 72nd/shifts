@@ -8,7 +8,7 @@
 import { nowInZone } from './datetime.js';
 import { parseBoundaryTime, resolveDayContext } from './timetable-view-layout.js';
 import {
-    ZOOM_DEFAULT, OVERVIEW_ZOOM, NARROW_BAR_REM, NAMES_BAR_REM, TIME_BAR_REM, START_BAR_REM,
+    ZOOM_LEVELS, ZOOM_DEFAULT, OVERVIEW_ZOOM, NARROW_BAR_REM, NAMES_BAR_REM, TIME_BAR_REM, START_BAR_REM,
     sanitizeZoom, stepZoom, zoomPercent, barWidthRem, anchoredScrollLeft
 } from './timeline-zoom.js';
 
@@ -198,6 +198,18 @@ export function timelineViewState() {
             return this.timelineOverview ? OVERVIEW_ZOOM : ZOOM_DEFAULT;
         },
 
+        get timelineZoomAtMin() {
+            return this.timelineZoom <= ZOOM_LEVELS[0];
+        },
+
+        get timelineZoomAtMax() {
+            return this.timelineZoom >= ZOOM_LEVELS[ZOOM_LEVELS.length - 1];
+        },
+
+        get timelineZoomChanged() {
+            return this.timelineZoom !== ZOOM_DEFAULT;
+        },
+
         get timelineZoomPercent() {
             return zoomPercent(this.timelineZoom);
         },
@@ -327,6 +339,16 @@ export function timelineViewState() {
             else if (event.key === '0') this.resetTimelineZoom();
         },
 
+        /** The label of a day in two parts for the day tabs: date and (plan option) event day, e.g. "Fri 25/06" and "Day 1". */
+        timelineDayParts(day) {
+            return {
+                date: new Intl.DateTimeFormat(this.$locale() === 'de' ? 'de-DE' : 'en-GB', {
+                    timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'numeric'
+                }).format(day.date),
+                eventDay: this.eventDayLabel(day.date)
+            };
+        },
+
         /** Short label of a day for the jump buttons, e.g. "Sa., 20.12." */
         timelineDayShort(day) {
             return this.withEventDay(new Intl.DateTimeFormat(this.$locale() === 'de' ? 'de-DE' : 'en-GB', {
@@ -365,9 +387,6 @@ export function timelineViewState() {
             });
             if (active !== this.timelineActiveDayKey) {
                 this.timelineActiveDayKey = active;
-                // Keep the active button visible in the (scrollable) jump bar
-                this.$refs.dayTabs?.querySelector('[aria-current="true"]')
-                    ?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
             }
         }
     };

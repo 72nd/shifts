@@ -579,6 +579,8 @@
             "timetable_add_here": "Add shift at {time}",
             "timetable_click_add": "Add shifts by click",
             "timetable_compact": "Compact",
+            "timetable_compact_enter": "Compact: show more at once",
+            "timetable_compact_leave": "Normal view: larger slots",
             "type_options": "Options for {title}",
             "status_assigned": "assigned",
             "status_declined": "not selected",

@@ -579,6 +579,8 @@
             "timetable_add_here": "Schicht ab {time} anlegen",
             "timetable_click_add": "Schichten per Klick anlegen",
             "timetable_compact": "Kompakt",
+            "timetable_compact_enter": "Kompakt: mehr auf einmal zeigen",
+            "timetable_compact_leave": "Normalansicht: größere Slots",
             "type_options": "Optionen für {title}",
             "status_assigned": "eingeteilt",
             "status_declined": "nicht berücksichtigt",

@@ -14,6 +14,8 @@ const EMPTY_MODEL = Object.freeze({ days: [], allColumns: [], normalizedTypes: [
 // timetable.css: slot height 16 px (12 px compact and up to 768 px), line 15 px, card chrome and the time row 23 px.
 const SLOT_PX_WIDE = 16;
 const SLOT_PX_NARROW = 12;
+const SLOT_PX_PHONE_COMPACT = 8; // phones with the compact switch on (0.5 rem)
+const WIDE_SCREEN = '(min-width: 768px)'; // Tailwind md
 const NAME_LINE_PX = 15;
 const CARD_CHROME_PX = 23;
 const COMMENT_MINUTES = 90; // from here a card also shows one line of its comment
@@ -95,6 +97,11 @@ export function timetableViewState() {
             return { top: `calc(${(this.timelineNow.offset - segment.start) / 15} * var(--timetable-slot-height))` };
         },
 
+        /** Click-to-add is a desktop option: the switch is hidden on phones, so a stored "on" must not act there. */
+        get clickAddActive() {
+            return this.isAdmin && this.timetableClickAdd && window.matchMedia(WIDE_SCREEN).matches;
+        },
+
         toggleTimetableClickAdd() {
             this.timetableClickAdd = !this.timetableClickAdd;
             this.addGhost = null;
@@ -131,7 +138,7 @@ export function timetableViewState() {
                 left: `calc(${leftPercent}% + 2px)`,
                 width: `calc(${widthPercent}% - ${horizontalPadding}px)`,
                 '--names-wide': nameLines(shift, compact ? SLOT_PX_NARROW : SLOT_PX_WIDE),
-                '--names-narrow': nameLines(shift, SLOT_PX_NARROW)
+                '--names-narrow': nameLines(shift, compact ? SLOT_PX_PHONE_COMPACT : SLOT_PX_NARROW)
             };
         },
 
@@ -228,6 +235,24 @@ export function timetableViewState() {
             }
         },
 
+        /**
+         * Scrolls the day buttons sideways (not the page) so the active one is fully visible. Used as x-effect of the
+         * buttons: reading the active day below makes it run again whenever the active day changes, and on load.
+         */
+        revealActiveDay() {
+            const active = this.isTimelineView ? this.timelineActiveDayKey : this.activeDayKey;
+            const days = this.timetableModel.days.length;
+            this.$nextTick(() => {
+                const nav = this.$refs.dayTabs;
+                const button = days > 0 && active ? nav?.querySelector('[aria-current="true"]') : null;
+                if (!button) return;
+                const navBox = nav.getBoundingClientRect();
+                const box = button.getBoundingClientRect();
+                if (box.left < navBox.left) nav.scrollLeft -= navBox.left - box.left;
+                else if (box.right > navBox.right) nav.scrollLeft += box.right - navBox.right;
+            });
+        },
+
         // Initialize active day when timetable is shown
         initTimetableActiveDay() {
             this.updateTimelineNow(); // the current-time line (state shared with the timeline)
@@ -259,7 +284,7 @@ export function timetableViewState() {
          * (snapped to 15 minutes). Clicks on cards never get here (they are children of the body).
          */
         addShiftAtClick(event, day, segment, column) {
-            if (!this.isAdmin || !this.timetableClickAdd || event.target !== event.currentTarget) return;
+            if (!this.clickAddActive || event.target !== event.currentTarget) return;
             this.addShiftAt(day, column.typeId, this.slotOffsetAt(event, segment));
         },
 
@@ -272,7 +297,7 @@ export function timetableViewState() {
 
         /** Shows the frame for a click into an empty spot; not over cards, not for touch. */
         moveAddGhost(event, day, segment, column) {
-            if (!this.isAdmin || !this.timetableClickAdd || event.pointerType !== 'mouse' || event.target !== event.currentTarget) {
+            if (!this.clickAddActive || event.pointerType !== 'mouse' || event.target !== event.currentTarget) {
                 this.addGhost = null;
                 return;
             }

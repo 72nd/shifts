@@ -58,6 +58,14 @@
         line-height: 1.25rem;
     }
 
+    /* Scrolls, but shows no scrollbar (the day tabs: a cut-off last tab already says there is more). */
+    .scrollbar-none {
+        scrollbar-width: none;
+    }
+    .scrollbar-none::-webkit-scrollbar {
+        display: none;
+    }
+
     /* Thin, unobtrusive scrollbar so a scrolling modal keeps its rounded corners on both sides. */
     .modal-box {
         scrollbar-width: thin;

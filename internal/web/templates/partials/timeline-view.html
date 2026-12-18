@@ -26,6 +26,7 @@
                 <div class="timeline-stack">
                 <!-- Jump to a day; the active one follows the scroll position -->
                 <!-- Same bar as in the timetable (.timetable-day-navigation): 44 px high, so the tabs keep a touch-sized hit area -->
+                <div class="sr-only" aria-live="polite" x-text="timelineZoomNotice"></div>
                 <div class="timeline-day-bar flex min-w-0 items-center gap-2">
                     <div class="flex h-full min-w-0 flex-1">
                         {{ template "day-tabs" . }}
@@ -38,32 +39,33 @@
                             @change="toggleTimetableDensity()">
                     </label>
                     <div class="join timeline-zoom shrink-0 max-md:hidden" role="group" :aria-label="$t('shift_plans.view.timeline_zoom')">
-                        <button type="button" class="btn join-item btn-square" :disabled="timelineZoom <= 2.5"
+                        <button type="button" class="btn join-item btn-square" :disabled="timelineZoomAtMin"
                             :aria-label="$t('shift_plans.view.timeline_zoom_out')" :title="$t('shift_plans.view.timeline_zoom_out')"
                             @click="zoomTimeline(-1)">
                             {{ template "icon-minus" "" }}
                         </button>
                         <button type="button" class="btn join-item min-w-[4.5rem] whitespace-nowrap tabular-nums"
-                            :class="{ 'is-changed': timelineZoom !== 3.5 }"
+                            :class="{ 'is-changed': timelineZoomChanged }"
                             :aria-label="$t('shift_plans.view.timeline_zoom_reset', { percent: timelineZoomPercent })"
                             :title="$t('shift_plans.view.timeline_zoom_reset', { percent: timelineZoomPercent })"
                             @click="resetTimelineZoom()"
                             x-text="timelineZoomPercent + ' %'"></button>
-                        <button type="button" class="btn join-item btn-square" :disabled="timelineZoom >= 7"
+                        <button type="button" class="btn join-item btn-square" :disabled="timelineZoomAtMax"
                             :aria-label="$t('shift_plans.view.timeline_zoom_in')" :title="$t('shift_plans.view.timeline_zoom_in')"
                             @click="zoomTimeline(1)">
                             {{ template "icon-plus" "" }}
                         </button>
                     </div>
                     <!-- Phones: two steps, overview (more hours on the screen) and detail -->
-                    <button type="button" class="btn btn-square btn-ghost shrink-0 focus-visible:outline-offset-[-3px] md:hidden"
+                    <button type="button" class="btn btn-ghost btn-square -me-2 h-full shrink-0 rounded-none border-0 border-s border-base-content/10 focus-visible:outline-offset-[-3px] md:hidden"
+                        :class="{ 'text-primary': timelineOverview }"
+                        :aria-pressed="timelineOverview ? 'true' : 'false'"
                         :aria-label="$t(timelineOverview ? 'shift_plans.view.timeline_overview_leave' : 'shift_plans.view.timeline_overview_enter')"
                         :title="$t(timelineOverview ? 'shift_plans.view.timeline_overview_leave' : 'shift_plans.view.timeline_overview_enter')"
                         @click="toggleTimelineOverview()">
                         <span class="inline-flex" x-show="!timelineOverview">{{ template "icon-fit-width" "icon-lg" }}</span>
                         <span class="inline-flex" x-show="timelineOverview" x-cloak>{{ template "icon-widen" "icon-lg" }}</span>
                     </button>
-                    <div class="sr-only" aria-live="polite" x-text="timelineZoomNotice"></div>
                 </div>
 
                 <div class="timeline-sticky">

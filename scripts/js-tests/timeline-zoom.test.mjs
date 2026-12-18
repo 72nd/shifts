@@ -5,21 +5,21 @@ import {
 } from '../../internal/web/static/js/timeline-zoom.js';
 
 test('a stored zoom outside the levels falls back to the default', () => {
-    assert.equal(sanitizeZoom('5'), 5);
+    assert.equal(sanitizeZoom('5.25'), 5.25);
     assert.equal(sanitizeZoom('4'), ZOOM_DEFAULT);
     assert.equal(sanitizeZoom(null), ZOOM_DEFAULT);
     assert.equal(sanitizeZoom('abc'), ZOOM_DEFAULT);
 });
 
 test('steps stay within the levels', () => {
-    assert.equal(stepZoom(3.5, 1), 5);
-    assert.equal(stepZoom(3.5, -1), 2.5);
-    assert.equal(stepZoom(2.5, -1), 2.5);
+    assert.equal(stepZoom(3.5, 1), 4.375);
+    assert.equal(stepZoom(3.5, -1), 2.625);
+    assert.equal(stepZoom(2.625, -1), 2.625);
     assert.equal(stepZoom(7, 1), 7);
 });
 
 test('percent is relative to the default', () => {
-    assert.deepEqual([2.5, 3.5, 5, 7].map(zoomPercent), [71, 100, 143, 200]);
+    assert.deepEqual([2.625, 3.5, 4.375, 5.25, 7].map(zoomPercent), [75, 100, 125, 150, 200]);
 });
 
 test('bar width follows duration and scale', () => {

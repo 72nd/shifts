@@ -72,8 +72,8 @@
 
 /* Day navigation bar (first row of the head) */
 .timetable-day-navigation {
-  background: oklch(var(--b2));
-  border-bottom: 1px solid oklch(var(--bc) / 0.2);
+  background: oklch(var(--b1)); /* white like the toolbar above; the grey starts with the type headers */
+  border-bottom: 1px solid oklch(var(--bc) / 0.1);
   height: var(--timetable-day-nav-height);
   box-sizing: border-box;
   border-radius: 0.5rem 0.5rem 0 0;
@@ -581,6 +581,12 @@
     display: none;
   }
 
+  /* Compact on phones: shorter slots and narrower columns (about three across); the line counts mirror SLOT_PX_PHONE_COMPACT */
+  .timetable-unified.is-compact {
+    --timetable-slot-height: 0.5rem;
+    --timetable-col-min: calc((100cqw - var(--timetable-rail-width)) / 3.25);
+  }
+
   .timetable-body {
     scroll-snap-type: x proximity;
     scroll-padding-left: var(--timetable-rail-width);
@@ -707,11 +713,13 @@
 
 /* Day tabs bar: looks like the timetable's (.timetable-day-navigation); the ruler box below continues the frame */
 .timeline-day-bar {
+  box-sizing: content-box; /* the 44 px are the tabs; the frame line comes on top, so the active underline is not cut off */
   height: var(--timetable-day-nav-height, 2.75rem);
   padding: 0 0.5rem;
   border: 1px solid oklch(var(--bc) / 0.2);
+  border-bottom-color: oklch(var(--bc) / 0.1);
   border-radius: 0.5rem 0.5rem 0 0;
-  background: oklch(var(--b2));
+  background: oklch(var(--b1));
 }
 
 .timeline-sticky {

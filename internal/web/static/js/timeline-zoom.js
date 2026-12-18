@@ -1,7 +1,7 @@
 // Pure helpers of the timeline zoom (no DOM, no Alpine), tested in scripts/js-tests/timeline-zoom.test.mjs.
 // The scale is the length of one hour in rem; everything in the timeline derives from it.
 
-export const ZOOM_LEVELS = [2.5, 3.5, 5, 7]; // rem per hour
+export const ZOOM_LEVELS = [2.625, 3.5, 4.375, 5.25, 7]; // rem per hour: 75, 100, 125, 150 and 200 % of the default
 export const ZOOM_DEFAULT = 3.5;
 export const OVERVIEW_ZOOM = 2.25; // rem per hour in the phone overview (the detail view is ZOOM_DEFAULT)
 export const NARROW_BAR_REM = 3; // narrower bars show the count as a stacked fraction instead of a pill
@@ -21,7 +21,7 @@ export function stepZoom(current, direction) {
     return ZOOM_LEVELS[Math.min(Math.max(index, 0), ZOOM_LEVELS.length - 1)];
 }
 
-/** Level shown to people: percent of the default scale (71, 100, 143, 200). */
+/** Level shown to people: percent of the default scale (75, 100, 125, 150, 200). */
 export function zoomPercent(zoom) {
     return Math.round(zoom / ZOOM_DEFAULT * 100);
 }

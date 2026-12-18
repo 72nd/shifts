@@ -30,19 +30,29 @@
                     <div class="timetable-day-navigation-inner">
                         {{ template "day-tabs" . }}
                         <!-- Admin: creating shifts by a click into an empty spot of the table, off by default -->
-                        <label class="ms-auto flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-sm" x-show="isAdmin">
+                        <label class="ms-auto flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-sm max-md:hidden" x-show="isAdmin">
                             <span x-text="$t('shift_plans.view.timetable_click_add')"></span>
                             <input type="checkbox" class="toggle toggle-sm toggle-primary"
                                 :checked="timetableClickAdd"
                                 @change="toggleTimetableClickAdd()">
                         </label>
-                        <!-- Density: on phones the slots are compact anyway -->
+                        <!-- Density, desktop: switch -->
                         <label class="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-sm max-md:hidden" :class="{ 'ms-auto': !isAdmin }">
                             <span x-text="$t('shift_plans.view.timetable_compact')"></span>
                             <input type="checkbox" class="toggle toggle-sm toggle-primary"
                                 :checked="timetableDensity === 'compact'"
                                 @change="toggleTimetableDensity()">
                         </label>
+                        <!-- Phones: compact (shorter slots, more columns on the screen), same button as in the timeline -->
+                        <button type="button" class="btn btn-ghost btn-square -me-2 ms-auto h-full shrink-0 rounded-none border-0 border-s border-base-content/10 focus-visible:outline-offset-[-3px] md:hidden"
+                            :class="{ 'text-primary': timetableDensity === 'compact' }"
+                            :aria-label="$t(timetableDensity === 'compact' ? 'shift_plans.view.timetable_compact_leave' : 'shift_plans.view.timetable_compact_enter')"
+                            :title="$t(timetableDensity === 'compact' ? 'shift_plans.view.timetable_compact_leave' : 'shift_plans.view.timetable_compact_enter')"
+                            :aria-pressed="timetableDensity === 'compact' ? 'true' : 'false'"
+                            @click="toggleTimetableDensity()">
+                            <span class="inline-flex" x-show="timetableDensity !== 'compact'">{{ template "icon-fit-width" "icon-lg" }}</span>
+                            <span class="inline-flex" x-show="timetableDensity === 'compact'" x-cloak>{{ template "icon-widen" "icon-lg" }}</span>
+                        </button>
                     </div>
                 </div>
 
@@ -162,7 +172,7 @@
                                     <div class="timetable-column">
                                         <!-- Admin: a click into an empty spot creates a shift there (the type menu offers the same by keyboard) -->
                                         <div class="timetable-column-body"
-                                            :class="{ 'is-addable': isAdmin && timetableClickAdd }"
+                                            :class="{ 'is-addable': clickAddActive }"
                                             :style="`--segment-slots: ${segment.slotCount}`"
                                             @click="addShiftAtClick($event, day, segment, column)"
                                             @pointermove="moveAddGhost($event, day, segment, column)"
