@@ -36,7 +36,7 @@ const MS_DAY = 24 * 60 * MS_MINUTE;
  * @property {Array}  days     [{ day, shifts, required, filledCapped, open, percent, filledMinutes }] ascending
  * @property {Array}  types    [{ typeId, title:{de,en}, shifts, required, filledCapped, open, percent, filledMinutes }] plan order
  * @property {Object} heatmap  { days: string[], hours: number[] (clock hour of each column),
- *   cells: [[{required, filled, ratio, openPeak}|null]] } (openPeak: most places missing at once in that hour)
+ *   cells: [[{required, filled, ratio, openPeak, overPeak}|null]] } (openPeak: most places missing at once in that hour, overPeak: most sign-ups beyond the places)
  * @property {Object} typeHeatmap  { days, hours (as heatmap), rows: [{ typeId, title:{de,en}, cells: [[cell|null]] }] }
  *   one row per type with shifts, plan order; cells[dayIdx][hourIdx] like heatmap.cells
  * @property {Array}  people   [{ key, name, shifts, minutes, doneMinutes, plannedMinutes, nightMinutes, days, typeCount,
@@ -269,10 +269,11 @@ function aggregate(list) {
 }
 
 /**
- * Hour grid for the given shifts: cells[dayIndex][hourIndex] = {required, filled, ratio, openPeak} | null.
+ * Hour grid for the given shifts: cells[dayIndex][hourIndex] = {required, filled, ratio, openPeak, overPeak} | null.
  * days: ordered day keys that define the rows of the grid (shifts on other days are ignored).
  * required/filled are weighted by the share of the hour a shift covers (they set the colour);
- * openPeak is the highest number of places missing at the same time within the hour (whole number).
+ * openPeak is the highest number of places missing at the same time within the hour (whole number),
+ * overPeak the same for sign-ups beyond the required places (overbooking).
  */
 function buildGrid(shifts, boundary, days) {
   const dayIndex = new Map(days.map((d, i) => [d, i]));
@@ -289,7 +290,7 @@ function buildGrid(shifts, boundary, days) {
         const offset = (minutesOfDay(slotStart) - boundary + 1440) % 1440;
         const hi = Math.floor(offset / 60);
         const share = overlap / 60;
-        const cell = cells[di][hi] || (cells[di][hi] = { required: 0, filled: 0, ratio: null, openPeak: 0 });
+        const cell = cells[di][hi] || (cells[di][hi] = { required: 0, filled: 0, ratio: null, openPeak: 0, overPeak: 0 });
         if (s.required === null) {
           cell.filled += s.filled * share;
         } else {
@@ -300,6 +301,13 @@ function buildGrid(shifts, boundary, days) {
               Math.max(slotStart.getTime(), s.start.getTime()),
               Math.min(slotEnd.getTime(), s.end.getTime()),
               s.open,
+            ]);
+          }
+          if (s.filled > s.required) {
+            (cell.overParts || (cell.overParts = [])).push([
+              Math.max(slotStart.getTime(), s.start.getTime()),
+              Math.min(slotEnd.getTime(), s.end.getTime()),
+              s.filled - s.required,
             ]);
           }
         }
@@ -314,7 +322,9 @@ function buildGrid(shifts, boundary, days) {
       c.filled = Math.round(c.filled * 10) / 10;
       c.ratio = c.required > 0 ? Math.min(1, c.filled / c.required) : null;
       c.openPeak = peakOf(c.openParts || []);
+      c.overPeak = peakOf(c.overParts || []);
       delete c.openParts;
+      delete c.overParts;
     }
   }
   return cells;

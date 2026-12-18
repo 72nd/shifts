@@ -201,3 +201,16 @@
 [data-theme="light"] .text-warning { color: oklch(0.49 0.19 84); }
 [data-theme="light"] .text-info { color: oklch(0.45 0.18 232); }
 [data-theme="light"] .text-success { color: oklch(0.46 0.14 160); }
+
+/* Phones: a lower navbar (48 instead of 64 px) with 44 px touch targets instead of 48 px circles */
+@media (max-width: 639px) {
+  .navbar {
+    min-height: 3rem;
+  }
+
+  .navbar .btn-circle {
+    width: 2.75rem;
+    height: 2.75rem;
+    min-height: 0;
+  }
+}

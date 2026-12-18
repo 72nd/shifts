@@ -540,8 +540,46 @@
 @media (max-width: 768px) {
   .timetable-unified {
     --timetable-rail-width: 2.5rem;
-    --timetable-col-min: calc((100cqw - var(--timetable-rail-width)) / 2); /* two columns of the visible width, resolved on the descendants */
+    --timetable-col-min: calc((100cqw - var(--timetable-rail-width)) / 2.25); /* a bit less than half the visible width: the third column peeks out, so people see that there are more */
     --timetable-slot-height: 0.75rem; /* the line counts of the cards mirror this */
+  }
+
+  /* Participants have no menu in the type headers, so they need no 44 px row */
+  .timetable-unified:not(.is-admin) {
+    --timetable-header-height: 2rem;
+  }
+
+  /* A line instead of a frame: the table uses the full width of the screen (timetable and timeline) */
+  .timetable-container {
+    padding: 0;
+  }
+
+  .timetable-unified,
+  .timeline-scroll {
+    border-left: 0;
+    border-right: 0;
+    border-radius: 0;
+  }
+
+  .timetable-head,
+  .timetable-day-navigation,
+  .timetable-body,
+  .timeline-sticky {
+    border-radius: 0;
+  }
+
+  .timeline-sticky {
+    border-left: 0;
+    border-right: 0;
+  }
+
+  .timeline-stack > :first-child {
+    padding: 0 0.5rem; /* the day tabs keep their distance from the screen edge */
+  }
+
+  /* The active day tab above the ruler already names the day */
+  .timeline-day-label {
+    display: none;
   }
 
   .timetable-body {

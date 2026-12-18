@@ -68,6 +68,7 @@ document.addEventListener('alpine:init', () => {
         cellStyle(cell) {
             if (!cell) return '';
             if (cell.ratio === null) return '';
+            if (this.isOver(cell)) return 'background-color: oklch(var(--wa));';
             const step = STEPS.find(([min]) => cell.ratio >= min) || STEPS[STEPS.length - 1];
             let style = `background-color: oklch(var(--p) / ${step[1]});`;
             if (cell.ratio < 0.5) {
@@ -76,8 +77,14 @@ document.addEventListener('alpine:init', () => {
             return style;
         },
 
+        /** Full and overbooked: warning colour (distinct from the primary shades) plus a double border and "+n". */
+        isOver(cell) {
+            return cell.ratio === 1 && cell.overPeak > 0;
+        },
+
         cellClass(cell) {
             if (cell.ratio === null) return 'border border-dashed border-base-content/40 bg-base-200';
+            if (this.isOver(cell)) return 'border-4 border-double border-base-content/70';
             if (cell.ratio < 0.5) return 'border-2 border-error';
             return 'border border-transparent';
         },
@@ -156,7 +163,11 @@ document.addEventListener('alpine:init', () => {
             let what;
             if (!cell) what = this.$t('stats.heatmap_none');
             else if (cell.ratio === null) what = `∞ ${this.$t('stats.unlimited')}`;
-            else if (cell.openPeak > 0) {
+            else if (cell.overPeak > 0 && cell.openPeak === 0) {
+                what = this.$t('stats.heatmap_cell_over', {
+                    filled: this.number(cell.filled), required: this.number(cell.required), over: this.number(cell.overPeak),
+                });
+            } else if (cell.openPeak > 0) {
                 what = this.$t('stats.heatmap_cell_open', {
                     filled: this.number(cell.filled), required: this.number(cell.required), open: this.number(cell.openPeak),
                 });

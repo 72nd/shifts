@@ -115,6 +115,9 @@
                                             <span x-show="c.cell.openPeak > 0" aria-hidden="true"
                                                 class="rounded-inner px-0.5 bg-base-100 text-base-content font-medium tabular-nums"
                                                 x-text="'−' + number(c.cell.openPeak)"></span>
+                                            <span x-show="c.cell.overPeak > 0" aria-hidden="true"
+                                                class="rounded-inner px-0.5 bg-base-100 text-base-content font-medium tabular-nums"
+                                                x-text="'+' + number(c.cell.overPeak)"></span>
                                         </a>
                                     </template>
                                     <template x-if="!c.cell">
@@ -136,6 +139,7 @@
                 <li class="flex items-center gap-2"><span class="inline-block w-5 h-5 rounded-inner border border-transparent" style="background-color: oklch(var(--p))"></span><span x-text="$t('stats.legend_full')"></span></li>
                 <li class="flex items-center gap-2"><span class="inline-block w-5 h-5 rounded-inner border border-transparent" style="background-color: oklch(var(--p) / 0.5)"></span><span x-text="$t('stats.legend_partial')"></span></li>
                 <li class="flex items-center gap-2"><span class="inline-block w-5 h-5 rounded-inner border-2 border-error" style="background-color: oklch(var(--p) / 0.25); background-image: repeating-linear-gradient(45deg, transparent 0 3px, oklch(var(--er) / 0.6) 3px 5px)"></span><span x-text="$t('stats.legend_low')"></span></li>
+                <li class="flex items-center gap-2"><span class="inline-flex items-center justify-center w-5 h-5 rounded-inner border-4 border-double border-base-content/70 text-xs font-medium" style="background-color: oklch(var(--wa))" aria-hidden="true">+</span><span x-text="$t('stats.legend_over')"></span></li>
                 <li class="flex items-center gap-2"><span class="inline-block w-5 h-5 rounded-inner bg-base-200"></span><span x-text="$t('stats.heatmap_none')"></span></li>
                 <li class="flex items-center gap-2"><span class="inline-flex items-center justify-center w-5 h-5 rounded-inner border border-dashed border-base-content/40 bg-base-200 text-xs" aria-hidden="true">∞</span><span x-text="$t('stats.unlimited')"></span></li>
                 <li class="flex items-center gap-2"><span class="rounded-inner px-0.5 bg-base-100 text-base-content text-xs font-medium tabular-nums border border-base-300" aria-hidden="true">−2</span><span x-text="$t('stats.legend_open')"></span></li>

@@ -355,3 +355,4 @@ This release polishes the timeline and the fill indicators. The page footer is v
 - **Fix: Timetable header while scrolling sideways** The day tabs and their switches stay visible when the timetable is scrolled horizontally, and the time corner cell no longer moves.
 - **Fix: View dropdown on narrow phones** The arrow of the view dropdown no longer wraps onto a second line.
 - **Fix: Date range in the English UI** The plan dates in the header read "Sat 19 December – Sun 20 December 2026", with the same format for both days.
+- **Enhancement: Overbooked hours in the statistics heatmap** Hours with more sign-ups than places are shown in orange with a double border and "+n" (the highest number of extra sign-ups at the same time). The legend and the help explain the new mark.

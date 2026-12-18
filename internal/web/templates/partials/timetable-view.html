@@ -15,7 +15,7 @@
 
         <template x-if="timetableModel.hasAnyShifts">
             <div class="timetable-unified"
-                 :class="{ 'is-compact': timetableDensity === 'compact' }"
+                 :class="{ 'is-compact': timetableDensity === 'compact', 'is-admin': isAdmin }"
                  :style="`--timetable-col-count: ${timetableModel.normalizedTypes.length}`"
                  x-ref="timetableContainer"
                  x-init="initTimetableActiveDay()"
