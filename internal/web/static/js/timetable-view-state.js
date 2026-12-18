@@ -236,8 +236,22 @@ export function timetableViewState() {
                 if (days.length === 0) return;
                 // Start with the first day, then follow the scroll position
                 this.activeDayKey = days[0].dateKey;
+                this.scrollTimetableToNow();
                 setTimeout(() => this.updateActiveDay(), 100);
             });
+        },
+
+        /**
+         * While the event is on, the page starts at the current time (a quarter of the free screen below the sticky bars)
+         * instead of at the start of the first day. Only from the top of the page, so it never fights the user.
+         */
+        scrollTimetableToNow() {
+            if (window.scrollY > 0) return;
+            const now = this.$refs.timetableContainer?.querySelector('.timetable-columns .timetable-now');
+            if (!now) return;
+            const sticky = this.timetableStickyTop();
+            const top = now.getBoundingClientRect().top - sticky - (window.innerHeight - sticky) * 0.25;
+            if (top > 0) window.scrollTo({ top, behavior: 'auto' });
         },
 
         /**

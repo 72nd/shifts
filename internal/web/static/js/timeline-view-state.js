@@ -78,8 +78,18 @@ export function timelineViewState() {
                 const scroller = this.$refs.timelineScroll;
                 const head = this.timelineDayHead(start.dateKey);
                 if (head) scroller.scrollLeft = head.offsetLeft;
+                this.scrollTimelineToNow(scroller);
                 this.syncTimelineHead();
             });
+        },
+
+        /** While the event is on, start one hour before the current time instead of at the start of the day. */
+        scrollTimelineToNow(scroller) {
+            const now = scroller.querySelector('.timeline-now');
+            if (!now) return;
+            const hour = this.timelineScale * parseFloat(getComputedStyle(document.documentElement).fontSize);
+            const x = now.getBoundingClientRect().left - scroller.getBoundingClientRect().left + scroller.scrollLeft;
+            scroller.scrollLeft = Math.max(0, x - hour);
         },
 
         /**
