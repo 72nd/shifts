@@ -350,3 +350,4 @@ This release polishes the timeline and the fill indicators. The page footer is v
 - **Fix: Locked shifts in "My shifts"** The "My shifts" dialog and the personal PDF no longer show fixed (locked) shifts as open wishes in collaborative plans.
 - **Enhancement: Personal PDF opens in a new tab on phones** On touch devices the personal PDF is shown in a new browser tab instead of being saved as a file, which is hard to find on iOS.
 - **Enhancement: Event day in PDF exports** If "Show the event day next to dates" is active in the plan settings, the day headings of the shift list, open shifts, timeline, heatmap, poster and personal plan PDFs start with "Day N ·".
+- **Fix: No keyboard popping up in "My shifts"** Opening the "My shifts" dialog no longer focuses the name field, so the on-screen keyboard on phones stays closed until the name field is tapped.

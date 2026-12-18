@@ -3,7 +3,7 @@
 {{ define "my-plan-modal" }}
 <dialog id="my_plan_modal" class="modal" aria-labelledby="my_plan_modal-title">
     <div class="modal-box max-w-md">
-        <h2 id="my_plan_modal-title" class="mb-4 text-lg font-semibold" x-text="$t('shift_plans.view.my_plan_title')"></h2>
+        <h2 id="my_plan_modal-title" tabindex="-1" autofocus class="mb-4 text-lg font-semibold outline-none" x-text="$t('shift_plans.view.my_plan_title')"></h2>
 
         <div class="flex flex-col gap-1">
             <label class="text-sm font-medium" for="my_plan_name" x-text="$t('shift_plans.view.my_plan_name')"></label>
