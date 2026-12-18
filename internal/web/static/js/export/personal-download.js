@@ -10,9 +10,21 @@ import { personalPeople } from './personal-people.js';
  * @param {string} planToken
  * @param {string} name nickname
  * @param {string} lang 'de' or 'en' (PDF language)
+ * @param {{newTab?: boolean}} [options] `newTab`: show the PDF in a new browser tab instead of saving a file (phones:
+ *   on iOS a saved file is hard to find). The tab is opened before the first await, otherwise popup blockers refuse it.
  * @throws {Error} with `code` 'empty' when the person has no shifts, 'http' when the server refused
  */
-export async function downloadPersonalPlan(planToken, name, lang) {
+export async function downloadPersonalPlan(planToken, name, lang, { newTab = false } = {}) {
+    const tab = newTab ? window.open('', '_blank') : null;
+    try {
+        await buildAndDeliver(planToken, name, lang, tab);
+    } catch (e) {
+        if (tab) tab.close();
+        throw e;
+    }
+}
+
+async function buildAndDeliver(planToken, name, lang, tab) {
     const response = await fetch(`/api/plans/${encodeURIComponent(planToken)}/personal?name=${encodeURIComponent(name)}`);
     if (!response.ok) {
         const err = new Error(`HTTP ${response.status} ${response.statusText}`.trim());
@@ -32,5 +44,9 @@ export async function downloadPersonalPlan(planToken, name, lang) {
     const messages = window.AlpineI18n.messages[lang];
     const doc = buildPersonalPlan(data, { lang, withQr: true, person: person.name, people }, messages, await loadLogo());
     const blob = await window.pdfMake.createPdf(doc).getBlob();
+    if (tab && !tab.closed) {
+        tab.location.href = URL.createObjectURL(blob);
+        return;
+    }
     downloadBlob(blob, `personal-plan-${slug(data.plan.title_en || data.plan.title_de)}.pdf`);
 }

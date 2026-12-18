@@ -22,7 +22,7 @@
 import { formatDate, formatTime, parseDateTime, addMinutes } from '../datetime.js';
 import { pick, pickPlain, t } from './common.js';
 import { SIZE, MIN_SIZE, PAGE_MARGIN, GRAY, LINE, CELL_PAD } from './tokens.js';
-import { exportStamp, footer, tableLayout, headCell, participantNames, COL_OVERHEAD } from './parts.js';
+import { eventDay, exportStamp, footer, tableLayout, headCell, participantNames, COL_OVERHEAD } from './parts.js';
 
 const MARGIN = PAGE_MARGIN;
 const MAX_COLS = 8;       // person columns per row, more places wrap onto sub-rows
@@ -163,7 +163,7 @@ function buildSheet(c) {
     const { type, day, typeIdx, rowIdx, plan, planTitle, lang, multi, messages, withQr, logoSvg } = c;
     const typeTitle = pick(type, 'title', lang, multi);
     const location = pick(type, 'location', lang, multi);
-    const dayText = formatDate(day.date, lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const dayText = eventDay(plan, day.date, formatDate(day.date, lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), messages);
 
     const shifts = day.shifts.map((shift) => {
         const names = participantNames(shift);

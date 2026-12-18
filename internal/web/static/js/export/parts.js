@@ -12,6 +12,19 @@ export function exportStamp(data, lang) {
         : '';
 }
 
+/**
+ * Prefixes a day heading with the event day ("Day 3 · Saturday, ...") when the plan setting show_event_day is on
+ * (same rule as the plan views: day 1 is plan.start_date, earlier days get no prefix). `date` is "YYYY-MM-DD".
+ */
+export function eventDay(plan, date, text, messages) {
+    if (!plan?.show_event_day || !plan.start_date) return text;
+    const day = parseDate(String(date).slice(0, 10));
+    const start = parseDate(plan.start_date);
+    if (!day || !start) return text;
+    const n = daysBetween(start, day) + 1;
+    return n >= 1 ? `${t(messages, 'shift_plans.view.event_day').replace('{n}', n)} \u00B7 ${text}` : text;
+}
+
 /** Page widths in pt (portrait) of the paper sizes the layouts use. */
 const PAPER_WIDTH = { A5: 419.53, A4: 595.28, A3: 841.89 };
 const PAPER_HEIGHT = { A5: 595.28, A4: 841.89, A3: 1190.55 };

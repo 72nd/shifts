@@ -38,7 +38,7 @@
 import { formatDate, formatTime, parseDateTime, parseDate, addMinutes } from '../datetime.js';
 import { pick, pickPlain, t } from './common.js';
 import { SIZE, PAGE_MARGIN, GRAY, LINE, INK, PAPER, TYPE_COLORS } from './tokens.js';
-import { exportStamp, footer, tableLayout, COL_OVERHEAD } from './parts.js';
+import { eventDay, exportStamp, footer, tableLayout, COL_OVERHEAD } from './parts.js';
 
 const PAGE_WIDTH = 419.53;
 const CONTENT = PAGE_WIDTH - PAGE_MARGIN[0] - PAGE_MARGIN[2];
@@ -149,7 +149,7 @@ function personPages({ person, rows, first, plan, planTitle, withQr, logoSvg, me
     for (const date of [...days.keys()].sort()) {
         const dayRows = days.get(date).sort((a, b) =>
             a.shift.start_time.localeCompare(b.shift.start_time) || a.typeIdx - b.typeIdx);
-        out.push(dayTable(date, dayRows, { name: person.name, lang, multi, messages }));
+        out.push(dayTable(date, dayRows, { name: person.name, lang, multi, messages, plan }));
     }
     return out;
 }
@@ -322,8 +322,8 @@ function label(r, start, lang, multi) {
     return formatTime(start, lang) + '–' + formatTime(end, lang) + ' ' + cut(pick(r.type, 'title', lang, multi), 22);
 }
 
-function dayTable(date, rows, { name, lang, multi, messages }) {
-    const dayText = formatDate(date, lang, { weekday: 'long', day: 'numeric', month: 'long' });
+function dayTable(date, rows, { name, lang, multi, messages, plan }) {
+    const dayText = eventDay(plan, date, formatDate(date, lang, { weekday: 'long', day: 'numeric', month: 'long' }), messages);
     const commentWidth = CONTENT - (BOX_WIDTH + TIME_WIDTH + TYPE_WIDTH) - 4 * COL_OVERHEAD;
     const stripWidth = CONTENT - 2 * COL_OVERHEAD;
     const perLine = Math.floor(commentWidth / (CHAR_WIDTH * SIZE.small));

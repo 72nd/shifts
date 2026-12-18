@@ -49,7 +49,7 @@ import { boundaryMinutes } from '../stats/compute.js';
 import { assignOverlapLanes } from '../timetable-view-layout.js';
 import { pick, t } from './common.js';
 import { SIZE, PAGE_MARGIN, GRAY, LINE, BORDER, INK, PAPER, ALERT, TYPE_COLORS } from './tokens.js';
-import { exportStamp, footer, tableLayout, participantNames, planDays, periodText, infinity, padlock } from './parts.js';
+import { eventDay, exportStamp, footer, tableLayout, participantNames, planDays, periodText, infinity, padlock } from './parts.js';
 import { shiftOffsets, gridSpan, clockDate, isMidnight, minuteToX } from './timegrid.js';
 
 const PAPERS = {
@@ -142,7 +142,7 @@ export function buildTimeline(data, opts, messages, logoSvg) {
             : '';
         content.push(legend(messages, !!opts.names, axisNote));
         for (const date of dates) {
-            content.push(...dayBlock(date, byDay.get(date) || [], { lang, multi, messages, boundary, paper, contentWidth, pageHeight, names: !!opts.names, commonSpan }));
+            content.push(...dayBlock(date, byDay.get(date) || [], { plan: data.plan, lang, multi, messages, boundary, paper, contentWidth, pageHeight, names: !!opts.names, commonSpan }));
         }
     }
 
@@ -324,8 +324,8 @@ function legend(messages, withNames, axisNote) {
 
 // ---- day block ----
 
-function dayBlock(date, rows, { lang, multi, messages, boundary, paper, contentWidth, pageHeight, names, commonSpan }) {
-    const dayText = formatDate(date, lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+function dayBlock(date, rows, { plan, lang, multi, messages, boundary, paper, contentWidth, pageHeight, names, commonSpan }) {
+    const dayText = eventDay(plan, date, formatDate(date, lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), messages);
     const dayBar = (text) => ({
         table: { widths: ['*'], body: [[{ text, bold: true, fontSize: SIZE.large, color: PAPER }]] },
         layout: { ...tableLayout, fillColor: () => GRAY.line },

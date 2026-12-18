@@ -28,7 +28,7 @@
 import { formatDate, formatTime, parseDateTime, addMinutes } from '../datetime.js';
 import { pick, pickPlain, t } from './common.js';
 import { SIZE, PAGE_MARGIN, GRAY } from './tokens.js';
-import { exportStamp, footer, tableLayout, headCell, participantNames, staffBar, COL_OVERHEAD } from './parts.js';
+import { eventDay, exportStamp, footer, tableLayout, headCell, participantNames, staffBar, COL_OVERHEAD } from './parts.js';
 
 const PAGE_WIDTH = 595.28;
 const TIME_WIDTH = 58;
@@ -73,7 +73,7 @@ export function buildShiftList(data, opts, messages, logoSvg) {
         if (own.size > 0) types.push({ type, days: own });
     });
     const dates = [...days.keys()].sort();
-    const ctx = { lang, multi, messages };
+    const ctx = { plan: data.plan, lang, multi, messages };
 
     const content = [];
     if (dates.length > 0) {
@@ -144,14 +144,14 @@ const sameYear = (dates) => dates[0].slice(0, 4) === dates[dates.length - 1].sli
  * One table per day. Time grouping: dark day bar, head row. Type grouping (`typeOf` set): optional dark type bar
  * (`type`, only on the first day of a type), white day row with the type title, head row; no area column.
  */
-function dayTable(date, rows, { lang, multi, messages, type: barType = null, typeOf = null }) {
+function dayTable(date, rows, { plan, lang, multi, messages, type: barType = null, typeOf = null }) {
     const byType = !!typeOf;
     const colCount = byType ? 4 : 5;
     const namesWidth = PAGE_WIDTH - PAGE_MARGIN[0] - PAGE_MARGIN[2]
         - (TIME_WIDTH + (byType ? 0 : AREA_WIDTH) + STAFF_WIDTH + COMMENT_WIDTH) - (colCount - 1) * COL_OVERHEAD;
     const commentPerLine = Math.floor(COMMENT_WIDTH / (AREA_CHAR_WIDTH * SIZE.small));
     const fill = (n) => Array.from({ length: n }, () => ({}));
-    const dayText = formatDate(date, lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const dayText = eventDay(plan, date, formatDate(date, lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), messages);
     const typeTitle = typeOf ? pick(typeOf, 'title', lang, multi) || '–' : '';
 
     rows.sort((x, y) => x.shift.start_time.localeCompare(y.shift.start_time) || x.typeIdx - y.typeIdx);

@@ -44,7 +44,7 @@ import { formatDate, formatTime } from '../datetime.js';
 import { boundaryMinutes } from '../stats/compute.js';
 import { pick, t } from './common.js';
 import { SIZE, PAGE_MARGIN, GRAY, LINE, BORDER, INK, PAPER, ALERT, SCALE, OVER } from './tokens.js';
-import { exportStamp, footer, tableLayout, participantNames, planDays, periodText, infinity, padlock } from './parts.js';
+import { eventDay, exportStamp, footer, tableLayout, participantNames, planDays, periodText, infinity, padlock } from './parts.js';
 import { shiftOffsets, gridSpan, gridStep, gridSlots, slotItems, clockDate, isMidnight } from './timegrid.js';
 
 const PAPERS = {
@@ -95,7 +95,7 @@ export function buildHeatmap(data, opts, messages, logoSvg) {
         content.push(header({ planTitle, period: periodText(dates, lang), logoSvg, messages }));
         content.push(legend(messages));
         for (const date of dates) {
-            content.push(dayBlock(date, byDay.get(date) || [], { lang, multi, messages, boundary, paper, contentWidth, pageHeight }));
+            content.push(dayBlock(date, byDay.get(date) || [], { plan: data.plan, lang, multi, messages, boundary, paper, contentWidth, pageHeight }));
         }
     }
 
@@ -259,8 +259,8 @@ function legend(messages) {
 
 // ---- day block ----
 
-function dayBlock(date, rows, { lang, multi, messages, boundary, paper, contentWidth, pageHeight }) {
-    const dayText = formatDate(date, lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+function dayBlock(date, rows, { plan, lang, multi, messages, boundary, paper, contentWidth, pageHeight }) {
+    const dayText = eventDay(plan, date, formatDate(date, lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), messages);
     const bar = {
         table: { widths: ['*'], body: [[{ text: dayText, bold: true, fontSize: SIZE.large, color: PAPER }]] },
         layout: { ...tableLayout, fillColor: () => GRAY.line },

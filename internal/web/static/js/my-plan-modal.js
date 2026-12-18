@@ -5,6 +5,8 @@
 // authenticating proxy (<meta name="auth-nickname">), the name last used to sign up anywhere.
 
 import { Modal } from './modal.js';
+import { buildModel } from './coordinate/model.js';
+import { personKey } from './stats/compute.js';
 import { Combobox } from './combobox.js';
 import { downloadPersonalPlan } from './export/personal-download.js';
 import { parseDateTime, addMinutes, formatTime, formatDate } from './datetime.js';
@@ -35,7 +37,7 @@ export class MyPlanModal extends Modal {
     /**
      * @param {string} planToken
      * @param {object} env access to the plan view: `types()` shift types, `typeTitle(type)`, `locale()`,
-     *   `collaborative()`, `onName(name)` called when the name was used for a download
+     *   `plan()`, `collaborative()`, `onName(name)` called when the name was used for a download
      */
     constructor(planToken, env) {
         super('my_plan_modal');
@@ -81,6 +83,9 @@ export class MyPlanModal extends Modal {
         if (!wanted) return [];
         const locale = this.env.locale();
         const collaborative = this.env.collaborative();
+        // Einsatz or open wish: the rule of the coordination (a locked shift decides every sign-up).
+        const model = collaborative ? buildModel(this.env.plan(), this.env.types(), []) : null;
+        const key = personKey(this.name);
         const rows = [];
         for (const type of this.env.types()) {
             for (const shift of type.shifts || []) {
@@ -96,7 +101,7 @@ export class MyPlanModal extends Modal {
                     day: formatDate(shift.start_time, locale, { weekday: 'short', day: '2-digit', month: '2-digit' }),
                     time: `${formatTime(start, locale)} – ${formatTime(end, locale)}`,
                     title: this.env.typeTitle(type),
-                    open: collaborative && mine.status !== 'assigned',
+                    open: !!model?.shifts.get(shift.id)?.wishes.includes(key),
                 });
             }
         }
@@ -132,7 +137,9 @@ export class MyPlanModal extends Modal {
         this.error = '';
         try {
             const locale = this.env.locale();
-            await downloadPersonalPlan(this.planToken, name, locale === 'en' ? 'en' : 'de');
+            // Phones show the PDF in a new tab: a saved file is hard to find on iOS.
+            const newTab = window.matchMedia('(pointer: coarse)').matches;
+            await downloadPersonalPlan(this.planToken, name, locale === 'en' ? 'en' : 'de', { newTab });
             rememberMyName(this.planToken, name);
             this.env.onName(name);
         } catch (e) {

@@ -347,3 +347,6 @@ This release polishes the timeline and the fill indicators. The page footer is v
 ## v0.23.1
 
 - **Fix: Footer hidden in timetable and timeline again** The page footer is no longer shown below the timetable and the timeline, so the table keeps its full height. "Create a new shift plan" is back in the management menu there.
+- **Fix: Locked shifts in "My shifts"** The "My shifts" dialog and the personal PDF no longer show fixed (locked) shifts as open wishes in collaborative plans.
+- **Enhancement: Personal PDF opens in a new tab on phones** On touch devices the personal PDF is shown in a new browser tab instead of being saved as a file, which is hard to find on iOS.
+- **Enhancement: Event day in PDF exports** If "Show the event day next to dates" is active in the plan settings, the day headings of the shift list, open shifts, timeline, heatmap, poster and personal plan PDFs start with "Day N ·".

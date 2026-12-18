@@ -23,7 +23,7 @@
 import { formatDate, formatTime, parseDateTime, addMinutes } from '../datetime.js';
 import { pick, pickPlain, t } from './common.js';
 import { SIZE, PAGE_MARGIN, GRAY, ALERT } from './tokens.js';
-import { exportStamp, footer, tableLayout, headCell, participantNames, staffBar, COL_OVERHEAD } from './parts.js';
+import { eventDay, exportStamp, footer, tableLayout, headCell, participantNames, staffBar, COL_OVERHEAD } from './parts.js';
 
 const PAGE_WIDTH = 595.28;
 const TIME_WIDTH = 66;
@@ -83,7 +83,7 @@ export function buildOpenShifts(data, opts, messages, logoSvg) {
         for (const date of dates) {
             const rows = days.get(date).sort((a, b) =>
                 a.shift.start_time.localeCompare(b.shift.start_time) || a.typeIdx - b.typeIdx);
-            content.push(dayTable(date, rows, { lang, multi, messages }));
+            content.push(dayTable(date, rows, { plan: data.plan, lang, multi, messages }));
         }
     }
 
@@ -157,8 +157,8 @@ function nameList(names, max) {
     return shown.join(', ') + (rest > 0 ? ' +' + rest : '');
 }
 
-function dayTable(date, rows, { lang, multi, messages }) {
-    const dayText = formatDate(date, lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+function dayTable(date, rows, { plan, lang, multi, messages }) {
+    const dayText = eventDay(plan, date, formatDate(date, lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), messages);
     const namesWidth = PAGE_WIDTH - PAGE_MARGIN[0] - PAGE_MARGIN[2]
         - (TIME_WIDTH + AREA_WIDTH + MISSING_WIDTH + FILLED_WIDTH) - 5 * COL_OVERHEAD;
     const perLine = Math.floor(namesWidth / (CHAR_WIDTH * SIZE.body));

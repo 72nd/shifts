@@ -310,6 +310,7 @@ document.addEventListener('alpine:init', () => {
                 types: () => this.shiftTypes,
                 typeTitle: (type) => this.typeTitle(type),
                 locale: () => this.$locale(),
+                plan: () => this.plan,
                 collaborative: () => !!this.plan?.collaborative_mode,
                 onName: () => this.refreshMyName(),
             });
