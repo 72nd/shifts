@@ -360,15 +360,17 @@ The timetable and the timeline now scroll with the page, with their headers stic
 - **Enhancement: More room for the shifts on phones** The navigation bar is lower, the spacing around the table is smaller, and the timetable and timeline use the full screen width without a frame. The timetable shows slightly less than two columns, so the next column peeks out, and its type headers are thinner for participants. The timeline no longer repeats the day name above the hours (the active day tab shows it).
 - **Enhancement: Timetable and timeline start at the current time** While the event is on, the timetable scrolls to the current time and the timeline starts one hour before it. Before and after the event they start at the beginning as before.
 - **Enhancement: Tighter plan title on phones** The plan title sits closer to the navigation bar and the date line, and the header uses less height on phones.
-- **Enhancement: Overview switch for the timeline on phones** A button with two arrows next to the day tabs switches the timeline between the detail view and an overview with about 1.5 times as many hours on the screen. The overview labels every second hour; the choice is remembered in the browser.
 - **Enhancement: Start time on short timeline bars** Timeline bars narrower than 5 rem show their start time (for example "07:00") below the count instead of only "0/2". For shifts over midnight it is the real start.
 
 
-## v0.25.0
+## v0.25.0 – Batch sign-ups and phone views
+
+The API gets batch sign-ups and per-shift overrides in batch shift creation. On phones, the timeline has a detail/overview switch and the timetable a compact button, and the day tabs are flatter. The timeline zoom now has five steps, and a zoom stored by an earlier version resets to 100 %. No action is needed when updating.
 
 - **Enhancement: Overrides in batch shift creation** `POST /api/plans/{token}/shifts/batch` now accepts the per-shift overrides `load_factor`, `popularity`, `exp_min_count` and `exp_min_level` (they were silently ignored before) and returns them in the response.
 - **Feature: Batch sign-ups in the API** `POST /api/plans/{token}/participants/batch` (admin) signs up to 100 people for shifts in one request. Items that cannot be added (shift full, name already taken, declined, unknown shift) are reported in `failed` while the others succeed. Locked shifts accept admin sign-ups.
 - **Enhancement: Zoom steps in the timeline** The desktop zoom now has five steps (75, 100, 125, 150 and 200 %) instead of 71, 100, 143 and 200 %. A step stored in the browser by an earlier version falls back to 100 %.
+- **Enhancement: Overview switch for the timeline on phones** A button with two arrows next to the day tabs switches the timeline between the detail view and an overview with about 1.5 times as many hours on the screen. The overview labels every second hour; the choice is remembered in the browser.
 - **Enhancement: Compact button for the timetable on phones** The timetable has the same button as the timeline on phones: it makes the slots lower and shows about three columns at once.
 - **Enhancement: "Add shifts by click" is desktop only** The switch is no longer shown on phones, and a stored "on" has no effect there.
 - **Enhancement: Flatter day tabs in the timetable and timeline** The day bar is white now (like the toolbar) and the days are flat tabs without boxes or dividing lines; the active day is bold, with its date in a muted brand colour. On phones the date sits above the event day, the scrollbar is hidden, and the compact button is a flat segment at the end of the bar. The timetable also scrolls the active day into view.
