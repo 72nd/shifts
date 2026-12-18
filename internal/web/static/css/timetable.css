@@ -678,6 +678,10 @@
     --timeline-lane-height: 2rem;
   }
 
+  .timeline.is-compact .timeline-bar-start {
+    display: none;
+  }
+
   .timeline.is-compact .timeline-bar {
     flex-direction: row;
     align-items: center;
@@ -945,6 +949,14 @@
 
 .timeline-bar-time {
   font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Start time of a short bar, below the count */
+.timeline-bar-start {
+  flex: none;
+  font-size: 0.625rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

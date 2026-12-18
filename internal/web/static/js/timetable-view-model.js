@@ -8,7 +8,7 @@ import {
     parseBoundaryTime,
     resolveDayContext
 } from './timetable-view-layout.js';
-import { parseDateTime, addMinutes, addDays, dateKey as toDateKey } from './datetime.js';
+import { parseDateTime, formatTime, addMinutes, addDays, dateKey as toDateKey } from './datetime.js';
 
 // Number of type colours the headers rotate through (see --type-N in timetable.css)
 const TYPE_TONES = 8;
@@ -134,6 +134,7 @@ function normalizeShift({
         overflowMinutes: fullDuration - durationMinutes,
         isContinuation: false,
         isMain: true, // the part of a midnight shift that carries count, time and names (see below)
+        displayStart: formatTime(parseDateTime(shift.start_time), locale),
         displayTime: formatTimeRange(parseDateTime(shift.start_time), fullDuration, locale),
         participants,
         declinedParticipants,

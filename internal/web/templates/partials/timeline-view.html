@@ -180,6 +180,7 @@
         <span class="timeline-over" x-show="isShiftOverbooked(shift)" aria-hidden="true">+</span>
         <span class="timeline-bar-time" x-show="timelineBarShowsTime(shift)" x-text="shift.displayTime"></span>
     </span>
+    <span class="timeline-bar-start" x-show="timelineBarShowsStart(shift)" x-text="shift.displayStart" aria-hidden="true"></span>
     <!-- Share of the places taken: its length carries the meaning, colour only reinforces -->
     <span class="timeline-bar-fill" x-show="shift.isMain && !shift.unlimited && shift.fillRatio > 0"
         :style="{ width: (shift.fillRatio * 100) + '%' }" aria-hidden="true"></span>

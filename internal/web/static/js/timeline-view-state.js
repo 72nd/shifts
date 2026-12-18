@@ -8,7 +8,7 @@
 import { nowInZone } from './datetime.js';
 import { parseBoundaryTime, resolveDayContext } from './timetable-view-layout.js';
 import {
-    ZOOM_DEFAULT, NARROW_BAR_REM, NAMES_BAR_REM, TIME_BAR_REM,
+    ZOOM_DEFAULT, NARROW_BAR_REM, NAMES_BAR_REM, TIME_BAR_REM, START_BAR_REM,
     sanitizeZoom, stepZoom, zoomPercent, barWidthRem, anchoredScrollLeft
 } from './timeline-zoom.js';
 
@@ -203,6 +203,11 @@ export function timelineViewState() {
 
         timelineBarShowsNames(shift) {
             return shift.isMain && barWidthRem(shift.durationMinutes, this.timelineScale) >= NAMES_BAR_REM;
+        },
+
+        /** Short bars have no room for the range: the start time goes on a second line. */
+        timelineBarShowsStart(shift) {
+            return shift.isMain && barWidthRem(shift.durationMinutes, this.timelineScale) < START_BAR_REM;
         },
 
         timelineBarShowsTime(shift) {
