@@ -51,7 +51,8 @@ class Api:
             self._fake_id += 1
             n = len((body or {}).get("shifts", []))
             return {"id": self._fake_id, "token": "DRYRUN", "password": "dry-run",
-                    "created": [{"id": self._fake_id + i} for i in range(n)], "failed": []}
+                    "created": [{"id": self._fake_id + i} for i in range(n)], "failed": [],
+                    "added": [{} for _ in (body or {}).get("participants", [])]}
         headers = {"Content-Type": "application/json"}
         if admin:
             headers["X-Admin-Token"] = self.admin
@@ -125,7 +126,8 @@ def build(api, export, days):
             "show_declined": plan["show_declined"],
         }, admin=True)
 
-    n_shifts = n_signups = 0
+    n_shifts = 0
+    signups = []  # {shift id, name} of all sign-ups
     assignments = []  # (shift id, name, status) for statuses other than the default
     locked = []
     for t in sorted(export["shift_types"], key=lambda t: t["sort_order"]):
@@ -141,27 +143,26 @@ def build(api, export, days):
             result = api.call("POST", f"{base}/shifts/batch", {"shifts": [{
                 "type_id": type_id, "start_time": shift_date(s["start_time"], days), "duration": s["duration"],
                 "required": s["required"], "comment_de": s["comment_de"], "comment_en": s["comment_en"],
+                **{k: s[k] for k in ("load_factor", "popularity", "exp_min_count") if s.get(k) is not None},
+                **({"exp_min_level": level(s["exp_min_level"])} if level(s.get("exp_min_level")) else {}),
             } for s in chunk]}, admin=True)
             if result.get("failed") or len(result["created"]) != len(chunk):
                 sys.exit(f"Batch create of '{t['title_en']}' failed: {result.get('failed')}")
             for new, s in zip(result["created"], chunk):
                 n_shifts += 1
-                # The batch endpoint ignores per-shift overrides, so those shifts are updated one by one.
-                overrides = {k: s[k] for k in ("load_factor", "popularity", "exp_min_count") if s.get(k) is not None}
-                if level(s.get("exp_min_level")):
-                    overrides["exp_min_level"] = level(s["exp_min_level"])
-                if overrides:
-                    api.call("PUT", f"{base}/shifts/{new['id']}", {
-                        "type_id": type_id, "start_time": shift_date(s["start_time"], days),
-                        "duration": s["duration"], "required": s["required"],
-                        "comment_de": s["comment_de"], "comment_en": s["comment_en"], **overrides}, admin=True)
                 for p in s.get("participants") or []:
-                    api.call("POST", f"{base}/shifts/{new['id']}/participants", {"name": p["name"]})
-                    n_signups += 1
+                    signups.append({"shift_id": new["id"], "name": p["name"]})
                     if p.get("status") not in (None, "", "signed_up"):
                         assignments.append({"shift_id": new["id"], "name": p["name"], "status": p["status"]})
                 if s.get("is_locked"):
                     locked.append(new["id"])
+
+    for i in range(0, len(signups), 100):  # the batch endpoint takes at most 100
+        chunk = signups[i:i + 100]
+        result = api.call("POST", f"{base}/participants/batch", {"participants": chunk}, admin=True)
+        if result.get("failed") or len(result["added"]) != len(chunk):
+            sys.exit(f"Batch sign-up failed: {result.get('failed')}")
+    n_signups = len(signups)
 
     # Person records. Sign-ups above only create names; this adds the stored data.
     n_people = 0

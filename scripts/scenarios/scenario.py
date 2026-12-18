@@ -48,7 +48,8 @@ class Api:
         if self.dry_run:
             self._fake_id += 1
             return {"id": self._fake_id, "token": "DRYRUN", "password": "dry-run", "created": [
-                {"id": self._fake_id + i} for i in range(len((body or {}).get("shifts", [])))]}
+                {"id": self._fake_id + i} for i in range(len((body or {}).get("shifts", [])))],
+                "added": [{} for _ in (body or {}).get("participants", [])]}
         headers = {"Content-Type": "application/json"}
         if admin:
             headers["X-Admin-Token"] = self.admin
@@ -162,25 +163,19 @@ def build(api, sc, start):
             result = api.call("POST", f"{base}/shifts/batch", {"shifts": [{
                 "type_id": type_id, "start_time": stamp(s["day"], s["time"]), "duration": s["duration"],
                 "required": s["required"], "comment_de": s["comment_de"], "comment_en": s["comment_en"],
+                **{k: s[k] for k in ("load_factor", "popularity", "exp_min_count") if k in s},
+                **({"exp_min_level": level_id(s["exp_min_level"])} if "exp_min_level" in s else {}),
             } for s in chunk]}, admin=True)
             if result.get("failed") or len(result["created"]) != len(chunk):
                 sys.exit(f"Batch create of '{t['title_en']}' failed: {result.get('failed')}")
             shifts += [(c["id"], s) for c, s in zip(result["created"], chunk)]
-            # The batch endpoint ignores per-shift overrides of the type's coordination settings,
-            # so shifts with overrides are updated one by one.
-            for c, s in zip(result["created"], chunk):
-                overrides = {k: s[k] for k in ("load_factor", "popularity", "exp_min_count") if k in s}
-                if "exp_min_level" in s:
-                    overrides["exp_min_level"] = level_id(s["exp_min_level"])
-                if overrides:
-                    api.call("PUT", f"{base}/shifts/{c['id']}", {
-                        "type_id": type_id, "start_time": stamp(s["day"], s["time"]), "duration": s["duration"],
-                        "required": s["required"], "comment_de": s["comment_de"], "comment_en": s["comment_en"],
-                        **overrides}, admin=True)
 
-    for shift_id, s in shifts:
-        for name in s["participants"]:
-            api.call("POST", f"{base}/shifts/{shift_id}/participants", {"name": name})
+    signups = [{"shift_id": shift_id, "name": name} for shift_id, s in shifts for name in s["participants"]]
+    for i in range(0, len(signups), 100):  # the batch endpoint takes at most 100
+        chunk = signups[i:i + 100]
+        result = api.call("POST", f"{base}/participants/batch", {"participants": chunk}, admin=True)
+        if result.get("failed") or len(result["added"]) != len(chunk):
+            sys.exit(f"Batch sign-up failed: {result.get('failed')}")
 
     # People: attendance, target and field values (some people have no record, so their fields are missing)
     for p in sc["people"]:
