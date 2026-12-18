@@ -344,7 +344,7 @@ This release polishes the timeline and the fill indicators. The page footer is v
 - **Enhancement: Clearer day separator in the timeline** The line between two days in the timeline is now drawn in the brand colour, and the lines at 00:00, 06:00, 12:00 and 18:00 are lighter, so the day change is no longer mistaken for an hour line.
 
 
-## v0.23.1
+## v0.24.0
 
 - **Fix: Footer hidden in timetable and timeline again** The page footer is no longer shown below the timetable and the timeline, so the table keeps its full height. "Create a new shift plan" is back in the management menu there.
 - **Fix: Locked shifts in "My shifts"** The "My shifts" dialog and the personal PDF no longer show fixed (locked) shifts as open wishes in collaborative plans.
