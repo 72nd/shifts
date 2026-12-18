@@ -321,3 +321,30 @@ func ValidateBatchShiftDeleteRequest(req *model.BatchShiftDeleteRequest) *Result
 
 	return r
 }
+
+// ValidateBatchParticipantRequest validates a batch sign-up request and sanitizes the names in place.
+func ValidateBatchParticipantRequest(req *model.BatchParticipantRequest) *Result {
+	r := NewResult()
+	if len(req.Participants) == 0 {
+		r.AddRequired("participants", "Participants array")
+		return r
+	}
+	if len(req.Participants) > 100 {
+		r.AddInvalid("participants", "Batch operations are limited to 100 items")
+		return r
+	}
+	for i := range req.Participants {
+		item := &req.Participants[i]
+		prefix := "participants[" + itoa(i) + "]."
+		if item.ShiftID < 1 {
+			r.AddRequired(prefix+"shift_id", "Shift ID")
+		}
+		name, nr := ValidateParticipantName(item.Name)
+		if nr.HasErrors() {
+			r.MergeWithPrefix(nr, prefix)
+			continue
+		}
+		item.Name = name
+	}
+	return r
+}

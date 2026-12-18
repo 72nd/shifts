@@ -14,6 +14,20 @@ type AddParticipantRequest struct {
 	Person *PersonInput `json:"person,omitempty"`
 }
 
+// BatchParticipantItem is one sign-up of a batch: a name on a shift
+type BatchParticipantItem struct {
+	// ID of the shift to sign up for
+	ShiftID int64 `json:"shift_id"`
+	// Name of the participant to add
+	Name string `json:"name"`
+}
+
+// BatchParticipantRequest represents a batch sign-up request
+type BatchParticipantRequest struct {
+	// Array of sign-ups (max 100 items)
+	Participants []BatchParticipantItem `json:"participants"`
+}
+
 // =============================================================================
 // Participant Response DTOs
 // =============================================================================
@@ -35,4 +49,22 @@ type ParticipantResponse struct {
 	// Proxy user who signed this person up for someone else. Only in admin responses behind an
 	// auth proxy and only when the sign-up was recorded in the activity log.
 	AddedBy string `json:"added_by,omitempty"`
+}
+
+// BatchParticipantAdded is one successful sign-up of a batch
+type BatchParticipantAdded struct {
+	// Index of the item in the request array
+	Index int `json:"index"`
+	// ID of the shift
+	ShiftID int64 `json:"shift_id"`
+	// The new participant
+	Participant ParticipantResponse `json:"participant"`
+}
+
+// BatchParticipantResponse holds the results of a batch sign-up
+type BatchParticipantResponse struct {
+	// Successful sign-ups
+	Added []BatchParticipantAdded `json:"added"`
+	// Items that could not be added (only present if there were failures)
+	Failed []BatchItemError `json:"failed,omitempty"`
 }

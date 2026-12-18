@@ -367,3 +367,4 @@ The timetable and the timeline now scroll with the page, with their headers stic
 ## v0.25.0
 
 - **Enhancement: Overrides in batch shift creation** `POST /api/plans/{token}/shifts/batch` now accepts the per-shift overrides `load_factor`, `popularity`, `exp_min_count` and `exp_min_level` (they were silently ignored before) and returns them in the response.
+- **Feature: Batch sign-ups in the API** `POST /api/plans/{token}/participants/batch` (admin) signs up to 100 people for shifts in one request. Items that cannot be added (shift full, name already taken, declined, unknown shift) are reported in `failed` while the others succeed. Locked shifts accept admin sign-ups.

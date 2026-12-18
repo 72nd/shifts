@@ -152,6 +152,7 @@ func (s *Server) setupRoutes() {
 	api.HandleFunc("/plans/{token}/shifts", s.middleware.adminMiddleware(s.handleCreateShift)).Methods("POST")
 
 	// Batch shift operations (must be before {shiftId} routes to avoid routing conflicts)
+	api.HandleFunc("/plans/{token}/participants/batch", s.middleware.adminMiddleware(s.handleBatchAddParticipants)).Methods("POST")
 	api.HandleFunc("/plans/{token}/shifts/batch", s.middleware.adminMiddleware(s.handleBatchCreateShifts)).Methods("POST")
 	api.HandleFunc("/plans/{token}/shifts/batch", s.middleware.adminMiddleware(s.handleBatchUpdateShifts)).Methods("PUT")
 	api.HandleFunc("/plans/{token}/shifts/batch", s.middleware.adminMiddleware(s.handleBatchDeleteShifts)).Methods("DELETE")

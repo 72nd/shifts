@@ -98,7 +98,7 @@ The JSON export of the whole plan (without `day`, `status`, `type_ids` and `sear
 | `PUT /plans/{token}/shifts/batch` | admin | Update up to 100 shifts. Items carry the shift `id` and only the fields to change. |
 | `DELETE /plans/{token}/shifts/batch` | admin | Delete up to 100 shifts. Body `{"shift_ids": [...]}`. |
 
-Batch requests are validated completely first and applied all or nothing.
+Batch requests are validated completely first and applied all or nothing. The exception is the batch sign-up (see Participants), whose items are independent.
 
 Example, create a shift:
 
@@ -147,6 +147,20 @@ Error codes of failed items: `invalid_input`, `invalid_type_id`, `invalid_requir
 |---|---|---|
 | `POST /plans/{token}/shifts/{shiftId}/participants` | open (admin if locked) | Sign up. Body `{"name": "Anna"}`, optionally with `person` details. 409 if the shift is full, the name is taken or the person was declined. 403 if the shift is locked, also when it was locked a moment before saving. 429 beyond `joins_per_minute`. |
 | `DELETE /plans/{token}/shifts/{shiftId}/participants/{participantId}` | open (admin if locked) | Remove a participant. 403 if the shift is locked. |
+| `POST /plans/{token}/participants/batch` | admin | Sign up to 100 people in one request. Body `{"participants": [{"shift_id": 42, "name": "Anna"}, ...]}`. |
+
+### Batch sign-up
+
+The request is validated as a whole (names as above, `shift_id` at least 1, 1 to 100 items), otherwise it answers 400 and nothing is added. After that the items are independent: each one is applied on its own, locked shifts are open to the admin, capacity and duplicate names are checked like for a single sign-up, and no `person` details can be sent. Items are processed in order.
+
+```json
+{
+  "added": [{"index": 0, "shift_id": 42, "participant": {"id": 7, "name": "Anna", "status": "signed_up", "added_by_admin": false, "created_at": "2026-07-01T10:00:00Z"}}],
+  "failed": [{"index": 1, "error": "shift is already full", "code": "shift_full"}]
+}
+```
+
+`index` is the position in the request. Error codes of failed items: `not_found` (the shift is not in this plan), `shift_full`, `duplicate_name`, `participant_declined`, `db_error`.
 
 Nicknames are normalised before use: Unicode NFC, trimmed, runs of blanks collapsed to one space. At most 20 characters. Control characters, line and paragraph separators, invisible or direction-changing characters (zero width space, bidi overrides, soft hyphen) are rejected with 400; the zero width joiner and non-joiner are allowed. Two names are the same person if their keys are equal: Unicode compatibility form (NFKC), invisible format characters removed (also the joiner and non-joiner, which are allowed in a name but ignored when comparing), blanks collapsed, case folded. So "Anna", "anna", " ANNA ", "ＡNNA" (full-width A) and "Anna" with a trailing joiner are one name: signing up twice or after a decline is answered with 409. Look-alike letters from other scripts (Cyrillic "а") are different names.
 

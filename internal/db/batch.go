@@ -2,6 +2,7 @@ package db
 
 import (
 	"database/sql"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -415,4 +416,59 @@ func (db *DB) getShiftByIDInTx(tx *sql.Tx, id int64) (Shift, error) {
 	}
 
 	return s, nil
+}
+
+// BatchSignup is one sign-up of AddParticipantsBatch.
+type BatchSignup struct {
+	ShiftID int64
+	Name    string
+}
+
+// BatchSignupAdded is a successful sign-up of AddParticipantsBatch.
+type BatchSignupAdded struct {
+	Index       int
+	ShiftID     int64
+	Participant *Participant
+}
+
+// AddParticipantsBatch signs people up for shifts of the plan, like AddParticipant with
+// allowLocked (the caller is an admin). Items are independent: each runs in its own
+// transaction and one that cannot be added (unknown shift, full, duplicate, declined) is
+// reported in Failed while the others succeed.
+func (db *DB) AddParticipantsBatch(items []BatchSignup, planID int64) (*model.BatchResult[BatchSignupAdded], error) {
+	result := &model.BatchResult[BatchSignupAdded]{
+		Success: []BatchSignupAdded{},
+		Failed:  []model.BatchItemError{},
+	}
+	owned := map[int64]bool{}
+	for i, item := range items {
+		ok, seen := owned[item.ShiftID]
+		if !seen {
+			var err error
+			if ok, err = db.VerifyShiftBelongsToPlan(item.ShiftID, planID); err != nil {
+				return nil, err
+			}
+			owned[item.ShiftID] = ok
+		}
+		if !ok {
+			result.Failed = append(result.Failed, model.BatchItemError{Index: i, Error: "shift not found in this plan", Code: "not_found"})
+			continue
+		}
+
+		p, err := db.AddParticipant(item.ShiftID, item.Name, nil, true)
+		switch {
+		case err == nil:
+			result.Success = append(result.Success, BatchSignupAdded{Index: i, ShiftID: item.ShiftID, Participant: p})
+		case errors.Is(err, ErrShiftFull):
+			result.Failed = append(result.Failed, model.BatchItemError{Index: i, Error: err.Error(), Code: "shift_full"})
+		case errors.Is(err, ErrParticipantExists):
+			result.Failed = append(result.Failed, model.BatchItemError{Index: i, Error: err.Error(), Code: "duplicate_name"})
+		case errors.Is(err, ErrParticipantDeclined):
+			result.Failed = append(result.Failed, model.BatchItemError{Index: i, Error: err.Error(), Code: "participant_declined"})
+		default:
+			db.logError("AddParticipantsBatch", err, item.ShiftID)
+			result.Failed = append(result.Failed, model.BatchItemError{Index: i, Error: "failed to add participant", Code: "db_error"})
+		}
+	}
+	return result, nil
 }

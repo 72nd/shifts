@@ -144,6 +144,55 @@ func (s *Server) handleAddParticipant(w http.ResponseWriter, r *http.Request) {
 	s.respondJSON(w, participant)
 }
 
+// handleBatchAddParticipants signs up several people for shifts in one request (admin).
+// Items are independent, see db.AddParticipantsBatch.
+func (s *Server) handleBatchAddParticipants(w http.ResponseWriter, r *http.Request) {
+	plan, ok := s.getPlanByToken(w, r)
+	if !ok {
+		return
+	}
+
+	var req model.BatchParticipantRequest
+	if !s.parseJSONTimes(w, r, &req) {
+		return
+	}
+	if result := validation.ValidateBatchParticipantRequest(&req); result.HasErrors() {
+		s.respondValidationError(w, result)
+		return
+	}
+
+	items := make([]db.BatchSignup, len(req.Participants))
+	for i, p := range req.Participants {
+		items[i] = db.BatchSignup{ShiftID: p.ShiftID, Name: p.Name}
+	}
+	result, err := s.db.AddParticipantsBatch(items, plan.ID)
+	if err != nil {
+		s.RespondWithError(w, NewAppError(ErrDatabaseError, "Failed to add participants", http.StatusInternalServerError, err))
+		return
+	}
+
+	response := model.BatchParticipantResponse{
+		Added:  make([]model.BatchParticipantAdded, len(result.Success)),
+		Failed: result.Failed,
+	}
+	for i, added := range result.Success {
+		response.Added[i] = model.BatchParticipantAdded{
+			Index:       added.Index,
+			ShiftID:     added.ShiftID,
+			Participant: ParticipantToResponse(added.Participant),
+		}
+		participantJoinsTotal.WithLabelValues(planLabel(plan), "success").Inc()
+		if s.auth.Enabled {
+			snap := s.shiftSnapshot(plan.ID, added.ShiftID)
+			s.recordActivity(plan.ID, s.activityEntry(r, db.ActivitySignup, &snap, added.Participant.Name, true))
+		}
+	}
+	if len(result.Success) > 0 {
+		s.notifyPlanChanged(plan.ID, scopeParticipants)
+	}
+	s.respondJSON(w, response)
+}
+
 // handleRemoveParticipant removes a participant from a shift
 func (s *Server) handleRemoveParticipant(w http.ResponseWriter, r *http.Request) {
 	// Get plan and shift ID
