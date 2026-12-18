@@ -361,3 +361,6 @@ The timetable and the timeline now scroll with the page, with their headers stic
 - **Enhancement: Timetable and timeline start at the current time** While the event is on, the timetable scrolls to the current time and the timeline starts one hour before it. Before and after the event they start at the beginning as before.
 - **Enhancement: Tighter plan title on phones** The plan title sits closer to the navigation bar and the date line, and the header uses less height on phones.
 - **Enhancement: Start time on short timeline bars** Timeline bars narrower than 5 rem show their start time (for example "07:00") below the count instead of only "0/2". For shifts over midnight it is the real start.
+
+
+## v0.25.0
