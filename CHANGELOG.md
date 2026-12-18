@@ -344,9 +344,10 @@ This release polishes the timeline and the fill indicators. The page footer is v
 - **Enhancement: Clearer day separator in the timeline** The line between two days in the timeline is now drawn in the brand colour, and the lines at 00:00, 06:00, 12:00 and 18:00 are lighter, so the day change is no longer mistaken for an hour line.
 
 
-## v0.24.0
+## v0.24.0 – Scrolling and phone layout
 
-- **Fix: Footer hidden in timetable and timeline again** The page footer is no longer shown below the timetable and the timeline, so the table keeps its full height. "Create a new shift plan" is back in the management menu there.
+The timetable and the timeline now scroll with the page, with their headers sticking below the toolbar, and they get more room on phones. They start at the current time while the event is on, and the statistics heatmap marks overbooked hours. Several smaller fixes cover "My shifts", the personal PDF on phones and the English date format. No action is needed when updating.
+
 - **Fix: Locked shifts in "My shifts"** The "My shifts" dialog and the personal PDF no longer show fixed (locked) shifts as open wishes in collaborative plans.
 - **Enhancement: Personal PDF opens in a new tab on phones** On touch devices the personal PDF is shown in a new browser tab instead of being saved as a file, which is hard to find on iOS.
 - **Enhancement: Event day in PDF exports** If "Show the event day next to dates" is active in the plan settings, the day headings of the shift list, open shifts, timeline, heatmap, poster and personal plan PDFs start with "Day N ·".
