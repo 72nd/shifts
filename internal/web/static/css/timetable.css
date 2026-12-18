@@ -660,17 +660,16 @@
   --timeline-gap-width: 3rem; /* band for a collapsed empty stretch */
 }
 
-/* Desktop: the scale (rem per hour, set inline by timeline-view-state.js) sets the slot width; phones keep the default.
-   Compact (the "Compact" switch) makes the lanes lower for a mouse. */
-@media (min-width: 768px) {
-  .timeline {
-    --timeline-slot-width: calc(var(--timeline-zoom, 3.5) * 0.25rem);
-  }
+/* The scale (rem per hour, set inline by timeline-view-state.js) sets the slot width: desktop zoom levels, on phones
+   detail or overview. Compact (the "Compact" switch) makes the lanes lower for a mouse. */
+.timeline {
+  --timeline-slot-width: calc(var(--timeline-zoom, 3.5) * 0.25rem);
+}
 
-  /* The smallest scale leaves 2.5 rem per hour: smaller hour labels so they do not touch */
-  .timeline[data-zoom="2.5"] .timeline-slot {
-    font-size: 0.6875rem;
-  }
+/* Small scales leave little room per hour: smaller hour labels so they do not touch */
+.timeline[data-zoom="2.5"] .timeline-slot,
+.timeline[data-zoom="2.25"] .timeline-slot {
+  font-size: 0.6875rem;
 }
 
 @media (min-width: 768px) and (pointer: fine) {

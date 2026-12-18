@@ -4,7 +4,7 @@
 <template x-if="isTimelineView">
     <!-- timetable-container: same full-width breakout as the timetable; only .timeline-scroll scrolls horizontally -->
     <div class="timeline timetable-container" x-init="initTimeline()"
-        :style="timelineZoomStyle()" :data-zoom="timelineZoom" :class="{ 'is-compact': timetableDensity === 'compact' }"
+        :style="timelineZoomStyle()" :data-zoom="timelineScale" :class="{ 'is-compact': timetableDensity === 'compact' }"
         @keydown="handleTimelineKey($event)">
         <template x-if="!timetableModel.hasAnyShifts">
             <div class="card card-bordered border-base-content/10 shadow">
@@ -55,6 +55,14 @@
                             {{ template "icon-plus" "" }}
                         </button>
                     </div>
+                    <!-- Phones: two steps, overview (more hours on the screen) and detail -->
+                    <button type="button" class="btn btn-square btn-ghost shrink-0 focus-visible:outline-offset-[-3px] md:hidden"
+                        :aria-label="$t(timelineOverview ? 'shift_plans.view.timeline_overview_leave' : 'shift_plans.view.timeline_overview_enter')"
+                        :title="$t(timelineOverview ? 'shift_plans.view.timeline_overview_leave' : 'shift_plans.view.timeline_overview_enter')"
+                        @click="toggleTimelineOverview()">
+                        <span class="inline-flex" x-show="!timelineOverview">{{ template "icon-fit-width" "icon-lg" }}</span>
+                        <span class="inline-flex" x-show="timelineOverview" x-cloak>{{ template "icon-widen" "icon-lg" }}</span>
+                    </button>
                     <div class="sr-only" aria-live="polite" x-text="timelineZoomNotice"></div>
                 </div>
 
@@ -94,7 +102,7 @@
                                                         </template>
                                                         <template x-for="slot in segment.slots" :key="slot.minute">
                                                             <div class="timeline-slot" :class="{ 'is-hour': slot.isHour, 'is-major': timelineSlotIsMajor(slot) }">
-                                                                <span x-show="slot.isHour" x-text="slot.label"></span>
+                                                                <span x-show="timelineSlotLabelShown(slot)" x-text="slot.label"></span>
                                                             </div>
                                                         </template>
                                                     </div>

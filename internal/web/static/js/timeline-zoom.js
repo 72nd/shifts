@@ -3,6 +3,7 @@
 
 export const ZOOM_LEVELS = [2.5, 3.5, 5, 7]; // rem per hour
 export const ZOOM_DEFAULT = 3.5;
+export const OVERVIEW_ZOOM = 2.25; // rem per hour in the phone overview (the detail view is ZOOM_DEFAULT)
 export const NARROW_BAR_REM = 3; // narrower bars show the count as a stacked fraction instead of a pill
 export const NAMES_BAR_REM = 5.5; // from this width a bar also prints the names
 export const START_BAR_REM = 5; // under this width a bar shows only its start time (the names need more room)

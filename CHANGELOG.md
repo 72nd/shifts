@@ -360,6 +360,7 @@ The timetable and the timeline now scroll with the page, with their headers stic
 - **Enhancement: More room for the shifts on phones** The navigation bar is lower, the spacing around the table is smaller, and the timetable and timeline use the full screen width without a frame. The timetable shows slightly less than two columns, so the next column peeks out, and its type headers are thinner for participants. The timeline no longer repeats the day name above the hours (the active day tab shows it).
 - **Enhancement: Timetable and timeline start at the current time** While the event is on, the timetable scrolls to the current time and the timeline starts one hour before it. Before and after the event they start at the beginning as before.
 - **Enhancement: Tighter plan title on phones** The plan title sits closer to the navigation bar and the date line, and the header uses less height on phones.
+- **Enhancement: Overview switch for the timeline on phones** A button with two arrows next to the day tabs switches the timeline between the detail view and an overview with about 1.5 times as many hours on the screen. The overview labels every second hour; the choice is remembered in the browser.
 - **Enhancement: Start time on short timeline bars** Timeline bars narrower than 5 rem show their start time (for example "07:00") below the count instead of only "0/2". For shifts over midnight it is the real start.
 
 

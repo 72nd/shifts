@@ -8,12 +8,13 @@
 import { nowInZone } from './datetime.js';
 import { parseBoundaryTime, resolveDayContext } from './timetable-view-layout.js';
 import {
-    ZOOM_DEFAULT, NARROW_BAR_REM, NAMES_BAR_REM, TIME_BAR_REM, START_BAR_REM,
+    ZOOM_DEFAULT, OVERVIEW_ZOOM, NARROW_BAR_REM, NAMES_BAR_REM, TIME_BAR_REM, START_BAR_REM,
     sanitizeZoom, stepZoom, zoomPercent, barWidthRem, anchoredScrollLeft
 } from './timeline-zoom.js';
 
 const NOW_REFRESH_MS = 60 * 1000;
 const ZOOM_KEY = 'timeline_zoom';
+const OVERVIEW_KEY = 'timeline_overview'; // phones: '1' while the overview is on
 const WHEEL_STEP_DELTA = 120; // wheel distance of one zoom level
 const MAJOR_HOURS = 6; // stronger grid line every 6 hours
 const WIDE_SCREEN = '(min-width: 768px)'; // zoom is a desktop feature (Tailwind md)
@@ -46,6 +47,14 @@ function loadZoom() {
     }
 }
 
+function loadOverview() {
+    try {
+        return localStorage.getItem(OVERVIEW_KEY) === '1';
+    } catch (e) {
+        return false;
+    }
+}
+
 /** Returns a fresh object per component: state must not be shared between instances. */
 export function timelineViewState() {
     return {
@@ -55,6 +64,7 @@ export function timelineViewState() {
         timelineJumpUntil: 0,
         timelineScrollFrame: 0,
         timelineZoom: loadZoom(), // rem per hour, one of ZOOM_LEVELS
+        timelineOverview: loadOverview(), // phones: two steps, overview (OVERVIEW_ZOOM) or detail (ZOOM_DEFAULT)
         timelineZoomNotice: '', // live region text for screen readers
         timelineWheelDelta: 0,
         timelineMarkId: null, // shift under the pointer or focus; its time range is marked in the ruler
@@ -182,18 +192,19 @@ export function timelineViewState() {
             };
         },
 
-        /** Rem per hour in effect: phones keep the default scale. */
+        /** Rem per hour in effect: phones have two steps (overview, detail), larger screens the zoom levels. */
         get timelineScale() {
-            return window.matchMedia(WIDE_SCREEN).matches ? this.timelineZoom : ZOOM_DEFAULT;
+            if (window.matchMedia(WIDE_SCREEN).matches) return this.timelineZoom;
+            return this.timelineOverview ? OVERVIEW_ZOOM : ZOOM_DEFAULT;
         },
 
         get timelineZoomPercent() {
             return zoomPercent(this.timelineZoom);
         },
 
-        /** Scale for timetable.css, which derives the slot width from it (desktop only). */
+        /** Scale for timetable.css, which derives the slot width from it. */
         timelineZoomStyle() {
-            return { '--timeline-zoom': this.timelineZoom };
+            return { '--timeline-zoom': this.timelineScale };
         },
 
         /** Narrow bars (under ~3 rem) show the count as a stacked fraction, the rest as a pill. */
@@ -231,13 +242,31 @@ export function timelineViewState() {
         setTimelineZoom(zoom, anchorClientX = null) {
             zoom = sanitizeZoom(zoom);
             if (zoom === this.timelineZoom) return;
+            this.changeTimelineScale(() => {
+                this.timelineZoom = zoom;
+                try {
+                    localStorage.setItem(ZOOM_KEY, String(zoom));
+                } catch (e) { /* not persisted */ }
+                return this.$t('shift_plans.view.timeline_zoom_level', { percent: zoomPercent(zoom) });
+            }, anchorClientX);
+        },
+
+        /** Phones: switch between overview and detail. */
+        toggleTimelineOverview() {
+            this.changeTimelineScale(() => {
+                this.timelineOverview = !this.timelineOverview;
+                try {
+                    localStorage.setItem(OVERVIEW_KEY, this.timelineOverview ? '1' : '0');
+                } catch (e) { /* not persisted */ }
+                return this.$t(this.timelineOverview ? 'shift_plans.view.timeline_overview_active' : 'shift_plans.view.timeline_detail_active');
+            });
+        },
+
+        /** Runs `apply` (changes the scale, returns the notice for screen readers) and keeps the time under the anchor in place. */
+        changeTimelineScale(apply, anchorClientX = null) {
             const scroller = this.$refs.timelineScroll;
             const anchor = scroller ? this.timelineZoomAnchor(scroller, anchorClientX) : null;
-            this.timelineZoom = zoom;
-            try {
-                localStorage.setItem(ZOOM_KEY, String(zoom));
-            } catch (e) { /* not persisted */ }
-            this.timelineZoomNotice = this.$t('shift_plans.view.timeline_zoom_level', { percent: zoomPercent(zoom) });
+            this.timelineZoomNotice = apply();
             if (!anchor) return;
             this.timelineJumpUntil = Date.now() + JUMP_LOCK_MS; // the active day tab must not flicker
             this.$nextTick(() => {
@@ -246,6 +275,11 @@ export function timelineViewState() {
                 this.syncTimelineHead();
                 if (this.shiftPopoverId !== null) this.positionShiftPopover();
             });
+        },
+
+        /** Overview: only every second hour is labelled, the labels need two hours of room. */
+        timelineSlotLabelShown(slot) {
+            return slot.isHour && (this.timelineScale > OVERVIEW_ZOOM || parseInt(slot.label, 10) % 2 === 0);
         },
 
         zoomTimeline(direction, anchorClientX = null) {
