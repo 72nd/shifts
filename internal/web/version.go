@@ -1,4 +1,4 @@
 package web
 
 // Version is the current version of the application
-const Version = "v0.23.1"
+const Version = "v0.24.0"
