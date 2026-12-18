@@ -1,7 +1,7 @@
 {{/* The one toolbar of the plan page: same in every view (sticky). View switcher, search, filter panel/sheet,
      focus mode, the single primary action and the admin menu / login lock. Alpine scope: shiftPlanView. */}}
 {{ define "plan-toolbar" }}
-<div class="page-breakout sticky top-0 z-30 border-b border-base-content/10 bg-base-100"
+<div class="page-breakout sticky top-0 z-30 border-b border-base-content/10 bg-base-100" x-ref="planToolbar" x-init="trackToolbarHeight($el)"
      x-effect="document.body.classList.toggle('sheet-open', filterOpen && !window.matchMedia('(min-width: 1024px)').matches)">
     <div class="mx-auto flex max-w-7xl flex-col gap-2 px-3 py-2">
     <!-- Width budget (content width is at most 1256 px): below lg the view is one flexible dropdown, from md the

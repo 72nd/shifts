@@ -9,7 +9,7 @@ import {
   parseDateTime, parseDate, serializeDateTime, serializeDate,
   toInputValue, fromInputValue, addMinutes, addDays, minutesOfDay,
   dateKey, logicalDay, daysBetween, formatTime, formatDate,
-  nowInZone, instantInZone,
+  nowInZone, instantInZone, formatDateRange,
 } from '../../internal/web/static/js/datetime.js';
 
 // Helper: a floating Date from an API string, warnings silenced.
@@ -202,6 +202,23 @@ describe('formatTime and formatDate', () => {
     // 23:30 must stay on the same day in every process time zone.
     const opts = { day: '2-digit', month: '2-digit', year: 'numeric' };
     assert.equal(formatDate(dt('2025-10-26T23:30'), 'en', opts), '26/10/2025');
+  });
+});
+
+describe('formatDateRange', () => {
+  it('writes the weekdays alike and the year once (en-GB adds a comma only before a year)', () => {
+    assert.equal(formatDateRange('2026-12-19', '2026-12-20', 'en'), 'Sat 19 December – Sun 20 December 2026');
+    assert.equal(formatDateRange('2026-12-19', '2026-12-20', 'de'), 'Sa., 19. Dezember – So., 20. Dezember 2026');
+  });
+
+  it('shows both years when the range spans a year change', () => {
+    assert.equal(formatDateRange('2025-12-31', '2026-01-01', 'en'), 'Wed 31 December 2025 – Thu 1 January 2026');
+  });
+
+  it('shows one day for an empty or equal end and nothing without a start', () => {
+    assert.equal(formatDateRange('2026-12-19', '', 'en'), 'Sat 19 December 2026');
+    assert.equal(formatDateRange('2026-12-19', '2026-12-19', 'de'), 'Sa., 19. Dezember 2026');
+    assert.equal(formatDateRange('', '2026-12-19', 'en'), '');
   });
 });
 

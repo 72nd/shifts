@@ -19,7 +19,11 @@
         </template>
 
         <template x-if="timetableModel.hasAnyShifts">
-            <div class="flex min-w-0 flex-col gap-2">
+            <div class="timeline-frame">
+                <!-- The PAGE scrolls vertically, only the rows scroll sideways. The stack (day tabs + hour ruler) sticks below the
+                     toolbar; the ruler follows the rows' scroll position (syncTimelineHead). It must be outside the sideways
+                     scroller to stick to the page. -->
+                <div class="timeline-stack">
                 <!-- Jump to a day; the active one follows the scroll position -->
                 <!-- The tab row has the control height, so the tabs keep a touch-sized hit area -->
                 <div class="flex h-[var(--ctl-h)] min-w-0 items-center gap-2">
@@ -54,8 +58,9 @@
                     <div class="sr-only" aria-live="polite" x-text="timelineZoomNotice"></div>
                 </div>
 
-                <div class="timeline-scroll" x-ref="timelineScroll" @scroll.passive="handleTimelineScroll()" @wheel="handleTimelineWheel($event)">
-                    <div class="timeline-canvas">
+                <div class="timeline-sticky">
+                    <div class="timeline-ruler-scroll" x-ref="timelineHead">
+                    <div class="timeline-ruler-canvas">
                         <!-- Days and hour ruler -->
                         <div class="timeline-head">
                             <template x-for="day in timetableModel.days" :key="`head-${day.dateKey}`">
@@ -100,7 +105,13 @@
                                 </div>
                             </template>
                         </div>
+                    </div>
+                    </div>
+                </div>
+                </div>
 
+                <div class="timeline-scroll" x-ref="timelineScroll" @scroll.passive="handleTimelineScroll()" @wheel="handleTimelineWheel($event)">
+                    <div class="timeline-canvas">
                         <!-- One row per shift type: caption, then the track over all days -->
                         <template x-for="row in timelineRows" :key="`row-${row.id}`">
                             <section class="timeline-row">

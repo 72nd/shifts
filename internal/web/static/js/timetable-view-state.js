@@ -135,26 +135,33 @@ export function timetableViewState() {
             };
         },
 
-        /** Height in px of the sticky bars above the day sections (day navigation + type headers), measured. */
-        timetableStickyOffset() {
-            const container = this.$refs.timetableContainer;
-            if (!container) return 0;
-            const dayNav = container.querySelector('.timetable-day-navigation')?.offsetHeight || 0;
-            const headers = container.querySelector('.timetable-type-headers')?.offsetHeight || 0;
-            return dayNav + headers;
+        /**
+         * Height in px of everything that sticks to the top of the viewport above the day sections: the plan toolbar
+         * plus the table head (day tabs, type headers), measured. The PAGE scrolls vertically, not the table.
+         */
+        timetableStickyTop() {
+            const toolbar = this.$refs.planToolbar?.offsetHeight || 0;
+            const head = this.$refs.timetableContainer?.querySelector('.timetable-head')?.offsetHeight || 0;
+            return toolbar + head;
         },
 
-        // Scroll to a specific day in the timetable
+        /** The type headers sit outside the sideways scroller (the body); they follow its scroll position. */
+        syncTimetableHead() {
+            const body = this.$refs.timetableBody;
+            const headers = this.$refs.timetableTypeHeaders;
+            if (body && headers) headers.style.transform = `translateX(${-body.scrollLeft}px)`;
+        },
+
+        // Scroll the page to a specific day in the timetable
         scrollToDay(dateKey) {
             const container = this.$refs.timetableContainer;
             const daySection = dateKey && container?.querySelector(`[data-day-key="${dateKey}"]`);
             if (!daySection) return;
 
-            // Current scroll + offset of the day from the container top - sticky bars
-            const offsetInContainer = daySection.getBoundingClientRect().top - container.getBoundingClientRect().top;
-            const scrollTop = container.scrollTop + offsetInContainer - this.timetableStickyOffset();
-
-            container.scrollTo({ top: Math.max(0, scrollTop), behavior: 'smooth' });
+            // Current page scroll + distance of the day from the viewport top - sticky bars
+            const top = window.scrollY + daySection.getBoundingClientRect().top - this.timetableStickyTop();
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' });
 
             // Update active day immediately for better UX
             this.activeDayKey = dateKey;
@@ -195,9 +202,9 @@ export function timetableViewState() {
             const days = this.timetableModel.days;
             if (!container || days.length === 0) return;
 
-            const containerRect = container.getBoundingClientRect();
-            const viewportTop = container.scrollTop + this.timetableStickyOffset() + 20; // Small offset for better UX
-            const viewportBottom = container.scrollTop + container.clientHeight;
+            // Visible part of the page below the sticky bars, in viewport coordinates
+            const viewportTop = this.timetableStickyTop() + 20; // Small offset for better UX
+            const viewportBottom = window.innerHeight;
 
             // The day with the largest visible area wins; fall back to the first day
             let activeDay = days[0].dateKey;
@@ -206,8 +213,9 @@ export function timetableViewState() {
                 const daySection = container.querySelector(`[data-day-key="${day.dateKey}"]`);
                 if (!daySection) return;
 
-                const dayTop = daySection.getBoundingClientRect().top - containerRect.top + container.scrollTop;
-                const dayBottom = dayTop + daySection.offsetHeight;
+                const rect = daySection.getBoundingClientRect();
+                const dayTop = rect.top;
+                const dayBottom = rect.bottom;
                 const visibleArea = Math.max(0, Math.min(viewportBottom, dayBottom) - Math.max(viewportTop, dayTop));
                 if (visibleArea > maxVisibleArea) {
                     maxVisibleArea = visibleArea;

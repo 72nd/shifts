@@ -191,6 +191,26 @@ export function formatDate(d, locale, options) {
 }
 
 /**
+ * A date range with short weekdays, the year after each end that needs it and an en dash:
+ * "Sa., 19. Dezember – So., 20. Dezember 2026". The year is appended to the day instead of being
+ * an Intl option, because en-GB writes "Sat 19 December" but "Sun, 20 December 2026" (comma only with a year).
+ * @param {string} start "YYYY-MM-DD"
+ * @param {string} [end] "YYYY-MM-DD"; empty or equal to start gives one day
+ * @param {string} [locale]
+ * @returns {string} '' without a valid start
+ */
+export function formatDateRange(start, end, locale) {
+  const day = (s, withYear) => {
+    const text = formatDate(s, locale, { weekday: 'short', month: 'long', day: 'numeric' });
+    return withYear && text ? `${text} ${formatDate(s, locale, { year: 'numeric' })}` : text;
+  };
+  if (!start) return '';
+  if (!end || end === start) return day(start, true);
+  const sameYear = start.slice(0, 4) === end.slice(0, 4);
+  return `${day(start, !sameYear)} – ${day(end, true)}`;
+}
+
+/**
  * Current wall clock in an IANA time zone as a floating Date (seconds precision).
  * An unknown zone logs a warning and falls back to UTC.
  * @param {string} timeZone e.g. plan.time_zone

@@ -19,34 +19,42 @@
                  :style="`--timetable-col-count: ${timetableModel.normalizedTypes.length}`"
                  x-ref="timetableContainer"
                  x-init="initTimetableActiveDay()"
-                 @scroll="handleTimetableScroll()">
-                <!-- Day navigation bar (top, spans full width) -->
+                 @scroll.window.passive="handleTimetableScroll()">
+                <!-- Head: sticks below the toolbar while the PAGE scrolls vertically. It lives outside the sideways scroller
+                     (.timetable-body); the type headers follow its scroll position (syncTimetableHead). -->
+                <div class="timetable-head">
+                <!-- Day navigation bar -->
                 <div class="timetable-day-navigation"
                      x-show="timetableModel.days.length > 0">
-                    {{ template "day-tabs" . }}
-                    <!-- Admin: creating shifts by a click into an empty spot of the table, off by default -->
-                    <label class="ms-auto flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-sm" x-show="isAdmin">
-                        <span x-text="$t('shift_plans.view.timetable_click_add')"></span>
-                        <input type="checkbox" class="toggle toggle-sm toggle-primary"
-                            :checked="timetableClickAdd"
-                            @change="toggleTimetableClickAdd()">
-                    </label>
-                    <!-- Density: on phones the slots are compact anyway -->
-                    <label class="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-sm max-md:hidden" :class="{ 'ms-auto': !isAdmin }">
-                        <span x-text="$t('shift_plans.view.timetable_compact')"></span>
-                        <input type="checkbox" class="toggle toggle-sm toggle-primary"
-                            :checked="timetableDensity === 'compact'"
-                            @change="toggleTimetableDensity()">
-                    </label>
+                    
+                    <div class="timetable-day-navigation-inner">
+                        {{ template "day-tabs" . }}
+                        <!-- Admin: creating shifts by a click into an empty spot of the table, off by default -->
+                        <label class="ms-auto flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-sm" x-show="isAdmin">
+                            <span x-text="$t('shift_plans.view.timetable_click_add')"></span>
+                            <input type="checkbox" class="toggle toggle-sm toggle-primary"
+                                :checked="timetableClickAdd"
+                                @change="toggleTimetableClickAdd()">
+                        </label>
+                        <!-- Density: on phones the slots are compact anyway -->
+                        <label class="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-sm max-md:hidden" :class="{ 'ms-auto': !isAdmin }">
+                            <span x-text="$t('shift_plans.view.timetable_compact')"></span>
+                            <input type="checkbox" class="toggle toggle-sm toggle-primary"
+                                :checked="timetableDensity === 'compact'"
+                                @change="toggleTimetableDensity()">
+                        </label>
+                    </div>
                 </div>
 
+                <div class="timetable-head-row">
                 <!-- Time header (top left) -->
                 <div class="timetable-time-header-wrapper">
                     <div class="timetable-time-label max-md:sr-only" x-text="$t('shift_plans.view.time')"></div>
                 </div>
 
-                <!-- Type headers row (top right, sticky); same grid as the columns below -->
-                <div class="timetable-type-headers"
+                <!-- Type headers row (top right); same grid as the columns below, shifted with the body's scroll position -->
+                <div class="timetable-type-viewport">
+                <div class="timetable-type-headers" x-ref="timetableTypeHeaders"
                     x-show="timetableModel.days.length > 0">
                     <template x-for="type in timetableModel.normalizedTypes" :key="`header-${type.id}`">
                         <div class="timetable-column-header" :data-tone="type.tone">
@@ -76,7 +84,13 @@
                     </template>
                 </div>
 
-                <!-- Time rail (bottom left) -->
+                </div>
+                </div>
+                </div>
+
+                <!-- Body: time rail and columns; the only part that scrolls sideways -->
+                <div class="timetable-body" x-ref="timetableBody" @scroll.passive="syncTimetableHead()">
+                <!-- Time rail (left, sticky) -->
                 <div class="timetable-time-rail">
                     <!-- Time grid for all days combined -->
                     <div class="timetable-time-grid">
@@ -185,9 +199,9 @@
                         </div>
                     </template>
                 </div>
+                </div>
             </div>
         </template>
     </div>
 </template>
 {{ end }}
-

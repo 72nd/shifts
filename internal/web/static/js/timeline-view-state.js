@@ -76,9 +76,25 @@ export function timelineViewState() {
                 const start = days.find(day => day.dateKey === this.timelineNow?.dateKey) || days[0];
                 this.timelineActiveDayKey = start.dateKey;
                 const scroller = this.$refs.timelineScroll;
-                const head = scroller?.querySelector(`[data-day-key="${start.dateKey}"]`);
+                const head = this.timelineDayHead(start.dateKey);
                 if (head) scroller.scrollLeft = head.offsetLeft;
+                this.syncTimelineHead();
             });
+        },
+
+        /**
+         * The day header of a day. The hour ruler (.timeline-head) sits outside the sideways scroller so that it can stick
+         * below the toolbar while the PAGE scrolls vertically; its offsets are the same as in the scroller.
+         */
+        timelineDayHead(dateKey) {
+            return this.$refs.timelineHead?.querySelector(`[data-day-key="${dateKey}"]`);
+        },
+
+        /** The ruler follows the scroll position of the rows (it is a scroller of its own, but not for the user). */
+        syncTimelineHead() {
+            const scroller = this.$refs.timelineScroll;
+            const ruler = this.$refs.timelineHead;
+            if (scroller && ruler) ruler.scrollLeft = scroller.scrollLeft;
         },
 
         /** "Now" as day key and minutes after the day boundary; null outside the plan's zone data. */
@@ -210,8 +226,9 @@ export function timelineViewState() {
             if (!anchor) return;
             this.timelineJumpUntil = Date.now() + JUMP_LOCK_MS; // the active day tab must not flicker
             this.$nextTick(() => {
-                const head = scroller.querySelector(`[data-day-key="${anchor.dayKey}"]`);
+                const head = this.timelineDayHead(anchor.dayKey);
                 if (head) scroller.scrollLeft = anchoredScrollLeft(head.offsetLeft, head.offsetWidth, anchor.fraction, anchor.x);
+                this.syncTimelineHead();
                 if (this.shiftPopoverId !== null) this.positionShiftPopover();
             });
         },
@@ -235,7 +252,7 @@ export function timelineViewState() {
             }
             const point = scroller.scrollLeft + x;
             let head = null;
-            scroller.querySelectorAll('.timeline-head-day').forEach(el => {
+            this.$refs.timelineHead?.querySelectorAll('.timeline-head-day').forEach(el => {
                 if (el.offsetLeft <= point) head = el;
             });
             if (!head) return null;
@@ -270,8 +287,8 @@ export function timelineViewState() {
 
         scrollToTimelineDay(dateKey) {
             const scroller = this.$refs.timelineScroll;
-            const head = scroller?.querySelector(`[data-day-key="${dateKey}"]`);
-            if (!head) return;
+            const head = this.timelineDayHead(dateKey);
+            if (!scroller || !head) return;
             const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             this.timelineJumpUntil = Date.now() + JUMP_LOCK_MS;
             this.timelineActiveDayKey = dateKey;
@@ -279,6 +296,7 @@ export function timelineViewState() {
         },
 
         handleTimelineScroll() {
+            this.syncTimelineHead();
             if (this.timelineScrollFrame) return;
             this.timelineScrollFrame = requestAnimationFrame(() => {
                 this.timelineScrollFrame = 0;
@@ -293,7 +311,7 @@ export function timelineViewState() {
             const edge = scroller.scrollLeft + scroller.clientWidth * DAY_SWITCH_SHARE;
             let active = days[0].dateKey;
             days.forEach(day => {
-                const head = scroller.querySelector(`[data-day-key="${day.dateKey}"]`);
+                const head = this.timelineDayHead(day.dateKey);
                 if (head && head.offsetLeft <= edge) active = day.dateKey;
             });
             if (active !== this.timelineActiveDayKey) {

@@ -17,16 +17,16 @@
 
 <!-- Dropdown (phone) -->
 <div class="dropdown min-w-0 flex-1 md:hidden" x-data="{ open: false }" @focusin="open = true" @focusout="open = $el.contains($event.relatedTarget)" @keydown.escape="document.activeElement?.blur()">
-    <div tabindex="0" role="button" class="btn w-full justify-between gap-2 border-base-content/20"
+    <div tabindex="0" role="button" class="btn w-full flex-nowrap justify-between gap-2 border-base-content/20"
         :aria-label="$t('shift_plans.view.view_mode') + ': ' + $t(viewModes.find(m => m.id === viewMode).labelKey)"
         aria-haspopup="menu" :aria-expanded="open">
-        <span class="flex min-w-0 items-center gap-1.5">
+        <span class="flex min-w-0 flex-1 items-center gap-1.5">
             <svg xmlns="http://www.w3.org/2000/svg" class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path :d="viewModes.find(m => m.id === viewMode).icon" />
             </svg>
             <span class="truncate" x-text="$t(viewModes.find(m => m.id === viewMode).labelKey)"></span>
         </span>
-        {{ template "icon-chevron-down" "" }}
+        {{ template "icon-chevron-down" "shrink-0" }}
     </div>
     <ul tabindex="0" role="menu" class="dropdown-content z-[40] menu mt-1 w-full min-w-52 rounded-box bg-base-100 p-2 shadow">
         <template x-for="mode in viewModes" :key="mode.id">

@@ -8,8 +8,7 @@
 {{ end }}
 
 {{ define "content" }}
-<div x-data="shiftPlanView" data-default-view="{{ .Data.DefaultView }}"
-     x-effect="document.body.classList.toggle('view-fill', !!isReady && (isTimetableView || isTimelineView))">
+<div x-data="shiftPlanView" data-default-view="{{ .Data.DefaultView }}">
     <!-- Loading State -->
     <template x-if="isLoading">
         <div class="flex justify-center items-center min-h-[50vh]">

@@ -106,8 +106,11 @@ export function shiftPopoverState() {
             if (!anchor) return this.closeShiftPopover(false);
             const anchorRect = anchor.getBoundingClientRect();
             const view = scroller.getBoundingClientRect();
+            // The page scrolls vertically: the visible part is the viewport below the sticky toolbar
+            const topEdge = Math.max(view.top, this.$refs.planToolbar?.offsetHeight || 0);
+            const bottomEdge = Math.min(view.bottom, window.innerHeight);
             const outside = anchorRect.right < view.left || anchorRect.left > view.right
-                || anchorRect.bottom < view.top || anchorRect.top > view.bottom;
+                || anchorRect.bottom < topEdge || anchorRect.top > bottomEdge;
             if (outside) return this.closeShiftPopover(false);
             if (window.matchMedia(SHEET_QUERY).matches) {
                 this.shiftPopoverPos = {};

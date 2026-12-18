@@ -16,7 +16,7 @@ import { timelineViewState } from './timeline-view-state.js';
 import { shiftPopoverState } from './shift-popover-state.js';
 import {
     parseDateTime, serializeDateTime, addMinutes as addWallMinutes, dateKey as toDateKey, logicalDay,
-    formatTime as formatWallTime, formatDate as formatWallDate, parseDate, daysBetween
+    formatTime as formatWallTime, formatDate as formatWallDate, formatDateRange as formatWallDateRange, parseDate, daysBetween
 } from './datetime.js';
 import { parseBoundaryTime } from './timetable-view-layout.js';
 import { fillState } from './timetable-view-model.js';
@@ -319,6 +319,16 @@ document.addEventListener('alpine:init', () => {
             // Load initial data
             this.loadPlan(token);
             try { this.viewHintOpen = !localStorage.getItem('view_hint_seen'); } catch (e) { /* storage blocked: no hint */ }
+        },
+
+        /**
+         * The sticky toolbar's height as --toolbar-h: the table head sticks right below it (timetable.css). The height
+         * changes with the filter chips and the viewport width, so it is observed instead of assumed.
+         */
+        trackToolbarHeight(el) {
+            const set = () => document.documentElement.style.setProperty('--toolbar-h', el.getBoundingClientRect().height + 'px'); // exact, the height can be fractional
+            set();
+            new ResizeObserver(set).observe(el);
         },
 
         dismissViewHint() {
@@ -753,14 +763,7 @@ document.addEventListener('alpine:init', () => {
         // Formatierungshelfer mit Null-Checks
         /** "Sa., 19. – So., 20. Dezember 2026": short weekdays, year once, en dash. */
         formatDateRange(start, end) {
-            if (!start) return '';
-            const loc = this.$locale();
-            const part = (d, year) => formatWallDate(d, loc, {
-                weekday: 'short', month: 'long', day: 'numeric', ...(year ? { year: 'numeric' } : {})
-            });
-            if (!end || end === start) return part(start, true);
-            const sameYear = start.slice(0, 4) === end.slice(0, 4);
-            return part(start, !sameYear) + ' \u2013 ' + part(end, true);
+            return formatWallDateRange(start, end, this.$locale()); // see datetime.js
         },
 
         /**
