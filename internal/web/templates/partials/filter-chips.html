@@ -1,6 +1,6 @@
 {{/* Active filters as removable chips under the toolbar row (only when a filter is active). */}}
 {{ define "filter-chips" }}
-<div class="flex flex-wrap items-center gap-1.5" x-show="filterManager.hasActiveFilters()" x-cloak data-focus-hide>
+<div class="flex flex-wrap items-center gap-1.5" x-show="filterManager.hasActiveFilters()" x-cloak>
     <template x-if="filterManager.selectedTypes.length > 0">
         <button type="button" class="btn btn-outline btn-sm max-w-full gap-1" @click="filterManager.selectedTypes = []"
                 :aria-label="$t('shift_plans.view.filter.remove_chip', { name: $t('shift_plans.view.filter.types') })">

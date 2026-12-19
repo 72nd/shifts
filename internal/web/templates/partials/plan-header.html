@@ -1,7 +1,7 @@
 {{/* Flat plan header (no card): title, meta line. Scrolls away with the page; the toolbar below stays.
-     Alpine scope: shiftPlanView. Hidden in focus mode and on phones (plan-bar). */}}
+     Alpine scope: shiftPlanView. Hidden on phones (plan-bar). */}}
 {{ define "plan-header" }}
-<header class="flex flex-col gap-1 phone:hidden" data-focus-hide>
+<header class="flex flex-col gap-1 phone:hidden">
     <div class="flex items-center gap-2">
         <h1 class="min-w-0 truncate text-xl font-bold md:text-2xl" :title="planTitle" x-text="planTitle"></h1>
         <!-- Info button (the phone variant of the page uses the one in plan-bar) -->
@@ -15,7 +15,7 @@
     </div>
 
     <!-- Meta line: dates, viewers, proxy user, connection trouble (only when there is trouble) -->
-    <div class="flex flex-wrap items-start gap-x-4 gap-y-1 text-sm text-base-content/80">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-base-content/80">
         <span class="inline-flex min-h-8 items-center gap-1.5">
             {{ template "icon-calendar" "" }}
             <span x-text="formatDateRange(plan.start_date, plan.end_date)"></span>
@@ -33,26 +33,26 @@
             <span class="min-w-0 max-w-48 truncate">{{ .Auth.User }}</span>
         </span>
         {{ end }}
-        <!-- Event links: always visible on desktop, wrap onto a second line when there are many -->
-        <nav :aria-label="$t('shift_plans.view.event_links')" x-show="planLinks.length" x-cloak data-plan-links class="min-w-0 flex-1">
-            <ul class="flex flex-wrap items-center gap-2">
-                <template x-for="l in planLinks" :key="l.url + l.label">
-                    <li>
-                        <a :href="l.url" :target="l.kind === 'web' ? '_blank' : null" :rel="l.kind === 'web' ? 'noopener noreferrer' : null" :title="l.label"
-                           class="btn btn-sm btn-ghost gap-1.5 border-base-content/20 font-normal normal-case">
-                            <span class="max-w-56 truncate" x-text="l.label"></span>
-                            <template x-if="l.kind === 'web'"><span class="inline-flex">{{ template "icon-external-link" "" }}<span class="sr-only" x-text="$t('shift_plans.view.link_external')"></span></span></template>
-                            <template x-if="l.kind === 'mail'"><span class="inline-flex">{{ template "icon-mail" "" }}</span></template>
-                            <template x-if="l.kind === 'phone'"><span class="inline-flex">{{ template "icon-phone" "" }}</span></template>
-                        </a>
-                    </li>
-                </template>
-            </ul>
-        </nav>
         <span x-show="realtimeProblem" x-cloak role="status" class="inline-flex items-center gap-1.5 text-warning">
             {{ template "icon-warning" "" }}
             <span x-text="$t('realtime.status_offline_hint')"></span>
         </span>
     </div>
+    <!-- Event links: own row below the meta line, wrap when there are many -->
+    <nav :aria-label="$t('shift_plans.view.event_links')" x-show="planLinks.length" x-cloak data-plan-links class="min-w-0">
+        <ul class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <template x-for="l in planLinks" :key="l.url + l.label">
+                <li>
+                    <a :href="l.url" :target="l.kind === 'web' ? '_blank' : null" :rel="l.kind === 'web' ? 'noopener noreferrer' : null" :title="l.label"
+                       class="btn btn-sm btn-outline gap-1.5 border-base-content/25 font-normal normal-case">
+                        <span class="max-w-56 truncate" x-text="l.label"></span>
+                        <template x-if="l.kind === 'web'"><span class="inline-flex">{{ template "icon-external-link" "" }}<span class="sr-only" x-text="$t('shift_plans.view.link_external')"></span></span></template>
+                        <template x-if="l.kind === 'mail'"><span class="inline-flex">{{ template "icon-mail" "" }}</span></template>
+                        <template x-if="l.kind === 'phone'"><span class="inline-flex">{{ template "icon-phone" "" }}</span></template>
+                    </a>
+                </li>
+            </template>
+        </ul>
+    </nav>
 </header>
 {{ end }}

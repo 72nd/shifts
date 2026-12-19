@@ -84,8 +84,6 @@ Use the view icons in the toolbar above the plan to change between four views; t
 - **Chronological:** All shifts of all types are listed one below the other by start time, with a heading for each day. The shift type is shown in every row. Signing up, leaving and the admin actions work as in the grouped list.
 - **Timetable:** All shifts drawn to scale in a grid. While the event is on, it opens at the current time; the timeline then starts one hour before it.
 
-In the timetable and the timeline, "Shifts only" hides the header, navigation and footer so the shifts fill the screen. Press Esc or the button to leave this mode.
-
 ### Timetable view
 
 In the timetable, empty stretches of a day (four hours or more without a shift) are collapsed to a dashed band such as "5 h without shifts (01:00–06:00)". Click the band to show the empty time, and click it again to hide it. Time is drawn to scale everywhere else. Active filters count: if you filter to one area, more stretches are empty and collapse.

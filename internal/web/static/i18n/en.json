@@ -371,9 +371,6 @@
             "collab_hint_text": "You can also sign up for shifts that are already full. The organisers make the final assignment afterwards.",
             "admin_menu": "Manage",
             "admin_login_lock": "Sign in as organiser",
-            "focus_on": "Shifts only",
-            "focus_off": "Exit",
-            "focus_on_label": "Show only the shifts, hide header and navigation",
             "edit": "Edit",
             "more_actions": "More actions",
             "filter": {
@@ -477,6 +474,8 @@
             "statistics": "Statistics",
             "export": "Export",
             "my_plan_button": "My shifts as PDF",
+            "my_plan_button_one": "My 1 shift as PDF",
+            "my_plan_button_count": "My {count} shifts as PDF",
             "my_plan_button_short": "PDF",
             "my_plan_title": "My shifts",
             "my_plan_name": "Name you signed up with",

@@ -32,7 +32,7 @@
 
     <!-- Content (only shown when data is loaded) -->
     <template x-if="isReady">
-        <div class="space-y-2 sm:space-y-3" @keydown.escape.window="focusMode = false">
+        <div class="space-y-2 sm:space-y-3">
             {{ template "plan-header" . }}
 
             <!-- Dimmer of the one-time view hint; below the sticky toolbar (z-30) so the toolbar stays bright -->

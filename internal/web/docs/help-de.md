@@ -84,8 +84,6 @@ In der Werkzeugleiste über dem Plan wechselst Du mit den Symbolen zwischen vier
 - **Chronologisch:** Alle Schichten aller Typen stehen nach Startzeit sortiert untereinander, mit einem Tageskopf je Tag. Der Schichttyp steht in jeder Zeile. Eintragen, Austragen und die Admin-Aktionen funktionieren wie in der Gruppierten Liste.
 - **Zeittafel:** Alle Schichten maßstabsgetreu als Raster. Läuft die Veranstaltung gerade, öffnet sie bei der aktuellen Zeit; der Zeitstrahl beginnt dann eine Stunde davor.
 
-In Zeittafel und Zeitstrahl blendet der Knopf »Nur Schichten« Kopfzeile, Navigation und Fußzeile aus, damit die Schichten den ganzen Bildschirm füllen. Esc oder der Knopf beendet den Modus.
-
 ### Zeittafel
 
 In der Zeittafel werden leere Abschnitte eines Tages (vier Stunden oder mehr ohne Schicht) zu einem gestrichelten Band wie "5 Std. ohne Schichten (01:00–06:00)" zusammengeklappt. Ein Klick auf das Band zeigt die leere Zeit, ein weiterer Klick blendet sie wieder aus. Überall sonst ist die Zeit maßstabsgetreu. Aktive Filter zählen mit: Wenn Du auf einen Bereich filterst, sind mehr Abschnitte leer und werden zusammengeklappt.

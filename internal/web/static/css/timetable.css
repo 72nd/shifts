@@ -1153,22 +1153,9 @@ button.timeline-chip {
   pointer-events: none;
 }
 
-/* Focus mode ("Nur Schichten", timetable and timeline): the toolbar is the only chrome, the scroll area fills the rest.
-   body.focus-mode is set by shiftPlanView (focusMode). */
-body.focus-mode > nav,
-body.focus-mode > footer,
-body.focus-mode [data-focus-hide] {
-  display: none !important;
-}
-
 /* Phone filter sheet open: the page behind does not scroll */
 body.sheet-open {
   overflow: hidden;
-}
-
-body.focus-mode main {
-  padding-top: 0;
-  padding-bottom: 0;
 }
 
 /* Shifts that do not match the active filter stay in place (time context) but recede */

@@ -60,8 +60,7 @@ document.addEventListener('alpine:init', () => {
         myPlanModal: null,
         myName: '',
 
-        // Chrome state: focus mode (only the shifts, see timetable.css body.focus-mode) and the filter panel/sheet
-        focusMode: false,
+        // Chrome state: the filter panel/sheet
         filterOpen: false,
         viewHintOpen: false, // one-time note on the view switcher
         exportFormat: 'json',
@@ -98,6 +97,13 @@ document.addEventListener('alpine:init', () => {
         /** Connection trouble worth showing; "live" and the very first connecting are not shown. */
         get realtimeProblem() {
             return this.realtimeEverLive && this.realtimeStatus !== 'live';
+        },
+
+        /** Label of the "my shifts as PDF" button on wide screens: the count is part of the text (none, one, several). */
+        get myPlanButtonLabel() {
+            const n = this.myShiftCount;
+            if (n === 0) return this.$t('shift_plans.view.my_plan_button');
+            return n === 1 ? this.$t('shift_plans.view.my_plan_button_one') : this.$t('shift_plans.view.my_plan_button_count', { count: n });
         },
 
         /** Number of shifts the nickname (myName) is signed up for, counted like the server does (case-insensitive, declined excluded). */
@@ -318,7 +324,6 @@ document.addEventListener('alpine:init', () => {
             const setPageWidth = () => document.documentElement.style.setProperty('--page-w', document.documentElement.clientWidth + 'px');
             setPageWidth();
             window.addEventListener('resize', setPageWidth);
-            this.$watch('focusMode', on => document.body.classList.toggle('focus-mode', on));
 
             // Versuche Admin-Token aus localStorage zu laden
             const storedToken = localStorage.getItem(`admin_token_${token}`);
@@ -446,7 +451,6 @@ document.addEventListener('alpine:init', () => {
             if (this.viewMode === mode) return;
             this.viewMode = mode;
             if (this.viewHintOpen) this.dismissViewHint();
-            if (mode !== 'timetable' && mode !== 'timeline') this.focusMode = false; // focus mode exists only there
             if (this.planToken) {
                 localStorage.setItem(`shift_view_mode_${this.planToken}`, mode);
             }

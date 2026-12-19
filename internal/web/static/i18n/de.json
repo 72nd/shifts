@@ -370,9 +370,6 @@
             "collab_hint_text": "Du kannst Dich auch für Schichten eintragen, die schon voll sind. Die Organisation teilt danach verbindlich ein.",
             "admin_menu": "Verwaltung",
             "admin_login_lock": "Als Organisator:in anmelden",
-            "focus_on": "Nur Schichten",
-            "focus_off": "Beenden",
-            "focus_on_label": "Nur die Schichten anzeigen, Kopf und Navigation ausblenden",
             "edit": "Bearbeiten",
             "more_actions": "Weitere Aktionen",
             "filter": {
@@ -477,6 +474,8 @@
             "statistics": "Statistiken",
             "export": "Exportieren",
             "my_plan_button": "Meine Schichten als PDF",
+            "my_plan_button_one": "Meine 1 Schicht als PDF",
+            "my_plan_button_count": "Meine {count} Schichten als PDF",
             "my_plan_button_short": "PDF",
             "my_plan_title": "Meine Schichten",
             "my_plan_name": "Name, mit dem Du Dich eingetragen hast",
