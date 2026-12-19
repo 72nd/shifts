@@ -118,8 +118,80 @@
 
             </div>
 
-            <!-- Tab Links: link list (added in D2) -->
-            <div role="tabpanel" id="settings-panel-links" aria-labelledby="settings-tab-links" x-show="tab === 'links'" class="flex flex-col gap-4"></div>
+            <!-- Tab Links: event links (sent with Save together with everything else) -->
+            <div role="tabpanel" id="settings-panel-links" aria-labelledby="settings-tab-links" x-show="tab === 'links'" class="flex flex-col gap-4">
+                <div class="flex flex-col gap-1">
+                    <p class="text-xs text-base-content/60" x-text="$t('shift_plans.settings.links_help')"></p>
+                    <p class="text-xs text-base-content/60" x-text="$t('shift_plans.settings.link_url_help')"></p>
+                </div>
+
+                <p class="text-sm" x-show="settingsModal.links.length === 0" x-text="$t('shift_plans.settings.links_empty')"></p>
+
+                <ol class="flex flex-col gap-3" x-show="settingsModal.links.length > 0">
+                    <template x-for="(link, i) in settingsModal.links" :key="i">
+                        <li role="group" :aria-label="$t('shift_plans.settings.link_n', { n: i + 1 })"
+                            class="flex flex-col gap-2 border-t border-base-content/20 pt-3 first:border-t-0 first:pt-0 md:grid md:items-start md:gap-3"
+                            :class="settingsModal.is_multilingual ? 'md:grid-cols-[1fr_1fr_1.5fr_auto]' : 'md:grid-cols-[1fr_1.5fr_auto]'">
+                            <template x-if="settingsModal.is_multilingual">
+                                <div class="flex flex-col gap-1 min-w-0">
+                                    <input type="text" maxlength="60" autocomplete="off"
+                                           x-model="link.label_de"
+                                           :aria-label="$t('shift_plans.view.link_label_de')"
+                                           :placeholder="$t('shift_plans.view.link_label_de')"
+                                           class="input input-bordered w-full"
+                                           :class="{ 'input-error': settingsModal.errors['links.' + i + '.label_de'] }"
+                                           :aria-invalid="!!settingsModal.errors['links.' + i + '.label_de']"
+                                           :aria-describedby="settingsModal.errors['links.' + i + '.label_de'] ? 'settings-modal-link-' + i + '-label_de-error' : null" />
+                                    <p :id="'settings-modal-link-' + i + '-label_de-error'" class="text-xs text-error" x-show="settingsModal.errors['links.' + i + '.label_de']" x-text="settingsModal.errors['links.' + i + '.label_de']"></p>
+                                </div>
+                            </template>
+
+                            <div class="flex flex-col gap-1 min-w-0">
+                                <input type="text" maxlength="60" autocomplete="off"
+                                       x-model="link.label_en"
+                                       :aria-label="settingsModal.is_multilingual ? $t('shift_plans.view.link_label_en') : $t('shift_plans.view.link_label')"
+                                       :placeholder="settingsModal.is_multilingual ? $t('shift_plans.view.link_label_en') : $t('shift_plans.view.link_label')"
+                                       class="input input-bordered w-full"
+                                       :class="{ 'input-error': settingsModal.errors['links.' + i + '.label_en'] }"
+                                       :aria-invalid="!!settingsModal.errors['links.' + i + '.label_en']"
+                                       :aria-describedby="settingsModal.errors['links.' + i + '.label_en'] ? 'settings-modal-link-' + i + '-label_en-error' : null" />
+                                <p :id="'settings-modal-link-' + i + '-label_en-error'" class="text-xs text-error" x-show="settingsModal.errors['links.' + i + '.label_en']" x-text="settingsModal.errors['links.' + i + '.label_en']"></p>
+                            </div>
+
+                            <div class="flex flex-col gap-1 min-w-0">
+                                <input type="url" inputmode="url" maxlength="2048" autocomplete="off" placeholder="https://"
+                                       x-model="link.url"
+                                       :aria-label="$t('shift_plans.view.link_url')"
+                                       class="input input-bordered w-full"
+                                       :class="{ 'input-error': settingsModal.errors['links.' + i + '.url'] }"
+                                       :aria-invalid="!!settingsModal.errors['links.' + i + '.url']"
+                                       :aria-describedby="settingsModal.errors['links.' + i + '.url'] ? 'settings-modal-link-' + i + '-url-error' : null" />
+                                <p :id="'settings-modal-link-' + i + '-url-error'" class="text-xs text-error" x-show="settingsModal.errors['links.' + i + '.url']" x-text="settingsModal.errors['links.' + i + '.url']"></p>
+                            </div>
+
+                            <span class="flex shrink-0 justify-end">
+                                <button type="button" class="btn btn-ghost btn-square text-base-content disabled:bg-transparent disabled:border-transparent disabled:opacity-40" :disabled="i === 0" :aria-label="$t('coord.move_up')" @click="settingsModal.moveLink(i, -1)">
+                                    {{ template "icon-chevron-up" "" }}
+                                </button>
+                                <button type="button" class="btn btn-ghost btn-square text-base-content disabled:bg-transparent disabled:border-transparent disabled:opacity-40" :disabled="i === settingsModal.links.length - 1" :aria-label="$t('coord.move_down')" @click="settingsModal.moveLink(i, 1)">
+                                    {{ template "icon-chevron-down" "" }}
+                                </button>
+                                <button type="button" class="btn btn-ghost btn-square text-base-content" :aria-label="$t('common.remove')" @click="settingsModal.removeLink(i)">
+                                    {{ template "icon-close" "" }}
+                                </button>
+                            </span>
+                        </li>
+                    </template>
+                </ol>
+
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <button type="button" class="btn" :disabled="settingsModal.links.length >= settingsModal.maxLinks" @click="settingsModal.addLink()">
+                        {{ template "icon-plus" "" }}
+                        <span x-text="$t('shift_plans.settings.link_add')"></span>
+                    </button>
+                    <span class="text-xs text-base-content/60" x-show="settingsModal.links.length >= settingsModal.maxLinks" x-text="$t('shift_plans.settings.link_max', { max: settingsModal.maxLinks })"></span>
+                </div>
+            </div>
 
             <!-- Tab Options -->
             <div role="tabpanel" id="settings-panel-options" aria-labelledby="settings-tab-options" x-show="tab === 'options'" class="flex flex-col gap-4">

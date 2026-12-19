@@ -1,8 +1,12 @@
 import { Modal } from './modal.js';
+import { safePlanLinkUrl } from './timetable-view-model.js';
 
 const TABS = ['plan', 'links', 'options'];
+const MAX_LINKS = 8; // server limit, see internal/validation
+const MAX_LABEL = 60;
+const MAX_URL = 2048;
 
-// Which tab holds the field of a validation error (links.* is added with the link list).
+// Which tab holds the field of a validation error (links.<i>.<field> belongs to the links tab).
 const ERROR_TAB = {
     title_de: 'plan',
     title_en: 'plan',
@@ -12,6 +16,10 @@ const ERROR_TAB = {
     end_date: 'plan',
     day_boundary_time: 'plan'
 };
+
+function tabOfField(field) {
+    return field.startsWith('links.') ? 'links' : ERROR_TAB[field];
+}
 
 export class SettingsModal extends Modal {
     constructor(planToken, adminToken, onSuccess) {
@@ -39,6 +47,8 @@ export class SettingsModal extends Modal {
         this.day_boundary_time = '00:00'; // Default to midnight
         this.errors = {}; // Field-level validation errors
         this.tab = 'plan'; // the dialog always opens on the first tab
+        this.links = []; // event links: { label_de, label_en, url }
+        this.maxLinks = MAX_LINKS;
         this.showDeleteConfirm = false;
         this.deletePassword = '';
         this.deleteError = '';
@@ -65,7 +75,9 @@ export class SettingsModal extends Modal {
         this.description_de = plan.description_de || '';
         this.description_en = plan.description_en || '';
         this.day_boundary_time = plan.day_boundary_time || '00:00';
-        
+        // Deep copy, so that Cancel leaves the plan untouched
+        this.links = (plan.links || []).map(l => ({ label_de: l.label_de || '', label_en: l.label_en || '', url: l.url || '' }));
+
         // Plan dates are plain YYYY-MM-DD strings, usable as input values as they are
         this.start_date = plan.start_date || '';
         this.end_date = plan.end_date || '';
@@ -94,7 +106,7 @@ export class SettingsModal extends Modal {
 
     /** True if a field of this tab has a validation error. */
     tabError(name) {
-        return Object.keys(this.errors).some(field => this.errors[field] && ERROR_TAB[field] === name);
+        return Object.keys(this.errors).some(field => this.errors[field] && tabOfField(field) === name);
     }
 
     /**
@@ -108,11 +120,55 @@ export class SettingsModal extends Modal {
             tabPrefix: 'settings',
             get tab() { return current().tab; },
             tabLabel: name => AlpineI18n.t(`shift_plans.settings.tab_${name}`),
-            tabCount: () => 0,
+            tabCount: name => (name === 'links' ? current().links.length : 0),
             tabError: name => current().tabError(name),
             setTab: name => current().setTab(name),
             tabKey: event => current().tabKey(event)
         };
+    }
+
+    addLink() {
+        if (this.links.length >= MAX_LINKS) return;
+        this.links.push({ label_de: '', label_en: '', url: '' });
+        setTimeout(() => {
+            document.querySelector('#settings-panel-links li:last-child input')?.focus();
+        }, 0);
+    }
+
+    removeLink(i) {
+        this.links.splice(i, 1);
+    }
+
+    moveLink(i, delta) {
+        const j = i + delta;
+        if (j < 0 || j >= this.links.length) return;
+        [this.links[i], this.links[j]] = [this.links[j], this.links[i]];
+    }
+
+    /** Field errors of the link rows, keys "links.<i>.label_de|label_en|url". */
+    validateLinks() {
+        let isValid = true;
+        this.links.forEach((link, i) => {
+            const key = field => `links.${i}.${field}`;
+            if (this.is_multilingual && !link.label_de.trim()) {
+                this.errors[key('label_de')] = AlpineI18n.t('shift_plans.settings.link_label_required');
+                isValid = false;
+            }
+            if (!link.label_en.trim()) {
+                this.errors[key('label_en')] = AlpineI18n.t('shift_plans.settings.link_label_required');
+                isValid = false;
+            }
+            if (link.label_de.length > MAX_LABEL || link.label_en.length > MAX_LABEL) {
+                const field = link.label_en.length > MAX_LABEL ? 'label_en' : 'label_de';
+                this.errors[key(field)] = AlpineI18n.t('shift_plans.new.error_title_too_long', { max: MAX_LABEL });
+                isValid = false;
+            }
+            if (!safePlanLinkUrl(link.url.trim()) || link.url.trim().length > MAX_URL) {
+                this.errors[key('url')] = AlpineI18n.t('shift_plans.settings.link_url_invalid');
+                isValid = false;
+            }
+        });
+        return isValid;
     }
 
     /** After a failed validation: show the first tab with an error and focus its first invalid field. */
@@ -173,10 +229,15 @@ export class SettingsModal extends Modal {
             isValid = false;
         }
 
+        if (!this.validateLinks()) isValid = false;
+
         return isValid;
     }
 
     async submit() {
+        // Completely empty link rows are dropped silently
+        this.links = this.links.filter(l => l.label_de.trim() || l.label_en.trim() || l.url.trim());
+
         // Bei Validierungsfehlern zeigen wir nur die Feldfehlermeldungen an
         // und aktivieren nicht das Error-Display
         if (!this.validate()) {
@@ -204,7 +265,13 @@ export class SettingsModal extends Modal {
                 end_date: this.end_date,
                 day_boundary_time: this.day_boundary_time,
                 ...this.coordination,
-                show_declined: !this.hide_declined
+                show_declined: !this.hide_declined,
+                // Always sent: the form knows the whole list ([] removes all links)
+                links: this.links.map(l => ({
+                    label_de: this.is_multilingual ? l.label_de.trim() : '',
+                    label_en: l.label_en.trim(),
+                    url: l.url.trim()
+                }))
             })
         };
         
