@@ -7,11 +7,14 @@
 <meta name="description" content="{{ if .Data.Plan.DescriptionEN }}{{ .Data.Plan.DescriptionEN }}{{ else }}Shift plan for {{ .Data.Plan.TitleEN }}. Manage and join shifts easily.{{ end }}">
 {{ end }}
 
-{{/* EXPERIMENT phone_header: the navbar is replaced by the top row of plan-header on phones (compact mode only, see app.css) */}}
-{{ define "nav-class" }}exp-ph-hide-nav{{ end }}
+{{/* On phones the navbar is replaced by the plan bar (partial plan-bar) */}}
+{{ define "nav-class" }}phone:hidden{{ end }}
+{{ define "main-class" }}container phone:pt-0{{ end }}
 
 {{ define "content" }}
 <div x-data="shiftPlanView" data-default-view="{{ .Data.DefaultView }}">
+    {{ template "plan-bar" . }}
+
     <!-- Loading State -->
     <template x-if="isLoading">
         <div class="flex justify-center items-center min-h-[50vh]">
@@ -56,6 +59,8 @@
     </template>
 
     <!-- Include modals partial -->
+    {{ template "app-menu" . }}
+    {{ template "plan-info" . }}
     {{ template "login-modal" . }}
     {{ template "settings-modal" . }}
     {{ template "shift-join-modal" . }}

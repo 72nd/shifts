@@ -1,64 +1,26 @@
 {{/* Flat plan header (no card): title, meta line. Scrolls away with the page; the toolbar below stays.
-     Alpine scope: shiftPlanView. Hidden in focus mode. */}}
+     Alpine scope: shiftPlanView. Hidden in focus mode and on phones (plan-bar). */}}
 {{ define "plan-header" }}
-<header class="flex flex-col gap-1" x-data="{ detailsOpen: false }" data-focus-hide>
-    <!-- EXPERIMENT phone_header=compact: on phones this row becomes the merged top row (navbar hidden, see app.css):
-         logo + title + chevron + overflow menu. The logo and the menu are hidden otherwise. -->
-    <div class="flex items-center gap-2 exp-ph-row">
-        <a href="/" class="exp-ph-only shrink-0" :aria-label="$t('nav.home')"><img src="/static/img/favicon-96x96.png" alt="" class="h-9 w-9"></a>
-        <h1 class="min-w-0 flex-1 truncate text-xl font-bold md:text-2xl"
-            :title="plan.is_multilingual ? ($locale() === 'de' ? plan.title_de : plan.title_en) : plan.title_en"
-            x-text="plan.is_multilingual ? ($locale() === 'de' ? plan.title_de : plan.title_en) : plan.title_en"></h1>
-        <button type="button" class="btn btn-ghost btn-square shrink-0 max-sm:-my-1.5"
-            x-show="plan.description_en || plan.description_de || plan.collaborative_mode"
-            @click="detailsOpen = !detailsOpen"
-            :aria-expanded="detailsOpen" :aria-label="$t('shift_plans.view.toggle_description')">
-            <span class="inline-flex transition-transform duration-200 motion-reduce:transition-none" :class="{ 'rotate-180': detailsOpen }">{{ template "icon-chevron-down" "icon-lg" }}</span>
+<header class="flex flex-col gap-1 phone:hidden" data-focus-hide>
+    <div class="flex items-center gap-2">
+        <h1 class="min-w-0 truncate text-xl font-bold md:text-2xl" :title="planTitle" x-text="planTitle"></h1>
+        <!-- Info button (the phone variant of the page uses the one in plan-bar) -->
+        <button type="button" class="btn btn-sm shrink-0 gap-1.5 font-normal" data-plan-info x-show="hasPlanInfo" x-cloak
+                :class="planLinks.length ? 'btn-outline btn-primary' : 'btn-ghost'"
+                aria-haspopup="dialog" aria-controls="plan_info"
+                :aria-label="$t(planLinks.length ? 'shift_plans.view.plan_info_links' : 'shift_plans.view.plan_info')"
+                @click="openPlanInfo()">
+            {{ template "icon-info" "" }}<span x-text="$t('shift_plans.view.plan_info_short')"></span>
         </button>
-        <!-- EXPERIMENT phone_header=compact: overflow menu (replaces the navbar buttons and the footer links on phones) -->
-        <div class="dropdown dropdown-end exp-ph-only shrink-0" x-data="{ open: false, dark: document.documentElement.getAttribute('data-theme') === 'dark' }"
-             @focusin="open = true" @focusout="open = $el.contains($event.relatedTarget)" @keydown.escape="document.activeElement?.blur()">
-            <div tabindex="0" role="button" class="btn btn-ghost btn-square" aria-haspopup="menu" :aria-expanded="open" :aria-label="$t('nav.more')">
-                {{ template "icon-dots-vertical" "icon-lg" }}
-            </div>
-            <ul tabindex="0" role="menu" class="dropdown-content z-[50] menu mt-1 w-64 rounded-box bg-base-100 p-2 shadow">
-                <li><a role="menuitem" href="/help">{{ template "icon-info" "" }}<span x-text="$t('nav.help')"></span></a></li>
-                <li><button type="button" role="menuitem" @click="$locale('de')">{{ template "icon-language" "" }}<span>Deutsch</span><span class="ml-auto" aria-hidden="true" x-text="$locale() === 'de' ? '✓' : ''"></span></button></li>
-                <li><button type="button" role="menuitem" @click="$locale('en')">{{ template "icon-language" "" }}<span>English</span><span class="ml-auto" aria-hidden="true" x-text="$locale() === 'en' ? '✓' : ''"></span></button></li>
-                <li><button type="button" role="menuitem"
-                    @click="dark = !dark; document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light'); localStorage.setItem('theme', dark ? 'dark' : 'light')">
-                    <span class="inline-flex w-4 justify-center" aria-hidden="true" x-text="dark ? '☾' : '☀'"></span>
-                    <span x-text="dark ? $t('nav.theme.light') : $t('nav.theme.dark')"></span></button></li>
-                {{ if .Auth.Enabled }}
-                <li><a role="menuitem" href="{{ .Auth.LogoutURL }}">{{ template "icon-logout" "" }}<span x-text="$t('nav.logout')"></span></a></li>
-                {{ end }}
-                <li x-show="!isAdmin" x-cloak><button type="button" role="menuitem" @click="openAdminModal(); document.activeElement?.blur()">{{ template "icon-lock" "" }}<span x-text="$t('shift_plans.view.admin_login_lock')"></span></button></li>
-                <li class="mt-1 border-t border-base-content/15 pt-1"><a role="menuitem" href="/plans/new">{{ template "icon-plus" "" }}<span x-text="$t('common.footer_new_plan')"></span></a></li>
-                <li><a role="menuitem" href="https://github.com/72nd/schipla" target="_blank" rel="noopener noreferrer">{{ template "icon-external-link" "" }}<span>Shifts {{ .Version }} · GitHub</span></a></li>
-            </ul>
-        </div>
     </div>
 
-    <!-- Details, closed by default: full description and what collaborative mode means -->
-    <div x-show="detailsOpen" x-cloak class="flex min-w-0 flex-col gap-2 break-words text-sm text-base-content/80">
-        <template x-if="plan.is_multilingual">
-            <div class="md-content hyphens-auto" x-html="$locale() === 'de' ? (plan.description_de_html || '') : (plan.description_en_html || '')"></div>
-        </template>
-        <template x-if="!plan.is_multilingual">
-            <div class="md-content hyphens-auto" x-html="plan.description_en_html || ''"></div>
-        </template>
-        <p x-show="plan.collaborative_mode" class="flex items-start gap-2">
-            <span class="mt-0.5 inline-flex shrink-0">{{ template "icon-users" "" }}</span>
-            <span x-text="$t('shift_plans.view.collab_hint_text')"></span>
-        </p>
-    </div>
-
-    <!-- Meta line: dates, viewers, proxy user, collaborative mode, connection trouble (only when there is trouble) -->
+    <!-- Meta line: dates, viewers, proxy user, connection trouble (only when there is trouble) -->
     <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-base-content/80">
         <span class="inline-flex items-center gap-1.5">
             {{ template "icon-calendar" "" }}
             <span x-text="formatDateRange(plan.start_date, plan.end_date)"></span>
         </span>
+        <!-- temporarily visible on desktop, see prj/layout-rebuild-plan.md 2.1 (the info window shows it too) -->
         <span x-show="realtimeStatus === 'live' && viewers >= 1" x-cloak class="inline-flex items-center gap-1.5" :title="viewersText">
             {{ template "icon-eye" "" }}
             <span x-text="viewersText"></span>
@@ -71,10 +33,6 @@
             <span class="min-w-0 max-w-48 truncate">{{ .Auth.User }}</span>
         </span>
         {{ end }}
-        <span x-show="plan.collaborative_mode" x-cloak class="inline-flex items-center gap-1.5">
-            {{ template "icon-users" "" }}
-            <span x-text="$t('shift_plans.view.collab_hint')"></span>
-        </span>
         <span x-show="realtimeProblem" x-cloak role="status" class="inline-flex items-center gap-1.5 text-warning">
             {{ template "icon-warning" "" }}
             <span x-text="$t('realtime.status_offline_hint')"></span>

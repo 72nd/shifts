@@ -1,0 +1,68 @@
+{{/* "More" bottom sheet of the plan bar (phones): organiser login, proxy user, language, theme, help, new plan, GitHub.
+     Alpine scope: shiftPlanView. The theme switch uses $store.theme (theme-init.js), the language $locale(). */}}
+{{ define "app-menu" }}
+<dialog id="app_menu" class="modal modal-bottom" aria-labelledby="app_menu-title">
+    <div class="modal-box max-h-[85dvh] p-0">
+        <div class="flex items-center justify-between gap-2 px-4 py-2">
+            <h2 id="app_menu-title" class="flex items-center gap-2 text-xl font-semibold">
+                <span class="h-8 w-8 shrink-0">{{ template "brand-logo" "menu" }}</span>
+                Shifts
+            </h2>
+            <form method="dialog">
+                <button class="btn btn-ghost btn-square" :aria-label="$t('a11y.close_dialog')">{{ template "icon-close" "icon-lg" }}</button>
+            </form>
+        </div>
+
+        <div class="border-t border-base-content/15 px-2 py-1">
+            {{ if .Auth.User }}
+            <p class="flex min-h-11 items-center gap-2 px-2 text-sm" title="{{ .Auth.User }}">
+                {{ template "icon-user" "" }}
+                <span class="sr-only" x-text="$t('shift_plans.view.logged_in_as')"></span>
+                <span class="min-w-0 truncate">{{ .Auth.User }}</span>
+            </p>
+            {{ end }}
+            {{ if .Auth.Enabled }}
+            <a href="{{ .Auth.LogoutURL }}" class="btn btn-ghost h-auto min-h-11 w-full justify-start gap-2 font-normal">
+                {{ template "icon-logout" "" }}<span x-text="$t('nav.logout')"></span>
+            </a>
+            {{ end }}
+            <button type="button" class="btn btn-ghost h-auto min-h-11 w-full justify-start gap-2 font-normal" x-show="!isAdmin" x-cloak
+                    @click="$el.closest('dialog').close(); openAdminModal()">
+                {{ template "icon-lock" "" }}<span x-text="$t('shift_plans.view.admin_login_lock')"></span>
+            </button>
+        </div>
+
+        <div class="space-y-3 border-t border-base-content/15 px-4 py-3">
+            <div class="flex items-center justify-between gap-3">
+                <span class="text-sm" x-text="$t('nav.language')"></span>
+                <div class="join" role="group" :aria-label="$t('nav.language')">
+                    <button type="button" class="btn join-item" :class="{ 'btn-active btn-primary': $locale() === 'de' }" :aria-pressed="$locale() === 'de'" @click="$locale('de')">Deutsch</button>
+                    <button type="button" class="btn join-item" :class="{ 'btn-active btn-primary': $locale() === 'en' }" :aria-pressed="$locale() === 'en'" @click="$locale('en')">English</button>
+                </div>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+                <span class="text-sm" x-text="$t('nav.theme.label')"></span>
+                <div class="join" role="group" :aria-label="$t('nav.theme.label')">
+                    <button type="button" class="btn join-item" data-theme-set="light" :class="{ 'btn-active btn-primary': $store.theme.value === 'light' }" :aria-pressed="$store.theme.value === 'light'" @click="$store.theme.set('light')" x-text="$t('nav.theme.light')"></button>
+                    <button type="button" class="btn join-item" data-theme-set="dark" :class="{ 'btn-active btn-primary': $store.theme.value === 'dark' }" :aria-pressed="$store.theme.value === 'dark'" @click="$store.theme.set('dark')" x-text="$t('nav.theme.dark')"></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="border-t border-base-content/15 px-2 py-1">
+            <a href="/help" class="btn btn-ghost h-auto min-h-11 w-full justify-start gap-2 font-normal">{{ template "icon-help" "" }}<span x-text="$t('nav.help')"></span></a>
+            <a href="/plans/new" class="btn btn-ghost h-auto min-h-11 w-full justify-start gap-2 font-normal">{{ template "icon-plus" "" }}<span x-text="$t('common.footer_new_plan')"></span></a>
+        </div>
+
+        <div class="border-t border-base-content/15 px-2 py-1">
+            <a href="{{ template "repo-url" }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost h-auto min-h-11 w-full justify-start gap-2 font-normal">
+                {{ template "icon-github" "" }}<span x-text="$t('nav.github')"></span>
+                <span class="ml-auto text-sm text-base-content/60">{{ .Version }}</span>
+            </a>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button x-text="$t('a11y.close_dialog')"></button>
+    </form>
+</dialog>
+{{ end }}

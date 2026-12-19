@@ -19,8 +19,8 @@
         <li class="mt-1 border-t border-base-content/15 pt-1"><button type="button" role="menuitem" @click="logoutAdmin()">{{ template "icon-logout" "" }}<span x-text="$t('shift_plans.view.admin_logout')"></span></button></li>
     </ul>
 </div>
-<!-- EXPERIMENT phone_header: class exp-ph-lock hides the lock on phones (m5/compact) -->
-<button type="button" class="btn btn-ghost btn-square exp-ph-lock" x-show="!isAdmin" x-cloak @click="openAdminModal()"
+<!-- Phones: the organiser login lives in the "More" sheet (app-menu) -->
+<button type="button" class="btn btn-ghost btn-square phone:hidden" x-show="!isAdmin" x-cloak @click="openAdminModal()"
     :aria-label="$t('shift_plans.view.admin_login_lock')" :title="$t('shift_plans.view.admin_login_lock')">
     {{ template "icon-lock" "" }}
 </button>

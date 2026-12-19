@@ -16,10 +16,10 @@ import { timelineViewState } from './timeline-view-state.js';
 import { shiftPopoverState } from './shift-popover-state.js';
 import {
     parseDateTime, serializeDateTime, addMinutes as addWallMinutes, dateKey as toDateKey, logicalDay,
-    formatTime as formatWallTime, formatDate as formatWallDate, formatDateRange as formatWallDateRange, parseDate, daysBetween
+    formatTime as formatWallTime, formatDate as formatWallDate, formatDateRange as formatWallDateRange, formatDateRangeShort as formatWallDateRangeShort, parseDate, daysBetween
 } from './datetime.js';
 import { parseBoundaryTime } from './timetable-view-layout.js';
-import { fillState, safeLinkUrl } from './timetable-view-model.js';
+import { fillState, safeLinkUrl, safePlanLinkUrl } from './timetable-view-model.js';
 import { MyPlanModal, resolveMyName } from './my-plan-modal.js';
 import { PlanRealtime } from './realtime.js';
 
@@ -116,6 +116,64 @@ document.addEventListener('alpine:init', () => {
         /** Whether anybody is signed up in the plan (otherwise there is no personal sheet to offer). */
         get planHasParticipants() {
             return this.shiftTypes.some(t => (t.shifts || []).some(s => (s.participants || []).length > 0));
+        },
+
+        /** Server-rendered plan data of the plan bar; lets title and dates show before the plan is loaded. */
+        get barData() {
+            return document.getElementById('plan_bar')?.dataset || {};
+        },
+
+        /** Plan title in the UI language (fallback: the other language, then the server-rendered title). */
+        get planTitle() {
+            const de = this.$locale() === 'de';
+            if (this.plan) {
+                const p = this.plan;
+                return (p.is_multilingual && de && p.title_de) || p.title_en;
+            }
+            const d = this.barData;
+            return (d.multilingual === 'true' && de && d.titleDe) || d.titleEn || '';
+        },
+
+        /** Short date range without weekdays for the plan bar. */
+        get planDatesShort() {
+            const d = this.barData;
+            const start = this.plan ? this.plan.start_date : d.start;
+            const end = this.plan ? this.plan.end_date : d.end;
+            return start ? formatWallDateRangeShort(String(start).slice(0, 10), String(end || start).slice(0, 10), this.$locale()) : '';
+        },
+
+        /** Event links in the UI language, only those with a safe URL. */
+        get planLinks() {
+            const de = this.$locale() === 'de';
+            return (this.plan?.links || [])
+                .map(l => ({
+                    label: (this.plan.is_multilingual && de && l.label_de) || l.label_en,
+                    url: safePlanLinkUrl(l.url),
+                }))
+                .filter(l => l.url && l.label)
+                .map(l => ({ ...l, kind: /^mailto:/i.test(l.url) ? 'mail' : /^tel:/i.test(l.url) ? 'phone' : 'web' }));
+        },
+
+        /** Description HTML in the UI language, falling back to the other language. */
+        get planDescriptionHtml() {
+            const p = this.plan;
+            if (!p) return '';
+            const de = p.description_de_html || '';
+            const en = p.description_en_html || '';
+            return p.is_multilingual && this.$locale() === 'de' ? (de || en) : (en || (p.is_multilingual ? de : ''));
+        },
+
+        /** Whether the info button has anything to show. Same definition as planHasInfo in handlers_plans.go. */
+        get hasPlanInfo() {
+            return this.planLinks.length > 0 || !!this.planDescriptionHtml || !!this.plan?.collaborative_mode;
+        },
+
+        openPlanInfo() {
+            document.getElementById('plan_info')?.showModal();
+        },
+
+        openAppMenu() {
+            document.getElementById('app_menu')?.showModal();
         },
 
         get viewersText() {

@@ -218,9 +218,12 @@
         "home": "Home",
         "theme": {
             "light": "Light",
-            "dark": "Dark"
+            "dark": "Dark",
+            "label": "Appearance"
         },
-        "language": "Language"
+        "language": "Language",
+        "home_label": "Shifts home page",
+        "github": "Shifts on GitHub"
     },
     "help": {
         "title": "Help",
@@ -464,7 +467,6 @@
             "error_unlocking_shift": "Error unlocking shift",
             "statistics": "Statistics",
             "export": "Export",
-            "toggle_description": "Show or hide description",
             "my_plan_button": "My shifts as PDF",
             "my_plan_button_short": "PDF",
             "my_plan_title": "My shifts",
@@ -536,7 +538,7 @@
                 "poster_qr": "Print QR code linking to the plan",
                 "open_in_tab": "Open in new tab",
                 "download": "Download",
-                "generating": "Generating\u2026",
+                "generating": "Generating…",
                 "error_empty_personal": "Nobody has signed up yet.",
                 "error_empty": "No shifts to export. Check the filters.",
                 "error_empty_open": "No open shifts. All places are taken, locked or unlimited. Also check the filters.",
@@ -605,7 +607,11 @@
             "link_indicator": "Has a link",
             "link_url_invalid": "The link must start with http:// or https://.",
             "link_label_without_url": "Without a link the label is not shown. Add a link or clear the label.",
-            "link_label_both": "Fill in the label in both languages or leave both empty."
+            "link_label_both": "Fill in the label in both languages or leave both empty.",
+            "plan_info": "Plan info",
+            "plan_info_links": "Plan info and links",
+            "plan_info_short": "Info",
+            "event_links": "Event links"
         },
         "deleted": {
             "title": "Shift Plan Deleted",

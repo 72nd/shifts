@@ -1,7 +1,7 @@
 {{/* The one toolbar of the plan page: same in every view (sticky). View switcher, search, filter panel/sheet,
      focus mode, the single primary action and the admin menu / login lock. Alpine scope: shiftPlanView. */}}
 {{ define "plan-toolbar" }}
-<div class="page-breakout sticky top-0 z-30 border-b border-base-content/10 bg-base-100" x-ref="planToolbar" x-init="trackToolbarHeight($el)"
+<div class="page-breakout sticky top-0 z-30 phone:!mt-0 border-b border-base-content/10 bg-base-100" x-ref="planToolbar" x-init="trackToolbarHeight($el)"
      x-effect="document.body.classList.toggle('sheet-open', filterOpen && !window.matchMedia('(min-width: 1024px)').matches)">
     <div class="mx-auto flex max-w-7xl flex-col gap-2 px-3 py-2">
     <!-- Width budget (content width is at most 1256 px): below lg the view is one flexible dropdown, from md the
@@ -99,15 +99,6 @@
                 <span x-show="myShiftCount > 0" x-cloak class="badge badge-sm" aria-hidden="true" x-text="myShiftCount"></span>
             </button>
             {{ template "admin-menu" . }}
-            <!-- EXPERIMENT phone_header=m5: overflow menu with the organiser login (visible only in m5 mode on phones, see app.css) -->
-            <div class="dropdown dropdown-end exp-ph-m5menu" x-data="{ open: false }" @focusin="open = true" @focusout="open = $el.contains($event.relatedTarget)" @keydown.escape="document.activeElement?.blur()" x-show="!isAdmin" x-cloak>
-                <div tabindex="0" role="button" class="btn btn-ghost btn-square" aria-haspopup="menu" :aria-expanded="open" :aria-label="$t('nav.more')">
-                    {{ template "icon-dots-vertical" "" }}
-                </div>
-                <ul tabindex="0" role="menu" class="dropdown-content z-[40] menu mt-1 w-64 rounded-box bg-base-100 p-2 shadow" @click="document.activeElement?.blur()">
-                    <li><button type="button" role="menuitem" @click="openAdminModal()">{{ template "icon-lock" "" }}<span x-text="$t('shift_plans.view.admin_login_lock')"></span></button></li>
-                </ul>
-            </div>
         </div>
     </div>
     {{ template "filter-chips" . }}

@@ -36,6 +36,23 @@ export function safeLinkUrl(url) {
     return /^https?:\/\//i.test(url || '') ? url : '';
 }
 
+/**
+ * Second guard for plan links (server rules: validatePlanLinkURL): http(s) with a host, mailto: with one "@",
+ * tel: with 3 to 32 characters of 0-9 + - . ( ), no spaces. Anything else becomes ''.
+ */
+export function safePlanLinkUrl(url) {
+    const u = url || '';
+    if (/[\s\u0000-\u001f]/.test(u) || u.length > 2048) return '';
+    if (/^https?:\/\/[^/?#]+/i.test(u)) return u;
+    if (/^mailto:/i.test(u)) {
+        const rest = u.slice(7);
+        const addr = rest.split('?')[0];
+        return !rest.startsWith('//') && addr.split('@').length === 2 && addr !== '@' ? u : '';
+    }
+    if (/^tel:/i.test(u)) return /^(\+)?[0-9().-]{2,31}$/.test(u.slice(4)) && u.slice(4).length >= 3 ? u : '';
+    return '';
+}
+
 function getLocalizedValue({ de, en }, isMultilingual, locale) {
     if (!isMultilingual) {
         return en ?? de ?? '';

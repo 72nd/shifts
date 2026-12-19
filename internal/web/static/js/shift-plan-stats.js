@@ -149,6 +149,11 @@ document.addEventListener('alpine:init', () => {
             return 0;
         },
 
+        /** Error mark of the page-tabs partial (only the settings dialog uses it). */
+        tabError() {
+            return false;
+        },
+
         setHeatRows(value) {
             this.heatRows = value === 'types' ? 'types' : 'days';
             this.writeUrl();

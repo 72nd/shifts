@@ -513,6 +513,11 @@ document.addEventListener('alpine:init', () => {
             return name === 'people' && this.model ? this.model.persons.size : 0;
         },
 
+        /** Error mark of the page-tabs partial (only the settings dialog uses it). */
+        tabError() {
+            return false;
+        },
+
         // --- Changes ---
 
         /** Shows an error in the open modal (error-display partial) or, without a modal, as a page alert. */

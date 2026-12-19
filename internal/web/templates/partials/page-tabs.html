@@ -1,7 +1,8 @@
 {{ define "page-tabs" }}
-{{/* Tab bar of a page. Expects the Alpine scope to provide: tabs (names), tab, tabPrefix,
-     tabLabel(name), tabCount(name), setTab(name) and tabKey(event). Panels use the ids
-     "<tabPrefix>-panel-<name>" and aria-labelledby "<tabPrefix>-tab-<name>". */}}
+{{/* Tab bar of a page or dialog. Expects the Alpine scope to provide: tabs (names), tab, tabPrefix,
+     tabLabel(name), tabCount(name), tabError(name), setTab(name) and tabKey(event). Panels use the ids
+     "<tabPrefix>-panel-<name>" and aria-labelledby "<tabPrefix>-tab-<name>". tabError(name) marks a
+     tab whose panel holds an error (icon plus hidden text, so not colour alone). */}}
 <div role="tablist" class="tabs tabs-bordered w-full flex-nowrap overflow-x-auto" @keydown="tabKey($event)">
     <template x-for="name in tabs" :key="name">
         <button type="button" role="tab" class="tab h-auto min-h-11 px-1 sm:px-4 gap-2 whitespace-nowrap shrink-0"
@@ -13,6 +14,10 @@
             @click="setTab(name)">
             <span x-text="tabLabel(name)"></span>
             <span x-show="tabCount(name) > 0" class="hidden sm:inline text-base-content/60 tabular-nums" x-text="tabCount(name)"></span>
+            <span x-show="tabError(name)" class="inline-flex text-error">
+                {{ template "icon-warning" "" }}
+                <span class="sr-only" x-text="$t('shift_plans.settings.tab_has_error')"></span>
+            </span>
         </button>
     </template>
 </div>

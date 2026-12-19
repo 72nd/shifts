@@ -83,7 +83,7 @@
     "common": {
         "language": "Deutsch",
         "made_with": "Shifts – Kollaborative Schichtpläne",
-        "footer_new_plan": "Neuer Schichtplan erstellen",
+        "footer_new_plan": "Neuen Schichtplan erstellen",
         "cancel": "Abbrechen",
         "close": "Schließen",
         "remove": "Entfernen",
@@ -218,9 +218,12 @@
         "home": "Start",
         "theme": {
             "light": "Hell",
-            "dark": "Dunkel"
+            "dark": "Dunkel",
+            "label": "Darstellung"
         },
-        "language": "Sprache"
+        "language": "Sprache",
+        "home_label": "Zur Startseite von Shifts",
+        "github": "Shifts auf GitHub"
     },
     "help": {
         "title": "Hilfe",
@@ -464,7 +467,6 @@
             "error_unlocking_shift": "Fehler beim Entsperren der Schicht",
             "statistics": "Statistiken",
             "export": "Exportieren",
-            "toggle_description": "Beschreibung ein- oder ausklappen",
             "my_plan_button": "Meine Schichten als PDF",
             "my_plan_button_short": "PDF",
             "my_plan_title": "Meine Schichten",
@@ -482,7 +484,7 @@
             "export_modal": {
                 "title": "Schichtplan exportieren",
                 "radiogroup_label": "Exportformat",
-                "group_share": "Aush\u00e4ngen & teilen",
+                "group_share": "Aushängen & teilen",
                 "group_coord": "Koordination",
                 "group_data": "Daten",
                 "filter_count": "{count} Filter aktiv",
@@ -496,7 +498,7 @@
                 "format_open_pdf_description": "Aushang auf A4: alle Schichten mit freien Plätzen, nach Tagen sortiert, mit den schon Eingetragenen und einem QR-Code zum Plan. Damit wirbst Du um Leute für die Lücken.",
                 "format_shift_list": "Schichtliste",
                 "format_shift_list_description": "Arbeitsblatt für Organisator:innen: alle Schichten auf A4 mit Besetzung, Namen und Kommentar, nach Tag oder nach Schichttyp gegliedert. Zum Durchgehen und Abhaken.",
-                "format_personal_pdf": "Pers\u00f6nlicher Plan",
+                "format_personal_pdf": "Persönlicher Plan",
                 "format_personal_pdf_description": "Der eigene Plan zum Mitnehmen: alle Schichten einer Person (oder aller, je eine Seite) auf A5, mit Zeitstrahl, Ort und Kommentar. Andere Namen stehen nicht darauf.",
                 "personal_person": "Person",
                 "personal_all": "Alle Personen (eine Seite je Person)",
@@ -536,7 +538,7 @@
                 "poster_qr": "QR-Code zum Plan aufdrucken",
                 "open_in_tab": "In neuem Tab öffnen",
                 "download": "Herunterladen",
-                "generating": "Wird generiert\u2026",
+                "generating": "Wird generiert…",
                 "error_empty_personal": "Es ist noch niemand eingetragen.",
                 "error_empty": "Keine Schichten zum Exportieren. Prüfe die Filter.",
                 "error_empty_open": "Keine offenen Schichten. Alle Plätze sind besetzt, gesperrt oder unbegrenzt. Prüfe auch die Filter.",
@@ -605,7 +607,11 @@
             "link_indicator": "Mit Link",
             "link_url_invalid": "Der Link muss mit http:// oder https:// beginnen.",
             "link_label_without_url": "Ohne Link wird die Beschriftung nicht angezeigt. Trag einen Link ein oder leere die Beschriftung.",
-            "link_label_both": "Fülle die Beschriftung in beiden Sprachen aus oder lass beide leer."
+            "link_label_both": "Fülle die Beschriftung in beiden Sprachen aus oder lass beide leer.",
+            "plan_info": "Infos zum Plan",
+            "plan_info_links": "Infos und Links zum Plan",
+            "plan_info_short": "Infos",
+            "event_links": "Links zur Veranstaltung"
         },
         "deleted": {
             "title": "Schichtplan gelöscht",
