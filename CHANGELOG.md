@@ -396,3 +396,5 @@ The API gets batch sign-ups and per-shift overrides in batch shift creation. On 
 - **Enhancement: More names per line on compact timetable cards** Cards with a comment line no longer keep room for the status icons on every name line, so two names fit side by side.
 - **Enhancement: Fixed header in the info window** Title, dates and the close button stay visible while the content scrolls.
 - **Enhancement: "Shifts only" removed** The toolbar button is gone; the plan header is low enough to scroll out of the way.
+- **Enhancement: Calmer plan header** On wide screens the event links are plain text links in the brand colour instead of bordered buttons, so they no longer look like the toolbar buttons below. The gap above the title is smaller, and the toolbar has a line only at its bottom edge.
+- **Enhancement: Larger logo in the phone bar** The owl in the top bar of the plan page on phones is 40 px instead of 32 px.

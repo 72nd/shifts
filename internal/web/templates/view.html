@@ -9,7 +9,7 @@
 
 {{/* On phones the navbar is replaced by the plan bar (partial plan-bar) */}}
 {{ define "nav-class" }}phone:hidden{{ end }}
-{{ define "main-class" }}container phone:pt-0{{ end }}
+{{ define "main-class" }}container phone:pt-0 sm:pt-4{{ end }}
 
 {{ define "content" }}
 <div x-data="shiftPlanView" data-default-view="{{ .Data.DefaultView }}">

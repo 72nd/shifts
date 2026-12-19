@@ -7,7 +7,7 @@
         data-title-en="{{ .Data.Plan.TitleEN }}" data-title-de="{{ with .Data.Plan.TitleDE }}{{ . }}{{ end }}"
         data-multilingual="{{ .Data.Plan.IsMultilingual }}" data-start="{{ .Data.Plan.StartDate }}" data-end="{{ .Data.Plan.EndDate }}">
     <div class="flex min-h-14 items-center gap-2 px-3 py-1.5">
-        <a href="/" class="h-8 w-8 shrink-0" :aria-label="$t('nav.home_label')">{{ template "brand-logo" "bar" }}</a>
+        <a href="/" class="h-10 w-10 shrink-0" :aria-label="$t('nav.home_label')">{{ template "brand-logo" "bar" }}</a>
         <div class="min-w-0 flex-1">
             <h1 class="line-clamp-2 hyphens-auto text-balance break-words text-xl font-semibold leading-tight text-base-content" x-text="planTitle">{{ .Data.Plan.TitleEN }}</h1>
             <p class="truncate text-sm leading-5 text-base-content/80" x-text="planDatesShort"></p>
