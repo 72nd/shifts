@@ -9,7 +9,7 @@ import {
   parseDateTime, parseDate, serializeDateTime, serializeDate,
   toInputValue, fromInputValue, addMinutes, addDays, minutesOfDay,
   dateKey, logicalDay, daysBetween, formatTime, formatDate,
-  nowInZone, instantInZone, formatDateRange,
+  nowInZone, instantInZone, formatDateRange, formatDateRangeShort,
 } from '../../internal/web/static/js/datetime.js';
 
 // Helper: a floating Date from an API string, warnings silenced.
@@ -219,6 +219,33 @@ describe('formatDateRange', () => {
     assert.equal(formatDateRange('2026-12-19', '', 'en'), 'Sat 19 December 2026');
     assert.equal(formatDateRange('2026-12-19', '2026-12-19', 'de'), 'Sa., 19. Dezember 2026');
     assert.equal(formatDateRange('', '2026-12-19', 'en'), '');
+  });
+});
+
+describe('formatDateRangeShort', () => {
+  it('same month: day range with the year once, en dash without spaces', () => {
+    assert.equal(formatDateRangeShort('2026-12-26', '2026-12-27', 'de'), '26.–27. Dez. 2026');
+    assert.equal(formatDateRangeShort('2026-12-26', '2026-12-27', 'en'), 'Dec 26–27, 2026');
+  });
+
+  it('month change in the same year: spaced dash, year once at the end', () => {
+    assert.equal(formatDateRangeShort('2026-07-28', '2026-08-02', 'de'), '28. Juli – 2. Aug. 2026');
+    assert.equal(formatDateRangeShort('2026-07-28', '2026-08-02', 'en'), 'Jul 28 – Aug 2, 2026');
+  });
+
+  it('year change: both full dates with spaced dash', () => {
+    assert.equal(formatDateRangeShort('2026-12-30', '2027-01-02', 'de'), '30. Dez. 2026 – 2. Jan. 2027');
+    assert.equal(formatDateRangeShort('2026-12-30', '2027-01-02', 'en'), 'Dec 30, 2026 – Jan 2, 2027');
+  });
+
+  it('single day, also for an empty end', () => {
+    assert.equal(formatDateRangeShort('2026-12-26', '2026-12-26', 'de'), '26. Dez. 2026');
+    assert.equal(formatDateRangeShort('2026-12-26', '2026-12-26', 'en'), 'Dec 26, 2026');
+    assert.equal(formatDateRangeShort('2026-12-26', '', 'en'), 'Dec 26, 2026');
+  });
+
+  it('nothing without a start', () => {
+    assert.equal(formatDateRangeShort('', '2026-12-26', 'en'), '');
   });
 });
 

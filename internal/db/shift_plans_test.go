@@ -74,3 +74,60 @@ func TestShiftPlanCreateLoadDelete(t *testing.T) {
 		t.Fatalf("delete of removed plan: err = %v, want ErrNotFound", err)
 	}
 }
+
+func TestPlanLinks(t *testing.T) {
+	d := newTestDB(t)
+	plan := newTestPlan(t, d)
+	if plan.Links == nil || len(plan.Links) != 0 {
+		t.Fatalf("new plan Links = %#v, want empty non-nil", plan.Links)
+	}
+
+	update := func(links *[]PlanLink, multilingual bool) *ShiftPlan {
+		t.Helper()
+		got, err := d.UpdateShiftPlan(plan.Token, NewShiftPlan{
+			TitleEN: "Test plan", StartDate: plan.StartDate, EndDate: plan.EndDate,
+			IsMultilingual: multilingual, DayBoundaryTime: "04:00", KeepCoordination: true, Links: links,
+		})
+		if err != nil {
+			t.Fatalf("UpdateShiftPlan: %v", err)
+		}
+		return got
+	}
+
+	links := []PlanLink{{"Karte", "Map", "https://example.org/map"}, {"Notruf", "Hotline", "tel:+4930123456"}}
+	if got := update(&links, true); len(got.Links) != 2 || got.Links[0] != links[0] || got.Links[1] != links[1] {
+		t.Fatalf("update result Links = %+v, want %+v", got.Links, links)
+	}
+	loaded, _ := d.GetShiftPlanByToken(plan.Token)
+	if len(loaded.Links) != 2 || loaded.Links[1].URL != "tel:+4930123456" {
+		t.Fatalf("loaded Links = %+v", loaded.Links)
+	}
+
+	// nil leaves the links, a single-language update clears the German labels only when links are sent
+	if got := update(nil, true); len(got.Links) != 2 {
+		t.Fatalf("nil update changed links: %+v", got.Links)
+	}
+	if got := update(&links, false); got.Links[0].LabelDE != "" || got.Links[0].LabelEN != "Map" {
+		t.Fatalf("single-language links = %+v", got.Links)
+	}
+
+	// reorder, then empty list deletes
+	rev := []PlanLink{links[1], links[0]}
+	if got := update(&rev, false); got.Links[0].LabelEN != "Hotline" {
+		t.Fatalf("order not kept: %+v", got.Links)
+	}
+	empty := []PlanLink{}
+	if got := update(&empty, false); got.Links == nil || len(got.Links) != 0 {
+		t.Fatalf("after clear Links = %#v", got.Links)
+	}
+
+	// deleting the plan removes the rows
+	update(&links, true)
+	if err := d.DeleteShiftPlan(plan.Token, plan.AdminPassword); err != nil {
+		t.Fatalf("DeleteShiftPlan: %v", err)
+	}
+	var n int
+	if err := d.rdb.QueryRow(`SELECT COUNT(*) FROM plan_links`).Scan(&n); err != nil || n != 0 {
+		t.Fatalf("plan_links rows after delete = %d, err %v", n, err)
+	}
+}

@@ -28,6 +28,18 @@ type CreateShiftPlanRequest struct {
 	CollaborativeMode bool `json:"collaborative_mode"`
 	// IANA time zone of the event (optional, empty = instance default). Cannot be changed later.
 	TimeZone string `json:"time_zone"`
+	// Event links (optional, at most 8)
+	Links []PlanLink `json:"links"`
+}
+
+// PlanLink is an event link of a plan, shown with its label only.
+type PlanLink struct {
+	// German label (required in multilingual plans, "" otherwise)
+	LabelDE string `json:"label_de"`
+	// English label (always required, the label of single-language plans)
+	LabelEN string `json:"label_en"`
+	// Absolute http, https, mailto or tel URL
+	URL string `json:"url"`
 }
 
 // ShiftPlanUpdateRequest represents the fields that can be updated on a shift plan
@@ -66,6 +78,8 @@ type ShiftPlanUpdateRequest struct {
 	CoordinationEnabled *bool `json:"coordination_enabled,omitempty"`
 	// Show the event day number next to dates in the plan views (omitted or null = unchanged)
 	ShowEventDay *bool `json:"show_event_day,omitempty"`
+	// Event links (omitted or null = unchanged, [] = remove all)
+	Links *[]PlanLink `json:"links,omitempty"`
 }
 
 // ShiftTypeOrderRequest represents a request to update shift type order
@@ -128,6 +142,8 @@ type ShiftPlanResponse struct {
 	ShowEventDay bool `json:"show_event_day"`
 	// Person fields of the plan (definitions only, no values)
 	Fields []PlanFieldResponse `json:"fields"`
+	// Event links in display order (always an array)
+	Links []PlanLink `json:"links"`
 }
 
 // CreateShiftPlanResponse represents the response after creating a shift plan

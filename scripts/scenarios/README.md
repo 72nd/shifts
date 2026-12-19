@@ -24,7 +24,7 @@ If the instance sits behind oauth2-proxy, pass credentials with `--bearer-token 
 
 ## Adding a scenario
 
-Copy a file in `definitions/`. All days are offsets from the plan start (`0` = first day), `weekday` (0 = Monday) picks the default start. In the plan title and description `{{year}}`, `{{dates_de}}` and `{{dates_en}}` are replaced by the real dates. Person fields are referenced by their index in `fields`.
+Copy a file in `definitions/`. All days are offsets from the plan start (`0` = first day), `weekday` (0 = Monday) picks the default start. In the plan title and description `{{year}}`, `{{dates_de}}` and `{{dates_en}}` are replaced by the real dates. The `plan` block may have an optional `links` array (max 8 entries, each `{"label_de", "label_en", "url"}`; `url` may use http, https, mailto or tel); without it the plan gets no links. Person fields are referenced by their index in `fields`.
 
 Optional keys: a shift may have `assigned` (names from its participants that get status "assigned") and the overrides `load_factor`, `popularity`, `exp_min_count`, `exp_min_level`. A shift may have a link: `link_url` (http/https) with optional `link_label_de` and `link_label_en` (both or neither, max 60 characters each). The choice field value of a person and `exp_min_level` are option indices (0 = lowest level). `coordination` holds the plan's coordination settings, the field with `"experience": true` becomes the experience field. People need no record: without one they have no field values.
 

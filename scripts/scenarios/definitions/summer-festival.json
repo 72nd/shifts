@@ -11,7 +11,44 @@
   "is_multilingual": true,
   "collaborative_mode": true,
   "day_boundary_time": "04:00",
-  "time_zone": "Europe/Berlin"
+  "time_zone": "Europe/Berlin",
+  "links": [
+   {
+    "label_de": "Lageplan",
+    "label_en": "Site map",
+    "url": "https://example.org/lageplan"
+   },
+   {
+    "label_de": "Helfer:innen-Chat (Signal)",
+    "label_en": "Volunteer chat (Signal)",
+    "url": "https://example.org/chat"
+   },
+   {
+    "label_de": "Packliste",
+    "label_en": "Packing list",
+    "url": "https://example.org/packliste"
+   },
+   {
+    "label_de": "Anfahrt, Parken und Shuttlebus vom Bahnhof",
+    "label_en": "Getting there, parking and shuttle bus from the station",
+    "url": "https://example.org/anfahrt?ref=helfer&lang=de"
+   },
+   {
+    "label_de": "Häufige Fragen",
+    "label_en": "FAQ",
+    "url": "https://example.org/faq"
+   },
+   {
+    "label_de": "Notfall-Hotline",
+    "label_en": "Emergency hotline",
+    "url": "tel:+4930123456"
+   },
+   {
+    "label_de": "Orga per E-Mail",
+    "label_en": "Email the organisers",
+    "url": "mailto:orga@example.org"
+   }
+  ]
  },
  "fields": [
   {

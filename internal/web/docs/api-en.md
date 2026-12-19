@@ -21,8 +21,8 @@ Everything the web interface does is also available as a JSON API under `/api`. 
 | Method and path | Auth | Description |
 |---|---|---|
 | `POST /plans` | open | Create a plan. Returns token, URL and admin password. 429 beyond `plans_per_hour`. |
-| `GET /plans/{token}` | open | Plan details. |
-| `PUT /plans/{token}` | admin | Update the plan (titles, description, dates, languages, coordination settings). |
+| `GET /plans/{token}` | open | Plan details, including `links`. |
+| `PUT /plans/{token}` | admin | Update the plan (titles, description, links, dates, languages, coordination settings). |
 | `DELETE /plans/{token}` | admin | Delete the plan with all its data. |
 | `POST /plans/{token}/verify-admin` | open | Check the admin password. Body `{"password": "..."}`, returns `{"token": "..."}`. |
 | `GET /plans/{token}/stats` | open | Statistics (overview, helpers, types, days). Meant for API clients; the web UI computes its own. |
@@ -42,6 +42,25 @@ curl -X POST https://example.org/api/plans -H 'Content-Type: application/json' -
   "is_multilingual": false,
   "day_boundary_time": "00:00",
   "collaborative_mode": true
+}'
+```
+
+### Event links
+
+`POST /plans` and `PUT /plans/{token}` take an optional `links` array, and plan responses and the JSON export (`plan.links`) always contain it. In `PUT`, a missing or `null` field leaves the links unchanged, an array replaces the whole list, `[]` removes all links. Rules:
+
+- At most 8 links. The array order is the display order.
+- `label_en` is required (it is the label of single-language plans); `label_de` is required when `is_multilingual` is true and ignored otherwise. Labels are plain text, at most 60 characters.
+- `url` is at most 2048 characters, without spaces, and one of: an absolute `http` or `https` URL, `mailto:` plus an address (`mailto:orga@example.org`, optionally with `?subject=...`), or `tel:` plus 3 to 32 characters from `0-9 + - . ( )` (`+` only at the start). Anything else is rejected with 400. Participants see only the label.
+
+```sh
+curl -X PUT https://example.org/api/plans/TOKEN -H 'X-Admin-Token: …' -H 'Content-Type: application/json' -d '{
+  "title_en": "Summer Festival", "start_date": "2026-07-03", "end_date": "2026-07-05",
+  "is_multilingual": false, "day_boundary_time": "00:00", "collaborative_mode": true,
+  "links": [
+    {"label_en": "Site map", "url": "https://example.org/map"},
+    {"label_en": "Emergency hotline", "url": "tel:+4930123456"}
+  ]
 }'
 ```
 

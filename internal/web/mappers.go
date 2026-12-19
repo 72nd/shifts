@@ -39,7 +39,29 @@ func ShiftPlanToResponse(plan *db.ShiftPlan) model.ShiftPlanResponse {
 		CoordinationEnabled:  plan.CoordinationEnabled,
 		ShowEventDay:         plan.ShowEventDay,
 		Fields:               PlanFieldsToResponse(plan.Fields),
+		Links:                planLinksToResponse(plan.Links),
 	}
+}
+
+// planLinksToResponse converts db links (never nil in the response).
+func planLinksToResponse(links []db.PlanLink) []model.PlanLink {
+	out := make([]model.PlanLink, len(links))
+	for i, l := range links {
+		out[i] = model.PlanLink{LabelDE: l.LabelDE, LabelEN: l.LabelEN, URL: l.URL}
+	}
+	return out
+}
+
+// planLinksToDB converts request links; nil stays nil (unchanged on update).
+func planLinksToDB(links *[]model.PlanLink) *[]db.PlanLink {
+	if links == nil {
+		return nil
+	}
+	out := make([]db.PlanLink, len(*links))
+	for i, l := range *links {
+		out[i] = db.PlanLink{LabelDE: l.LabelDE, LabelEN: l.LabelEN, URL: l.URL}
+	}
+	return &out
 }
 
 // PlanFieldToResponse converts a db.PlanField to a model.PlanFieldResponse
@@ -111,6 +133,7 @@ func CreateShiftPlanRequestToNew(req *model.CreateShiftPlanRequest) db.NewShiftP
 		DayBoundaryTime:   req.DayBoundaryTime,
 		CollaborativeMode: req.CollaborativeMode,
 		TimeZone:          req.TimeZone,
+		Links:             planLinksToDB(&req.Links),
 	}
 }
 
@@ -137,6 +160,7 @@ func UpdateShiftPlanRequestToNew(req *model.ShiftPlanUpdateRequest) db.NewShiftP
 		IsMultilingual:      req.IsMultilingual,
 		DayBoundaryTime:     req.DayBoundaryTime,
 		CollaborativeMode:   req.CollaborativeMode,
+		Links:               planLinksToDB(req.Links),
 		// Note: Password is not included in updates
 	}
 }

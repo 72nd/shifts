@@ -48,6 +48,51 @@ type ShiftPlan struct {
 
 	// Fields are the person fields of the plan (loaded by GetShiftPlanByToken only).
 	Fields []PlanField `json:"-"`
+
+	// Links are the event links of the plan in display order (never nil once loaded by token).
+	Links []PlanLink `json:"links"`
+}
+
+// PlanLink is an event link of a plan, shown with its label only.
+type PlanLink struct {
+	LabelDE string `json:"label_de"` // "" in single-language plans
+	LabelEN string `json:"label_en"`
+	URL     string `json:"url"`
+}
+
+// getPlanLinks loads the links of a plan in display order; the result is never nil.
+func getPlanLinks(q queryer, planID int64) ([]PlanLink, error) {
+	rows, err := q.Query(`SELECT label_de, label_en, url FROM plan_links WHERE plan_id = ? ORDER BY sort_order, id`, planID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to query plan links: %w", err)
+	}
+	defer rows.Close()
+	links := []PlanLink{}
+	for rows.Next() {
+		var l PlanLink
+		if err := rows.Scan(&l.LabelDE, &l.LabelEN, &l.URL); err != nil {
+			return nil, fmt.Errorf("failed to scan plan link: %w", err)
+		}
+		links = append(links, l)
+	}
+	return links, rows.Err()
+}
+
+// replacePlanLinks replaces all links of a plan with the given list (multilingual false clears the German labels).
+func replacePlanLinks(tx *sql.Tx, planID int64, links []PlanLink, multilingual bool) error {
+	if _, err := tx.Exec(`DELETE FROM plan_links WHERE plan_id = ?`, planID); err != nil {
+		return fmt.Errorf("failed to delete plan links: %w", err)
+	}
+	for i, l := range links {
+		if !multilingual {
+			l.LabelDE = ""
+		}
+		if _, err := tx.Exec(`INSERT INTO plan_links (plan_id, sort_order, label_de, label_en, url) VALUES (?, ?, ?, ?, ?)`,
+			planID, i, l.LabelDE, l.LabelEN, l.URL); err != nil {
+			return fmt.Errorf("failed to insert plan link: %w", err)
+		}
+	}
+	return nil
 }
 
 // planColumns are the shift_plans columns in the order scanPlan expects.
@@ -150,6 +195,8 @@ type NewShiftPlan struct {
 	ShowEventDay *bool `json:"-"`
 	// KeepCoordination leaves the coordination settings unchanged on update.
 	KeepCoordination bool `json:"-"`
+	// Links are the event links; nil leaves them unchanged on update, an empty list removes them.
+	Links *[]PlanLink `json:"-"`
 }
 
 // generateToken generates a random token for shift plans
@@ -243,6 +290,12 @@ func (db *DB) CreateShiftPlan(plan NewShiftPlan) (*ShiftPlan, error) {
 		id, err := res.LastInsertId()
 		if err != nil {
 			return fmt.Errorf("failed to get last insert ID: %w", err)
+		}
+
+		if plan.Links != nil {
+			if err := replacePlanLinks(tx, id, *plan.Links, plan.IsMultilingual); err != nil {
+				return err
+			}
 		}
 
 		result, err = db.getShiftPlanByID(tx, id)
@@ -432,6 +485,9 @@ func (db *DB) GetShiftPlanByToken(token string) (*ShiftPlan, error) {
 	if plan.Fields, err = getPlanFields(db.rdb, plan.ID); err != nil {
 		return nil, err
 	}
+	if plan.Links, err = getPlanLinks(db.rdb, plan.ID); err != nil {
+		return nil, err
+	}
 
 	return &plan, nil
 }
@@ -442,6 +498,9 @@ func (db *DB) getShiftPlanByID(tx *sql.Tx, id int64) (ShiftPlan, error) {
 	if err != nil {
 		return plan, fmt.Errorf("failed to scan shift plan: %w", err)
 	}
+	if plan.Links, err = getPlanLinks(tx, plan.ID); err != nil {
+		return plan, err
+	}
 	return plan, nil
 }
 
@@ -450,6 +509,9 @@ func (db *DB) getShiftPlanByToken(tx *sql.Tx, token string) (ShiftPlan, error) {
 	plan, err := scanPlan(tx.QueryRow(`SELECT `+planColumns+` FROM shift_plans WHERE token = ?`, token))
 	if err != nil {
 		return plan, fmt.Errorf("failed to scan shift plan: %w", err)
+	}
+	if plan.Links, err = getPlanLinks(tx, plan.ID); err != nil {
+		return plan, err
 	}
 	return plan, nil
 }
@@ -596,6 +658,16 @@ func (db *DB) UpdateShiftPlan(token string, plan NewShiftPlan) (*ShiftPlan, erro
 			}
 		}
 
+		if plan.Links != nil {
+			var planID int64
+			if err := tx.QueryRow(`SELECT id FROM shift_plans WHERE token = ?`, token).Scan(&planID); err != nil {
+				return fmt.Errorf("failed to look up shift plan: %w", err)
+			}
+			if err := replacePlanLinks(tx, planID, *plan.Links, plan.IsMultilingual); err != nil {
+				return err
+			}
+		}
+
 		// Get the updated plan within the transaction to avoid deadlock
 		result, err = db.getShiftPlanByToken(tx, token)
 		if err != nil {
@@ -660,7 +732,7 @@ func (db *DB) DeleteShiftPlan(token string, password string) error {
 		}
 
 		// Coordination data (also removed by ON DELETE CASCADE; explicit so it does not depend on the pragma)
-		for _, table := range []string{"coordination_drafts", "plan_people", "plan_fields"} {
+		for _, table := range []string{"coordination_drafts", "plan_people", "plan_fields", "plan_links"} {
 			if _, err := tx.Exec("DELETE FROM "+table+" WHERE plan_id = ?", planID); err != nil {
 				return fmt.Errorf("failed to delete %s: %w", table, err)
 			}

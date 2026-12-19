@@ -49,6 +49,7 @@ func ValidateCreateShiftPlanRequest(p *model.CreateShiftPlanRequest) *Result {
 			r.AddInvalid("time_zone", "Time zone must be an IANA name like Europe/Berlin")
 		}
 	}
+	validatePlanLinks(p.Links, p.IsMultilingual, r)
 
 	return r
 }
@@ -128,6 +129,9 @@ func ValidateShiftPlanUpdate(p *model.ShiftPlanUpdateRequest) *Result {
 		r.AddInvalid("end_date", "End date must not be before start date")
 	}
 	validateDayBoundary(&p.DayBoundaryTime, r)
+	if p.Links != nil {
+		validatePlanLinks(*p.Links, p.IsMultilingual, r)
+	}
 
 	return r
 }

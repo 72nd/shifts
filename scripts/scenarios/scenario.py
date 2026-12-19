@@ -119,6 +119,7 @@ def build(api, sc, start):
         "start_date": str(start), "end_date": str(end),
         "is_multilingual": plan["is_multilingual"], "collaborative_mode": plan["collaborative_mode"],
         "day_boundary_time": plan["day_boundary_time"], "time_zone": plan["time_zone"],
+        "links": plan.get("links", []),
     })
     token, api.admin = created["token"], created["password"]
     base = f"/api/plans/{token}"

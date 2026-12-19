@@ -11,7 +11,7 @@ Always creates a new plan (new token, new admin password); the old plan is not t
 Needs only Python 3, no packages.
 
 What is carried over: plan texts and settings (day boundary, time zone, collaborative mode,
-attendance and coordination limits), person fields (incl. the experience field), person
+attendance and coordination limits), plan links, person fields (incl. the experience field), person
 records (attendance, target, field values), shift types (incl. coordination settings), shifts
 (incl. lock and overrides) and sign-ups with their status.
 
@@ -88,6 +88,7 @@ def build(api, export, days):
         **texts, "start_date": start, "end_date": end,
         "is_multilingual": plan["is_multilingual"], "collaborative_mode": plan["collaborative_mode"],
         "day_boundary_time": plan["day_boundary_time"], "time_zone": plan["time_zone"],
+        "links": plan.get("links") or [],
     })
     token, api.admin = created["token"], created["password"]
     base = f"/api/plans/{token}"

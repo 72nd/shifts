@@ -211,6 +211,34 @@ export function formatDateRange(start, end, locale) {
 }
 
 /**
+ * A date range without weekdays, with abbreviated months (Intl's de and en short forms) and the year once:
+ * "26.–27. Dez. 2026", "28. Juli – 2. Aug. 2026", "30. Dez. 2026 – 2. Jan. 2027", "26. Dez. 2026".
+ * English uses US order: "Dec 26–27, 2026", "Jul 28 – Aug 2, 2026", "Dec 26, 2026".
+ * @param {string} start "YYYY-MM-DD"
+ * @param {string} [end] "YYYY-MM-DD"; empty or equal to start gives one day
+ * @param {string} [locale] 'de' or 'en'
+ * @returns {string} '' without a valid start
+ */
+export function formatDateRangeShort(start, end, locale) {
+  if (!start) return '';
+  const isEn = locale === 'en';
+  const loc = isEn ? 'en-US' : resolveLocale(locale);
+  const part = (s, options) => formatDate(s, loc, options);
+  const full = (s) => part(s, { day: 'numeric', month: 'short', year: 'numeric' });
+  if (!end || end === start) return full(start);
+  if (start.slice(0, 7) === end.slice(0, 7)) {
+    // Same month: the month and year appear once
+    return isEn
+      ? `${part(start, { month: 'short', day: 'numeric' })}–${part(end, { day: 'numeric' })}, ${part(end, { year: 'numeric' })}`
+      : `${part(start, { day: 'numeric' })}.–${full(end)}`;
+  }
+  const left = start.slice(0, 4) === end.slice(0, 4)
+    ? part(start, { day: 'numeric', month: 'short' })
+    : full(start);
+  return `${left} – ${full(end)}`;
+}
+
+/**
  * Current wall clock in an IANA time zone as a floating Date (seconds precision).
  * An unknown zone logs a warning and falls back to UTC.
  * @param {string} timeZone e.g. plan.time_zone

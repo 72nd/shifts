@@ -17,7 +17,7 @@ If the instance sits behind oauth2-proxy, pass credentials with `--bearer-token 
 
 ## What is carried over
 
-Plan texts and settings (day boundary, time zone, collaborative mode, attendance and coordination limits), person fields (with the experience field and the experience levels of shift types and shifts), person records (attendance, target, field values), shift types (incl. load factor, popularity, experience count), shifts (incl. lock, per-shift overrides and links) and sign-ups with their status (signed up / assigned / declined).
+Plan texts and settings (day boundary, time zone, collaborative mode, attendance and coordination limits), plan links, person fields (with the experience field and the experience levels of shift types and shifts), person records (attendance, target, field values), shift types (incl. load factor, popularity, experience count), shifts (incl. lock, per-shift overrides and links) and sign-ups with their status (signed up / assigned / declined).
 
 ## What is lost (not part of the export)
 

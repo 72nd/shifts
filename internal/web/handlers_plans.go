@@ -100,6 +100,15 @@ type viewShiftPlanPageData struct {
 	DefaultView string
 }
 
+// HasInfo reports whether the plan has anything for the info button: links, a description in any language
+// or the collaborative mode. The client getter hasPlanInfo (shift-plan-view.js) must use the same definition.
+func (d viewShiftPlanPageData) HasInfo() bool { return planHasInfo(d.Plan) }
+
+func planHasInfo(p *db.ShiftPlan) bool {
+	return len(p.Links) > 0 || p.DescriptionEN != "" ||
+		(p.DescriptionDE != nil && *p.DescriptionDE != "") || p.CollaborativeMode
+}
+
 func (s *Server) handleViewShiftPlan(w http.ResponseWriter, r *http.Request) {
 	plan, ok := s.getPlanByToken(w, r)
 	if !ok {
