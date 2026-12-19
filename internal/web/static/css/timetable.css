@@ -401,6 +401,11 @@
   line-height: 1.1;
 }
 
+/* A gap at the start of the day sits under the day label, which would cover its text: the label is the content there */
+.timetable-gap-rail.is-day-start > * {
+  display: none;
+}
+
 /* Empty column placeholder */
 .timetable-column-empty {
   position: absolute;

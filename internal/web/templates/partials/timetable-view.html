@@ -128,7 +128,7 @@
                                         <!-- Empty stretch: pointer shortcut only, the button in the columns is the accessible one -->
                                         <template x-if="segment.kind === 'gap'">
                                             <div class="timetable-gap timetable-gap-rail" aria-hidden="true"
-                                                :class="{ 'is-expanded': segment.expanded }"
+                                                :class="{ 'is-expanded': segment.expanded, 'is-day-start': day.segments[0] === segment }"
                                                 :title="segment.expanded ? $t('shift_plans.view.timetable_gap_hide', { from: segment.from, to: segment.to }) : $t('shift_plans.view.timetable_gap_show', { from: segment.from, to: segment.to })"
                                                 @click="toggleTimetableGap(segment.key)">
                                                 <span class="inline-flex" x-show="!segment.expanded">{{ template "icon-expand" "" }}</span>

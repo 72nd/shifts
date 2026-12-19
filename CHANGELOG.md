@@ -399,3 +399,8 @@ Plans can carry up to eight event links and shifts get an optional link, both ed
 - **Enhancement: Fixed header in the info window** Title, dates and the close button stay visible while the content scrolls.
 - **Enhancement: "Shifts only" removed** The toolbar button is gone; the plan header is low enough to scroll out of the way.
 - **Enhancement: Calmer plan header** On wide screens the event links are plain text links in the brand colour instead of bordered buttons, so they no longer look like the toolbar buttons below. The gap above the title is smaller, and the toolbar has a line only at its bottom edge.
+
+
+## v0.27.0
+
+- **Fix: Day label in the timetable time rail** When a day starts with a collapsed empty stretch, the day label no longer covers the stretch's text in the time column.
