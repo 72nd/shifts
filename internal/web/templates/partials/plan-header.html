@@ -20,8 +20,21 @@
             {{ template "icon-calendar" "" }}
             <span x-text="formatDateRange(plan.start_date, plan.end_date)"></span>
         </span>
+        <!-- temporarily visible on desktop, see prj/layout-rebuild-plan.md 2.1 (the info window shows it too) -->
+        <span x-show="realtimeStatus === 'live' && viewers >= 1" x-cloak class="inline-flex items-center gap-1.5" :title="viewersText">
+            {{ template "icon-eye" "" }}
+            <span x-text="viewersText"></span>
+        </span>
+        {{ if .Auth.User }}
+        <!-- Logged in at the authenticating proxy (name from the proxy header) -->
+        <span class="inline-flex min-w-0 items-center gap-1.5" title="{{ .Auth.User }}">
+            {{ template "icon-user" "" }}
+            <span class="sr-only" x-text="$t('shift_plans.view.logged_in_as')"></span>
+            <span class="min-w-0 max-w-48 truncate">{{ .Auth.User }}</span>
+        </span>
+        {{ end }}
         <!-- Event links: always visible on desktop, wrap onto a second line when there are many -->
-        <nav :aria-label="$t('shift_plans.view.event_links')" x-show="planLinks.length" x-cloak data-plan-links class="contents">
+        <nav :aria-label="$t('shift_plans.view.event_links')" x-show="planLinks.length" x-cloak data-plan-links class="min-w-0 flex-1">
             <ul class="flex flex-wrap items-center gap-2">
                 <template x-for="l in planLinks" :key="l.url + l.label">
                     <li>
@@ -36,19 +49,6 @@
                 </template>
             </ul>
         </nav>
-        <!-- temporarily visible on desktop, see prj/layout-rebuild-plan.md 2.1 (the info window shows it too) -->
-        <span x-show="realtimeStatus === 'live' && viewers >= 1" x-cloak class="inline-flex items-center gap-1.5" :title="viewersText">
-            {{ template "icon-eye" "" }}
-            <span x-text="viewersText"></span>
-        </span>
-        {{ if .Auth.User }}
-        <!-- Logged in at the authenticating proxy (name from the proxy header) -->
-        <span class="inline-flex min-w-0 items-center gap-1.5" title="{{ .Auth.User }}">
-            {{ template "icon-user" "" }}
-            <span class="sr-only" x-text="$t('shift_plans.view.logged_in_as')"></span>
-            <span class="min-w-0 max-w-48 truncate">{{ .Auth.User }}</span>
-        </span>
-        {{ end }}
         <span x-show="realtimeProblem" x-cloak role="status" class="inline-flex items-center gap-1.5 text-warning">
             {{ template "icon-warning" "" }}
             <span x-text="$t('realtime.status_offline_hint')"></span>
