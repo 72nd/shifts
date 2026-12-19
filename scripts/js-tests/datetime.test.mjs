@@ -223,13 +223,19 @@ describe('formatDateRange', () => {
 });
 
 describe('formatDateRangeShort', () => {
+  it('abbreviates June and July with a dot in German like the other months', () => {
+    assert.equal(formatDateRangeShort('2026-07-03', '2026-07-05', 'de'), '3.–5. Jul. 2026');
+    assert.equal(formatDateRangeShort('2026-06-28', '2026-07-02', 'de'), '28. Jun. – 2. Jul. 2026');
+    assert.equal(formatDateRangeShort('2026-06-03', '2026-06-03', 'de'), '3. Jun. 2026');
+  });
+
   it('same month: day range with the year once, en dash without spaces', () => {
     assert.equal(formatDateRangeShort('2026-12-26', '2026-12-27', 'de'), '26.–27. Dez. 2026');
     assert.equal(formatDateRangeShort('2026-12-26', '2026-12-27', 'en'), 'Dec 26–27, 2026');
   });
 
   it('month change in the same year: spaced dash, year once at the end', () => {
-    assert.equal(formatDateRangeShort('2026-07-28', '2026-08-02', 'de'), '28. Juli – 2. Aug. 2026');
+    assert.equal(formatDateRangeShort('2026-07-28', '2026-08-02', 'de'), '28. Jul. – 2. Aug. 2026');
     assert.equal(formatDateRangeShort('2026-07-28', '2026-08-02', 'en'), 'Jul 28 – Aug 2, 2026');
   });
 

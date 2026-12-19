@@ -212,7 +212,7 @@ export function formatDateRange(start, end, locale) {
 
 /**
  * A date range without weekdays, with abbreviated months (Intl's de and en short forms) and the year once:
- * "26.–27. Dez. 2026", "28. Juli – 2. Aug. 2026", "30. Dez. 2026 – 2. Jan. 2027", "26. Dez. 2026".
+ * "26.–27. Dez. 2026", "28. Jul. – 2. Aug. 2026", "30. Dez. 2026 – 2. Jan. 2027", "26. Dez. 2026".
  * English uses US order: "Dec 26–27, 2026", "Jul 28 – Aug 2, 2026", "Dec 26, 2026".
  * @param {string} start "YYYY-MM-DD"
  * @param {string} [end] "YYYY-MM-DD"; empty or equal to start gives one day
@@ -223,7 +223,8 @@ export function formatDateRangeShort(start, end, locale) {
   if (!start) return '';
   const isEn = locale === 'en';
   const loc = isEn ? 'en-US' : resolveLocale(locale);
-  const part = (s, options) => formatDate(s, loc, options);
+  // CLDR writes June and July in full in German; abbreviate them with a dot like the other months
+  const part = (s, options) => formatDate(s, loc, options).replace(/\bJuni\b/, 'Jun.').replace(/\bJuli\b/, 'Jul.');
   const full = (s) => part(s, { day: 'numeric', month: 'short', year: 'numeric' });
   if (!end || end === start) return full(start);
   if (start.slice(0, 7) === end.slice(0, 7)) {
