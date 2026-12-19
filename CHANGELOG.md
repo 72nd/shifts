@@ -374,3 +374,6 @@ The API gets batch sign-ups and per-shift overrides in batch shift creation. On 
 - **Enhancement: Compact button for the timetable on phones** The timetable has the same button as the timeline on phones: it makes the slots lower and shows about three columns at once.
 - **Enhancement: "Add shifts by click" is desktop only** The switch is no longer shown on phones, and a stored "on" has no effect there.
 - **Enhancement: Flatter day tabs in the timetable and timeline** The day bar is white now (like the toolbar) and the days are flat tabs without boxes or dividing lines; the active day is bold, with its date in a muted brand colour. On phones the date sits above the event day, the scrollbar is hidden, and the compact button is a flat segment at the end of the bar. The timetable also scrolls the active day into view.
+
+
+## v0.26.0
