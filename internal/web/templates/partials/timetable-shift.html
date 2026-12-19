@@ -18,8 +18,9 @@
         {{ template "fill-pill" "shift" }}
     </span>
     <!-- Names as running text; the line count follows the card height (--names-wide / --names-narrow), the full list is in the popover -->
+    <!-- The icons sit in the bottom corner: with a comment line (the last line) the names need no room for them -->
     <span class="timetable-shift-names"
-        :style="{ '--icons': shiftIconCount(shift) }"
+        :style="{ '--icons': shiftShowsComment(shift) ? 0 : shiftIconCount(shift) }"
         x-show="shift.participants.length > 0"
         :class="{ 'hidden': shift.durationMinutes < 45, 'max-md:hidden': shift.durationMinutes < 60 }">
         <template x-for="participant in shift.participants" :key="participant.id">
