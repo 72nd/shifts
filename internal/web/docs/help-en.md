@@ -152,17 +152,26 @@ In collaborative planning mode you can also lock and unlock shifts. Locking and 
 
 ### Settings
 
-Open the settings with "Manage" → "Settings":
+Open the settings with "Manage" → "Settings". The dialog has three tabs: **Plan**, **Links** and **Options**. "Save" applies the changes of all tabs at once. If a field has an error, the dialog jumps to the first tab with an error and marks it with a warning sign.
 
-- **Bilingual shift plan:** titles, descriptions, locations and comments then exist in German and English. When you switch it on, fill in the German fields afterwards.
+**Tab "Plan"**
+
+- **Title and description** of the plan.
+- **Start and end date.** A shift must begin on a day within this period.
+- **Day boundary:** shifts before this time belong to the previous day. With 04:00, a shift at 02:00 counts for the previous day. The default is 00:00.
+
+**Tab "Links"**
+
+Links for the info window: up to eight, each with a label (in German and English in bilingual plans) and an address starting with http://, https://, mailto: or tel:. "Add link" appends a row; the arrows change the order, the cross removes a row. Nothing is saved before you press "Save". Participants only see the label.
+
+**Tab "Options"**
+
+- **Bilingual shift plan:** titles, descriptions, locations and comments then exist in German and English. When you switch it on, fill in the German fields afterwards (also the German link labels).
 - **Collaborative planning:** switches on collaborative planning mode (see above).
 - **Hide not selected sign-ups from participants:** participants then only see who is assigned or signed up.
 - **Show the event day next to dates:** the plan views put the day of the event in front of each date, e.g. "Day 3 · Saturday, December 20". Day 1 is the plan's start date.
 - **Use coordination:** switches on coordination (see "Coordination").
-- **Title and description** of the plan.
-- **Links** for the info window (up to eight, each with a label, in German and English in bilingual plans, and an address starting with http://, https://, mailto: or tel:): for now only through the API (field `links`). Participants only see the label.
-- **Start and end date.** A shift must begin on a day within this period.
-- **Day boundary:** shifts before this time belong to the previous day. With 04:00, a shift at 02:00 counts for the previous day. The default is 00:00.
+- **Delete shift plan:** at the bottom, see below.
 
 The time zone cannot be changed.
 

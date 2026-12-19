@@ -151,17 +151,26 @@ Mit »Mehrere Schichten anlegen« (Button im Dialog für eine neue Schicht) öff
 Im kollaborativen Planungsmodus kannst Du Schichten außerdem fixieren und wieder entsperren. Sperren und Entsperren findest Du im Menü der Schicht.
 
 ### Einstellungen
-Die Einstellungen öffnest Du über »Verwaltung« → »Einstellungen«:
+Die Einstellungen öffnest Du über »Verwaltung« → »Einstellungen«. Der Dialog hat drei Tabs: **Plan**, **Links** und **Optionen**. »Speichern« übernimmt die Änderungen aller Tabs auf einmal. Hat ein Feld einen Fehler, springt der Dialog zum ersten Tab mit Fehler und markiert ihn mit einem Warnzeichen.
 
-- **Zweisprachiger Schichtplan:** Titel, Beschreibungen, Orte und Kommentare gibt es dann auf Deutsch und Englisch. Beim Einschalten füllst Du die deutschen Felder nach.
+**Tab »Plan«**
+
+- **Titel und Beschreibung** des Plans.
+- **Start- und Enddatum.** Eine Schicht muss an einem Tag innerhalb dieses Zeitraums beginnen.
+- **Tagesgrenze:** Schichten vor dieser Uhrzeit gehören zum Vortag. Bei 04:00 zählt eine Schicht um 02:00 zum Vortag. Standard ist 00:00.
+
+**Tab »Links«**
+
+Links für das Info-Fenster: bis zu acht, jeweils mit Beschriftung (in zweisprachigen Plänen auf Deutsch und Englisch) und einer Adresse, die mit http://, https://, mailto: oder tel: beginnt. »Link hinzufügen« hängt eine Zeile an, mit den Pfeilen änderst Du die Reihenfolge, mit dem Kreuz entfernst Du eine Zeile. Gespeichert wird erst mit »Speichern«. Die Teilnehmenden sehen nur die Beschriftung.
+
+**Tab »Optionen«**
+
+- **Zweisprachiger Schichtplan:** Titel, Beschreibungen, Orte und Kommentare gibt es dann auf Deutsch und Englisch. Beim Einschalten füllst Du die deutschen Felder nach (auch die deutschen Beschriftungen der Links).
 - **Kollaborative Planung:** schaltet den kollaborativen Planungsmodus ein (siehe oben).
 - **Nicht berücksichtigte Teilnahmen ausblenden:** Teilnehmende sehen dann nur, wer eingeteilt oder angemeldet ist.
 - **Veranstaltungstag anzeigen:** Die Planansichten zeigen vor jedem Datum den Tag der Veranstaltung, z. B. »Tag 3 · Samstag, 20. Dezember«. Tag 1 ist das Startdatum des Plans.
 - **Koordination verwenden:** schaltet die Koordination ein (siehe »Koordination«).
-- **Titel und Beschreibung** des Plans.
-- **Links** für das Info-Fenster (bis zu acht, jeweils mit Beschriftung, in zweisprachigen Plänen auf Deutsch und Englisch, und einer Adresse, die mit http://, https://, mailto: oder tel: beginnt): derzeit nur über die API (Feld `links`). Die Teilnehmenden sehen nur die Beschriftung.
-- **Start- und Enddatum.** Eine Schicht muss an einem Tag innerhalb dieses Zeitraums beginnen.
-- **Tagesgrenze:** Schichten vor dieser Uhrzeit gehören zum Vortag. Bei 04:00 zählt eine Schicht um 02:00 zum Vortag. Standard ist 00:00.
+- **Schichtplan löschen:** ganz unten, siehe unten.
 
 Die Zeitzone lässt sich nicht ändern.
 
