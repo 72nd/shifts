@@ -5,19 +5,16 @@
     const theme = localStorage.getItem('theme') || 'light';
     document.documentElement.setAttribute('data-theme', theme);
 
-    // Initialize theme toggle
-    document.addEventListener('DOMContentLoaded', () => {
-        const themeController = document.querySelector('.theme-controller');
-        if (themeController) {
-            // Set initial state
-            themeController.checked = theme === 'dark';
-
-            // Add change listener
-            themeController.addEventListener('change', (e) => {
-                const newTheme = e.target.checked ? 'dark' : 'light';
-                document.documentElement.setAttribute('data-theme', newTheme);
-                localStorage.setItem('theme', newTheme);
-            });
-        }
+    // One source for every theme switch (navbar toggle, "More" menu). The switches must not use daisyUI's
+    // `theme-controller` class: its `:root:has(input.theme-controller:checked)` rule outranks `data-theme`.
+    document.addEventListener('alpine:init', () => {
+        Alpine.store('theme', {
+            value: theme,
+            set(v) {
+                this.value = v;
+                document.documentElement.setAttribute('data-theme', v);
+                localStorage.setItem('theme', v);
+            },
+        });
     });
 })();

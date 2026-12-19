@@ -70,7 +70,7 @@
         <div class="container">
             <div class="flex-1">
                 <a href="/" class="flex items-center text-xl font-semibold text-base-content">
-                    <svg class="brand-logo h-9 w-9 mr-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="62 76 388 388"><style>.brand-l0{fill:#d9d2fb}.brand-l1{fill:#a99bf3}.brand-l2{fill:#6a52e6}.brand-l3{fill:#422ad5}.brand-eye{fill:#fff6dc;stroke:#1d1450;stroke-width:7}.brand-pupil{fill:#1d1450}.brand-hl{fill:#ffffff}[data-theme="light"] .brand-l0{fill:#9c8cf0}[data-theme="light"] .brand-l1{fill:#6a52e6}[data-theme="light"] .brand-l2{fill:#422ad5}[data-theme="light"] .brand-l3{fill:#1d1450}[data-theme="light"] .brand-eye{fill:oklch(var(--b3));stroke:none;stroke-width:7}[data-theme="light"] .brand-pupil{fill:#1d1450}[data-theme="light"] .brand-hl{fill:#ffffff}[data-theme="light"] .brand-hl{fill:oklch(var(--b3))}</style><defs><clipPath id="brand-logo-owl"><path d="M130 160 L168 86 L222 140 Q256 128 290 140 L344 86 L382 160 Q404 250 376 350 Q344 444 256 452 Q168 444 136 350 Q108 250 130 160Z"/></clipPath></defs><g clip-path="url(#brand-logo-owl)"><rect class="brand-l0" width="512" height="512"/><path class="brand-l1" d="M0 300 C90 250 170 250 256 300 S420 350 512 290 V512 H0Z"/><path class="brand-l2" d="M0 360 C90 310 170 310 256 360 S420 410 512 350 V512 H0Z"/><path class="brand-l3" d="M0 420 C90 370 170 370 256 420 S420 470 512 410 V512 H0Z"/></g><circle class="brand-eye" cx="196" cy="208" r="56"/><circle class="brand-pupil" cx="196" cy="208" r="24"/><circle class="brand-hl" cx="204" cy="200" r="7"/><circle class="brand-eye" cx="316" cy="208" r="56"/><circle class="brand-pupil" cx="316" cy="208" r="24"/><circle class="brand-hl" cx="324" cy="200" r="7"/><path d="M236 244 L276 244 L256 290Z" fill="#ffc13b" stroke="#1d1450" stroke-width="8" stroke-linejoin="round"/></svg>
+                    <span class="mr-2 inline-block h-9 w-9 shrink-0">{{ template "brand-logo" "nav" }}</span>
                     Shifts
                 </a>
             </div>
@@ -78,11 +78,7 @@
                 <!-- Help button -->
                 <a href="/help" class="btn btn-ghost btn-circle text-base-content" 
                     :title="$t('nav.help')" :aria-label="$t('nav.help')">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
+                    {{ template "icon-help" "icon-lg" }}
                 </a>
                 <!-- Language selector -->
                 <div class="dropdown dropdown-end" x-data="{ open: false }">
@@ -126,7 +122,8 @@
                 <!-- Theme toggle -->
                 <label class="swap swap-rotate btn btn-ghost btn-circle text-base-content"
                     :title="$t('nav.theme.dark')">
-                    <input type="checkbox" class="theme-controller" value="dark"
+                    <input type="checkbox" :checked="$store.theme.value === 'dark'"
+                        @change="$store.theme.set($event.target.checked ? 'dark' : 'light')"
                         :aria-label="$t('nav.theme.dark')" />
                         <svg class="swap-on h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="currentColor"
                             viewBox="0 0 24 24">
@@ -156,7 +153,7 @@
                     class="link link-primary" href="/plans/new" x-text="$t('common.footer_new_plan')">New Shift Plan</a>
             </p>
             <p class="text-sm opacity-80">
-                {{ .Version }} · <a class="link" href="https://github.com/72nd/schipla" target="_blank"
+                {{ .Version }} · <a class="link" href="{{ template "repo-url" }}" target="_blank"
                     rel="noopener noreferrer">GitHub</a>
             </p>
         </div>

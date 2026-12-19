@@ -22,7 +22,9 @@ static/site.webmanifest):
   owl-hero.html                        Go partial "owl-hero" for the start page hero (installed into
                                        templates/partials, not static/img): dark palette, no tile,
                                        pupils as a separate group for the page's Alpine code
-  logo-nav.svg                         navbar logo: light and dark palette via [data-theme], inlined in base.html
+  logo-nav.svg                         navbar logo: light and dark palette via [data-theme], preview only
+  brand-logo.html                      Go partial "brand-logo" (the same logo; navbar and plan bar), installed
+                                       into templates/partials. Argument: suffix for the clipPath id
   owl-{full,simple}-{light,dark}.svg   preview only, not installed
 """
 import argparse
@@ -111,7 +113,7 @@ EXPECTED = {
 }
 # Go partials the script writes; `--install` copies them to the templates, not to static/img.
 PARTIALS_DIR = HERE.parents[1] / "internal" / "web" / "templates" / "partials"
-PARTIALS = ["owl-hero.html"]
+PARTIALS = ["owl-hero.html", "brand-logo.html"]
 for _s in PWA_SIZES:
     EXPECTED[f"web-app-manifest-{_s}x{_s}.png"] = ((_s, _s), True)
     EXPECTED[f"web-app-manifest-{_s}x{_s}-any.png"] = ((_s, _s), True)
@@ -218,7 +220,7 @@ def owl_hero_partial():
 NAV_BG = "oklch(var(--b3))"  # navbar background (bg-base-300, daisyUI)
 
 
-def logo_nav_svg():
+def logo_nav_svg(clip_id="owl", svg_attrs=""):
     """Navbar logo, inlined in base.html. Default (dark theme): colours of the dark
     palette; `[data-theme="light"]` rules switch to the light palette. Eyes are
     drawn, not cut out, so they read the same way in both themes."""
@@ -244,14 +246,21 @@ def logo_nav_svg():
            + rules(lt, '[data-theme="light"] ', NAV_BG, "none")
            + f'[data-theme="light"] .brand-hl{{fill:{NAV_BG}}}')
     return (
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="62 76 388 388">'
+        f'<svg{svg_attrs} xmlns="http://www.w3.org/2000/svg" viewBox="62 76 388 388">'
         f'<style>{css}</style>'
-        f'<defs><clipPath id="owl"><path d="{OWL}"/></clipPath></defs>'
-        '<g clip-path="url(#owl)">'
+        f'<defs><clipPath id="{clip_id}"><path d="{OWL}"/></clipPath></defs>'
+        f'<g clip-path="url(#{clip_id})">'
         f'<rect class="brand-l0" width="512" height="512"/>{bands}</g>'
         f'<path d="{d["beak"]}" fill="{dk["beak"]}" stroke="{dk["beak_line"]}" stroke-width="8" stroke-linejoin="round"/>'
         f'{eyes}</svg>\n'
     )
+
+
+def brand_logo_partial():
+    """Go partial "brand-logo" (navbar logo, also used in the plan bar). Argument: a string that makes the
+    clipPath id unique, because one page can hold several logos. The caller sizes it with a wrapper element."""
+    svg = logo_nav_svg(clip_id="brand-logo-{{ . }}", svg_attrs=' class="h-full w-full" aria-hidden="true"').strip()
+    return f'{{{{ define "brand-logo" }}}}{svg}{{{{ end }}}}\n'
 
 
 # --------------------------------------------------------------------------
@@ -421,6 +430,7 @@ def main():
     (out / "favicon.svg").write_text(owl_svg(light, dark, "simple"))
     (out / "logo-nav.svg").write_text(logo_nav_svg())
     (out / "owl-hero.html").write_text(owl_hero_partial())
+    (out / "brand-logo.html").write_text(brand_logo_partial())
 
     # Intermediate SVGs for the raster exports (kept so the PNG step is reproducible).
     src = {

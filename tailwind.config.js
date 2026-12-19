@@ -6,6 +6,11 @@ module.exports = {
     "./internal/web/static/js/**/*.js",
   ],
   theme: {
-    extend: {},
+    extend: {
+      screens: {
+        // Phones: narrow viewports, plus touch devices in landscape (height <= 480px). See prj/layout-rebuild-plan.md.
+        phone: { raw: "(max-width: 639.98px), (max-height: 30rem) and (pointer: coarse)" },
+      },
+    },
   },
 };
