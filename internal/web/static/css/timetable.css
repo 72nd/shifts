@@ -462,8 +462,9 @@
 .timetable-shift-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.25rem;
+  flex-wrap: wrap; /* on narrow cards the pill drops below the time, right-aligned */
+  column-gap: 0.25rem;
+  row-gap: 0;
   min-width: 0;
   flex-shrink: 0;
 }
@@ -483,14 +484,21 @@
   padding-right: calc(var(--icons, 0) * 1.1rem);
 }
 
+/* The time range never shrinks (the pill wraps instead); only a time wider than the card itself is cut */
 .timetable-shift-time {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  min-width: 0;
+  display: block;
+  flex-shrink: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.timetable-shift-header .fill-pill {
+  flex-shrink: 0;
+  margin-left: auto;
 }
 
 /* Dense places: the pill must not make the card header taller */
