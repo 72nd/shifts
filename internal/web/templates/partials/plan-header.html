@@ -15,13 +15,13 @@
     </div>
 
     <!-- Meta line: dates, viewers, proxy user, connection trouble (only when there is trouble) -->
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-base-content/80">
-        <span class="inline-flex items-center gap-1.5">
+    <div class="flex flex-wrap items-start gap-x-4 gap-y-1 text-sm text-base-content/80">
+        <span class="inline-flex min-h-8 items-center gap-1.5">
             {{ template "icon-calendar" "" }}
             <span x-text="formatDateRange(plan.start_date, plan.end_date)"></span>
         </span>
         <!-- temporarily visible on desktop, see prj/layout-rebuild-plan.md 2.1 (the info window shows it too) -->
-        <span x-show="realtimeStatus === 'live' && viewers >= 1" x-cloak class="inline-flex items-center gap-1.5" :title="viewersText">
+        <span x-show="realtimeStatus === 'live' && viewers >= 1" x-cloak class="inline-flex min-h-8 items-center gap-1.5" :title="viewersText">
             {{ template "icon-eye" "" }}
             <span x-text="viewersText"></span>
         </span>

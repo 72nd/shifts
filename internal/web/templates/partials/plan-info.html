@@ -7,7 +7,7 @@
         <div class="flex items-start justify-between gap-2 px-4 pb-2 pt-3">
             <div class="min-w-0">
                 <h2 id="plan_info-title" class="break-words hyphens-auto text-lg font-semibold" x-text="planTitle"></h2>
-                <p class="text-sm text-base-content/80" x-text="plan ? formatDateRange(plan.start_date, plan.end_date) : ''"></p>
+                <p class="text-balance text-sm text-base-content/80" x-text="plan ? formatDateRange(plan.start_date, plan.end_date) : ''"></p>
             </div>
             <!-- First in tab order, so showModal() focuses it and not a link -->
             <form method="dialog" class="shrink-0">
@@ -19,7 +19,7 @@
             <template x-for="l in planLinks" :key="l.url + l.label">
                 <li>
                     <a :href="l.url" :target="l.kind === 'web' ? '_blank' : null" :rel="l.kind === 'web' ? 'noopener noreferrer' : null"
-                       class="btn btn-ghost h-auto min-h-[var(--ctl-h,2.75rem)] w-full justify-between gap-2 py-2 text-left font-medium normal-case">
+                       class="btn btn-ghost h-auto min-h-[var(--ctl-h,2.75rem)] w-full flex-nowrap justify-between gap-2 py-2 text-left font-medium normal-case">
                         <span class="min-w-0 break-words" x-text="l.label"></span>
                         <span class="inline-flex shrink-0 text-base-content/60">
                             <template x-if="l.kind === 'web'"><span class="inline-flex">{{ template "icon-external-link" "" }}<span class="sr-only" x-text="$t('shift_plans.view.link_external')"></span></span></template>
