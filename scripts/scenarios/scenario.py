@@ -165,6 +165,7 @@ def build(api, sc, start):
                 "required": s["required"], "comment_de": s["comment_de"], "comment_en": s["comment_en"],
                 **{k: s[k] for k in ("load_factor", "popularity", "exp_min_count") if k in s},
                 **({"exp_min_level": level_id(s["exp_min_level"])} if "exp_min_level" in s else {}),
+                **{k: s[k] for k in ("link_url", "link_label_de", "link_label_en") if k in s},
             } for s in chunk]}, admin=True)
             if result.get("failed") or len(result["created"]) != len(chunk):
                 sys.exit(f"Batch create of '{t['title_en']}' failed: {result.get('failed')}")

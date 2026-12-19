@@ -31,6 +31,11 @@ export function fillState(count, required) {
     return { status, text: `${count}/${required}`, over: required > 0 && count > required };
 }
 
+// Second guard next to the server validation: only http(s) links become an href.
+export function safeLinkUrl(url) {
+    return /^https?:\/\//i.test(url || '') ? url : '';
+}
+
 function getLocalizedValue({ de, en }, isMultilingual, locale) {
     if (!isMultilingual) {
         return en ?? de ?? '';
@@ -153,6 +158,11 @@ function normalizeShift({
             de: shift.comment_de_html,
             en: shift.comment_en_html
         }, isMultilingual, locale),
+        linkUrl: safeLinkUrl(shift.link_url),
+        linkLabel: getLocalizedValue({
+            de: shift.link_label_de || undefined,
+            en: shift.link_label_en || undefined
+        }, isMultilingual, locale) || window.AlpineI18n?.t('shift_plans.view.link_default') || '',
         tone: typeMeta.tone,
         isLocked,
         dimmed,

@@ -1,6 +1,6 @@
 {
  "name": "summer-festival",
- "summary": "Two-day volunteer festival built to test the coordination: 7 shift types, 59 shifts, 154 sign-ups, a required select field 'Experience' (New/Experienced/Pro, set for ~60% of the people), attendance and targets, Bar and Stage Tech need one experienced person, two bottleneck windows (d0 22:00 and d1 20:00), one with plenty of experienced people (d1 14:00), shifts across midnight and the 04:00 day boundary.",
+ "summary": "Two-day volunteer festival built to test the coordination: 7 shift types, 59 shifts, 154 sign-ups, a required select field 'Experience' (New/Experienced/Pro, set for ~60% of the people), attendance and targets, Bar and Stage Tech need one experienced person, two bottleneck windows (d0 22:00 and d1 20:00), one with plenty of experienced people (d1 14:00), shifts across midnight and the 04:00 day boundary, five shifts with links, three of them with label pairs.",
  "weekday": 5,
  "plan": {
   "title_de": "Summer Sound Festival {{year}}",
@@ -468,6 +468,9 @@
      "required": 4,
      "comment_de": "Haupteingang - Besucher begrüßen und Bändchen ausgeben",
      "comment_en": "Main entrance - greet _visitors_ and distribute wristbands",
+     "link_url": "https://example.org/lageplan-eingang",
+     "link_label_de": "Lageplan Eingang",
+     "link_label_en": "Entrance map",
      "locked": true,
      "participants": [
       "Mike",
@@ -612,6 +615,9 @@
      "required": 5,
      "comment_de": "Frühstücksvorbereitung und Aufbau",
      "comment_en": "Breakfast preparation and setup. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren,",
+     "link_url": "https://example.org/hygiene-briefing",
+     "link_label_de": "Hygienebelehrung nach Infektionsschutzgesetz lesen",
+     "link_label_en": "Read the hygiene briefing (Infection Protection Act)",
      "locked": false,
      "participants": [
       "Nadia",
@@ -806,6 +812,7 @@
      "required": 3,
      "comment_de": "API Test",
      "comment_en": "API Test Shift.",
+     "link_url": "https://example.org/infopunkt-karte",
      "locked": false,
      "participants": [
       "Theo",
@@ -835,6 +842,7 @@
      "required": 4,
      "comment_de": "",
      "comment_en": "",
+     "link_url": "https://example.org/crew-zeitplan",
      "locked": false,
      "participants": [
       "Bea"
@@ -1263,6 +1271,9 @@
      "required": 3,
      "comment_de": "Soundcheck und Aufbau",
      "comment_en": "Soundcheck and setup",
+     "link_url": "https://example.org/stage-plan?v=2&lang=de",
+     "link_label_de": "Bühnenplan & Rider",
+     "link_label_en": "Stage plan & rider",
      "locked": false,
      "participants": [
       "Sven",

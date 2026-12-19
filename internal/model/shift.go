@@ -18,6 +18,10 @@ type ShiftCreateRequest struct {
 	CommentDE string `json:"comment_de"`
 	// Optional comment in English (supports Markdown)
 	CommentEN string `json:"comment_en"`
+	// Optional link (http/https URL) shown as a button, with an optional label per language
+	LinkURL     string `json:"link_url"`
+	LinkLabelDE string `json:"link_label_de"`
+	LinkLabelEN string `json:"link_label_en"`
 	// Overrides of the shift type's coordination settings (null/omitted = as the type)
 	LoadFactor  *float64 `json:"load_factor,omitempty"`
 	Popularity  *string  `json:"popularity,omitempty"`
@@ -39,6 +43,10 @@ type ShiftUpdateRequest struct {
 	CommentDE string `json:"comment_de"`
 	// Optional comment in English (supports Markdown)
 	CommentEN string `json:"comment_en"`
+	// Optional link (http/https URL) shown as a button, with an optional label per language
+	LinkURL     string `json:"link_url"`
+	LinkLabelDE string `json:"link_label_de"`
+	LinkLabelEN string `json:"link_label_en"`
 	// Overrides of the shift type's coordination settings (null/omitted = as the type)
 	LoadFactor  *float64 `json:"load_factor,omitempty"`
 	Popularity  *string  `json:"popularity,omitempty"`
@@ -72,6 +80,10 @@ type BatchShiftUpdateItem struct {
 	CommentDE *string `json:"comment_de,omitempty"`
 	// Optional comment in English (supports Markdown). Use null to clear existing comment.
 	CommentEN *string `json:"comment_en,omitempty"`
+	// Optional link and its labels (optional, only set if you want to change them; "" clears)
+	LinkURL     *string `json:"link_url,omitempty"`
+	LinkLabelDE *string `json:"link_label_de,omitempty"`
+	LinkLabelEN *string `json:"link_label_en,omitempty"`
 }
 
 // BatchShiftUpdateRequest represents a batch update request for shifts
@@ -110,6 +122,10 @@ type ShiftResponse struct {
 	CommentDEHTML *string `json:"comment_de_html,omitempty"`
 	// Rendered HTML of English comment (only present if comment_en is set)
 	CommentENHTML *string `json:"comment_en_html,omitempty"`
+	// Optional link (http/https URL) and its button labels ("" = none / default text)
+	LinkURL     string `json:"link_url"`
+	LinkLabelDE string `json:"link_label_de"`
+	LinkLabelEN string `json:"link_label_en"`
 	// Whether the shift is locked for participant changes
 	IsLocked bool `json:"is_locked"`
 	// Overrides of the shift type's coordination settings (null/omitted = as the type)

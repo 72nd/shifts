@@ -145,6 +145,7 @@ def build(api, export, days):
                 "required": s["required"], "comment_de": s["comment_de"], "comment_en": s["comment_en"],
                 **{k: s[k] for k in ("load_factor", "popularity", "exp_min_count") if s.get(k) is not None},
                 **({"exp_min_level": level(s["exp_min_level"])} if level(s.get("exp_min_level")) else {}),
+                **{k: s[k] for k in ("link_url", "link_label_de", "link_label_en") if s.get(k)},
             } for s in chunk]}, admin=True)
             if result.get("failed") or len(result["created"]) != len(chunk):
                 sys.exit(f"Batch create of '{t['title_en']}' failed: {result.get('failed')}")

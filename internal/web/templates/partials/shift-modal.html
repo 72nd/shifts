@@ -130,6 +130,57 @@
                 </div>
             </div>
 
+            <!-- Link (optional): URL, label in the plan languages; the label placeholder is the default text -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="flex flex-col gap-1 w-full" :class="{ 'md:col-span-2': plan.is_multilingual }">
+                    <label for="shift-modal-link-url" class="flex items-baseline gap-2">
+                        <span class="text-sm font-medium" x-text="$t('shift_plans.view.link_url')"></span>
+                        <span class="text-xs text-base-content/60" x-text="$t('common.optional')"></span>
+                    </label>
+                    <input id="shift-modal-link-url" type="url" inputmode="url" autocomplete="off" x-model="shiftModal.link_url"
+                           class="input input-bordered w-full"
+                           :class="{ 'input-error': shiftModal.errors.link_url }"
+                           :aria-invalid="!!shiftModal.errors.link_url"
+                           :aria-describedby="shiftModal.errors.link_url ? 'shift-modal-link-url-error' : null"
+                           placeholder="https://…" />
+                    <p id="shift-modal-link-url-error" x-show="shiftModal.errors.link_url">
+                        <span class="text-xs text-error" x-text="shiftModal.errors.link_url"></span>
+                    </p>
+                </div>
+                <template x-if="plan.is_multilingual">
+                <div class="flex flex-col gap-1 w-full">
+                    <label for="shift-modal-link-label-de" class="flex items-baseline gap-2">
+                        <span class="text-sm font-medium" x-text="$t('shift_plans.view.link_label_de')"></span>
+                        <span class="text-xs text-base-content/60" x-text="$t('common.optional')"></span>
+                    </label>
+                    <input id="shift-modal-link-label-de" type="text" autocomplete="off" x-model="shiftModal.link_label_de"
+                           class="input input-bordered w-full"
+                           :class="{ 'input-error': shiftModal.errors.link_label_de }"
+                           :aria-invalid="!!shiftModal.errors.link_label_de"
+                           :aria-describedby="shiftModal.errors.link_label_de ? 'shift-modal-link-label-de-error' : null"
+                           :placeholder="$t('shift_plans.view.link_default')" />
+                    <p id="shift-modal-link-label-de-error" x-show="shiftModal.errors.link_label_de">
+                        <span class="text-xs text-error" x-text="shiftModal.errors.link_label_de"></span>
+                    </p>
+                </div>
+                </template>
+                <div class="flex flex-col gap-1 w-full">
+                    <label for="shift-modal-link-label-en" class="flex items-baseline gap-2">
+                        <span class="text-sm font-medium" x-text="plan.is_multilingual ? $t('shift_plans.view.link_label_en') : $t('shift_plans.view.link_label')"></span>
+                        <span class="text-xs text-base-content/60" x-text="$t('common.optional')"></span>
+                    </label>
+                    <input id="shift-modal-link-label-en" type="text" autocomplete="off" x-model="shiftModal.link_label_en"
+                           class="input input-bordered w-full"
+                           :class="{ 'input-error': shiftModal.errors.link_label_en }"
+                           :aria-invalid="!!shiftModal.errors.link_label_en"
+                           :aria-describedby="shiftModal.errors.link_label_en ? 'shift-modal-link-label-en-error' : null"
+                           :placeholder="$t('shift_plans.view.link_default')" />
+                    <p id="shift-modal-link-label-en-error" x-show="shiftModal.errors.link_label_en">
+                        <span class="text-xs text-error" x-text="shiftModal.errors.link_label_en"></span>
+                    </p>
+                </div>
+            </div>
+
             <!-- Coordination overrides (collapsed, only for an existing shift) -->
             <details class="group border-t border-base-content/20 pt-4" x-show="shiftModal.currentShift && plan.coordination_enabled">
                 <summary class="min-h-11 flex flex-wrap items-center gap-x-2 cursor-pointer font-medium">

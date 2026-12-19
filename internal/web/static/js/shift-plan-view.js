@@ -19,7 +19,7 @@ import {
     formatTime as formatWallTime, formatDate as formatWallDate, formatDateRange as formatWallDateRange, parseDate, daysBetween
 } from './datetime.js';
 import { parseBoundaryTime } from './timetable-view-layout.js';
-import { fillState } from './timetable-view-model.js';
+import { fillState, safeLinkUrl } from './timetable-view-model.js';
 import { MyPlanModal, resolveMyName } from './my-plan-modal.js';
 import { PlanRealtime } from './realtime.js';
 
@@ -287,7 +287,8 @@ document.addEventListener('alpine:init', () => {
                 token,
                 this.adminToken,
                 this.handleShiftsUpdate.bind(this),
-                this.plan.day_boundary_time
+                this.plan.day_boundary_time,
+                this.plan.is_multilingual
             );
             this.shiftTypeModal = new ShiftTypeModal(this.plan.is_multilingual, token, this.adminToken, this.handleShiftTypeSuccess.bind(this));
             this.deleteTypeModal = new DeleteTypeModal(token, this.adminToken, this.handleDeleteTypeSuccess.bind(this));
@@ -660,7 +661,8 @@ document.addEventListener('alpine:init', () => {
                     this.plan.token,
                     this.adminToken,
                     this.handleShiftsUpdate.bind(this),
-                    this.plan.day_boundary_time
+                    this.plan.day_boundary_time,
+                    this.plan.is_multilingual
                 );
                 this.shiftTypeModal = new ShiftTypeModal(
                     this.plan.is_multilingual,
@@ -930,11 +932,32 @@ document.addEventListener('alpine:init', () => {
             );
         },
 
-        // Number of status icons in the bottom right corner of a timetable card (lock, comment hint, collision)
+        // Number of status icons in the bottom right corner of a timetable card (lock, link, comment hint, collision)
         shiftIconCount(shift) {
             return (shift.isLocked ? 1 : 0)
+                + (shift.linkUrl ? 1 : 0)
                 + (shift.comment && !this.shiftShowsComment(shift) ? 1 : 0)
                 + (this.shiftHasCollision(shift.id) ? 1 : 0);
+        },
+
+        // Raw API shift (list views): comment of the current language, safe link URL and label
+        shiftCommentText(shift) {
+            return this.plan?.is_multilingual ? (shift.comment_de || shift.comment_en) : shift.comment_en;
+        },
+
+        shiftLinkUrl(shift) {
+            return safeLinkUrl(shift.link_url);
+        },
+
+        shiftLinkLabel(shift) {
+            const de = this.plan?.is_multilingual && this.$locale() === 'de';
+            const label = de ? (shift.link_label_de || shift.link_label_en) : (shift.link_label_en || shift.link_label_de);
+            return label || this.$t('shift_plans.view.link_default');
+        },
+
+        // Something to unfold in a list row: comment, lock explanation or link
+        shiftHasDetails(shift) {
+            return Boolean(this.shiftCommentText(shift) || shift.is_locked || this.shiftLinkUrl(shift));
         },
 
         getCollidingShifts(participantName) {
@@ -1024,7 +1047,8 @@ document.addEventListener('alpine:init', () => {
                 this.plan.token,
                 this.adminToken,
                 this.handleShiftsUpdate.bind(this),
-                this.plan.day_boundary_time
+                this.plan.day_boundary_time,
+                this.plan.is_multilingual
             );
             this.shiftTypeModal = new ShiftTypeModal(
                 this.plan.is_multilingual,
@@ -1277,7 +1301,8 @@ document.addEventListener('alpine:init', () => {
                 this.plan.token,
                 this.adminToken,
                 this.handleShiftsUpdate.bind(this),
-                this.plan.day_boundary_time
+                this.plan.day_boundary_time,
+                this.plan.is_multilingual
             );
             this.shiftTypeModal = new ShiftTypeModal(
                 this.plan.is_multilingual,

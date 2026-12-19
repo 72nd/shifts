@@ -14,7 +14,7 @@ Everything the web interface does is also available as a JSON API under `/api`. 
   - Wrong admin passwords: 10 per minute per client address and plan, 100 per minute for the plan as a whole. This applies to every endpoint that checks the admin token, also when the header is sent to an open endpoint. While blocked, even the right password gets 429.
   - A limit set to `0` is off (not for wrong passwords).
 - **CORS** headers are only sent if `cors_allow_origin` is set in `config.toml`.
-- **Text input** is stripped of HTML. Maximum lengths (bytes after sanitising): titles 150, descriptions 5000, locations 200, shift comments 2000. A shift lasts at most 44640 minutes (31 days) and needs at most 10000 people (`required`). Longer values are answered with 400. Descriptions and comments may use Markdown; links keep only `http`, `https`, `mailto`, `tel` and relative targets.
+- **Text input** is stripped of HTML. Maximum lengths (bytes after sanitising): titles 150, descriptions 5000, locations 200, shift comments 2000, link URLs 2048, link labels 60. A shift lasts at most 44640 minutes (31 days) and needs at most 10000 people (`required`). Longer values are answered with 400. Descriptions and comments may use Markdown; links keep only `http`, `https`, `mailto`, `tel` and relative targets.
 
 ## Plans
 
@@ -114,9 +114,24 @@ curl -X POST https://example.org/api/plans/TOKEN/shifts \
 
 `duration` is in minutes, `required` is the number of places (`-1` = unlimited).
 
+Optional link fields (create and update, default `""`): `link_url` is an `http` or `https` URL (at most 2048 characters); `link_label_de` and `link_label_en` are the button labels (at most 60 characters each). A label needs a `link_url`, and the two labels are a pair: both are filled or both are empty. A monolingual plan uses only `link_label_en`. Without a label the button reads "Link öffnen" (German) or "Open link" (English). Participants see the button, which opens the URL in a new tab. Responses carry the three fields as well.
+
+```sh
+curl -X POST https://example.org/api/plans/TOKEN/shifts \
+  -H 'Content-Type: application/json' -H 'X-Admin-Token: PASSWORD' -d '{
+  "type_id": 1,
+  "start_time": "2026-07-03T09:00:00",
+  "duration": 120,
+  "required": 3,
+  "link_url": "https://example.org/workshop",
+  "link_label_de": "Workshop-Details",
+  "link_label_en": "Workshop details"
+}'
+```
+
 ### Batch update
 
-`PUT /plans/{token}/shifts/batch` changes only the fields that are present, so one request can touch different fields of different shifts. Every item needs the shift `id` and at least one more field. Fields: `type_id`, `start_time`, `duration`, `required`, `comment_de`, `comment_en`. To clear a comment set it to `""`.
+`PUT /plans/{token}/shifts/batch` changes only the fields that are present, so one request can touch different fields of different shifts. Every item needs the shift `id` and at least one more field. Fields: `type_id`, `start_time`, `duration`, `required`, `comment_de`, `comment_en`, `link_url`, `link_label_de`, `link_label_en`. To clear a comment or a link field set it to `""`. The rules for labels (a pair, and only with a `link_url`) apply to the batch as well.
 
 ```sh
 curl -X PUT https://example.org/api/plans/TOKEN/shifts/batch \

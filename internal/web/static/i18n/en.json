@@ -212,6 +212,7 @@
         "sort_desc": "Sort descending"
     },
     "nav": {
+        "more": "More",
         "logout": "Log out",
         "help": "Help",
         "home": "Home",
@@ -594,7 +595,17 @@
             "error_details_required": "Please fill in the required details.",
             "error_attendance_order": "The end of your attendance is before its start.",
             "join_details_summary": "Your details: {summary}",
-            "join_change_details": "Change"
+            "join_change_details": "Change",
+            "link_default": "Open link",
+            "link_url": "Link",
+            "link_label": "Label",
+            "link_label_de": "Label (German)",
+            "link_label_en": "Label (English)",
+            "link_external": "opens an external page in a new tab",
+            "link_indicator": "Has a link",
+            "link_url_invalid": "The link must start with http:// or https://.",
+            "link_label_without_url": "Without a link the label is not shown. Add a link or clear the label.",
+            "link_label_both": "Fill in the label in both languages or leave both empty."
         },
         "deleted": {
             "title": "Shift Plan Deleted",

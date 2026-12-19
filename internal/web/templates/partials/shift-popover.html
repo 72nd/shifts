@@ -87,7 +87,7 @@
             </section>
 
             <!-- Toolbar: join (blue +) first, then the admin tools; delete last and in the error colour -->
-            <div x-show="shiftPopoverShift?.canRegister || isAdmin" class="flex items-center gap-1 border-t border-base-content/10 pt-2">
+            <div x-show="shiftPopoverShift?.canRegister || isAdmin || shiftPopoverShift?.linkUrl" class="flex flex-wrap items-center gap-1 border-t border-base-content/10 pt-2">
                 <button type="button" class="btn btn-primary gap-1"
                     x-show="shiftPopoverShift?.canRegister"
                     :aria-label="$t('shift_plans.view.register')" :title="$t('shift_plans.view.register')"
@@ -95,6 +95,14 @@
                     {{ template "icon-plus" "icon-lg" }}
                     <span x-text="$t('shift_plans.view.register')"></span>
                 </button>
+                <!-- Link: full label for participants; icon only for admins from 640 px (label in title and aria-label), where the bar is full -->
+                <a x-show="shiftPopoverShift?.linkUrl" :href="shiftPopoverShift?.linkUrl" target="_blank" rel="noopener noreferrer nofollow"
+                    class="btn btn-outline border-base-content/20 flex-nowrap shrink min-w-0 gap-1 min-w-[var(--ctl-h)]"
+                    :class="isAdmin ? 'grow basis-24 sm:grow-0 sm:basis-auto' : 'grow basis-24'"
+                    :title="shiftPopoverShift?.linkUrl" :aria-label="shiftPopoverShift?.linkLabel + ', ' + $t('shift_plans.view.link_external')">
+                    {{ template "icon-external-link" "shrink-0" }}
+                    <span class="truncate" :class="{ 'sm:hidden': isAdmin }" x-text="shiftPopoverShift?.linkLabel"></span>
+                </a>
                 <div x-show="isAdmin" class="ml-auto flex items-center gap-1">
                 <button type="button" class="btn btn-ghost btn-square btn-sm"
                     :aria-label="$t('shift_plans.view.edit_shift')" :title="$t('shift_plans.view.edit_shift')"

@@ -79,6 +79,7 @@ A full list of features can be found [below](#features).
 ### Shift Planning
 
 - **Flexible shift configuration with Markdown support:** Each shift schedule comprises a description (Markdown supported), shift types, and individual shifts. The number of required participants is configurable per shift; an unlimited headcount is also supported.
+- **Shift links:** Admins can add a link to a shift with an optional button label (German and English). Participants see a button that opens the link in a new tab. Without a label the button reads "Open link" / "Link öffnen". Available in the shift form and in the API (`link_url`, `link_label_de`, `link_label_en`).
 - **Collaborative and controlled planning mode:** Designed for scenarios where a significantly larger number of people are interested in shifts, or where organisers wish to retain control over the final allocation. Participants *apply* for shifts; organisers then confirm selections and lock the shift against further changes by non-admins.
 - **Time zone per shift plan:** Each plan has its own time zone, chosen when the plan is created and fixed afterwards. Shift times are local times of the event and look the same on every device, regardless of the browser's time zone.
 - **Create several shifts at once:** One dialog creates many shifts of one type in a single step: a list of rows with date, time, duration and number of participants, or one shift per line pasted as text (`23.5. 10:00 - 12:00 3`, with the syntax shown in the dialog). All or nothing, up to 100 shifts.

@@ -66,9 +66,9 @@ func (db *DB) CreateShiftsBatch(shifts []NewShift, planID int64) (*model.BatchRe
 			query := `
 				INSERT INTO shifts (
 					type_id, start_time, duration, required,
-					comment_de, comment_en,
+					comment_de, comment_en, link_url, link_label_de, link_label_en,
 					load_factor, popularity, exp_min_count, exp_min_level
-				) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+				) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 			`
 			res, err := tx.Exec(query,
 				shift.TypeID,
@@ -77,6 +77,9 @@ func (db *DB) CreateShiftsBatch(shifts []NewShift, planID int64) (*model.BatchRe
 				shift.Required,
 				shift.CommentDE,
 				shift.CommentEN,
+				shift.LinkURL,
+				shift.LinkLabelDE,
+				shift.LinkLabelEN,
 				shift.LoadFactor,
 				shift.Popularity,
 				shift.ExpMinCount,
@@ -137,6 +140,10 @@ type ShiftBatchUpdate struct {
 	Required  *int            `json:"required,omitempty"`
 	CommentDE *string         `json:"comment_de,omitempty"`
 	CommentEN *string         `json:"comment_en,omitempty"`
+
+	LinkURL     *string `json:"link_url,omitempty"`
+	LinkLabelDE *string `json:"link_label_de,omitempty"`
+	LinkLabelEN *string `json:"link_label_en,omitempty"`
 }
 
 // UpdateShiftsBatch updates multiple shifts in a single transaction.
@@ -241,6 +248,18 @@ func (db *DB) UpdateShiftsBatch(updates []ShiftBatchUpdate, planID int64) (*mode
 			if update.CommentEN != nil {
 				setClauses = append(setClauses, "comment_en = ?")
 				args = append(args, *update.CommentEN)
+			}
+			if update.LinkURL != nil {
+				setClauses = append(setClauses, "link_url = ?")
+				args = append(args, *update.LinkURL)
+			}
+			if update.LinkLabelDE != nil {
+				setClauses = append(setClauses, "link_label_de = ?")
+				args = append(args, *update.LinkLabelDE)
+			}
+			if update.LinkLabelEN != nil {
+				setClauses = append(setClauses, "link_label_en = ?")
+				args = append(args, *update.LinkLabelEN)
 			}
 
 			// Skip if no fields to update
@@ -392,7 +411,7 @@ func (db *DB) getShiftByIDInTx(tx *sql.Tx, id int64) (Shift, error) {
 
 	query := `
 		SELECT id, type_id, start_time, duration, required,
-			   comment_de, comment_en, is_locked,
+			   comment_de, comment_en, link_url, link_label_de, link_label_en, is_locked,
 			   load_factor, popularity, exp_min_count, exp_min_level
 		FROM shifts
 		WHERE id = ?
@@ -405,6 +424,9 @@ func (db *DB) getShiftByIDInTx(tx *sql.Tx, id int64) (Shift, error) {
 		&s.Required,
 		&s.CommentDE,
 		&s.CommentEN,
+		&s.LinkURL,
+		&s.LinkLabelDE,
+		&s.LinkLabelEN,
 		&s.IsLocked,
 		&s.LoadFactor,
 		&s.Popularity,

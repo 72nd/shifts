@@ -67,6 +67,8 @@ Ist die Schicht inzwischen voll, warnt Dich der Dialog. Wähle dann eine andere 
 
 **Kommentar:** In der Liste lassen sich Schichten mit Kommentar über den Pfeil aufklappen. In Zeittafel und Zeitstrahl steht der ganze Kommentar im Fenster der Schicht.
 
+**Link:** Manche Schichten haben einen Link, etwa zu einer Anleitung oder einer Karte. Dann gibt es dort einen Knopf, der die Seite in einem neuen Tab öffnet. Er heißt »Link öffnen« oder trägt die Beschriftung, die die Organisator:innen gewählt haben.
+
 **Mein Plan:** Sobald jemand im Plan eingetragen ist, gibt es in der Leiste über den Schichten den Knopf »Meine Schichten als PDF«. Er öffnet ein kleines Fenster: Dort wählst Du Deinen Namen (vorbelegt mit dem Namen, mit dem Du Dich zuletzt eingetragen hast, oder mit Deinem Anmeldenamen), siehst Deine Schichten und die Stundenzahl und lädst Deine Schichten als A5-Blatt zum Mitnehmen herunter.
 
 ### Ansichten
@@ -136,6 +138,7 @@ Alle Zeiten sind Ortszeit der Veranstaltung und werden auf allen Geräten gleich
 - Schichttyp, Startzeit und Dauer in Minuten. Das Feld »Tag (relativ zum Start)« setzt das Datum der Startzeit, 1 ist der erste Tag des Plans.
 - Benötigte Helfende, oder »Unbegrenzte Helfende« für Schichten ohne Obergrenze.
 - Kommentar (optional, Markdown), zum Beispiel für Acts oder Hinweise.
+- Link (optional): eine Adresse, die mit http:// oder https:// beginnt, und eine Beschriftung. Die Beschriftung braucht einen Link, und in zweisprachigen Plänen füllst Du sie auf Deutsch und Englisch aus oder lässt beide Felder leer.
 
 Mit »Mehrere Schichten anlegen« (Button im Dialog für eine neue Schicht) öffnest Du eine Liste, in der jede Zeile eine Schicht mit eigenem Datum, Uhrzeit, Dauer und Helfendenzahl ist. Der Schichttyp ist für alle Zeilen gleich. »Zeile hinzufügen« setzt nach der letzten Zeile fort (gleiche Dauer und Helfendenzahl); der Kopieren-Button an einer Zeile legt eine identische Zeile an, für Schichten zur gleichen Zeit. Alles wird in einem Zug angelegt: Ist eine Zeile ungültig, entsteht nichts und die Zeile wird markiert. »Als Text einfügen« nimmt eine Schicht pro Zeile: `[Datum] Start - Ende Helfende` oder `[Datum] Start Dauer Helfende`, zum Beispiel `23.5. 10:00 - 12:00 3` oder `2026-05-23 10:00 120 3`. Syntax und Beispiel stehen unter dem Textfeld. Das Datum kann `23.5.`, `23.5.2026` oder `2026-05-23` sein; ohne Datum gilt das Datum der Zeile davor. Start und Ende gehen auch ohne Minuten (`10-12`) und mit `–` oder ohne Leerzeichen um den Strich. Als Dauer gehen `120`, `2h`, `1h30` und `1:30`, und `-1` bedeutet unbegrenzte Helfende. Nicht lesbare Zeilen werden mit ihrer Nummer gemeldet und bleiben im Textfeld stehen. Bis zu 100 Schichten auf einmal.
 

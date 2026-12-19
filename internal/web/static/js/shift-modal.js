@@ -13,7 +13,7 @@ function boundaryToMinutes(boundary) {
 }
 
 export class ShiftModal extends Modal {
-    constructor(planStartDate, shiftTypes, planToken, adminToken, onSuccess, planDayBoundary = '00:00') {
+    constructor(planStartDate, shiftTypes, planToken, adminToken, onSuccess, planDayBoundary = '00:00', multilingual = false) {
         super('shift_modal');
         this.planStartDate = planStartDate;
         this.shiftTypes = shiftTypes;
@@ -21,6 +21,7 @@ export class ShiftModal extends Modal {
         this.adminToken = adminToken;
         this.onSuccess = onSuccess;
         this.planDayBoundary = boundaryToMinutes(planDayBoundary);
+        this.multilingual = multilingual;
         this.multi = new ShiftMultiModal(this);
         this.reset();
     }
@@ -37,6 +38,9 @@ export class ShiftModal extends Modal {
         this.required = 1;
         this.comment_de = '';
         this.comment_en = '';
+        this.link_url = '';
+        this.link_label_de = '';
+        this.link_label_en = '';
         this.relative_day = 1;
         this.isUnlimited = false;
         // Coordination overrides; empty = as the shift type (only editable for an existing shift)
@@ -67,6 +71,9 @@ export class ShiftModal extends Modal {
             this.isUnlimited = shift.required === -1;
             this.comment_de = shift.comment_de || '';
             this.comment_en = shift.comment_en || '';
+            this.link_url = shift.link_url || '';
+            this.link_label_de = shift.link_label_de || '';
+            this.link_label_en = shift.link_label_en || '';
             if (!isDuplicating) {
                 this.load_factor = shift.load_factor != null ? String(shift.load_factor) : '';
                 this.popularity = shift.popularity || '';
@@ -127,7 +134,32 @@ export class ShiftModal extends Modal {
             isValid = false;
         }
 
+        // Link: http(s) only, a label needs a URL, a bilingual plan needs both labels or none
+        const url = this.link_url.trim();
+        if (url && !/^https?:\/\/\S+$/i.test(url)) {
+            this.errors.link_url = AlpineI18n.t('shift_plans.view.link_url_invalid');
+            isValid = false;
+        }
+        const de = this.link_label_de.trim();
+        const en = this.link_label_en.trim();
+        if (!url && (de || en)) {
+            this.errors.link_label_en = AlpineI18n.t('shift_plans.view.link_label_without_url');
+            isValid = false;
+        } else if (this.multilingual && url && Boolean(de) !== Boolean(en)) {
+            this.errors[de ? 'link_label_en' : 'link_label_de'] = AlpineI18n.t('shift_plans.view.link_label_both');
+            isValid = false;
+        }
+
         return isValid;
+    }
+
+    /** The link fields as the API wants them (a monolingual plan keeps its label in link_label_en, like comments). */
+    linkPayload() {
+        return {
+            link_url: this.link_url.trim(),
+            link_label_de: this.multilingual ? this.link_label_de.trim() : '',
+            link_label_en: this.link_label_en.trim()
+        };
     }
 
     async submit() {
@@ -201,6 +233,7 @@ export class ShiftModal extends Modal {
                 required: this.isUnlimited ? -1 : parseInt(this.required),
                 comment_de: this.comment_de,
                 comment_en: this.comment_en,
+                ...this.linkPayload(),
                 type_id: type.id,
                 ...this.overridesPayload()
             })
@@ -219,6 +252,7 @@ export class ShiftModal extends Modal {
                 required: this.isUnlimited ? -1 : parseInt(this.required),
                 comment_de: this.comment_de,
                 comment_en: this.comment_en,
+                ...this.linkPayload(),
                 type_id: type.id,
                 ...this.overridesPayload()
             };
@@ -255,7 +289,8 @@ export class ShiftModal extends Modal {
                 duration: parseInt(this.duration),
                 required: this.isUnlimited ? -1 : parseInt(this.required),
                 comment_de: this.comment_de,
-                comment_en: this.comment_en
+                comment_en: this.comment_en,
+                ...this.linkPayload()
             })
         };
 

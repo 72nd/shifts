@@ -3,8 +3,8 @@
 <tbody x-data="{ isExpanded: false }" class="group" :data-shift-id="shift.id">
     <!-- Main shift row -->
     <tr class="hover:bg-base-300/50 border-b border-base-content/20" 
-        :class="{ 'border-b-0': isExpanded || index === dateGroup.shifts.length - 1, 'cursor-pointer': plan.is_multilingual ? (shift.comment_de || shift.comment_en) : shift.comment_en, 'shift-changed': isRecentlyChanged(shift.id), 'border-l-4': shift.is_locked || shiftHasCollision(shift.id), 'border-l-info': shift.is_locked, 'border-l-warning': !shift.is_locked && shiftHasCollision(shift.id), 'bg-warning/10': shiftHasCollision(shift.id) }"
-        @click="(plan.is_multilingual ? (shift.comment_de || shift.comment_en) : shift.comment_en) && (isExpanded = !isExpanded)">
+        :class="{ 'border-b-0': isExpanded || index === dateGroup.shifts.length - 1, 'cursor-pointer': shiftHasDetails(shift), 'shift-changed': isRecentlyChanged(shift.id), 'border-l-4': shift.is_locked || shiftHasCollision(shift.id), 'border-l-info': shift.is_locked, 'border-l-warning': !shift.is_locked && shiftHasCollision(shift.id), 'bg-warning/10': shiftHasCollision(shift.id) }"
+        @click="shiftHasDetails(shift) && (isExpanded = !isExpanded)">
         <td class="align-middle px-2 md:px-4 py-1 md:py-2">
             <!-- Desktop time display -->
             <div class="hidden md:block">
@@ -15,7 +15,7 @@
                     <span class="inline-flex text-info" x-show="shift.is_locked" role="img" :aria-label="$t('shift_plans.view.shift_locked')" :title="$t('shift_plans.view.shift_locked')">{{ template "icon-lock" "" }}</span>
                 </div>
                 <!-- Comment preview -->
-                <div x-show="!isExpanded && (plan.is_multilingual ? (shift.comment_de || shift.comment_en) : shift.comment_en)"
+                <div x-show="!isExpanded && shiftCommentText(shift)"
                      class="text-xs text-base-content/70 mt-0.5 max-w-[150px] truncate"
                      x-text="plan.is_multilingual ? ($locale() === 'de' ? shift.comment_de : shift.comment_en) : shift.comment_en">
                 </div>
@@ -96,6 +96,14 @@
         <td class="w-px whitespace-nowrap text-right align-middle px-1 md:px-2 py-1 md:py-2">
             <div class="flex justify-end items-center gap-1 md:gap-2">
                 <div class="flex shrink-0 items-center gap-1 md:gap-2">
+                    <!-- Link (from lg: icon, from xl: icon and label; below lg it sits in the expanded row) -->
+                    <a x-show="shiftLinkUrl(shift)" :href="shiftLinkUrl(shift)" target="_blank" rel="noopener noreferrer nofollow"
+                        @click.stop
+                        class="btn btn-ghost btn-square hidden lg:inline-flex flex-nowrap xl:w-auto xl:max-w-52 xl:gap-1 xl:px-3"
+                        :title="shiftLinkUrl(shift)" :aria-label="shiftLinkLabel(shift) + ', ' + $t('shift_plans.view.link_external')">
+                        {{ template "icon-external-link" "shrink-0" }}
+                        <span class="hidden xl:inline truncate" x-text="shiftLinkLabel(shift)"></span>
+                    </a>
                     <!-- Join: the row's main action -->
                     <button @click.stop="openJoinModal(shift)"
                         :disabled="(shift.is_locked && !isAdmin) || (!plan.collaborative_mode && shift.required !== -1 && shift.participants?.length >= shift.required)"
@@ -117,7 +125,7 @@
                 <!-- Toggle Button or Placeholder -->
                 <div class="flex items-center justify-center shrink-0 w-[var(--ctl-h)]">
                     <button @click.stop="isExpanded = !isExpanded"
-                        x-show="(plan.is_multilingual ? (shift.comment_de || shift.comment_en) : shift.comment_en) || shift.is_locked"
+                        x-show="shiftHasDetails(shift)"
                         class="btn btn-ghost btn-square"
                         :aria-expanded="isExpanded"
                         :aria-label="$t(isExpanded ? 'shift_plans.view.collapse_details' : 'shift_plans.view.expand_details')">
@@ -128,24 +136,32 @@
         </td>
     </tr>
     <!-- Comment row -->
-    <tr x-show="isExpanded && ((plan.is_multilingual ? (shift.comment_de || shift.comment_en) : shift.comment_en) || shift.is_locked)"
+    <tr x-show="isExpanded && shiftHasDetails(shift)"
         class="border-base-content/20 border-b border-base-content/20"
-        :class="{ 'border-b-0': index === dateGroup.shifts.length - 1 }">
+        :class="{ 'border-b-0': index === dateGroup.shifts.length - 1, 'lg:hidden': !(shiftCommentText(shift) || shift.is_locked) }">
         <td colspan="{{ if . }}6{{ else }}5{{ end }}" class="px-2 md:px-4 py-2 text-xs md:text-sm text-base-content/80">
-            <div class="flex items-start gap-2">
-                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mt-0.5 flex-shrink-0 text-base-content/70" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
-                </svg>
-                <div>
-                    <div x-show="(plan.is_multilingual ? (shift.comment_de || shift.comment_en) : shift.comment_en)"
-                         class="md-content"
-                         x-html="plan.is_multilingual ? ($locale() === 'de' ? (shift.comment_de_html || '') : (shift.comment_en_html || '')) : (shift.comment_en_html || '')"></div>
-                    <!-- Locked shift explanation -->
-                    <div x-show="shift.is_locked" 
-                         class="text-info"
-                         :class="{ 'mt-2': (plan.is_multilingual ? (shift.comment_de || shift.comment_en) : shift.comment_en) }"
-                         x-text="$t('shift_plans.view.shift_locked_explanation')"></div>
+            <div class="flex flex-wrap items-start gap-x-2 gap-y-2">
+                <div x-show="shiftCommentText(shift) || shift.is_locked" class="flex flex-[1_1_14rem] min-w-0 items-start gap-2">
+                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mt-0.5 flex-shrink-0 text-base-content/70" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+                    </svg>
+                    <div class="min-w-0">
+                        <div x-show="shiftCommentText(shift)"
+                             class="md-content"
+                             x-html="plan.is_multilingual ? ($locale() === 'de' ? (shift.comment_de_html || '') : (shift.comment_en_html || '')) : (shift.comment_en_html || '')"></div>
+                        <!-- Locked shift explanation -->
+                        <div x-show="shift.is_locked"
+                             class="text-info"
+                             :class="{ 'mt-2': shiftCommentText(shift) }"
+                             x-text="$t('shift_plans.view.shift_locked_explanation')"></div>
+                    </div>
                 </div>
+                <a x-show="shiftLinkUrl(shift)" :href="shiftLinkUrl(shift)" target="_blank" rel="noopener noreferrer nofollow"
+                    class="btn btn-outline border-base-content/20 flex-nowrap gap-1 max-w-full ml-auto lg:hidden"
+                    :title="shiftLinkUrl(shift)" :aria-label="shiftLinkLabel(shift) + ', ' + $t('shift_plans.view.link_external')">
+                    {{ template "icon-external-link" "shrink-0" }}
+                    <span class="truncate" x-text="shiftLinkLabel(shift)"></span>
+                </a>
             </div>
         </td>
     </tr>

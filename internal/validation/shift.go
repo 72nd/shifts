@@ -1,6 +1,12 @@
 package validation
 
 import (
+	"html"
+	"net/url"
+	"strings"
+	"unicode"
+	"unicode/utf8"
+
 	"github.com/72nd/shifts/internal/db"
 	"github.com/72nd/shifts/internal/model"
 )
@@ -33,6 +39,7 @@ func ValidateNewShift(s *db.NewShift) *Result {
 	// Comments are optional, just sanitize them
 	s.CommentDE = ValidateMaxLength(s.CommentDE, "comment_de", "German comment", MaxCommentLength, r)
 	s.CommentEN = ValidateMaxLength(s.CommentEN, "comment_en", "English comment", MaxCommentLength, r)
+	validateLink(&s.LinkURL, &s.LinkLabelDE, &s.LinkLabelEN, "", r)
 
 	return r
 }
@@ -73,6 +80,7 @@ func ValidateShiftUpdate(s *model.ShiftUpdateRequest) *Result {
 	// Comments are optional, just sanitize them
 	s.CommentDE = ValidateMaxLength(s.CommentDE, "comment_de", "German comment", MaxCommentLength, r)
 	s.CommentEN = ValidateMaxLength(s.CommentEN, "comment_en", "English comment", MaxCommentLength, r)
+	validateLink(&s.LinkURL, &s.LinkLabelDE, &s.LinkLabelEN, "", r)
 
 	return r
 }
@@ -157,6 +165,10 @@ func ValidateBatchShiftCreateRequest(req *model.BatchShiftCreateRequest) *Result
 			Required:  shift.Required,
 			CommentDE: shift.CommentDE,
 			CommentEN: shift.CommentEN,
+
+			LinkURL:     shift.LinkURL,
+			LinkLabelDE: shift.LinkLabelDE,
+			LinkLabelEN: shift.LinkLabelEN,
 		}
 
 		itemResult := ValidateNewShift(&newShift)
@@ -169,6 +181,9 @@ func ValidateBatchShiftCreateRequest(req *model.BatchShiftCreateRequest) *Result
 		// Copy sanitized values back
 		shift.CommentDE = newShift.CommentDE
 		shift.CommentEN = newShift.CommentEN
+		shift.LinkURL = newShift.LinkURL
+		shift.LinkLabelDE = newShift.LinkLabelDE
+		shift.LinkLabelEN = newShift.LinkLabelEN
 	}
 
 	return r
@@ -203,6 +218,10 @@ func ValidateBatchShiftCreateRequestWithPlanDates(req *model.BatchShiftCreateReq
 			Required:  shift.Required,
 			CommentDE: shift.CommentDE,
 			CommentEN: shift.CommentEN,
+
+			LinkURL:     shift.LinkURL,
+			LinkLabelDE: shift.LinkLabelDE,
+			LinkLabelEN: shift.LinkLabelEN,
 		}
 
 		// Validate with plan date range
@@ -216,6 +235,9 @@ func ValidateBatchShiftCreateRequestWithPlanDates(req *model.BatchShiftCreateReq
 		// Copy sanitized values back
 		shift.CommentDE = newShift.CommentDE
 		shift.CommentEN = newShift.CommentEN
+		shift.LinkURL = newShift.LinkURL
+		shift.LinkLabelDE = newShift.LinkLabelDE
+		shift.LinkLabelEN = newShift.LinkLabelEN
 	}
 
 	return r
@@ -276,6 +298,9 @@ func ValidateBatchShiftUpdateRequest(req *model.BatchShiftUpdateRequest) *Result
 			sanitized := ValidateMaxLength(*item.CommentEN, prefix+"comment_en", "English comment", MaxCommentLength, r)
 			item.CommentEN = &sanitized
 		}
+
+		// Link fields, only the ones that are provided (the pair rule needs the stored shift)
+		validateLinkUpdate(item, prefix, r)
 	}
 
 	return r
@@ -347,4 +372,81 @@ func ValidateBatchParticipantRequest(req *model.BatchParticipantRequest) *Result
 		item.Name = name
 	}
 	return r
+}
+
+// =============================================================================
+// Shift link
+// =============================================================================
+
+// validateLink validates and normalises the optional link of a shift in place:
+// the URL must be an http(s) URL, the labels are sanitised, a label needs a URL
+// and the two labels are filled together or not at all. prefix is put before
+// the field names (batch items).
+func validateLink(linkURL, labelDE, labelEN *string, prefix string, r *Result) {
+	*linkURL = validateLinkURL(*linkURL, prefix+"link_url", r)
+	*labelDE = validateLinkLabel(*labelDE, prefix+"link_label_de", "German link label", r)
+	*labelEN = validateLinkLabel(*labelEN, prefix+"link_label_en", "English link label", r)
+
+	switch {
+	case *linkURL == "" && (*labelDE != "" || *labelEN != ""):
+		r.AddInvalid(prefix+"link_label_de", "A link label needs a link")
+	case (*labelDE == "") != (*labelEN == ""):
+		r.AddInvalid(prefix+"link_label_de", "Fill in the link label in both languages or leave both empty")
+	}
+}
+
+// validateLinkUpdate validates the link fields of a batch update item that are set.
+// Whether a label fits to the stored URL cannot be checked here.
+func validateLinkUpdate(item *model.BatchShiftUpdateItem, prefix string, r *Result) {
+	if item.LinkURL != nil {
+		v := validateLinkURL(*item.LinkURL, prefix+"link_url", r)
+		item.LinkURL = &v
+	}
+	if item.LinkLabelDE != nil {
+		v := validateLinkLabel(*item.LinkLabelDE, prefix+"link_label_de", "German link label", r)
+		item.LinkLabelDE = &v
+	}
+	if item.LinkLabelEN != nil {
+		v := validateLinkLabel(*item.LinkLabelEN, prefix+"link_label_en", "English link label", r)
+		item.LinkLabelEN = &v
+	}
+	if item.LinkURL != nil && *item.LinkURL == "" &&
+		((item.LinkLabelDE != nil && *item.LinkLabelDE != "") || (item.LinkLabelEN != nil && *item.LinkLabelEN != "")) {
+		r.AddInvalid(prefix+"link_label_de", "A link label needs a link")
+	}
+	if item.LinkLabelDE != nil && item.LinkLabelEN != nil && (*item.LinkLabelDE == "") != (*item.LinkLabelEN == "") {
+		r.AddInvalid(prefix+"link_label_de", "Fill in the link label in both languages or leave both empty")
+	}
+}
+
+// validateLinkURL trims the URL and checks that it is an absolute http or https
+// URL. It is deliberately not sanitised as text: that would turn "&" in query
+// strings into "&amp;". The output is escaped where it is rendered.
+func validateLinkURL(raw, field string, r *Result) string {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return ""
+	}
+	if utf8.RuneCountInString(raw) > MaxLinkURLLength {
+		r.AddTooLong(field, "Link", MaxLinkURLLength)
+		return raw
+	}
+	for _, c := range raw {
+		if unicode.IsSpace(c) || unicode.IsControl(c) {
+			r.AddInvalid(field, "Link must not contain spaces or control characters")
+			return raw
+		}
+	}
+	u, err := url.Parse(raw)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		r.AddInvalid(field, "Link must be an absolute http or https URL")
+	}
+	return raw
+}
+
+// validateLinkLabel sanitises a link label and returns it as plain text. Unlike
+// other text fields it is not stored HTML-escaped: the label is only ever shown
+// as text (x-text, title, aria-label), never as HTML, so "&" must stay "&".
+func validateLinkLabel(value, field, displayName string, r *Result) string {
+	return html.UnescapeString(ValidateMaxLength(value, field, displayName, MaxLinkLabelLength, r))
 }

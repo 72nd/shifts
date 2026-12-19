@@ -212,6 +212,7 @@
         "sort_desc": "Absteigend sortieren"
     },
     "nav": {
+        "more": "Mehr",
         "logout": "Abmelden",
         "help": "Hilfe",
         "home": "Start",
@@ -594,7 +595,17 @@
             "error_details_required": "Bitte fülle die Pflichtangaben aus.",
             "error_attendance_order": "Das Ende der Anwesenheit liegt vor dem Beginn.",
             "join_details_summary": "Deine Angaben: {summary}",
-            "join_change_details": "Ändern"
+            "join_change_details": "Ändern",
+            "link_default": "Link öffnen",
+            "link_url": "Link",
+            "link_label": "Beschriftung",
+            "link_label_de": "Beschriftung (Deutsch)",
+            "link_label_en": "Beschriftung (Englisch)",
+            "link_external": "öffnet eine externe Seite in neuem Tab",
+            "link_indicator": "Mit Link",
+            "link_url_invalid": "Der Link muss mit http:// oder https:// beginnen.",
+            "link_label_without_url": "Ohne Link wird die Beschriftung nicht angezeigt. Trag einen Link ein oder leere die Beschriftung.",
+            "link_label_both": "Fülle die Beschriftung in beiden Sprachen aus oder lass beide leer."
         },
         "deleted": {
             "title": "Schichtplan gelöscht",

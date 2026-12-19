@@ -126,7 +126,7 @@ func (db *DB) GetShiftTypesByPlan(planID int64) ([]ShiftType, error) {
             st.location_de, st.location_en,
             st.load_factor, st.popularity, st.exp_min_count, st.exp_min_level,
             s.id, s.start_time, s.duration, s.required,
-            s.comment_de, s.comment_en, s.is_locked,
+            s.comment_de, s.comment_en, s.link_url, s.link_label_de, s.link_label_en, s.is_locked,
             s.load_factor, s.popularity, s.exp_min_count, s.exp_min_level,
             ` + participantJoinColumns + `
         FROM shift_types st
@@ -171,6 +171,7 @@ func (db *DB) groupShiftTypesResult(rows *sql.Rows) ([]ShiftType, error) {
 		var shiftRequired sql.NullInt64
 		var shiftCommentDE sql.NullString
 		var shiftCommentEN sql.NullString
+		var shiftLinkURL, shiftLinkLabelDE, shiftLinkLabelEN sql.NullString
 		var shiftIsLocked sql.NullBool
 		var overrides shiftOverrides
 
@@ -183,7 +184,7 @@ func (db *DB) groupShiftTypesResult(rows *sql.Rows) ([]ShiftType, error) {
 			&typeLocDE, &typeLocEN,
 			&typeLoadFactor, &typePopularity, &typeExpMinCount, &typeExpMinLevel,
 			&shiftID, &shiftStartTime, &shiftDuration, &shiftRequired,
-			&shiftCommentDE, &shiftCommentEN, &shiftIsLocked,
+			&shiftCommentDE, &shiftCommentEN, &shiftLinkURL, &shiftLinkLabelDE, &shiftLinkLabelEN, &shiftIsLocked,
 			&overrides.loadFactor, &overrides.popularity, &overrides.expMinCount, &overrides.expMinLevel,
 		}
 		if err := rows.Scan(append(dest, np.scanDest()...)...); err != nil {
@@ -240,6 +241,9 @@ func (db *DB) groupShiftTypesResult(rows *sql.Rows) ([]ShiftType, error) {
 					Required:     int(shiftRequired.Int64),
 					CommentDE:    shiftCommentDE.String,
 					CommentEN:    shiftCommentEN.String,
+					LinkURL:      shiftLinkURL.String,
+					LinkLabelDE:  shiftLinkLabelDE.String,
+					LinkLabelEN:  shiftLinkLabelEN.String,
 					IsLocked:     shiftIsLocked.Bool,
 					Participants: []Participant{},
 				}

@@ -224,6 +224,9 @@ func ShiftToResponse(shift *db.Shift) model.ShiftResponse {
 		CommentEN:     shift.CommentEN,
 		CommentDEHTML: shift.CommentDEHTML,
 		CommentENHTML: shift.CommentENHTML,
+		LinkURL:       shift.LinkURL,
+		LinkLabelDE:   shift.LinkLabelDE,
+		LinkLabelEN:   shift.LinkLabelEN,
 		IsLocked:      shift.IsLocked,
 		LoadFactor:    shift.LoadFactor,
 		Popularity:    shift.Popularity,
@@ -264,6 +267,10 @@ func BatchShiftCreateRequestToNewShifts(items []model.ShiftCreateRequest) []db.N
 			CommentDE: item.CommentDE,
 			CommentEN: item.CommentEN,
 
+			LinkURL:     item.LinkURL,
+			LinkLabelDE: item.LinkLabelDE,
+			LinkLabelEN: item.LinkLabelEN,
+
 			LoadFactor:  item.LoadFactor,
 			Popularity:  item.Popularity,
 			ExpMinCount: item.ExpMinCount,
@@ -285,6 +292,10 @@ func BatchShiftUpdateRequestToBatchUpdates(items []model.BatchShiftUpdateItem) [
 			Required:  item.Required,
 			CommentDE: item.CommentDE,
 			CommentEN: item.CommentEN,
+
+			LinkURL:     item.LinkURL,
+			LinkLabelDE: item.LinkLabelDE,
+			LinkLabelEN: item.LinkLabelEN,
 		}
 	}
 	return updates

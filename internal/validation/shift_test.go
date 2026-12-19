@@ -525,3 +525,40 @@ func TestValidateParticipantName(t *testing.T) {
 		})
 	}
 }
+
+func TestShiftLinkValidation(t *testing.T) {
+	cases := []struct {
+		name        string
+		url, de, en string
+		want        []string
+		wantURL     string
+	}{
+		{"none", "", "", "", nil, ""},
+		{"url only", "https://example.org/a?x=1&y=2", "", "", nil, "https://example.org/a?x=1&y=2"},
+		{"trimmed", "  http://example.org  ", "", "", nil, "http://example.org"},
+		{"with labels", "https://example.org", "Plan", "Map", nil, "https://example.org"},
+		{"ampersand in label stays plain", "https://example.org", "A & B", "C & D", nil, "https://example.org"},
+		{"javascript", "javascript:alert(1)", "", "", []string{"link_url"}, "javascript:alert(1)"},
+		{"relative", "/foo", "", "", []string{"link_url"}, "/foo"},
+		{"no host", "https://", "", "", []string{"link_url"}, "https://"},
+		{"space inside", "https://example.org/a b", "", "", []string{"link_url"}, "https://example.org/a b"},
+		{"too long", "https://example.org/" + strings.Repeat("a", MaxLinkURLLength), "", "", []string{"link_url"}, ""},
+		{"label without url", "", "Plan", "Map", []string{"link_label_de"}, ""},
+		{"one label only", "https://example.org", "Plan", "", []string{"link_label_de"}, "https://example.org"},
+		{"label too long", "https://example.org", strings.Repeat("a", MaxLinkLabelLength+1), "x", []string{"link_label_de"}, "https://example.org"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			r := NewResult()
+			u, de, en := c.url, c.de, c.en
+			validateLink(&u, &de, &en, "", r)
+			sameFields(t, r, c.want)
+			if c.name == "ampersand in label stays plain" && (de != "A & B" || en != "C & D") {
+				t.Errorf("labels = %q %q, want them unescaped", de, en)
+			}
+			if c.name != "too long" && u != c.wantURL {
+				t.Errorf("url = %q, want %q", u, c.wantURL)
+			}
+		})
+	}
+}

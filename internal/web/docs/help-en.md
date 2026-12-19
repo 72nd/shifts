@@ -67,6 +67,8 @@ If the shift has become full in the meantime, the dialog warns you. Choose anoth
 
 **Comment:** In the list, shifts with a comment can be expanded with the arrow. In the timetable and the timeline the whole comment is in the shift's window.
 
+**Link:** Some shifts have a link, for example to instructions or a map. Such a shift shows a button that opens the page in a new tab. It reads "Open link" or the label the organisers chose.
+
 **My plan:** As soon as somebody is signed up in the plan, the bar above the shifts has the button "My shifts as PDF". It opens a small window: you choose your name (preset with the name you signed up with last, or your login name), see your shifts and hours, and download them as an A5 sheet to take with you.
 
 ### Views
@@ -136,6 +138,7 @@ All times are local times of the event and are shown the same on every device.
 - Shift type, start time and duration in minutes. The field "Day (relative to start)" sets the date of the start time; 1 is the first day of the plan.
 - Required participants, or "Unlimited participants" for shifts without an upper limit.
 - A comment (optional, Markdown), for example for acts or notes.
+- A link (optional): an address that starts with http:// or https://, and a label. The label needs a link, and in bilingual plans you fill in the label in German and English or leave both fields empty.
 
 "Create several shifts" (button in the dialog for a new shift) opens a list in which every row is one shift with its own date, time, duration and number of participants. The shift type is the same for all rows. "Add row" continues after the last row (same duration and participants); the copy button next to a row creates an identical row, for shifts at the same time. Everything is created in one go: if one row is invalid, nothing is created and the row is marked. "Paste as text" takes one shift per line: `[date] start - end participants` or `[date] start duration participants`, for example `23.5. 10:00 - 12:00 3` or `2026-05-23 10:00 120 3`. The syntax and an example are shown below the text box. The date can be `23.5.`, `23.5.2026` or `2026-05-23`; without a date a line uses the date of the line before. Start and end also work without minutes (`10-12`) and with `–` or without spaces around the dash. As duration `120`, `2h`, `1h30` and `1:30` work, and `-1` means unlimited participants. Lines that cannot be read are listed by number and stay in the text box. Up to 100 shifts at once.
 

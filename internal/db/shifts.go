@@ -19,6 +19,9 @@ type Shift struct {
 	CommentEN     string         `json:"comment_en"`
 	CommentDEHTML *string        `json:"comment_de_html,omitempty"`
 	CommentENHTML *string        `json:"comment_en_html,omitempty"`
+	LinkURL       string         `json:"link_url"`
+	LinkLabelDE   string         `json:"link_label_de"`
+	LinkLabelEN   string         `json:"link_label_en"`
 	IsLocked      bool           `json:"is_locked"`
 	Participants  []Participant  `json:"participants,omitempty"`
 	// Overrides of the shift type's coordination settings (nil = as the type).
@@ -29,11 +32,11 @@ type Shift struct {
 }
 
 // shiftColumns are the shifts columns in the order scanShift expects.
-const shiftColumns = `id, type_id, start_time, duration, required, comment_de, comment_en, is_locked,
+const shiftColumns = `id, type_id, start_time, duration, required, comment_de, comment_en, link_url, link_label_de, link_label_en, is_locked,
 	load_factor, popularity, exp_min_count, exp_min_level`
 
 // shiftJoinColumns are the same columns qualified with the alias s, for JOIN queries.
-const shiftJoinColumns = `s.id, s.type_id, s.start_time, s.duration, s.required, s.comment_de, s.comment_en, s.is_locked,
+const shiftJoinColumns = `s.id, s.type_id, s.start_time, s.duration, s.required, s.comment_de, s.comment_en, s.link_url, s.link_label_de, s.link_label_en, s.is_locked,
 	s.load_factor, s.popularity, s.exp_min_count, s.exp_min_level`
 
 // nullableShiftOverrides scans the four override columns.
@@ -68,7 +71,7 @@ func (o shiftOverrides) apply(s *Shift) {
 func scanShift(row rowScanner) (Shift, error) {
 	var s Shift
 	var o shiftOverrides
-	err := row.Scan(&s.ID, &s.TypeID, &s.StartTime, &s.Duration, &s.Required, &s.CommentDE, &s.CommentEN, &s.IsLocked,
+	err := row.Scan(&s.ID, &s.TypeID, &s.StartTime, &s.Duration, &s.Required, &s.CommentDE, &s.CommentEN, &s.LinkURL, &s.LinkLabelDE, &s.LinkLabelEN, &s.IsLocked,
 		&o.loadFactor, &o.popularity, &o.expMinCount, &o.expMinLevel)
 	if err != nil {
 		return s, err
@@ -97,6 +100,10 @@ type NewShift struct {
 	Required  int            `json:"required"`
 	CommentDE string         `json:"comment_de"`
 	CommentEN string         `json:"comment_en"`
+	// Optional link and button labels.
+	LinkURL     string `json:"link_url"`
+	LinkLabelDE string `json:"link_label_de"`
+	LinkLabelEN string `json:"link_label_en"`
 	// Overrides of the shift type's coordination settings (nil = as the type).
 	LoadFactor  *float64 `json:"load_factor,omitempty"`
 	Popularity  *string  `json:"popularity,omitempty"`
@@ -122,9 +129,9 @@ func (db *DB) CreateShift(shift NewShift) (*Shift, error) {
 		query := `
             INSERT INTO shifts (
                 type_id, start_time, duration, required,
-                comment_de, comment_en,
+                comment_de, comment_en, link_url, link_label_de, link_label_en,
                 load_factor, popularity, exp_min_count, exp_min_level
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `
 		res, err := tx.Exec(query,
 			shift.TypeID,
@@ -133,6 +140,9 @@ func (db *DB) CreateShift(shift NewShift) (*Shift, error) {
 			shift.Required,
 			shift.CommentDE,
 			shift.CommentEN,
+			shift.LinkURL,
+			shift.LinkLabelDE,
+			shift.LinkLabelEN,
 			shift.LoadFactor,
 			shift.Popularity,
 			shift.ExpMinCount,
@@ -221,6 +231,7 @@ func (db *DB) groupShiftsResult(rows *sql.Rows) ([]Shift, error) {
 		var shiftRequired int
 		var shiftCommentDE string
 		var shiftCommentEN string
+		var shiftLinkURL, shiftLinkLabelDE, shiftLinkLabelEN string
 		var shiftIsLocked bool
 		var overrides shiftOverrides
 
@@ -229,7 +240,7 @@ func (db *DB) groupShiftsResult(rows *sql.Rows) ([]Shift, error) {
 
 		dest := []any{
 			&shiftID, &shiftTypeID, &shiftStartTime, &shiftDuration, &shiftRequired,
-			&shiftCommentDE, &shiftCommentEN, &shiftIsLocked,
+			&shiftCommentDE, &shiftCommentEN, &shiftLinkURL, &shiftLinkLabelDE, &shiftLinkLabelEN, &shiftIsLocked,
 			&overrides.loadFactor, &overrides.popularity, &overrides.expMinCount, &overrides.expMinLevel,
 		}
 		if err := rows.Scan(append(dest, np.scanDest()...)...); err != nil {
@@ -247,6 +258,9 @@ func (db *DB) groupShiftsResult(rows *sql.Rows) ([]Shift, error) {
 				Required:     shiftRequired,
 				CommentDE:    shiftCommentDE,
 				CommentEN:    shiftCommentEN,
+				LinkURL:      shiftLinkURL,
+				LinkLabelDE:  shiftLinkLabelDE,
+				LinkLabelEN:  shiftLinkLabelEN,
 				IsLocked:     shiftIsLocked,
 				Participants: []Participant{},
 			}
@@ -294,6 +308,9 @@ func (db *DB) UpdateShift(id int64, shift Shift) error {
             required = ?,
             comment_de = ?,
             comment_en = ?,
+            link_url = ?,
+            link_label_de = ?,
+            link_label_en = ?,
             load_factor = ?,
             popularity = ?,
             exp_min_count = ?,
@@ -306,6 +323,9 @@ func (db *DB) UpdateShift(id int64, shift Shift) error {
 		shift.Required,
 		shift.CommentDE,
 		shift.CommentEN,
+		shift.LinkURL,
+		shift.LinkLabelDE,
+		shift.LinkLabelEN,
 		shift.LoadFactor,
 		shift.Popularity,
 		shift.ExpMinCount,

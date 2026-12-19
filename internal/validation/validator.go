@@ -19,6 +19,8 @@ const (
 	MaxDescriptionLength = 5000
 	MaxLocationLength    = 200
 	MaxCommentLength     = 2000
+	MaxLinkURLLength     = 2048
+	MaxLinkLabelLength   = 60
 
 	// MaxShiftDuration is the longest shift in minutes (31 days); MaxRequired the highest number of people per shift.
 	MaxShiftDuration = 31 * 24 * 60
