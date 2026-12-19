@@ -25,7 +25,6 @@
   --timetable-slot-height: 1rem; /* One 15 min slot; single source of truth, scales with the font size */
   --timetable-gap-height: max(calc(3 * var(--timetable-slot-height)), 2.75rem); /* Band for a collapsed empty stretch (44 px touch target) */
   position: relative;
-  container-type: inline-size; /* 100cqw = visible width: phone column widths (head and body resolve it against this box) */
   background: oklch(var(--b1));
   border-radius: 0.5rem;
   border: 1px solid oklch(var(--bc) / 0.2);
@@ -540,7 +539,7 @@
 @media (max-width: 768px) {
   .timetable-unified {
     --timetable-rail-width: 2.5rem;
-    --timetable-col-min: calc((100cqw - var(--timetable-rail-width)) / 2.25); /* a bit less than half the visible width: the third column peeks out, so people see that there are more */
+    --timetable-col-min: calc((var(--page-w, 100vw) - var(--timetable-rail-width)) / 2.25); /* a bit less than half the page width (a plain px value shared by head and body; no container query units): the third column peeks out, so people see that there are more */
     --timetable-slot-height: 0.75rem; /* the line counts of the cards mirror this */
   }
 
@@ -584,7 +583,7 @@
   /* Compact on phones: shorter slots and narrower columns (about three across); the line counts mirror SLOT_PX_PHONE_COMPACT */
   .timetable-unified.is-compact {
     --timetable-slot-height: 0.5rem;
-    --timetable-col-min: calc((100cqw - var(--timetable-rail-width)) / 3.25);
+    --timetable-col-min: calc((var(--page-w, 100vw) - var(--timetable-rail-width)) / 3.25);
   }
 
   .timetable-body {

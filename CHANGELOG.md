@@ -377,3 +377,7 @@ The API gets batch sign-ups and per-shift overrides in batch shift creation. On 
 
 
 ## v0.26.0
+
+- **Fix: Comment line on compact timetable cards (phones)** With the compact button on, a card now shows its comment line only from 105 minutes on (otherwise from 90), so the comment no longer covers the participants. Shorter cards show the comment icon instead.
+- **Fix: View dropdown text on phones** The entries of the view dropdown (and other menus) are vertically centred in their 44 px rows; the text sat at the top before.
+- **Fix: Timetable header column widths on iPhones** The type headers could end up narrower than the columns below on a real iPhone. Header and columns now use the same fixed width on phones.

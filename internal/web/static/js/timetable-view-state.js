@@ -19,12 +19,13 @@ const WIDE_SCREEN = '(min-width: 768px)'; // Tailwind md
 const NAME_LINE_PX = 15;
 const CARD_CHROME_PX = 23;
 const COMMENT_MINUTES = 90; // from here a card also shows one line of its comment
+const COMMENT_MINUTES_PHONE_COMPACT = 105; // 8 px slots: 90 min leave no room for the comment below one name line
 const DENSITY_KEY = 'timetable_density';
 const CLICK_ADD_KEY = 'timetable_click_add';
 
-function nameLines(shift, slotPx) {
+function nameLines(shift, slotPx, commentShown) {
     const height = (shift.durationMinutes || 15) / 15 * slotPx;
-    const comment = shift.comment && shift.durationMinutes >= COMMENT_MINUTES ? 1 : 0;
+    const comment = commentShown ? 1 : 0;
     return Math.max(1, Math.floor((height - CARD_CHROME_PX) / NAME_LINE_PX) - comment);
 }
 
@@ -118,6 +119,16 @@ export function timetableViewState() {
             } catch (e) { /* not persisted */ }
         },
 
+        /**
+         * Whether a card prints a line of its comment. The names matter more: on phones in compact mode the
+         * line needs a longer card. `phone` is forced for the style variables, which cover both widths.
+         */
+        shiftShowsComment(shift, phone = window.matchMedia(`(max-width: 767px)`).matches) {
+            if (!shift.comment) return false;
+            const compactPhone = phone && this.timetableDensity === 'compact';
+            return shift.durationMinutes >= (compactPhone ? COMMENT_MINUTES_PHONE_COMPACT : COMMENT_MINUTES);
+        },
+
         getTimetableShiftStyle(shift) {
             if (!shift) return {};
             const compact = this.timetableDensity === 'compact';
@@ -137,8 +148,8 @@ export function timetableViewState() {
                 height,
                 left: `calc(${leftPercent}% + 2px)`,
                 width: `calc(${widthPercent}% - ${horizontalPadding}px)`,
-                '--names-wide': nameLines(shift, compact ? SLOT_PX_NARROW : SLOT_PX_WIDE),
-                '--names-narrow': nameLines(shift, compact ? SLOT_PX_PHONE_COMPACT : SLOT_PX_NARROW)
+                '--names-wide': nameLines(shift, compact ? SLOT_PX_NARROW : SLOT_PX_WIDE, this.shiftShowsComment(shift, false)),
+                '--names-narrow': nameLines(shift, compact ? SLOT_PX_PHONE_COMPACT : SLOT_PX_NARROW, this.shiftShowsComment(shift, true))
             };
         },
 
