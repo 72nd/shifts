@@ -20,6 +20,22 @@
             {{ template "icon-calendar" "" }}
             <span x-text="formatDateRange(plan.start_date, plan.end_date)"></span>
         </span>
+        <!-- Event links: always visible on desktop, wrap onto a second line when there are many -->
+        <nav :aria-label="$t('shift_plans.view.event_links')" x-show="planLinks.length" x-cloak data-plan-links class="contents">
+            <ul class="flex flex-wrap items-center gap-2">
+                <template x-for="l in planLinks" :key="l.url + l.label">
+                    <li>
+                        <a :href="l.url" :target="l.kind === 'web' ? '_blank' : null" :rel="l.kind === 'web' ? 'noopener noreferrer' : null" :title="l.label"
+                           class="btn btn-sm btn-ghost gap-1.5 border-base-content/20 font-normal normal-case">
+                            <span class="max-w-56 truncate" x-text="l.label"></span>
+                            <template x-if="l.kind === 'web'"><span class="inline-flex">{{ template "icon-external-link" "" }}<span class="sr-only" x-text="$t('shift_plans.view.link_external')"></span></span></template>
+                            <template x-if="l.kind === 'mail'"><span class="inline-flex">{{ template "icon-mail" "" }}</span></template>
+                            <template x-if="l.kind === 'phone'"><span class="inline-flex">{{ template "icon-phone" "" }}</span></template>
+                        </a>
+                    </li>
+                </template>
+            </ul>
+        </nav>
         <!-- temporarily visible on desktop, see prj/layout-rebuild-plan.md 2.1 (the info window shows it too) -->
         <span x-show="realtimeStatus === 'live' && viewers >= 1" x-cloak class="inline-flex items-center gap-1.5" :title="viewersText">
             {{ template "icon-eye" "" }}

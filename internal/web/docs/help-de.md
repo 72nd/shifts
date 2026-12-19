@@ -48,12 +48,16 @@ Der kollaborative Planungsmodus unterscheidet sich vom normalen Modus, bei dem e
 1. Alle Personen können zunächst Interesse an einer Schicht bekunden. Schichten können in diesem Modus bewusst »überbucht« werden. Auf diese Weise werden die Bedürfnisse und Wünsche aller Crewmitglieder transparent gemacht.
 2. Auf Grundlage der bekundeten Interessen kann das Team nun entscheiden, welche Schichten konkret wie besetzt werden. Wer ausgewählt wird, wird als eingeteilt markiert, die übrigen als nicht berücksichtigt (sie werden nicht gelöscht, siehe »Koordination«). Finalisierte Schichten können vom Admin fixiert bzw. gesperrt werden. Danach sind sie für reguläre Nutzer:innen nicht mehr veränderbar. Fixierte Schichten werden farblich hervorgehoben.
 
-Dadurch ist für alle Beteiligten jederzeit ersichtlich, welche Schichten definitiv zugeteilt sind. Da Personen sich nicht mehr eigenständig aus fixierten Schichten austragen können, werden sie motiviert, sich bei notwendigen Änderungen an ihre Crewkoordination zu wenden. Den Modus erkennst Du in der Planansicht am Hinweis »Kollaborative Planung« in der Kopfzeile; mit dem Pfeil daneben klappst Du die Erklärung auf.
+Dadurch ist für alle Beteiligten jederzeit ersichtlich, welche Schichten definitiv zugeteilt sind. Da Personen sich nicht mehr eigenständig aus fixierten Schichten austragen können, werden sie motiviert, sich bei notwendigen Änderungen an ihre Crewkoordination zu wenden. Ob ein Plan kollaborativ ist, steht im Info-Fenster: Tippe oder klicke auf das (i) neben dem Plantitel.
 
 
 ## Für Nutzende
 
 Du brauchst nur den Link zum Schichtplan, den Du von den Organisator:innen bekommst. Ein Konto ist nicht nötig, zum Eintragen reicht ein Name.
+
+**Infos und Links:** Neben dem Plantitel steht ein (i), wenn die Organisator:innen etwas hinterlegt haben. Es öffnet das Info-Fenster mit dem vollständigen Titel, den Daten, den Links zur Veranstaltung (zum Beispiel Lageplan oder Helfer:innen-Chat), der Beschreibung, dem Hinweis zur kollaborativen Planung und der Zahl der Personen, die gerade zusehen. Sind Links hinterlegt, hat das (i) einen farbigen Rahmen. Links öffnen sich in einem neuen Tab, der Schichtplan bleibt offen. Auf großen Bildschirmen stehen die Links zusätzlich direkt neben den Daten.
+
+**Mehr (⋮):** Auf dem Smartphone findest Du Sprache, Hell/Dunkel, Hilfe und die Anmeldung für Organisator:innen im Menü »Mehr« oben rechts.
 
 ### Ein- und Austragen in Schichten
 
@@ -113,7 +117,7 @@ Die Live-Aktualisierung kann von den Betreiber:innen der Instanz abgeschaltet we
 
 ## Für Admins
 
-Organisator:innen verwalten den Plan mit dem Adminpasswort, das beim Anlegen vergeben wird. Solange Du nicht angemeldet bist, zeigt die Werkzeugleiste ein Schloss; ein Klick darauf öffnet den Admin-Login. Der Browser merkt sich die Anmeldung, bis Du Dich mit »Logout« abmeldest. Danach erscheinen »Neue Schicht« in der Werkzeugleiste und das Menü »Verwaltung« mit neuen Schichttypen, Sortierung, Einstellungen, Export, Koordination (falls eingeschaltet), Statistik und Logout. Admins können außerdem Eintragungen in fixierten Schichten ändern.
+Organisator:innen verwalten den Plan mit dem Adminpasswort, das beim Anlegen vergeben wird. Solange Du nicht angemeldet bist, zeigt die Werkzeugleiste ein Schloss (auf dem Smartphone: »Als Organisator:in anmelden« im Menü »Mehr« ⋮); ein Klick darauf öffnet den Admin-Login. Der Browser merkt sich die Anmeldung, bis Du Dich mit »Logout« abmeldest. Danach erscheinen »Neue Schicht« in der Werkzeugleiste und das Menü »Verwaltung« mit neuen Schichttypen, Sortierung, Einstellungen, Export, Koordination (falls eingeschaltet), Statistik und Logout. Admins können außerdem Eintragungen in fixierten Schichten ändern.
 
 **Protokoll (nur hinter einem Login-Proxy):** Läuft die Instanz hinter einem Login-Proxy, sehen Admins, wer eine Person eingetragen, ausgetragen oder eingeteilt, wer eine Schicht fixiert und wer die Koordination übernommen hat. Du öffnest es pro Schicht mit dem Uhr-Knopf im Fenster der Schicht (in Liste und Chronologie: »Protokoll« im ⋮-Menü der Schicht) oder für den ganzen Plan mit »Protokoll« im Menü »Verwaltung«. Dort suchst Du nach einem Namen, filterst nach der Art der Änderung und blendest alles aus, was Leute für sich selbst getan haben. In Zeitplan und Liste zeigt der Mauszeiger auf einem Namen, wer die Person eingetragen hat. Das sehen nur Admins. Die Benutzernamen sind personenbezogene Daten und werden nach der Frist gelöscht, die die Betreiber:innen eingestellt haben.
 
@@ -155,6 +159,7 @@ Die Einstellungen öffnest Du über »Verwaltung« → »Einstellungen«:
 - **Veranstaltungstag anzeigen:** Die Planansichten zeigen vor jedem Datum den Tag der Veranstaltung, z. B. »Tag 3 · Samstag, 20. Dezember«. Tag 1 ist das Startdatum des Plans.
 - **Koordination verwenden:** schaltet die Koordination ein (siehe »Koordination«).
 - **Titel und Beschreibung** des Plans.
+- **Links** für das Info-Fenster (bis zu acht, jeweils mit Beschriftung, in zweisprachigen Plänen auf Deutsch und Englisch, und einer Adresse, die mit http://, https://, mailto: oder tel: beginnt): derzeit nur über die API (Feld `links`). Die Teilnehmenden sehen nur die Beschriftung.
 - **Start- und Enddatum.** Eine Schicht muss an einem Tag innerhalb dieses Zeitraums beginnen.
 - **Tagesgrenze:** Schichten vor dieser Uhrzeit gehören zum Vortag. Bei 04:00 zählt eine Schicht um 02:00 zum Vortag. Standard ist 00:00.
 

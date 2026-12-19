@@ -48,12 +48,16 @@ The collaborative planning mode differs from the normal mode, in which the aim i
 1. All people can initially express interest in a shift. Shifts can be deliberately "overbooked" in this mode. In this way, the needs and wishes of all crew members are made transparent.
 2. Based on the expressed interests, the team can now decide which shifts are concretely filled how. People who are chosen are marked as assigned, the others as not selected (they are not deleted, see "Coordination"). Finalised shifts can be fixed or locked by the admin. After that, they are no longer changeable for regular users. Fixed shifts are highlighted in colour.
 
-This makes it clear to all participants at all times which shifts are definitively assigned. Since people can no longer remove themselves from fixed shifts independently, they are motivated to contact their crew coordination for necessary changes. In the plan view you recognise the mode by the note "Collaborative planning" in the header; the arrow next to it shows the explanation.
+This makes it clear to all participants at all times which shifts are definitively assigned. Since people can no longer remove themselves from fixed shifts independently, they are motivated to contact their crew coordination for necessary changes. Whether a plan is collaborative is shown in the info window: tap or click the (i) next to the plan title.
 
 
 ## For Users
 
 All you need is the link to the shift plan, which you get from the organisers. You don't need an account; a name is enough to sign up.
+
+**Info and links:** An (i) next to the plan title appears when the organisers have added something. It opens the info window with the full title, the dates, the event links (for example a site map or the volunteer chat), the description, the note on collaborative planning and the number of people watching. If there are links, the (i) has a coloured frame. Links open in a new tab, the shift plan stays open. On large screens the links are also shown right next to the dates.
+
+**More (⋮):** On phones, language, light/dark, help and the organiser sign-in are in the "More" menu at the top right.
 
 ### Signing Up for and Leaving Shifts
 
@@ -113,7 +117,7 @@ The operators of the instance can switch live updates off. In that case, you onl
 
 ## For Admins
 
-Organisers manage the plan with the admin password, which is assigned when the plan is created. While you are not signed in, the toolbar shows a lock; click it to open the admin login. The browser remembers the login until you sign out with "Logout". Then "New shift" appears in the toolbar and the "Manage" menu holds the management functions: new shift types, sorting, settings, export, coordination (if switched on), statistics and logout. Admins can also change sign-ups in locked shifts.
+Organisers manage the plan with the admin password, which is assigned when the plan is created. While you are not signed in, the toolbar shows a lock (on phones: "Sign in as organiser" in the "More" menu ⋮); click it to open the admin login. The browser remembers the login until you sign out with "Logout". Then "New shift" appears in the toolbar and the "Manage" menu holds the management functions: new shift types, sorting, settings, export, coordination (if switched on), statistics and logout. Admins can also change sign-ups in locked shifts.
 
 **Activity log (only behind a login proxy):** If the instance runs behind a login proxy, admins can see who signed up, removed or assigned a person, who locked a shift and who applied the coordination. Open it per shift with the clock button in the shift's window (in the list and the chronological view: "Activity log" in the ⋮ menu of the shift), or for the whole plan with "Activity log" in the "Manage" menu. There you can search for a name, filter by kind of change and hide everything people did for themselves. In the timetable and the list, hover a name with the mouse to see who signed that person up. Only admins see this. The user names are personal data and are deleted after the period the operators configured.
 
@@ -156,6 +160,7 @@ Open the settings with "Manage" → "Settings":
 - **Show the event day next to dates:** the plan views put the day of the event in front of each date, e.g. "Day 3 · Saturday, December 20". Day 1 is the plan's start date.
 - **Use coordination:** switches on coordination (see "Coordination").
 - **Title and description** of the plan.
+- **Links** for the info window (up to eight, each with a label, in German and English in bilingual plans, and an address starting with http://, https://, mailto: or tel:): for now only through the API (field `links`). Participants only see the label.
 - **Start and end date.** A shift must begin on a day within this period.
 - **Day boundary:** shifts before this time belong to the previous day. With 04:00, a shift at 02:00 counts for the previous day. The default is 00:00.
 
