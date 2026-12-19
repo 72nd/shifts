@@ -1,5 +1,18 @@
 import { Modal } from './modal.js';
 
+const TABS = ['plan', 'links', 'options'];
+
+// Which tab holds the field of a validation error (links.* is added with the link list).
+const ERROR_TAB = {
+    title_de: 'plan',
+    title_en: 'plan',
+    description_de: 'plan',
+    description_en: 'plan',
+    start_date: 'plan',
+    end_date: 'plan',
+    day_boundary_time: 'plan'
+};
+
 export class SettingsModal extends Modal {
     constructor(planToken, adminToken, onSuccess) {
         super('settings_modal');
@@ -25,6 +38,7 @@ export class SettingsModal extends Modal {
         this.end_date = '';
         this.day_boundary_time = '00:00'; // Default to midnight
         this.errors = {}; // Field-level validation errors
+        this.tab = 'plan'; // the dialog always opens on the first tab
         this.showDeleteConfirm = false;
         this.deletePassword = '';
         this.deleteError = '';
@@ -57,6 +71,58 @@ export class SettingsModal extends Modal {
         this.end_date = plan.end_date || '';
 
         this.open();
+    }
+
+    setTab(name) {
+        if (TABS.includes(name)) this.tab = name;
+    }
+
+    /** Moves focus between tabs with the arrow keys (WAI-ARIA tabs pattern). */
+    tabKey(event) {
+        const i = TABS.indexOf(this.tab);
+        let next = null;
+        if (event.key === 'ArrowRight') next = TABS[(i + 1) % TABS.length];
+        else if (event.key === 'ArrowLeft') next = TABS[(i + TABS.length - 1) % TABS.length];
+        else if (event.key === 'Home') next = TABS[0];
+        else if (event.key === 'End') next = TABS[TABS.length - 1];
+        if (!next) return;
+        event.preventDefault();
+        this.setTab(next);
+        // Alpine runs this after the DOM update of the new tab state
+        setTimeout(() => document.getElementById(`settings-tab-${next}`)?.focus(), 0);
+    }
+
+    /** True if a field of this tab has a validation error. */
+    tabError(name) {
+        return Object.keys(this.errors).some(field => this.errors[field] && ERROR_TAB[field] === name);
+    }
+
+    /**
+     * Scope for the page-tabs partial: its names, delegated to the current modal.
+     * current() looks the modal up on every call, because the plan view replaces
+     * its settingsModal instance (a captured `this` would go stale).
+     */
+    tabScope(current) {
+        return {
+            tabs: TABS,
+            tabPrefix: 'settings',
+            get tab() { return current().tab; },
+            tabLabel: name => AlpineI18n.t(`shift_plans.settings.tab_${name}`),
+            tabCount: () => 0,
+            tabError: name => current().tabError(name),
+            setTab: name => current().setTab(name),
+            tabKey: event => current().tabKey(event)
+        };
+    }
+
+    /** After a failed validation: show the first tab with an error and focus its first invalid field. */
+    revealError() {
+        const first = TABS.find(name => this.tabError(name));
+        if (!first) return;
+        this.setTab(first);
+        setTimeout(() => {
+            document.querySelector(`#settings-panel-${first} [aria-invalid="true"]`)?.focus();
+        }, 0);
     }
 
     validate() {
@@ -113,7 +179,10 @@ export class SettingsModal extends Modal {
     async submit() {
         // Bei Validierungsfehlern zeigen wir nur die Feldfehlermeldungen an
         // und aktivieren nicht das Error-Display
-        if (!this.validate()) return false;
+        if (!this.validate()) {
+            this.revealError();
+            return false;
+        }
 
         const url = `/api/plans/${this.planToken}`;
         const options = {
