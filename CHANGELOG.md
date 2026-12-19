@@ -376,7 +376,9 @@ The API gets batch sign-ups and per-shift overrides in batch shift creation. On 
 - **Enhancement: Flatter day tabs in the timetable and timeline** The day bar is white now (like the toolbar) and the days are flat tabs without boxes or dividing lines; the active day is bold, with its date in a muted brand colour. On phones the date sits above the event day, the scrollbar is hidden, and the compact button is a flat segment at the end of the bar. The timetable also scrolls the active day into view.
 
 
-## v0.26.0
+## v0.26.0 – Event links, shift links and a compact phone header
+
+Plans can carry up to eight event links and shifts get an optional link, both editable in the UI and the API. On phones the plan page has a slim top bar with an info window, and the settings dialog is split into tabs. The "Shifts only" button is gone. Two database migrations (`0009`, `0010`) run on first start, each with an automatic backup beforehand; no other action is needed when updating.
 
 - **Fix: Comment line on compact timetable cards (phones)** With the compact button on, a card now shows its comment line only from 105 minutes on (otherwise from 90), so the comment no longer covers the participants. Shorter cards show the comment icon instead.
 - **Fix: View dropdown text on phones** The entries of the view dropdown (and other menus) are vertically centred in their 44 px rows; the text sat at the top before.
@@ -397,4 +399,3 @@ The API gets batch sign-ups and per-shift overrides in batch shift creation. On 
 - **Enhancement: Fixed header in the info window** Title, dates and the close button stay visible while the content scrolls.
 - **Enhancement: "Shifts only" removed** The toolbar button is gone; the plan header is low enough to scroll out of the way.
 - **Enhancement: Calmer plan header** On wide screens the event links are plain text links in the brand colour instead of bordered buttons, so they no longer look like the toolbar buttons below. The gap above the title is smaller, and the toolbar has a line only at its bottom edge.
-- **Enhancement: Larger logo in the phone bar** The owl in the top bar of the plan page on phones is 40 px instead of 32 px.
