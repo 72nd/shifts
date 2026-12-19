@@ -7,6 +7,9 @@
 <meta name="description" content="{{ if .Data.Plan.DescriptionEN }}{{ .Data.Plan.DescriptionEN }}{{ else }}Shift plan for {{ .Data.Plan.TitleEN }}. Manage and join shifts easily.{{ end }}">
 {{ end }}
 
+{{/* EXPERIMENT phone_header: the navbar is replaced by the top row of plan-header on phones (compact mode only, see app.css) */}}
+{{ define "nav-class" }}exp-ph-hide-nav{{ end }}
+
 {{ define "content" }}
 <div x-data="shiftPlanView" data-default-view="{{ .Data.DefaultView }}">
     <!-- Loading State -->
