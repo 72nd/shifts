@@ -1,8 +1,12 @@
 {{ define "coord-people" }}
-<div x-data="coordPeople" class="space-y-4">
+<div x-data="coordPeople">
+    <template x-if="importing">
+        {{ template "coord-import" . }}
+    </template>
+    <div x-show="!importing" class="space-y-4">
     <div class="flex flex-wrap items-end gap-x-3 gap-y-2">
         <button type="button" class="btn btn-primary" @click="add()" x-text="$t('coord.people_add')"></button>
-        <button type="button" class="btn" @click="paste()" x-text="$t('coord.people_paste')"></button>
+        <button type="button" class="btn" @click="clearErrors(); importing = true" x-text="$t('coord.import_title')"></button>
         <label class="flex flex-col gap-1 text-sm min-w-0 sm:ml-auto">
             <span x-text="$t('coord.people_search')"></span>
             <input type="search" class="input input-bordered w-full sm:w-56" x-model="search" autocomplete="off">
@@ -104,5 +108,6 @@
     </ul>
 
     <p class="text-base-content/70" x-show="personList.length && !rows(personList).length" x-text="$t('coord.no_match')"></p>
+    </div>
 </div>
 {{ end }}

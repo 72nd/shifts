@@ -1,0 +1,100 @@
+{{/* Import of people from CSV or pasted text; replaces the list of the People tab while it is open. */}}
+{{ define "coord-import" }}
+<section x-data="coordImport" class="space-y-4 min-w-0" aria-labelledby="coord-import-title">
+    <h2 id="coord-import-title" class="text-lg font-semibold" x-text="$t('coord.import_title')"></h2>
+    {{ template "error-display" "modalError" }}
+
+    <template x-if="!result">
+        <div class="space-y-4">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="flex flex-col gap-1 items-start min-w-0">
+                    <label class="flex flex-col gap-1 w-full">
+                        <span class="text-sm font-medium" x-text="$t('coord.import_file')"></span>
+                        <input type="file" class="file-input file-input-bordered w-full" accept=".csv,.tsv,.txt,text/csv,text/plain"
+                            @change="pickFile($data, $event.target)">
+                    </label>
+                    <button type="button" class="link text-sm min-h-11" @click="downloadTemplate($data)" x-text="$t('coord.import_template')"></button>
+                </div>
+                <label class="flex flex-col gap-1 min-w-0">
+                    <span class="text-sm font-medium" x-text="$t('coord.import_paste')"></span>
+                    <textarea class="textarea textarea-bordered w-full h-32" x-model="text" @input.debounce.300ms="read($data)" autocomplete="off"></textarea>
+                </label>
+            </div>
+
+            <p class="text-sm" role="status" x-show="text.trim() && !table" x-text="$t('coord.import_empty')"></p>
+
+            <template x-if="table">
+                <div class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+                        <template x-for="(key, i) in mapping" :key="i">
+                            <label class="flex flex-col gap-1 min-w-0">
+                                <span class="text-sm font-medium truncate" :title="table.header?.[i]"
+                                    x-text="table.header?.[i] || $t('coord.import_column', { number: i + 1 })"></span>
+                                <select class="select select-bordered w-full" @change="assign($data, i, $event.target.value)">
+                                    <option value="" :selected="!key" x-text="$t('coord.import_ignore')"></option>
+                                    <template x-for="t in targets($data)" :key="t.key">
+                                        <option :value="t.key" :selected="key === t.key" x-text="t.label"></option>
+                                    </template>
+                                </select>
+                            </label>
+                        </template>
+                    </div>
+
+                    <p class="text-sm text-error" role="alert" x-show="!hasName" x-text="$t('coord.import_need_name')"></p>
+                    <p class="text-sm text-error" role="alert" x-show="tooMany" x-text="$t('coord.import_too_many')"></p>
+
+                    <template x-if="hasName">
+                        <div class="space-y-2 min-w-0">
+                            <p class="font-medium" role="status"
+                                x-text="$t('coord.import_counts', { created: preview.counts.new, changed: preview.counts.changed, same: preview.counts.same, errors: preview.errors.length })"></p>
+                            <div class="overflow-x-auto max-h-96">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" x-text="$t('coord.import_line')"></th>
+                                            <th scope="col" x-text="$t('coord.import_status')"></th>
+                                            <template x-for="i in columns()" :key="i">
+                                                <th scope="col" x-text="targetLabel($data, mapping[i])"></th>
+                                            </template>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template x-for="p in shownRows()" :key="p.line">
+                                            <tr>
+                                                <td class="tabular-nums" x-text="p.line"></td>
+                                                <td class="min-w-40">
+                                                    <span x-show="!p.errors.length" x-text="$t('coord.import_status_' + p.status)"></span>
+                                                    <template x-for="e in p.errors" :key="e.type + e.key">
+                                                        <span class="flex items-start gap-1 text-error">
+                                                            {{ template "icon-alert-circle" "shrink-0" }}
+                                                            <span x-text="errorText($data, e)"></span>
+                                                        </span>
+                                                    </template>
+                                                </td>
+                                                <template x-for="i in columns()" :key="i">
+                                                    <td class="max-w-48 truncate" :title="p.cells[i]" x-text="p.cells[i]"></td>
+                                                </template>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p class="text-sm text-base-content/70" x-show="preview.people.length > 100"
+                                x-text="$t('coord.import_more', { count: preview.people.length - 100 })"></p>
+                        </div>
+                    </template>
+                </div>
+            </template>
+        </div>
+    </template>
+
+    <p role="status" x-show="result"
+        x-text="result ? $t('coord.import_result', { created: result.created, updated: result.updated, skipped: result.skipped }) : ''"></p>
+
+    <div class="flex flex-col-reverse gap-2 border-t border-base-content/20 pt-4 sm:flex-row sm:justify-end">
+        <button type="button" class="btn" @click="closeImport($data)" x-text="result ? $t('coord.close') : $t('common.cancel')"></button>
+        <button type="button" class="btn btn-primary" x-show="!result" :disabled="busy || !canSubmit"
+            @click="submit($data)" x-text="$t('coord.import_submit')"></button>
+    </div>
+</section>
+{{ end }}

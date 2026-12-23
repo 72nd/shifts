@@ -229,7 +229,7 @@ An operation sets the status of one person in one shift: `status` is `signed_up`
 |---|---|---|
 | `GET /plans/{token}/people` | admin | Stored person data (attendance, target, person fields). People with only participations are not listed. |
 | `PUT /plans/{token}/people` | admin | Create or completely replace the data of one person (by name). |
-| `POST /plans/{token}/people/import` | admin | Create people from a list of names (max 500). Existing names are skipped. |
+| `POST /plans/{token}/people/import` | admin | Import up to 500 people in one transaction. Either `{"names": [...]}` (existing names are skipped) or `{"people": [{"name", "values", "target_minutes", "prefers_long_days", "available_from", "available_until"}]}`, which also updates existing people: omitted properties stay, a `null` in `values` removes that value. Returns `created`, `updated`, `skipped`. |
 | `POST /plans/{token}/people/rename` | admin | Rename a person in all participations. If the target name exists: 409, or with `merge: true` the data are combined. |
 | `DELETE /plans/{token}/people/{key}` | admin | Delete only the stored person data, never participations. |
 | `GET /plans/{token}/people/lookup?name=` | open | The details a person entered themselves, plus the values of admin fields with `visible_to_participants` (only while coordination is on). Other admin values are never returned. |

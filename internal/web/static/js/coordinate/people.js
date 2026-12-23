@@ -1,11 +1,15 @@
 /**
- * People tab: list, person dialog and name import (prj/coordination-plan.md, 9.3).
+ * People tab: list, person dialog and import (prj/coordination-plan.md, 9.3).
  *
  * The list only filters and formats what the model provides. The dialogs call the people API
  * through the page ($data of the page scope is passed in as `page`), so the nested components do
  * not rely on `this` reaching the parent scope.
  */
 import { toInputValue, fromInputValue, serializeDateTime } from '../datetime.js';
+import { personKey } from '../stats/compute.js';
+import {
+    MAX_PEOPLE, decodeText, parseTable, splitHeader, guessMapping, convertRows, changesPerson,
+} from './import-parse.js';
 
 /** Lower case, no diacritics: "Ánna" is found with "anna". */
 function searchKey(str) {
@@ -33,8 +37,11 @@ document.addEventListener('alpine:init', () => {
             this.$dispatch('coord-person', { key: null });
         },
 
-        paste() {
-            this.$dispatch('coord-paste');
+        importing: false,
+
+        closeImport(page) {
+            page.clearErrors();
+            this.importing = false;
         },
 
         /** Experience level label of a person ("" if none). */
@@ -177,26 +184,127 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
-    Alpine.data('coordPasteModal', () => ({
+    Alpine.data('coordImport', () => ({
         text: '',
+        table: null,
+        mapping: [],
+        preview: { people: [], errors: [], counts: { new: 0, changed: 0, same: 0 } },
         result: null,
 
-        open(dialog) {
-            this.text = '';
-            this.result = null;
-            dialog.showModal();
+        /** What a column can be imported into, with the headings recognised for it. */
+        targets(page) {
+            const own = (key, kind, label, ...names) => ({ key, kind, label, names: [label, ...names] });
+            const targets = [
+                own('name', 'name', page.$t('coord.col_name'), 'Name', 'Nickname', 'Spitzname', 'Nick'),
+                ...page.plan.fields.map(field => ({
+                    key: `f${field.id}`, kind: field.kind, field,
+                    label: page.fieldLabel(field), names: [field.label_de || '', field.label_en || ''],
+                })),
+                own('target', 'hours', page.$t('coord.target_hours'), 'Soll-Stunden', 'Target hours'),
+                own('long', 'long', page.$t('coord.prefers_long_days'), 'Lange Tage', 'Long days'),
+            ];
+            if (page.plan.attendance_mode !== 'off') {
+                targets.push(
+                    own('from', 'from', page.$t('coord.present_from'), 'Anwesend von', 'Anwesend ab', 'Present from'),
+                    own('until', 'until', page.$t('coord.present_until'), 'Anwesend bis', 'Present until'),
+                );
+            }
+            return targets;
         },
 
-        names() {
-            return this.text.split('\n').map(s => s.trim()).filter(Boolean);
+        async pickFile(page, input) {
+            const file = input.files?.[0];
+            if (!file) return;
+            this.text = decodeText(new Uint8Array(await file.arrayBuffer()));
+            input.value = ''; // the same file can be chosen again after a correction
+            this.read(page);
+        },
+
+        /** Reads the text anew and guesses the columns. */
+        read(page) {
+            page.clearErrors();
+            const targets = this.targets(page);
+            const table = splitHeader(parseTable(this.text), targets);
+            this.table = table.rows.length ? table : null;
+            this.mapping = this.table ? guessMapping(table, targets) : [];
+            this.check(page);
+        },
+
+        /** Assigns a column; a target can only be used by one column. */
+        assign(page, column, key) {
+            this.mapping = this.mapping.map((k, i) => (i === column ? key : k === key ? '' : k));
+            this.check(page);
+        },
+
+        /** Converts the rows and tells for each what the import would do. */
+        check(page) {
+            const counts = { new: 0, changed: 0, same: 0 };
+            const { people, errors } = this.table
+                ? convertRows(this.table.rows, this.mapping, this.targets(page))
+                : { people: [], errors: [] };
+            for (const p of people) {
+                if (p.errors.length) {
+                    p.status = 'error';
+                    continue;
+                }
+                const person = page.model.persons.get(personKey(p.data.name));
+                p.status = !person ? 'new' : changesPerson(p.data, person.row) ? 'changed' : 'same';
+                counts[p.status]++;
+            }
+            this.preview = { people, errors, counts };
+        },
+
+        get hasName() {
+            return this.mapping.includes('name');
+        },
+
+        get tooMany() {
+            return this.preview.people.length > MAX_PEOPLE;
+        },
+
+        get canSubmit() {
+            return this.hasName && this.preview.people.length > 0 && !this.tooMany && !this.preview.errors.length;
+        },
+
+        /** Rows of the preview table, faulty ones first, at most 100. */
+        shownRows() {
+            const faulty = this.preview.people.filter(p => p.errors.length);
+            return [...faulty, ...this.preview.people.filter(p => !p.errors.length)].slice(0, 100);
+        },
+
+        /** Column indexes that are imported. */
+        columns() {
+            return this.mapping.map((key, i) => (key ? i : -1)).filter(i => i >= 0);
+        },
+
+        targetLabel(page, key) {
+            return this.targets(page).find(t => t.key === key)?.label || '';
+        },
+
+        errorText(page, e) {
+            if (e.type === 'value') {
+                return page.$t('coord.import_bad_value', { value: e.value, field: this.targetLabel(page, e.key) });
+            }
+            return page.$t(`coord.import_${e.type}`);
+        },
+
+        /** CSV with only the header row, readable by Excel. */
+        downloadTemplate(page) {
+            const quote = s => (/[;"\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s);
+            const header = this.targets(page).map(t => quote(t.label)).join(';');
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(new Blob([`\uFEFF${header}\r\n`], { type: 'text/csv;charset=utf-8' }));
+            link.download = `${page.$t('coord.import_template_file')}.csv`;
+            link.click();
+            URL.revokeObjectURL(link.href);
         },
 
         async submit(page) {
-            if (page.busy || !this.names().length) return;
+            if (page.busy || !this.canSubmit) return;
             page.busy = true;
             page.clearErrors();
             try {
-                this.result = await page.api('POST', '/people/import', { names: this.names() });
+                this.result = await page.api('POST', '/people/import', { people: this.preview.people.map(p => p.data) });
                 await page.load(true);
             } catch (e) {
                 page.fail(e, true);

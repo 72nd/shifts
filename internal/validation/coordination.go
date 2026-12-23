@@ -295,6 +295,39 @@ func ValidatePeopleNames(names []string, key func(string) string) ([]string, *Re
 	return out, r
 }
 
+// ValidatePeopleImport validates and sanitizes the people of an import with details in place.
+func ValidatePeopleImport(people []model.PersonImport, fields []db.PlanField, key func(string) string) *Result {
+	r := NewResult()
+	if len(people) == 0 {
+		r.AddRequired("people", "People")
+		return r
+	}
+	if len(people) > MaxImportNames {
+		r.AddInvalid("people", fmt.Sprintf("At most %d people can be imported at once", MaxImportNames))
+		return r
+	}
+	seen := map[string]bool{}
+	for i := range people {
+		p := &people[i]
+		row := NewResult()
+		name, nr := ValidateParticipantName(p.Name)
+		row.Merge(nr)
+		p.Name = name
+		if k := key(name); name != "" && seen[k] {
+			row.AddInvalid("name", "Name appears twice: "+name)
+		} else {
+			seen[k] = true
+		}
+		ValidateAttendance(p.AvailableFrom, p.AvailableUntil, row)
+		if p.TargetMinutes != nil && (*p.TargetMinutes < 0 || *p.TargetMinutes > MaxTargetMinutes) {
+			row.AddInvalid("target_minutes", "Target must be between 0 and "+strconv.Itoa(MaxTargetMinutes)+" minutes")
+		}
+		p.Values = ValidateFieldValues(fields, p.Values, db.EditableAdmin, true, row)
+		r.MergeWithPrefix(row, "people["+itoa(i)+"].")
+	}
+	return r
+}
+
 // ValidateCoordinationApply validates and sanitizes an apply request in place.
 func ValidateCoordinationApply(req *model.CoordinationApplyRequest) *Result {
 	r := NewResult()

@@ -2,6 +2,7 @@ package web
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 
 	"github.com/72nd/shifts/internal/db"
@@ -78,7 +79,11 @@ func (s *Server) handleImportPeople(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req model.PeopleImportRequest
-	if !s.parseJSON(w, r, &req) {
+	if !s.parseJSONTimes(w, r, &req) {
+		return
+	}
+	if req.People != nil {
+		s.importPeopleData(w, plan, req.People)
 		return
 	}
 	names, result := validation.ValidatePeopleNames(req.Names, util.PersonKey)
@@ -95,6 +100,39 @@ func (s *Server) handleImportPeople(w http.ResponseWriter, r *http.Request) {
 		s.notifyPlanChanged(plan.ID, scopeParticipants)
 	}
 	s.respondJSON(w, model.PeopleImportResponse{Created: created, Skipped: skipped})
+}
+
+// importPeopleData creates and updates people with their details.
+func (s *Server) importPeopleData(w http.ResponseWriter, plan *db.ShiftPlan, people []model.PersonImport) {
+	if result := validation.ValidatePeopleImport(people, plan.Fields, util.PersonKey); result.HasErrors() {
+		s.respondValidationError(w, result)
+		return
+	}
+	rows := make([]db.PersonImport, len(people))
+	for i, p := range people {
+		rows[i] = db.PersonImport{
+			Name:            p.Name,
+			PersonInput:     db.PersonInput{AvailableFrom: p.AvailableFrom, AvailableUntil: p.AvailableUntil, Values: p.Values},
+			TargetMinutes:   p.TargetMinutes,
+			PrefersLongDays: p.PrefersLongDays,
+		}
+	}
+	created, updated, skipped, err := s.db.ImportPeopleData(plan.ID, rows)
+	var rowErr *db.ImportRowError
+	if errors.As(err, &rowErr) && errors.Is(err, db.ErrAttendanceOrder) {
+		result := validation.NewResult()
+		result.AddInvalid(fmt.Sprintf("people[%d].available_until", rowErr.Row), "Attendance end must not be before its start")
+		s.respondValidationError(w, result)
+		return
+	}
+	if err != nil {
+		s.peopleError(w, err, "Failed to import people")
+		return
+	}
+	if created+updated > 0 {
+		s.notifyPlanChanged(plan.ID, scopeParticipants)
+	}
+	s.respondJSON(w, model.PeopleImportResponse{Created: created, Updated: updated, Skipped: skipped})
 }
 
 // handleRenamePerson renames or merges a person

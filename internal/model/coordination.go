@@ -115,14 +115,29 @@ type PersonInput struct {
 	Values         map[string]any `json:"values,omitempty"`
 }
 
-// PeopleImportRequest creates many people by name
+// PeopleImportRequest creates many people by name, or creates and updates them with details
 type PeopleImportRequest struct {
-	Names []string `json:"names"`
+	// Names only: existing people are skipped
+	Names []string `json:"names,omitempty"`
+	// People with details; used instead of names
+	People []PersonImport `json:"people,omitempty"`
+}
+
+// PersonImport is one person of an import. Omitted properties keep the stored value.
+type PersonImport struct {
+	Name            string    `json:"name"`
+	AvailableFrom   *DateTime `json:"available_from,omitempty"`
+	AvailableUntil  *DateTime `json:"available_until,omitempty"`
+	TargetMinutes   *int      `json:"target_minutes,omitempty"`
+	PrefersLongDays *bool     `json:"prefers_long_days,omitempty"`
+	// Field values by field ID; null removes the value, omitted fields stay
+	Values map[string]any `json:"values,omitempty"`
 }
 
 // PeopleImportResponse counts the result of an import
 type PeopleImportResponse struct {
 	Created int `json:"created"`
+	Updated int `json:"updated"`
 	Skipped int `json:"skipped"`
 }
 

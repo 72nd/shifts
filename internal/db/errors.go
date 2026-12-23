@@ -1,6 +1,9 @@
 package db
 
-import "errors"
+import (
+	"errors"
+	"fmt"
+)
 
 // Sentinel errors for the database layer.
 // Use errors.Is() to check for these errors in handlers.
@@ -41,6 +44,9 @@ var (
 	// ErrPersonNotFound is returned when a person does not exist in the plan
 	ErrPersonNotFound = errors.New("person not found")
 
+	// ErrAttendanceOrder is returned when the attendance of a person would end before it starts
+	ErrAttendanceOrder = errors.New("attendance ends before it starts")
+
 	// ErrFieldNotFound is returned when a person field does not exist in the plan
 	ErrFieldNotFound = errors.New("field not found")
 
@@ -50,3 +56,13 @@ var (
 	// ErrInvalidShift is returned when a lab variant refers to a shift that is not part of the plan
 	ErrInvalidShift = errors.New("shift is not part of this plan")
 )
+
+// ImportRowError names the row (index) of an import that failed.
+type ImportRowError struct {
+	Row int
+	Err error
+}
+
+func (e *ImportRowError) Error() string { return fmt.Sprintf("import row %d: %v", e.Row, e.Err) }
+
+func (e *ImportRowError) Unwrap() error { return e.Err }

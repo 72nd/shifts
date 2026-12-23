@@ -332,6 +332,120 @@ func (db *DB) ImportPeople(planID int64, names []string) (created, skipped int, 
 	return created, skipped, nil
 }
 
+// PersonImport is one person of an import with details; nil properties keep the stored value.
+type PersonImport struct {
+	Name string
+	PersonInput
+	TargetMinutes   *int
+	PrefersLongDays *bool
+}
+
+// ImportPeopleData creates and updates people in one transaction. A nil entry in Values removes that
+// value. Existing people (row or participations) that would not change are counted as skipped.
+// Names and values must be validated. An *ImportRowError with ErrAttendanceOrder is returned when the
+// merged attendance of a person would end before it starts.
+func (db *DB) ImportPeopleData(planID int64, people []PersonImport) (created, updated, skipped int, err error) {
+	err = db.transaction(func(tx *sql.Tx) error {
+		participants, err := planParticipantKeys(tx, planID)
+		if err != nil {
+			return err
+		}
+		for i, in := range people {
+			key := util.PersonKey(in.Name)
+			row, err := getPersonByKey(tx, planID, key)
+			if err != nil {
+				return err
+			}
+			exists := row != nil || participants[key]
+			if row == nil {
+				row = &PlanPerson{DisplayName: in.Name, Values: map[string]any{}}
+			}
+			before, err := personState(row)
+			if err != nil {
+				return err
+			}
+			applyImport(row, in)
+			if row.AvailableFrom != nil && row.AvailableUntil != nil && row.AvailableUntil.Before(row.AvailableFrom.Time) {
+				return &ImportRowError{Row: i, Err: ErrAttendanceOrder}
+			}
+			if row.Values, err = pruneValues(tx, planID, row.Values); err != nil {
+				return err
+			}
+			after, err := personState(row)
+			if err != nil {
+				return err
+			}
+			switch {
+			case !exists:
+				created++
+			case before != after:
+				updated++
+			default:
+				skipped++
+				continue
+			}
+			values, err := json.Marshal(row.Values)
+			if err != nil {
+				return fmt.Errorf("failed to encode field values: %w", err)
+			}
+			now := nowUTC()
+			if _, err := tx.Exec(`
+	            INSERT INTO plan_people (plan_id, name_key, display_name, available_from, available_until,
+	                target_minutes, prefers_long_days, field_values, created_at, updated_at)
+	            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	            ON CONFLICT (plan_id, name_key) DO UPDATE SET
+	                available_from = excluded.available_from,
+	                available_until = excluded.available_until,
+	                target_minutes = excluded.target_minutes,
+	                prefers_long_days = excluded.prefers_long_days,
+	                field_values = excluded.field_values,
+	                updated_at = excluded.updated_at
+	        `, planID, key, row.DisplayName, nullableDateTime(row.AvailableFrom), nullableDateTime(row.AvailableUntil),
+				row.TargetMinutes, row.PrefersLongDays, string(values), now, now); err != nil {
+				return fmt.Errorf("failed to import person: %w", err)
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		db.logError("ImportPeopleData", err, planID)
+		return 0, 0, 0, err
+	}
+	return created, updated, skipped, nil
+}
+
+func applyImport(p *PlanPerson, in PersonImport) {
+	if in.AvailableFrom != nil {
+		p.AvailableFrom = in.AvailableFrom
+	}
+	if in.AvailableUntil != nil {
+		p.AvailableUntil = in.AvailableUntil
+	}
+	if in.TargetMinutes != nil {
+		p.TargetMinutes = in.TargetMinutes
+	}
+	if in.PrefersLongDays != nil {
+		p.PrefersLongDays = *in.PrefersLongDays
+	}
+	for k, v := range in.Values {
+		if v == nil {
+			delete(p.Values, k)
+		} else {
+			p.Values[k] = v
+		}
+	}
+}
+
+// personState is the comparable form of the stored data of a person.
+func personState(p *PlanPerson) (string, error) {
+	b, err := json.Marshal([]any{nullableDateTime(p.AvailableFrom), nullableDateTime(p.AvailableUntil),
+		p.TargetMinutes, p.PrefersLongDays, p.Values})
+	if err != nil {
+		return "", fmt.Errorf("failed to encode person: %w", err)
+	}
+	return string(b), nil
+}
+
 // statusRank orders participation statuses for merging: the stronger one wins.
 func statusRank(status string) int {
 	switch status {
