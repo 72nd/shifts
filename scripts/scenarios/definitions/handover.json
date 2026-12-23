@@ -1,0 +1,188 @@
+{
+  "name": "handover",
+  "summary": "One day with handovers (shifts of one type sharing a few minutes): 15 and 20 minutes, a chain, a locked and an empty shift, one person in both shifts, and a 45 minute overlap that stays in two lanes.",
+  "weekday": 5,
+  "plan": {
+    "title_de": "Übergaben",
+    "title_en": "Handovers",
+    "description_de": "Testplan für kurze Überlappungen.",
+    "description_en": "Test plan for short overlaps.",
+    "days": 1,
+    "is_multilingual": true,
+    "collaborative_mode": true,
+    "day_boundary_time": "04:00",
+    "time_zone": "Europe/Berlin"
+  },
+  "fields": [],
+  "people": [],
+  "types": [
+    {
+      "title_de": "Bar",
+      "title_en": "Bar",
+      "description_de": "",
+      "description_en": "",
+      "shifts": [
+        {
+          "day": 0,
+          "time": "10:00",
+          "duration": 195,
+          "required": 3,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": [
+            "Alex",
+            "Kim",
+            "Sam"
+          ]
+        },
+        {
+          "day": 0,
+          "time": "13:00",
+          "duration": 135,
+          "required": 3,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": [
+            "Alex",
+            "Noor"
+          ]
+        },
+        {
+          "day": 0,
+          "time": "15:00",
+          "duration": 135,
+          "required": 2,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": [
+            "Jo",
+            "Noor"
+          ]
+        },
+        {
+          "day": 0,
+          "time": "17:00",
+          "duration": 180,
+          "required": 2,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": []
+        }
+      ],
+      "location_de": "",
+      "location_en": "",
+      "load_factor": 1,
+      "popularity": "auto",
+      "exp_min_count": 0
+    },
+    {
+      "title_de": "Einlass",
+      "title_en": "Entrance",
+      "description_de": "",
+      "description_en": "",
+      "shifts": [
+        {
+          "day": 0,
+          "time": "10:00",
+          "duration": 140,
+          "required": 2,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": true,
+          "participants": [
+            "Ben",
+            "Cem"
+          ]
+        },
+        {
+          "day": 0,
+          "time": "12:00",
+          "duration": 60,
+          "required": 2,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": [
+            "Dora"
+          ]
+        },
+        {
+          "day": 0,
+          "time": "12:45",
+          "duration": 60,
+          "required": 2,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": []
+        },
+        {
+          "day": 0,
+          "time": "14:00",
+          "duration": 240,
+          "required": 2,
+          "comment_de": "Kasse mitnehmen",
+          "comment_en": "Take the cash box",
+          "locked": false,
+          "participants": [
+            "Eli",
+            "Gus"
+          ]
+        }
+      ],
+      "location_de": "",
+      "location_en": "",
+      "load_factor": 1,
+      "popularity": "auto",
+      "exp_min_count": 0
+    },
+    {
+      "title_de": "Aufbau",
+      "title_en": "Setup",
+      "description_de": "",
+      "description_en": "",
+      "shifts": [
+        {
+          "day": 0,
+          "time": "10:00",
+          "duration": 180,
+          "required": 2,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": [
+            "Lena"
+          ]
+        },
+        {
+          "day": 0,
+          "time": "12:15",
+          "duration": 180,
+          "required": 2,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": [
+            "Mike"
+          ]
+        }
+      ],
+      "location_de": "",
+      "location_en": "",
+      "load_factor": 1,
+      "popularity": "auto",
+      "exp_min_count": 0
+    }
+  ],
+  "coordination": {
+    "attendance_mode": "participant",
+    "default_target_minutes": 360,
+    "min_rest_minutes": null,
+    "max_day_minutes": 600,
+    "show_declined": false
+  }
+}
