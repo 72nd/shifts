@@ -54,16 +54,21 @@
                 <fieldset>
                     <legend class="text-sm font-medium mb-1" x-text="$t('coord.field_editable_by')"></legend>
                     <label class="flex items-center gap-2 min-h-[var(--ctl-h)] cursor-pointer text-sm">
-                        <input type="radio" name="field-editable" class="radio" value="participant" x-model="form.editable_by">
+                        <input type="radio" name="field-editable" class="radio" value="participant" x-model="form.access">
                         <span x-text="$t('coord.field_editable_participant')"></span>
                     </label>
                     <label class="flex items-center gap-2 min-h-[var(--ctl-h)] cursor-pointer text-sm">
-                        <input type="radio" name="field-editable" class="radio" value="admin" x-model="form.editable_by">
+                        <input type="radio" name="field-editable" class="radio" value="visible" x-model="form.access" aria-describedby="coord-field-visible-hint">
+                        <span x-text="$t('coord.field_editable_visible')"></span>
+                    </label>
+                    <p id="coord-field-visible-hint" class="text-xs text-base-content/70" x-show="form.access === 'visible'" x-text="$t('coord.field_visible_hint')"></p>
+                    <label class="flex items-center gap-2 min-h-[var(--ctl-h)] cursor-pointer text-sm">
+                        <input type="radio" name="field-editable" class="radio" value="admin" x-model="form.access">
                         <span x-text="$t('coord.field_editable_admin')"></span>
                     </label>
                 </fieldset>
 
-                <label class="flex items-center gap-2 min-h-[var(--ctl-h)] cursor-pointer text-sm" x-show="form.editable_by === 'participant'">
+                <label class="flex items-center gap-2 min-h-[var(--ctl-h)] cursor-pointer text-sm" x-show="form.access === 'participant'">
                     <input type="checkbox" class="checkbox checkbox-primary checkbox-sm" x-model="form.required">
                     <span x-text="$t('coord.field_required')"></span>
                 </label>

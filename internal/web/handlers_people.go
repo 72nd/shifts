@@ -138,7 +138,7 @@ func (s *Server) handleDeletePerson(w http.ResponseWriter, r *http.Request) {
 	s.respondNoContent(w)
 }
 
-// handleLookupPerson returns what a person entered themselves
+// handleLookupPerson returns what a person entered themselves and the admin values they may see
 func (s *Server) handleLookupPerson(w http.ResponseWriter, r *http.Request) {
 	plan, ok := s.getPlanByToken(w, r)
 	if !ok {
@@ -162,7 +162,8 @@ func (s *Server) handleLookupPerson(w http.ResponseWriter, r *http.Request) {
 			response.AvailableUntil = person.AvailableUntil
 		}
 		for _, f := range plan.Fields {
-			if f.EditableBy != db.EditableParticipant {
+			visible := plan.CoordinationEnabled && f.VisibleToParticipants
+			if f.EditableBy != db.EditableParticipant && !visible {
 				continue
 			}
 			key := itoa64(f.ID)

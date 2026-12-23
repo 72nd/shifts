@@ -79,6 +79,8 @@ func PlanFieldToResponse(f *db.PlanField) model.PlanFieldResponse {
 		Options:    options,
 		EditableBy: f.EditableBy,
 		Required:   f.Required,
+
+		VisibleToParticipants: f.VisibleToParticipants,
 	}
 }
 
@@ -104,6 +106,8 @@ func PlanFieldRequestToNew(req *model.PlanFieldRequest) db.NewPlanField {
 		Options:    options,
 		EditableBy: req.EditableBy,
 		Required:   req.Required,
+
+		VisibleToParticipants: req.VisibleToParticipants,
 	}
 }
 

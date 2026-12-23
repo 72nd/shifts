@@ -25,6 +25,10 @@
             </template>
         </div>
 
+        <div class="mt-2" x-effect="myPlanModal.loadValues(myPlanModal.name.trim())">
+            {{ template "field-values" "myPlanModal.coordinationValues()" }}
+        </div>
+
         <ul x-show="myPlanModal.rows().length > 0" x-cloak class="mt-2 max-h-60 divide-y divide-base-content/10 overflow-y-auto border-y border-base-content/10 text-sm">
             <template x-for="row in myPlanModal.rows()" :key="row.id">
                 <li class="flex items-baseline gap-2 py-1.5">

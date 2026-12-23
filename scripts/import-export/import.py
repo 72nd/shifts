@@ -104,6 +104,7 @@ def build(api, export, days):
             "label_de": f["label_de"], "label_en": f["label_en"], "kind": f["kind"],
             "options": [{"de": o["de"], "en": o["en"]} for o in f.get("options") or []],
             "editable_by": f["editable_by"], "required": f["required"],
+            "visible_to_participants": f.get("visible_to_participants", False),
         }, admin=True) or {}
         field_ids[str(f["id"])] = new.get("id", f["id"])
         for old, o in zip(f.get("options") or [], new.get("options") or []):

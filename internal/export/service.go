@@ -201,6 +201,7 @@ func (s *Service) loadPeople(plan *db.ShiftPlan, data *ExportData) error {
 		data.Fields = append(data.Fields, model.PlanFieldResponse{
 			ID: f.ID, SortOrder: f.SortOrder, LabelDE: f.LabelDE, LabelEN: f.LabelEN, Kind: f.Kind,
 			Options: options, EditableBy: f.EditableBy, Required: f.Required,
+			VisibleToParticipants: f.VisibleToParticipants,
 		})
 	}
 	people, err := s.db.ListPeople(plan.ID)

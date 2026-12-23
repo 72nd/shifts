@@ -9,6 +9,7 @@ import { Modal } from './modal.js';
 import { buildModel } from './coordinate/model.js';
 import { personKey } from './stats/compute.js';
 import { Combobox } from './combobox.js';
+import { visibleFieldValues } from './field-values.js';
 import { downloadPersonalPlan } from './export/personal-download.js';
 import { parseDateTime, addMinutes, formatTime, formatDate } from './datetime.js';
 
@@ -50,6 +51,9 @@ export class MyPlanModal extends Modal {
         });
         this.busy = false;
         this.error = '';
+        this.lookupName = ''; // name the looked up values belong to
+        this.known = null; // answer of the people lookup for that name
+        this.lookupTimer = null;
     }
 
     /** The chosen name (what is typed in the combobox). */
@@ -61,7 +65,34 @@ export class MyPlanModal extends Modal {
         this.box.names = Object.freeze(this.names());
         this.box.set(resolveMyName(this.planToken));
         this.error = '';
+        this.lookupName = '';
+        this.known = null;
         super.open();
+    }
+
+    /** Fetches the coordination values of the chosen name, shortly after typing stops. */
+    loadValues(name) {
+        const plan = this.env.plan();
+        if (name === this.lookupName) return;
+        this.lookupName = name;
+        this.known = null;
+        clearTimeout(this.lookupTimer);
+        const visible = plan?.coordination_enabled && (plan.fields || []).some((f) => f.visible_to_participants);
+        if (!name || !visible) return;
+        this.lookupTimer = setTimeout(async () => {
+            try {
+                const response = await fetch(`/api/plans/${this.planToken}/people/lookup?name=${encodeURIComponent(name)}`);
+                const known = response.ok ? await response.json() : null;
+                if (name === this.lookupName) this.known = known;
+            } catch (e) { /* the lines are left out; shifts and PDF work without them */ }
+        }, 300);
+    }
+
+    /** Read-only coordination values of the chosen name (nothing for a name the plan does not know). */
+    coordinationValues() {
+        if (!this.known || (!this.known.exists && this.rows().length === 0)) return [];
+        return visibleFieldValues(this.env.plan(), this.known.values, this.env.locale(),
+            { yes: AlpineI18n.t('coord.yes'), no: AlpineI18n.t('coord.no') });
     }
 
     /** Distinct names signed up in the plan (declined excluded; they are visible to every visitor anyway). */

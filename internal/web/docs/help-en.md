@@ -249,7 +249,7 @@ People who cannot take the shift appear under "Not available" with the reason: t
 
 **Setup.** Here you define the rules of the plan. The sections appear in this order: person fields, experience, areas, attendance, working time.
 
-- **Person fields** (choice, number, yes/no, text) that participants or only the coordination fill in. They are saved immediately.
+- **Person fields** (choice, number, yes/no, text) that participants or the coordination fill in. For coordination fields you choose whether participants see the value: "Coordination, visible to participants" or "Coordination only". Visible values appear under "My shifts as PDF" and when signing up; they cannot be changed there. Fields are saved immediately.
 - **Experience:** Choose the choice field that counts as experience. The order of its options is the level, the lowest first (for example "New < Experienced < Pro"). The level applies globally to each person, not per area: a person who is a pro at technology is not automatically a pro at the bar. Set it once per person, in the "People" tab or in the person's dialog.
 - **Areas:** A table of all shift types with the values that apply to their shifts:
 
@@ -262,7 +262,7 @@ People who cannot take the shift appear under "Not available" with the reason: t
   Each row saves as soon as you leave the field. The values apply to all shifts of the area; set single shifts differently in the shift dialog.
 - **Attendance and working time:** Ask for attendance (from/until) and set the working time rules: target hours per person, minimum break and maximum hours per day. "Save" stores these.
 
-Privacy: details that participants enter themselves can be read by anyone who knows the person's name, because there is no login. Fields that only the coordination fills in are visible to admins only.
+Privacy: details that participants enter themselves can be read by anyone who knows the person's name, because there is no login. This also applies to fields that are "visible to participants". "Coordination only" fields are visible to admins only.
 
 
 ## Export

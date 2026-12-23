@@ -1,0 +1,12 @@
+{{/* Read-only coordination values a participant may see. Argument: Alpine expression of {id, label, value} lines
+     (js/field-values.js). */}}
+{{ define "field-values" }}
+<dl class="flex flex-col gap-0.5 text-sm" x-show="{{ . }}.length" x-cloak>
+    <template x-for="line in {{ . }}" :key="line.id">
+        <div class="flex flex-wrap gap-x-1">
+            <dt class="text-base-content/70" x-text="line.label + ':'"></dt>
+            <dd class="min-w-0 break-words font-medium" x-text="line.value"></dd>
+        </div>
+    </template>
+</dl>
+{{ end }}

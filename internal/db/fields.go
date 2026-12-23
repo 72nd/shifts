@@ -37,6 +37,8 @@ type PlanField struct {
 	Options    []FieldOption `json:"options"`
 	EditableBy string        `json:"editable_by"`
 	Required   bool          `json:"required"`
+	// VisibleToParticipants lets participants read (not write) the value of an admin field.
+	VisibleToParticipants bool `json:"visible_to_participants"`
 }
 
 // NewPlanField contains the data to create or update a field. Kind is ignored on update.
@@ -47,6 +49,8 @@ type NewPlanField struct {
 	Options    []FieldOption
 	EditableBy string
 	Required   bool
+
+	VisibleToParticipants bool
 }
 
 // queryer is satisfied by *sql.DB and *sql.Tx.
@@ -65,7 +69,8 @@ func newOptionID() string {
 // getPlanFields loads all fields of a plan ordered by sort_order.
 func getPlanFields(q queryer, planID int64) ([]PlanField, error) {
 	rows, err := q.Query(`
-        SELECT id, plan_id, sort_order, label_de, label_en, kind, options, editable_by, required
+        SELECT id, plan_id, sort_order, label_de, label_en, kind, options, editable_by, required,
+               visible_to_participants
         FROM plan_fields WHERE plan_id = ? ORDER BY sort_order, id
     `, planID)
 	if err != nil {
@@ -77,7 +82,8 @@ func getPlanFields(q queryer, planID int64) ([]PlanField, error) {
 	for rows.Next() {
 		var f PlanField
 		var options string
-		if err := rows.Scan(&f.ID, &f.PlanID, &f.SortOrder, &f.LabelDE, &f.LabelEN, &f.Kind, &options, &f.EditableBy, &f.Required); err != nil {
+		if err := rows.Scan(&f.ID, &f.PlanID, &f.SortOrder, &f.LabelDE, &f.LabelEN, &f.Kind, &options, &f.EditableBy, &f.Required,
+			&f.VisibleToParticipants); err != nil {
 			return nil, fmt.Errorf("failed to scan plan field: %w", err)
 		}
 		if err := json.Unmarshal([]byte(options), &f.Options); err != nil {
@@ -139,9 +145,10 @@ func (db *DB) CreatePlanField(planID int64, f NewPlanField) (*PlanField, error) 
 			return err
 		}
 		res, err := tx.Exec(`
-            INSERT INTO plan_fields (plan_id, sort_order, label_de, label_en, kind, options, editable_by, required)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        `, planID, maxOrder+1, f.LabelDE, f.LabelEN, f.Kind, optJSON, f.EditableBy, f.Required)
+            INSERT INTO plan_fields (plan_id, sort_order, label_de, label_en, kind, options, editable_by, required,
+                visible_to_participants)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `, planID, maxOrder+1, f.LabelDE, f.LabelEN, f.Kind, optJSON, f.EditableBy, f.Required, f.VisibleToParticipants)
 		if err != nil {
 			return fmt.Errorf("failed to insert plan field: %w", err)
 		}
@@ -199,9 +206,10 @@ func (db *DB) UpdatePlanField(planID, fieldID int64, f NewPlanField) (*PlanField
 			return err
 		}
 		if _, err := tx.Exec(`
-            UPDATE plan_fields SET label_de = ?, label_en = ?, options = ?, editable_by = ?, required = ?
+            UPDATE plan_fields SET label_de = ?, label_en = ?, options = ?, editable_by = ?, required = ?,
+                visible_to_participants = ?
             WHERE id = ? AND plan_id = ?
-        `, f.LabelDE, f.LabelEN, optJSON, f.EditableBy, f.Required, fieldID, planID); err != nil {
+        `, f.LabelDE, f.LabelEN, optJSON, f.EditableBy, f.Required, f.VisibleToParticipants, fieldID, planID); err != nil {
 			return fmt.Errorf("failed to update plan field: %w", err)
 		}
 

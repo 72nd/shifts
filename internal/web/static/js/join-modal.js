@@ -1,4 +1,5 @@
 import { Modal } from './modal.js';
+import { visibleFieldValues } from './field-values.js';
 import { parseDate, parseDateTime, serializeDate, serializeDateTime, toInputValue, addDays, daysBetween, formatDate, formatTime } from './datetime.js';
 
 export class JoinModal extends Modal {
@@ -53,6 +54,18 @@ export class JoinModal extends Modal {
         return !!this.plan?.coordination_enabled && (this.participantFields.length > 0 || this.asksAttendance);
     }
 
+    /** Whether the plan has coordination values the participant may read. */
+    get hasVisibleFields() {
+        return !!this.plan?.coordination_enabled && (this.plan.fields || []).some(f => f.visible_to_participants);
+    }
+
+    /** Read-only coordination values of a known person. */
+    coordinationValues() {
+        if (!this.known?.exists) return [];
+        return visibleFieldValues(this.plan, this.known.values, this.locale,
+            { yes: AlpineI18n.t('coord.yes'), no: AlpineI18n.t('coord.no') });
+    }
+
     get locale() {
         return window.AlpineI18n?.locale === 'en' ? 'en' : 'de';
     }
@@ -76,7 +89,7 @@ export class JoinModal extends Modal {
     /** Whether the person is known and has any saved details. */
     get hasKnownDetails() {
         const k = this.known;
-        return !!k?.exists && (Object.keys(k.values || {}).length > 0 || !!k.available_from || !!k.available_until);
+        return !!k?.exists && (this.participantFields.some(f => k.values?.[f.id] !== undefined) || !!k.available_from || !!k.available_until);
     }
 
     /** Segment group for choice fields with up to 4 options, otherwise a select. */
@@ -136,7 +149,7 @@ export class JoinModal extends Modal {
     /** Looks up what the person entered earlier (only for plans that ask for details). */
     async lookup() {
         const name = this.name.trim();
-        if (!this.asksDetails || !name) {
+        if ((!this.asksDetails && !this.hasVisibleFields) || !name) {
             this.known = null;
             this.knownName = '';
             return;

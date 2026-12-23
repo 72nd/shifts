@@ -25,7 +25,7 @@
                         <span class="block font-medium truncate" :title="fieldLabel(f)" x-text="fieldLabel(f)"></span>
                         <span class="flex flex-wrap gap-1 mt-1">
                             <span class="badge badge-ghost badge-sm" x-text="kindLabel($data, f)"></span>
-                            <span class="badge badge-ghost badge-sm" x-text="f.editable_by === 'participant' ? $t('coord.field_editable_participant') : $t('coord.field_editable_admin')"></span>
+                            <span class="badge badge-ghost badge-sm" x-text="$t('coord.field_editable_' + (f.editable_by === 'participant' ? 'participant' : f.visible_to_participants ? 'visible' : 'admin'))"></span>
                             <span class="badge badge-ghost badge-sm" x-show="f.required" x-text="$t('coord.field_required')"></span>
                             <span class="badge badge-ghost badge-sm" x-show="f.kind === 'choice'" x-text="f.options.map(o => t(o)).join(', ')"></span>
                         </span>

@@ -16,6 +16,12 @@ function parseHours(text) {
     return Number.isFinite(n) && n >= 0 ? Math.round(n * 60) : NaN;
 }
 
+/** Who fills in and reads a field: "participant", "visible" (admin fills in, participant reads) or "admin". */
+function fieldAccess(f) {
+    if (f.editable_by === 'participant') return 'participant';
+    return f.visible_to_participants ? 'visible' : 'admin';
+}
+
 document.addEventListener('alpine:init', () => {
     Alpine.data('coordSettings', () => ({
         form: { experienceFieldId: '', attendanceMode: 'off', target: '', rest: '', maxDay: '' },
@@ -174,7 +180,7 @@ document.addEventListener('alpine:init', () => {
 
     Alpine.data('coordFieldModal', () => ({
         id: null,
-        form: { kind: 'choice', label_de: '', label_en: '', options: [], editable_by: 'participant', required: false },
+        form: { kind: 'choice', label_de: '', label_en: '', options: [], access: 'participant', required: false },
         confirmDelete: false,
 
         open(detail, page, dialog) {
@@ -188,7 +194,7 @@ document.addEventListener('alpine:init', () => {
                     label_de: f.label_de || '',
                     label_en: f.label_en,
                     options: f.options.map(o => ({ ...o })),
-                    editable_by: f.editable_by,
+                    access: fieldAccess(f),
                     required: f.required,
                 }
                 : {
@@ -196,7 +202,7 @@ document.addEventListener('alpine:init', () => {
                     label_de: '',
                     label_en: '',
                     options: [{ de: '', en: '' }, { de: '', en: '' }],
-                    editable_by: 'participant',
+                    access: 'participant',
                     required: false,
                 };
             dialog.showModal();
@@ -230,8 +236,9 @@ document.addEventListener('alpine:init', () => {
                 label_en: f.label_en.trim(),
                 label_de: page.plan.is_multilingual ? f.label_de.trim() : (f.label_de.trim() || null),
                 options: f.kind === 'choice' ? f.options.map(o => ({ ...(o.id ? { id: o.id } : {}), de: o.de.trim(), en: o.en.trim() })) : [],
-                editable_by: f.editable_by,
-                required: f.editable_by === 'participant' && f.required,
+                editable_by: f.access === 'participant' ? 'participant' : 'admin',
+                visible_to_participants: f.access === 'visible',
+                required: f.access === 'participant' && f.required,
             };
             page.busy = true;
             page.clearErrors();

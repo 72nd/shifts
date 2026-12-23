@@ -41,6 +41,7 @@
                 </label>
                 <span id="join-modal-name-error" class="text-xs text-error" x-show="joinModal.errors.name" x-text="joinModal.errors.name"></span>
             </div>
+            {{ template "field-values" "joinModal.coordinationValues()" }}
             <div class="flex items-center gap-3 border-t border-base-content/20 pt-3 text-sm" x-show="joinModal.asksDetails && joinModal.hasKnownDetails">
                 <p class="min-w-0 flex-1 break-words" x-text="$t('shift_plans.view.join_details_summary', { summary: joinModal.knownSummary })"></p>
                 <button type="button" class="btn btn-outline btn-sm shrink-0" @click="joinModal.showDetails()" x-text="$t('shift_plans.view.join_change_details')"></button>

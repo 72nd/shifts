@@ -145,6 +145,8 @@ func ValidatePlanField(f *model.PlanFieldRequest, isMultilingual, create bool) *
 	}
 	if f.EditableBy == db.EditableAdmin {
 		f.Required = false
+	} else {
+		f.VisibleToParticipants = false
 	}
 	if f.Kind == db.FieldChoice {
 		if len(f.Options) < MinChoiceOptions || len(f.Options) > MaxChoiceOptions {

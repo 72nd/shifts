@@ -232,7 +232,7 @@ An operation sets the status of one person in one shift: `status` is `signed_up`
 | `POST /plans/{token}/people/import` | admin | Create people from a list of names (max 500). Existing names are skipped. |
 | `POST /plans/{token}/people/rename` | admin | Rename a person in all participations. If the target name exists: 409, or with `merge: true` the data are combined. |
 | `DELETE /plans/{token}/people/{key}` | admin | Delete only the stored person data, never participations. |
-| `GET /plans/{token}/people/lookup?name=` | open | The details a person entered themselves. Values of admin fields are never returned. |
+| `GET /plans/{token}/people/lookup?name=` | open | The details a person entered themselves, plus the values of admin fields with `visible_to_participants` (only while coordination is on). Other admin values are never returned. |
 
 ### Person fields
 
@@ -241,6 +241,6 @@ Custom fields (choice, number, boolean or text) for the people of a plan. Admin 
 | Method and path | Description |
 |---|---|
 | `POST /plans/{token}/fields` | Create a field. |
-| `PUT /plans/{token}/fields/{fieldId}` | Update labels, options, editor and required flag. The kind cannot be changed. |
+| `PUT /plans/{token}/fields/{fieldId}` | Update labels, options, editor (`editable_by`), `visible_to_participants` (admin fields only) and required flag. The kind cannot be changed. |
 | `DELETE /plans/{token}/fields/{fieldId}` | Delete a field. If it was the experience field, the experience settings are cleared. |
 | `PUT /plans/{token}/fields/order` | Set the display order. |

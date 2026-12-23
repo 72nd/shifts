@@ -60,6 +60,8 @@ type PlanFieldRequest struct {
 	EditableBy string `json:"editable_by"`
 	// Required when signing up (only for participant fields)
 	Required bool `json:"required"`
+	// Participants may read the value of an admin field (ignored for participant fields)
+	VisibleToParticipants bool `json:"visible_to_participants"`
 }
 
 // PlanFieldResponse is a person field of a plan
@@ -72,6 +74,8 @@ type PlanFieldResponse struct {
 	Options    []FieldOption `json:"options"`
 	EditableBy string        `json:"editable_by"`
 	Required   bool          `json:"required"`
+
+	VisibleToParticipants bool `json:"visible_to_participants"`
 }
 
 // FieldOrderRequest sets the order of the person fields
