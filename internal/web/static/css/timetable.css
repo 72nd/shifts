@@ -523,6 +523,18 @@
   overflow-wrap: anywhere;
 }
 
+/* Short cards have no room for names (classes set in timetable-shift.html). Needed here: this file loads after
+   Tailwind, so the display above would win over the utilities. */
+.timetable-shift-names.hidden {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .timetable-shift-names.max-md\:hidden {
+    display: none;
+  }
+}
+
 .timetable-shift-name {
   display: inline-block; /* a name and its icons never break apart, lines break between names */
   white-space: nowrap;

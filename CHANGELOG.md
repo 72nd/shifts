@@ -405,3 +405,4 @@ Plans can carry up to eight event links and shifts get an optional link, both ed
 
 - **Fix: Day label in the timetable time rail** When a day starts with a collapsed empty stretch, the day label no longer covers the stretch's text in the time column.
 - **Fix: Focus ring in the plan info window on iPhone** Opening the plan info window no longer shows a focus border on the close button; the initial focus now sits on the title.
+- **Fix: Names on short timetable cards** Cards too short for names now hide them instead of cutting them off, mainly on phones.
