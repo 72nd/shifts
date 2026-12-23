@@ -5,6 +5,7 @@ import {
     clampToDay,
     createHourScale,
     formatClock,
+    markHandovers,
     parseBoundaryTime,
     resolveDayContext
 } from './timetable-view-layout.js';
@@ -152,6 +153,7 @@ function normalizeShift({
         startMinutes,
         endMinutes: Math.max(endMinutes, startMinutes + 5),
         durationMinutes,
+        lengthMinutes: fullDuration,
         startTime: shift.start_time,
         overflowMinutes: fullDuration - durationMinutes,
         isContinuation: false,
@@ -316,6 +318,7 @@ export function buildTimetableModel({
                 column.shifts.forEach(shift => {
                     if (shift.isContinuation) shift.fixedLane = continuedLanes.get(shift.id);
                 });
+                markHandovers(column.shifts);
                 assignOverlapLanes(column.shifts);
                 column.shifts.forEach(shift => {
                     if (shift.overflowMinutes > 0) continuedLanes.set(shift.id, shift.laneIndex);

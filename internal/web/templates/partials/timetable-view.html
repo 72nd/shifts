@@ -196,6 +196,12 @@
                                             <template x-for="shift in column.shifts" :key="shift.id">
                                                 {{ template "timetable-shift" . }}
                                             </template>
+                                            <!-- Handover marker on the seam; the words are in the labels of the cards and the popover -->
+                                            <template x-for="shift in column.shifts.filter(s => s.handoverMinutes)" :key="`handover-${shift.cellKey}`">
+                                                <span class="handover-mark timetable-handover" aria-hidden="true"
+                                                    :class="{ 'is-dimmed': shift.dimmed && shift.handoverFrom.dimmed }"
+                                                    :style="timetableHandoverStyle(shift)" x-text="`⇄ ${shift.handoverMinutes}′`"></span>
+                                            </template>
                                             <template x-if="isTimelineNow(day, segment)">
                                                 <div class="timetable-now" :style="timetableNowStyle(segment)" aria-hidden="true"></div>
                                             </template>

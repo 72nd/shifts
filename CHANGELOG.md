@@ -406,3 +406,5 @@ Plans can carry up to eight event links and shifts get an optional link, both ed
 - **Fix: Day label in the timetable time rail** When a day starts with a collapsed empty stretch, the day label no longer covers the stretch's text in the time column.
 - **Fix: Focus ring in the plan info window on iPhone** Opening the plan info window no longer shows a focus border on the close button; the initial focus now sits on the title.
 - **Fix: Names on short timetable cards** Cards too short for names now hide them instead of cutting them off, mainly on phones.
+- **Enhancement: Handovers in timetable and timeline** Two shifts of one type that overlap by at most 20 minutes now follow each other in one lane, with a "⇄ 15′" mark on the seam, instead of standing side by side.
+- **Enhancement: No double booking warning for handovers** Overlaps of at most 20 minutes no longer count as a double booking in the plan views, statistics and coordination.

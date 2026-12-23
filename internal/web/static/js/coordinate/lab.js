@@ -10,6 +10,7 @@
  * @typedef {{shift_id:number, name:string, status:'assigned'|'signed_up'|'declined'|'remove'}} LabOp
  */
 import { personKey } from '../stats/compute.js';
+import { isDoubleBooking } from '../shift-overlap.js';
 import { assignOverlapLanes } from '../timetable-view-layout.js';
 import { dayStartMs, offsets, span } from './timeline.js';
 
@@ -116,7 +117,8 @@ export function buildLabGrid(liveModel, labModel, day, changedPairs = new Set())
     const chip = (key, kind) => {
       const person = labModel.persons.get(key);
       const overlapIds = kind !== 'einsatz' ? [] : (person?.items || [])
-        .filter(o => o.id !== cs.id && o.start < cs.end && cs.start < o.end).map(o => o.id);
+        .filter(o => o.id !== cs.id && isDoubleBooking(o.start / 60000, o.end / 60000, cs.start / 60000, cs.end / 60000))
+        .map(o => o.id);
       return {
         key, name: person?.name || key, kind, level: person?.level ?? -1,
         changed: changedPairs.has(`${cs.id}|${key}`), overlapIds,

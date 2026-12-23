@@ -1,4 +1,5 @@
 // Import the modal classes
+import { isDoubleBooking } from './shift-overlap.js';
 import { ShiftModal } from './shift-modal.js';
 import { ShiftTypeModal } from './shift-type-modal.js';
 import { DeleteTypeModal } from './delete-type-modal.js';
@@ -921,8 +922,8 @@ document.addEventListener('alpine:init', () => {
             const start2 = date2.getTime();
             const end2 = start2 + (shift2.duration || 0) * 60000;
 
-            // Two shifts overlap if: start1 < end2 AND start2 < end1
-            return start1 < end2 && start2 < end1;
+            // A short overlap is a handover, not a double booking (times in minutes)
+            return isDoubleBooking(start1 / 60000, end1 / 60000, start2 / 60000, end2 / 60000);
         },
 
         detectCollisions() {

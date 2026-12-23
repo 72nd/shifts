@@ -36,7 +36,16 @@ export function shiftPopoverState() {
         /** Screen reader and tooltip text of a shift box. */
         shiftLabel(shift) {
             const names = shift.participants.map(p => p.name).join(', ');
-            return `${shift.typeTitle}, ${shift.displayTime}, ${shift.fillText}${names ? ': ' + names : ''}`;
+            const handovers = this.handoverNotes(shift).map(note => `, ${note}`).join('');
+            return `${shift.typeTitle}, ${shift.displayTime}, ${shift.fillText}${names ? ': ' + names : ''}${handovers}`;
+        },
+
+        /** The handovers of a box in words: the marker alone does not say with whom. */
+        handoverNotes(shift) {
+            const notes = [];
+            if (shift?.handoverMinutes) notes.push(this.$t('shift_plans.view.handover_before', { minutes: shift.handoverMinutes }));
+            if (shift?.handoverNextMinutes) notes.push(this.$t('shift_plans.view.handover_after', { minutes: shift.handoverNextMinutes }));
+            return notes;
         },
 
         // The shift is looked up in the model, so the popover follows realtime updates

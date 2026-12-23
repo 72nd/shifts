@@ -18,6 +18,7 @@ const SLOT_PX_PHONE_COMPACT = 8; // phones with the compact switch on (0.5 rem)
 const WIDE_SCREEN = '(min-width: 768px)'; // Tailwind md
 const NAME_LINE_PX = 15;
 const CARD_CHROME_PX = 23;
+const HANDOVER_MARK_PX = 6; // room the handover marker takes from a card (see timetable.css)
 const COMMENT_MINUTES = 90; // from here a card also shows one line of its comment
 const COMMENT_MINUTES_PHONE_COMPACT = 105; // 8 px slots: 90 min leave no room for the comment below one name line
 const DENSITY_KEY = 'timetable_density';
@@ -26,7 +27,8 @@ const CLICK_ADD_KEY = 'timetable_click_add';
 function nameLines(shift, slotPx, commentShown) {
     const height = (shift.durationMinutes || 15) / 15 * slotPx;
     const comment = commentShown ? 1 : 0;
-    return Math.max(1, Math.floor((height - CARD_CHROME_PX) / NAME_LINE_PX) - comment);
+    const marks = (shift.handoverMinutes ? HANDOVER_MARK_PX : 0) + (shift.handoverNextMinutes ? HANDOVER_MARK_PX : 0);
+    return Math.max(1, Math.floor((height - CARD_CHROME_PX - marks) / NAME_LINE_PX) - comment);
 }
 
 function loadDensity() {
@@ -91,6 +93,16 @@ export function timetableViewState() {
         /** Weekday only ("Fr."), the label of a day in the time rail (with the event day if switched on). */
         timetableDayWeekday(day) {
             return this.withEventDay(new Intl.DateTimeFormat(this.$locale() === 'de' ? 'de-DE' : 'en-GB', { timeZone: 'UTC', weekday: 'short' }).format(day.date), day.date);
+        },
+
+        /** Marker on the seam of a handover: the middle of the top edge of the later card. */
+        timetableHandoverStyle(shift) {
+            const lanes = Math.max(shift.clusterLanes || shift.laneCount || 1, 1);
+            const lane = Math.min(shift.laneIndex || 0, lanes - 1);
+            return {
+                top: `calc(${shift.segmentTop} * var(--timetable-slot-height) / 15)`,
+                left: `${(lane + 0.5) * 100 / lanes}%`
+            };
         },
 
         /** Position of the current-time line within a visible segment. */

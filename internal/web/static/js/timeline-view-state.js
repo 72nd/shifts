@@ -35,7 +35,8 @@ export function buildTimelineRows(model) {
             hasShifts = true;
             lanes = Math.max(lanes, column.shifts[0]?.laneCount || 1);
         });
-        return { ...type, index, lanes, hasShifts };
+        const hasHandover = model.days.some(day => day.columns[index]?.shifts.some(s => s.handoverMinutes));
+        return { ...type, index, lanes, hasShifts, hasHandover };
     }).filter(row => row.hasShifts);
 }
 
@@ -176,7 +177,8 @@ export function timelineViewState() {
             const slot = 'var(--timeline-slot-width)';
             return {
                 left: `calc(${shift.segmentTop ?? 0} * ${slot} / 15)`,
-                width: `max(${slot}, calc(${shift.durationMinutes || 15} * ${slot} / 15))`
+                // the real time range, also where the bar is cut for a handover
+                width: `max(${slot}, calc(${(shift.durationMinutes || 15) + (shift.handoverNextMinutes || 0)} * ${slot} / 15))`
             };
         },
 
@@ -189,6 +191,14 @@ export function timelineViewState() {
                 left: `calc(${shift.segmentTop ?? 0} * ${slot} / 15 + ${gapLeft}px)`,
                 width: `max(max(${slot}, 0.75rem), calc(${shift.durationMinutes || 15} * ${slot} / 15) - ${gapLeft + gapRight}px)`,
                 top: `calc(${shift.laneIndex || 0} * var(--timeline-lane-height) + 2px)`
+            };
+        },
+
+        /** Marker above the seam of a handover, at the start of the later bar. */
+        timelineHandoverStyle(shift) {
+            return {
+                left: `calc(${shift.segmentTop} * var(--timeline-slot-width) / 15)`,
+                top: `calc(${shift.laneIndex || 0} * var(--timeline-lane-height))`
             };
         },
 

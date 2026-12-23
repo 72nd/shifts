@@ -1,4 +1,5 @@
 import { minutesOfDay, logicalDay, dateKey } from './datetime.js';
+import { isHandover } from './shift-overlap.js';
 
 const MINUTES_PER_DAY = 24 * 60;
 
@@ -46,6 +47,33 @@ export function clampToDay(minutes) {
     return Math.max(0, Math.min(minutes, MINUTES_PER_DAY));
 }
 
+/**
+ * Finds the handovers among the boxes of one column (see shift-overlap.js) and cuts the earlier box at
+ * the start of the later one, so both share a lane. Not if a third box runs during the shared time.
+ * Sets `handoverNextMinutes` on the earlier box, `handoverMinutes` and `handoverFrom` on the later one.
+ * `lengthMinutes` is the duration of the whole shift.
+ */
+export function markHandovers(shifts) {
+    const pairs = [];
+    shifts.forEach(first => shifts.forEach(second => {
+        if (first === second || first.overflowMinutes > 0 || first.startMinutes >= second.startMinutes) return;
+        const firstStart = first.endMinutes - first.lengthMinutes; // negative for a continuation
+        if (!isHandover(firstStart, first.endMinutes, second.startMinutes, second.startMinutes + second.lengthMinutes)) return;
+        const third = shifts.some(other => other !== first && other !== second
+            && other.startMinutes < first.endMinutes && other.endMinutes > second.startMinutes);
+        if (!third) pairs.push([first, second]);
+    }));
+    // Cut after all pairs are found: the checks above need the real ends
+    pairs.forEach(([first, second]) => {
+        const shared = first.endMinutes - second.startMinutes;
+        first.handoverNextMinutes = shared;
+        first.endMinutes -= shared;
+        first.durationMinutes -= shared;
+        second.handoverMinutes = shared;
+        second.handoverFrom = first;
+    });
+}
+
 export function assignOverlapLanes(shifts) {
     if (!Array.isArray(shifts) || shifts.length === 0) {
         return 0;
@@ -68,7 +96,10 @@ export function assignOverlapLanes(shifts) {
             laneEndTimes[shift.fixedLane] = shift.endMinutes;
             return;
         }
-        const laneIndex = laneEndTimes.findIndex(end => shift.startMinutes >= end);
+        const previous = shift.handoverFrom?.laneIndex; // the marker sits between the two boxes
+        const laneIndex = previous !== undefined && shift.startMinutes >= laneEndTimes[previous]
+            ? previous
+            : laneEndTimes.findIndex(end => shift.startMinutes >= end);
         if (laneIndex === -1) {
             shift.laneIndex = laneEndTimes.length;
             laneEndTimes.push(shift.endMinutes);

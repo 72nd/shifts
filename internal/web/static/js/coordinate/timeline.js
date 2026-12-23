@@ -6,6 +6,7 @@
  * no local getters, minutes are offsets from the plan's day boundary.
  */
 import { parseDate } from '../datetime.js';
+import { isDoubleBooking } from '../shift-overlap.js';
 import { assignOverlapLanes } from '../timetable-view-layout.js';
 import { hardRule } from './rank.js';
 
@@ -94,7 +95,7 @@ export function buildTimeline(model, shiftIds, day) {
 function layoutPersonLanes(bars) {
   const einsaetze = bars.filter(b => b.kind === 'einsatz');
   for (const b of einsaetze) {
-    const other = einsaetze.find(o => o !== b && b.startMin < o.endMin && o.startMin < b.endMin);
+    const other = einsaetze.find(o => o !== b && isDoubleBooking(b.startMin, b.endMin, o.startMin, o.endMin));
     b.conflict = !!other;
     b.conflictWith = other ? other.cs : null;
   }

@@ -360,6 +360,39 @@
   pointer-events: none;
 }
 
+/* Handover (two shifts share a few minutes, see shift-overlap.js): the earlier box ends where the later one starts,
+   a marker on the seam names the minutes. Neutral ink: the colours are taken by status, selection and "now". */
+.handover-mark {
+  position: absolute;
+  z-index: 2;
+  transform: translateX(-50%);
+  height: 0.875rem;
+  padding: 0 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.75rem;
+  white-space: nowrap;
+  color: oklch(var(--bc));
+  background: oklch(var(--b1));
+  border: 1px solid oklch(var(--bc) / 0.6);
+  border-radius: 9999px;
+  pointer-events: none; /* the card below takes the click */
+}
+
+.handover-mark.is-dimmed {
+  opacity: 0.35;
+}
+
+.timetable-handover {
+  margin-top: -0.4375rem; /* half its height: centred on the seam */
+}
+
+/* The time of the later card starts below the marker */
+.timetable-shift.has-handover-before {
+  padding-top: 0.5rem;
+}
+
 /* Collapsed empty stretch of a day: same height in the time rail and the columns */
 .timetable-gap {
   display: flex;
@@ -944,7 +977,20 @@
 
 .timeline-track .timeline-seg,
 .timeline-track .timeline-gap {
-  height: calc(var(--lanes) * var(--timeline-lane-height) + 4px);
+  height: calc(var(--lanes) * var(--timeline-lane-height) + 4px + var(--handover-room, 0px));
+}
+
+/* Rows with a handover: the marker sits above the bars, so it covers neither the count nor the time */
+.timeline-track.has-handover {
+  --handover-room: 0.5rem;
+}
+
+.timeline-track.has-handover .timeline-bar {
+  margin-top: var(--handover-room);
+}
+
+.timeline-handover {
+  margin-top: 1px;
 }
 
 /* A shift: width is its duration, one lane is one overlapping shift of the type */

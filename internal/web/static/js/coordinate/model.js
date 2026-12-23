@@ -73,6 +73,7 @@
  * @property {Map<string, Object>} partIndex  the same by "shiftId|key"
  * @property {Object} ctx      static input shared by rebuilt models
  */
+import { isDoubleBooking } from '../shift-overlap.js';
 import {
   parseDateTime, addMinutes, dateKey, logicalDay,
 } from '../datetime.js';
@@ -87,9 +88,9 @@ function cleanName(name) {
   return String(name || '').trim().replace(/\s+/g, ' ');
 }
 
-/** True if the two shifts overlap in time. */
+/** True if one person cannot do both shifts (a handover is fine). */
 function overlapsInTime(a, b) {
-  return a.start < b.end && b.start < a.end;
+  return isDoubleBooking(a.start / 60000, a.end / 60000, b.start / 60000, b.end / 60000);
 }
 
 /**

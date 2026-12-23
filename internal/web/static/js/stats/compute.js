@@ -10,6 +10,7 @@
  * "2024-12-01T10:00:00Z"); it is converted to the plan's time zone with
  * instantInZone, so sign-up days match what the organisers see on the clock.
  */
+import { isDoubleBooking } from '../shift-overlap.js';
 import {
   parseDate, parseDateTime, addMinutes, addDays, logicalDay, dateKey,
   minutesOfDay, instantInZone,
@@ -160,11 +161,11 @@ export function findShiftWarnings(items, restMin, dayMin) {
   let prev = null; // shift with latest end so far
   for (const s of items) {
     if (prev) {
-      if (prev.end > s.start) {
+      if (isDoubleBooking(prev.start / MS_MINUTE, prev.end / MS_MINUTE, s.start / MS_MINUTE, s.end / MS_MINUTE)) {
         const overlap = (Math.min(prev.end, s.end) - s.start) / MS_MINUTE;
         warnings.push({ kind: 'overlap', shiftIds: [prev.id, s.id], minutes: Math.round(overlap) });
       } else if (restMin !== null) {
-        const gap = (s.start - prev.end) / MS_MINUTE;
+        const gap = Math.max(0, (s.start - prev.end) / MS_MINUTE); // a handover is no break
         if (gap < restMin) warnings.push({ kind: 'rest', shiftIds: [prev.id, s.id], minutes: Math.round(gap) });
       }
     }

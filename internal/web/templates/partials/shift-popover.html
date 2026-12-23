@@ -37,6 +37,10 @@
                 </button>
             </header>
 
+            <template x-for="note in handoverNotes(shiftPopoverShift)" :key="note">
+                <p class="text-sm text-base-content/70" x-text="note"></p>
+            </template>
+
             <p x-show="shiftPopoverShift?.isLocked" class="text-sm text-base-content/70"
                 x-text="$t('shift_plans.view.shift_locked_explanation')"></p>
             <p x-show="shiftPopoverShift && shiftHasCollision(shiftPopoverShift.id)" class="text-sm text-base-content/70"

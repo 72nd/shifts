@@ -6,6 +6,7 @@
  */
 import { findShiftWarnings } from '../stats/compute.js';
 import { round1 } from './model.js';
+import { isDoubleBooking } from '../shift-overlap.js';
 
 const MS_MINUTE = 60 * 1000;
 const DEFAULT_ADJACENT_MIN = 60;
@@ -38,6 +39,11 @@ export function overlaps(a, b) {
   return a.start < b.end && b.start < a.end;
 }
 
+/** Whether one person cannot do both shifts: they overlap by more than a handover. */
+function clashes(a, b) {
+  return isDoubleBooking(a.start / 60000, a.end / 60000, b.start / 60000, b.end / 60000);
+}
+
 /** Soft rule violations if the person took the shift in addition to their Einsätze. */
 function softWarnings(model, person, cs) {
   const warnings = [];
@@ -56,7 +62,7 @@ function softWarnings(model, person, cs) {
 
 /** Hard rules for the person and the shift: the first one that applies, or null. */
 export function hardRule(model, person, cs) {
-  const overlapping = person.items.filter(s => s.id !== cs.id && overlaps(s, cs));
+  const overlapping = person.items.filter(s => s.id !== cs.id && clashes(s, cs));
   if (overlapping.length) {
     const from = overlapping[0];
     const entry = { reason: 'overlap', params: { shiftId: from.id } };
@@ -209,7 +215,7 @@ export function evaluate(model, cs, person, source, bottle = []) {
 
   const alsoInterested = [];
   for (const other of model.shifts.values()) {
-    if (other.id !== cs.id && other.wishes.includes(person.key) && overlaps(other, cs)) alsoInterested.push(other.id);
+    if (other.id !== cs.id && other.wishes.includes(person.key) && clashes(other, cs)) alsoInterested.push(other.id);
   }
 
   return {

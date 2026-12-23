@@ -135,7 +135,7 @@
                                         {{ template "icon-pencil-square" "" }}
                                     </button>
                                 </div>
-                                <div class="timeline-track" :style="`--lanes: ${row.lanes}`">
+                                <div class="timeline-track" :class="{ 'has-handover': row.hasHandover }" :style="`--lanes: ${row.lanes}`">
                                     <template x-for="day in timetableModel.days" :key="`track-${row.id}-${day.dateKey}`">
                                         <div class="timeline-day" :style="timelineDayStyle(day)">
                                             <template x-for="segment in day.segments" :key="`seg-${day.dateKey}-${segment.key}`">
@@ -144,6 +144,11 @@
                                                     @click="segment.kind === 'gap' && toggleTimetableGap(segment.key)">
                                                     <template x-for="shift in (segment.columns?.[row.index]?.shifts ?? [])" :key="shift.cellKey">
                                                         {{ template "timeline-bar" . }}
+                                                    </template>
+                                                    <template x-for="shift in (segment.columns?.[row.index]?.shifts ?? []).filter(s => s.handoverMinutes)" :key="`handover-${shift.cellKey}`">
+                                                        <span class="handover-mark timeline-handover" aria-hidden="true"
+                                                            :class="{ 'is-dimmed': shift.dimmed && shift.handoverFrom.dimmed }"
+                                                            :style="timelineHandoverStyle(shift)" x-text="`⇄ ${shift.handoverMinutes}′`"></span>
                                                     </template>
                                                     <template x-if="isTimelineNow(day, segment)">
                                                         <div class="timeline-now" :style="timelineNowStyle(segment)" aria-hidden="true"></div>
