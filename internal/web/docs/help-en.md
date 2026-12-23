@@ -61,7 +61,7 @@ All you need is the link to the shift plan, which you get from the organisers. Y
 
 ### Signing Up for and Leaving Shifts
 
-**Signing up:** In the list and the chronological view, tap "Join" on the shift. In the timetable and the timeline, tap the shift and then "Join" in the window. Enter your name (at most 20 characters) and confirm with "Join". A nickname is fine. Next time your last used name is filled in. A name can appear only once in a shift. If the plan asks for more details, the step "Your details" follows the name; required fields are marked with *.
+**Signing up:** In the list and the chronological view, tap "Join" on the shift. In the timetable and the timeline, tap the shift and then "Join" in the window. Enter your name (at most 20 characters) and confirm with "Join". A nickname is fine. Next time your last used name is filled in; behind a login proxy it is always your login name. A name can appear only once in a shift. If the plan asks for more details, the step "Your details" follows the name; required fields are marked with *.
 
 If the shift has become full in the meantime, the dialog warns you. Choose another shift then. In collaborative planning mode you can also sign up for full shifts: that is a wish, and the assignment follows later.
 

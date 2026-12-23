@@ -398,7 +398,7 @@ SHIFTS_AUTH_PROXY_ENABLED=true
 
 With `auth_proxy_enabled` the app
 
-- suggests the user name from the header `auth_proxy_user_header` as nickname in the join form (an e-mail address is cut at the `@`, the result is shortened to 20 characters; a nickname used before in this browser wins),
+- suggests the user name from the header `auth_proxy_user_header` as nickname in the join form (an e-mail address is cut at the `@`, the result is shortened to 20 characters; it wins over a nickname used before in this browser and can be changed),
 - shows the logged-in user name (the full header value) in the meta line of the plan header, next to the viewer counter,
 - shows a logout link in the navigation (`auth_proxy_logout_url`, the oauth2-proxy endpoint `/oauth2/sign_out`),
 - records an activity log for admins: which proxy user signed up, removed or assigned whom and who locked a shift (kept `auth_proxy_activity_days` days). The user names are personal data of your users: mention the log in your privacy notice,

@@ -61,7 +61,7 @@ Du brauchst nur den Link zum Schichtplan, den Du von den Organisator:innen bekom
 
 ### Ein- und Austragen in Schichten
 
-**Eintragen:** In der Liste und der chronologischen Ansicht tippst Du bei der Schicht auf »Teilnehmen«. In der Zeittafel und im Zeitstrahl tippst Du auf die Schicht und dann im Fenster auf »Eintragen«. Gib Deinen Namen ein (höchstens 20 Zeichen) und bestätige mit »Teilnehmen«. Ein Spitzname genügt. Beim nächsten Mal ist Dein zuletzt benutzter Name vorausgefüllt. In einer Schicht kann ein Name nur einmal vorkommen. Fragt der Plan weitere Angaben ab, folgt nach dem Namen der Schritt »Deine Angaben«; Pflichtfelder sind mit * markiert.
+**Eintragen:** In der Liste und der chronologischen Ansicht tippst Du bei der Schicht auf »Teilnehmen«. In der Zeittafel und im Zeitstrahl tippst Du auf die Schicht und dann im Fenster auf »Eintragen«. Gib Deinen Namen ein (höchstens 20 Zeichen) und bestätige mit »Teilnehmen«. Ein Spitzname genügt. Beim nächsten Mal ist Dein zuletzt benutzter Name vorausgefüllt, hinter einem Login-Proxy immer Dein Anmeldename. In einer Schicht kann ein Name nur einmal vorkommen. Fragt der Plan weitere Angaben ab, folgt nach dem Namen der Schritt »Deine Angaben«; Pflichtfelder sind mit * markiert.
 
 Ist die Schicht inzwischen voll, warnt Dich der Dialog. Wähle dann eine andere Schicht. Im kollaborativen Planungsmodus kannst Du Dich auch in volle Schichten eintragen: Das ist dann ein Wunsch, die Einteilung folgt später.
 
