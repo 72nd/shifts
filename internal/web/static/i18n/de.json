@@ -577,7 +577,7 @@
             "timeline_overview_active": "Übersicht",
             "timeline_detail_active": "Detailansicht",
             "timeline_zoom_level": "Zoom {percent} %",
-            "timeline_mine": "Du bist eingetragen",
+            "shift_mine": "Du bist eingetragen",
             "handover_before": "{minutes} Min. Übergabe mit der Schicht davor",
             "handover_after": "{minutes} Min. Übergabe mit der Schicht danach",
             "timetable_loading": "Zeittafel wird geladen…",

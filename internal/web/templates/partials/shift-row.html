@@ -1,11 +1,12 @@
 {{/* Pass true to add the shift type column (chronological view); the grouped list passes nothing. */}}
 {{ define "shift-row" }}
-<tbody x-data="{ isExpanded: false }" class="group" :data-shift-id="shift.id">
+<tbody x-data="{ isExpanded: false }" class="group" :class="{ 'is-mine': isMyShift(shift) }" :data-shift-id="shift.id">
     <!-- Main shift row -->
     <tr class="hover:bg-base-300/50 border-b border-base-content/20" 
-        :class="{ 'border-b-0': isExpanded || index === dateGroup.shifts.length - 1, 'cursor-pointer': shiftHasDetails(shift), 'shift-changed': isRecentlyChanged(shift.id), 'border-l-4': shift.is_locked || shiftHasCollision(shift.id), 'border-l-info': shift.is_locked, 'border-l-warning': !shift.is_locked && shiftHasCollision(shift.id), 'bg-warning/10': shiftHasCollision(shift.id) }"
+        :class="{ 'border-b-0': isExpanded || index === dateGroup.shifts.length - 1, 'cursor-pointer': shiftHasDetails(shift), 'shift-changed': isRecentlyChanged(shift.id), 'bg-warning/10': shiftHasCollision(shift.id) }"
         @click="shiftHasDetails(shift) && (isExpanded = !isExpanded)">
         <td class="align-middle px-2 md:px-4 py-1 md:py-2">
+            <span class="sr-only" x-show="isMyShift(shift)" x-text="$t('shift_plans.view.shift_mine')"></span>
             <!-- Desktop time display -->
             <div class="hidden md:block">
                 <div class="flex items-center gap-1.5">
@@ -55,14 +56,14 @@
                 {{ end }}
                 <div class="flex flex-wrap gap-0.5 md:gap-1.5">
                     <template x-for="participant in shift.participants || []" :key="participant.id">
-                        <div class="inline-flex items-center gap-1 md:gap-1.5 px-1.5 md:px-2 py-0.5 bg-base-200 hover:bg-base-300 rounded-btn text-xs md:text-sm transition-colors border"
+                        <div class="inline-flex items-center gap-1 md:gap-1.5 px-1.5 md:px-2 py-0.5 rounded-btn text-xs md:text-sm transition-colors border"
                              :title="addedByTitle(participant)"
-                             :class="hasCollision(participant.name, shift.id) ? 'border-warning' : 'border-base-content/20'">
+                             :class="[hasCollision(participant.name, shift.id) ? 'border-warning' : 'border-base-content/20', isMyName(participant.name) ? 'bg-primary/10 hover:bg-primary/20' : 'bg-base-200 hover:bg-base-300']">
                             <span x-show="planHasStatuses && participant.status === 'assigned'" role="img" class="inline-flex text-success"
                                   :aria-label="$t('shift_plans.view.status_assigned')" :title="$t('shift_plans.view.status_assigned')">
                                 {{ template "icon-check" "" }}
                             </span>
-                            <span x-text="participant.name" class="font-medium"></span>
+                            <span x-text="participant.name" :class="isMyName(participant.name) ? 'font-bold' : 'font-medium'"></span>
                             <!-- Collision warning icon -->
                             <span class="inline-flex text-warning flex-shrink-0" x-show="hasCollision(participant.name, shift.id)" role="img" :aria-label="$t('shift_plans.view.participant_collision')" :title="$t('shift_plans.view.participant_collision')">{{ template "icon-warning" "" }}</span>
                             <button @click.stop="openRemoveModal(shift, participant)"

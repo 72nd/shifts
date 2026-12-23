@@ -577,7 +577,7 @@
             "timeline_overview_active": "Overview",
             "timeline_detail_active": "Detail view",
             "timeline_zoom_level": "Zoom {percent} %",
-            "timeline_mine": "You are signed up",
+            "shift_mine": "You are signed up",
             "handover_before": "{minutes} min handover with the shift before",
             "handover_after": "{minutes} min handover with the shift after",
             "timetable_loading": "Timetable view is loading…",

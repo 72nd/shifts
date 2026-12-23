@@ -1,8 +1,9 @@
 // "My shifts" dialog for participants (no admin login): shows which shifts a nickname has in the plan and
 // downloads the personal PDF sheet. The person is identified by nickname only; the name is chosen here.
 //
-// Default name, first non-empty wins: the name chosen for this plan (`my_name_<token>`), the name from the
-// authenticating proxy (<meta name="auth-nickname">), the name last used to sign up anywhere.
+// Who "I" am (also marks the own shifts in all views), first non-empty wins: the name from the authenticating
+// proxy (<meta name="auth-nickname">), the name last entered for this plan (`my_name_<token>`), the name last
+// used to sign up anywhere.
 
 import { Modal } from './modal.js';
 import { buildModel } from './coordinate/model.js';
@@ -26,10 +27,10 @@ export function rememberMyName(planToken, name) {
     } catch (e) { /* storage unavailable */ }
 }
 
-/** The name this browser most likely signed up with in the plan; empty if unknown. */
+/** Behind an auth proxy the proxy user, else the name this browser last entered; empty if unknown. */
 export function resolveMyName(planToken) {
-    return read('my_name_' + planToken)
-        || (document.querySelector('meta[name="auth-nickname"]')?.content || '').trim()
+    return (document.querySelector('meta[name="auth-nickname"]')?.content || '').trim()
+        || read('my_name_' + planToken)
         || read('last_participant_name');
 }
 

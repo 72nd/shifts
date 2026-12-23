@@ -408,3 +408,6 @@ Plans can carry up to eight event links and shifts get an optional link, both ed
 - **Fix: Names on short timetable cards** Cards too short for names now hide them instead of cutting them off, mainly on phones.
 - **Enhancement: Handovers in timetable and timeline** Two shifts of one type that overlap by at most 20 minutes now follow each other in one lane, with a "⇄ 15′" mark on the seam, instead of standing side by side.
 - **Enhancement: No double booking warning for handovers** Overlaps of at most 20 minutes no longer count as a double booking in the plan views, statistics and coordination.
+- **Enhancement: Own shifts marked in all views** Grouped list, chronological view and timetable now mark your shifts like the timeline does, with an edge in the brand colour on the left; your name is bold. In the lists the blue and orange left edges for locked shifts and collisions are gone, the lock icon, warning icon and row tint remain.
+- **Enhancement: Login name decides which shifts are yours** Behind an authenticating proxy the login name now also sets the count in "My shifts as PDF" and the preset of that dialog; without a proxy it is the name last entered in the browser.
+- **Fix: Filter halo on own shifts in the timeline** Shifts you are signed up for now get the halo of a filter match too.

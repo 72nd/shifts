@@ -109,15 +109,28 @@ document.addEventListener('alpine:init', () => {
 
         /** Number of shifts the nickname (myName) is signed up for, counted like the server does (case-insensitive, declined excluded). */
         get myShiftCount() {
-            const name = this.myName.trim().toLowerCase();
-            if (!name) return 0;
             let count = 0;
             for (const type of this.shiftTypes) {
                 for (const shift of type.shifts || []) {
-                    if ((shift.participants || []).some(p => (p.name || '').trim().toLowerCase() === name)) count++;
+                    if (this.isMyShift(shift)) count++;
                 }
             }
             return count;
+        },
+
+        /** Whether this sign-up name is the own one (see resolveMyName), case-insensitive. */
+        isMyName(name) {
+            const mine = this.myName.trim().toLowerCase();
+            return Boolean(mine) && (name || '').trim().toLowerCase() === mine;
+        },
+
+        isMyShift(shift) {
+            return (shift.participants || []).some(p => this.isMyName(p.name));
+        },
+
+        /** Participants with the own name first, so that a cut-off name list still shows it. */
+        myNameFirst(participants) {
+            return [...participants].sort((a, b) => this.isMyName(b.name) - this.isMyName(a.name));
         },
 
         /** Whether anybody is signed up in the plan (otherwise there is no personal sheet to offer). */

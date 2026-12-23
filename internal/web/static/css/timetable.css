@@ -1086,12 +1086,6 @@
   background: oklch(var(--bc) / 0.55);
 }
 
-/* Own sign-up: thick edge in the brand colour on the left, inset so narrow bars keep their width
-   (the user icon in the marks corner adds to it) */
-.timeline-bar.is-mine.is-main {
-  box-shadow: inset 4px 0 0 oklch(var(--p));
-}
-
 .timeline-bar.is-narrow {
   align-items: center;
   padding-inline: 0;
@@ -1230,6 +1224,36 @@ body.sheet-open {
 /* With an active filter the matching shifts get a soft halo (outline is taken by selection and focus) */
 .timetable-shift.is-match,
 .timeline-bar.is-match {
-  box-shadow: 0 0 0 3px color-mix(in oklch, oklch(var(--p)) 35%, transparent);
+  --match-halo: 0 0 0 3px color-mix(in oklch, oklch(var(--p)) 35%, transparent);
   z-index: 2;
+}
+
+/* Own sign-up, in all views: thick edge in the brand colour on the left, inset so nothing moves. The edge and the
+   filter halo are both box shadows, so they are combined here and a box can have both. */
+.timetable-shift,
+.timeline-bar {
+  box-shadow: var(--mine-edge, 0 0 #0000), var(--match-halo, 0 0 #0000);
+}
+
+.timetable-shift.is-mine,
+.timeline-bar.is-mine.is-main,
+tbody.is-mine > tr > td:first-child {
+  --mine-edge: inset 4px 0 0 oklch(var(--p));
+}
+
+tbody.is-mine > tr > td:first-child {
+  box-shadow: var(--mine-edge);
+}
+
+.timetable-shift.is-mine {
+  padding-left: 0.5rem; /* the text keeps clear of the edge */
+}
+
+.timetable-shift-name.is-mine,
+.timeline-chip.is-mine {
+  font-weight: 700;
+}
+
+.timeline-chip.is-mine {
+  background: color-mix(in oklch, oklch(var(--p)) 10%, transparent);
 }

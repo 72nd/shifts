@@ -247,19 +247,6 @@ export function timelineViewState() {
             return shift.isMain && barWidthRem(shift.durationMinutes, this.timelineScale) >= TIME_BAR_REM;
         },
 
-        /** Behind an auth proxy the proxy user is the identity; the remembered nickname only suggests names when signing up. */
-        isMyShift(shift) {
-            const proxyName = (document.querySelector('meta[name="auth-nickname"]')?.content || '').trim();
-            const name = (proxyName || this.myName || '').trim().toLowerCase();
-            return Boolean(name) && shift.participants.some(p => (p.name || '').trim().toLowerCase() === name);
-        },
-
-        /** Screen reader and tooltip text of a bar: the shift label plus the own sign-up. */
-        timelineBarLabel(shift) {
-            const label = this.shiftLabel(shift);
-            return this.isMyShift(shift) ? `${label} (${this.$t('shift_plans.view.timeline_mine')})` : label;
-        },
-
         /** Change the zoom (a level value from stepZoom/reset) and keep the viewed time in place. */
         setTimelineZoom(zoom, anchorClientX = null) {
             zoom = sanitizeZoom(zoom);

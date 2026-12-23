@@ -37,7 +37,8 @@ export function shiftPopoverState() {
         shiftLabel(shift) {
             const names = shift.participants.map(p => p.name).join(', ');
             const handovers = this.handoverNotes(shift).map(note => `, ${note}`).join('');
-            return `${shift.typeTitle}, ${shift.displayTime}, ${shift.fillText}${names ? ': ' + names : ''}${handovers}`;
+            const mine = this.isMyShift(shift) ? ` (${this.$t('shift_plans.view.shift_mine')})` : '';
+            return `${shift.typeTitle}, ${shift.displayTime}, ${shift.fillText}${names ? ': ' + names : ''}${handovers}${mine}`;
         },
 
         /** The handovers of a box in words: the marker alone does not say with whom. */

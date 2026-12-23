@@ -60,7 +60,7 @@
                             <!-- Removable (not locked, or admin): the whole chip is the button, as in the timetable -->
                             <button type="button" x-show="!shiftPopoverShift?.isLocked || isAdmin"
                                 class="timeline-chip"
-                                :class="{ 'has-collision': hasCollision(participant.name, shiftPopoverShift?.id) }"
+                                :class="{ 'has-collision': hasCollision(participant.name, shiftPopoverShift?.id), 'is-mine': isMyName(participant.name) }"
                                 :aria-label="$t('common.remove') + ': ' + participant.name"
                                 :title="participant.name + ' – ' + $t('common.remove') + addedByTitle(participant, ' – ')"
                                 @click="shiftPopoverAction(handleTimetableParticipantRemove, shiftPopoverShift, participant, $event)">
@@ -71,7 +71,7 @@
                             </button>
                             <!-- Locked and not admin: the name only -->
                             <span x-show="shiftPopoverShift?.isLocked && !isAdmin" class="timeline-chip"
-                                :class="{ 'has-collision': hasCollision(participant.name, shiftPopoverShift?.id) }">
+                                :class="{ 'has-collision': hasCollision(participant.name, shiftPopoverShift?.id), 'is-mine': isMyName(participant.name) }">
                                 <span class="inline-flex text-success shrink-0" x-show="planHasStatuses && participant.status === 'assigned'" role="img" :aria-label="$t('shift_plans.view.status_assigned')">{{ template "icon-check" "" }}</span>
                                 <span class="truncate" :title="participant.name" x-text="participant.name"></span>
                             </span>
