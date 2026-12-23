@@ -401,7 +401,9 @@ Plans can carry up to eight event links and shifts get an optional link, both ed
 - **Enhancement: Calmer plan header** On wide screens the event links are plain text links in the brand colour instead of bordered buttons, so they no longer look like the toolbar buttons below. The gap above the title is smaller, and the toolbar has a line only at its bottom edge.
 
 
-## v0.27.0
+## v0.27.0 – People import, own shifts and handovers
+
+All plan views now mark your own shifts, and shifts of one type that overlap by at most 20 minutes are shown as handovers without a double booking warning. In coordination, people can be imported from CSV with their details (replaces "Paste names"), and selected coordination fields can be made visible to participants. One database migration (`0011`) runs on first start with an automatic backup beforehand; no other action is needed when updating.
 
 - **Fix: Day label in the timetable time rail** When a day starts with a collapsed empty stretch, the day label no longer covers the stretch's text in the time column.
 - **Fix: Focus ring in the plan info window on iPhone** Opening the plan info window no longer shows a focus border on the close button; the initial focus now sits on the title.
