@@ -1,6 +1,7 @@
 package web
 
 import (
+	"bytes"
 	"context"
 	"embed"
 	"encoding/json"
@@ -33,6 +34,7 @@ type Server struct {
 	middleware    *middlewareManager
 	router        *mux.Router
 	exportService *export.Service
+	etags         map[string]string // of the embedded files, see fileETags
 	defaultView   string // "list", "chrono", "timetable" or "timeline" — fallback for shift plan page view mode
 	defaultZone   string // IANA name of the default time zone for new plans
 
@@ -84,6 +86,12 @@ func NewServer(db *db.DB, logger *slog.Logger, defaultView, defaultZone string, 
 		return nil, fmt.Errorf("failed to parse documentation: %w", err)
 	}
 
+	etags, err := fileETags(content)
+	if err != nil {
+		return nil, fmt.Errorf("failed to hash embedded files: %w", err)
+	}
+	s.etags = etags
+
 	// Setup routes
 	s.setupRoutes()
 
@@ -97,7 +105,12 @@ func (s *Server) setupRoutes() {
 	if err != nil {
 		s.logger.Error("failed to setup static file server", "error", err)
 	} else {
-		s.router.PathPrefix("/static/").Handler(gzipMiddleware(http.StripPrefix("/static/", http.FileServer(http.FS(staticFS)))))
+		files := http.FileServer(http.FS(staticFS))
+		s.router.PathPrefix("/static/").Handler(gzipMiddleware(http.StripPrefix("/static/",
+			http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				s.setFileCacheHeaders(w, "static/"+r.URL.Path)
+				files.ServeHTTP(w, r)
+			}))))
 	}
 
 	// HTML routes
@@ -378,26 +391,9 @@ func (s *Server) handleHelpImage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Determine content type based on file extension
-	contentType := "application/octet-stream"
-	if strings.HasSuffix(filename, ".png") {
-		contentType = "image/png"
-	} else if strings.HasSuffix(filename, ".jpg") || strings.HasSuffix(filename, ".jpeg") {
-		contentType = "image/jpeg"
-	} else if strings.HasSuffix(filename, ".gif") {
-		contentType = "image/gif"
-	} else if strings.HasSuffix(filename, ".svg") {
-		contentType = "image/svg+xml"
-	} else if strings.HasSuffix(filename, ".webp") {
-		contentType = "image/webp"
-	}
-
-	// Set content type and cache headers
-	w.Header().Set("Content-Type", contentType)
-	w.Header().Set("Cache-Control", "public, max-age=31536000") // Cache for 1 year
-
-	// Write the image data
-	w.Write(data)
+	s.setFileCacheHeaders(w, imagePath)
+	// ServeContent takes the content type from the extension and answers If-None-Match
+	http.ServeContent(w, r, filename, time.Time{}, bytes.NewReader(data))
 }
 
 func (s *Server) handlePlanDeleted() http.HandlerFunc {
