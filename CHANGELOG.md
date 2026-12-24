@@ -419,3 +419,5 @@ All plan views now mark your own shifts, and shifts of one type that overlap by 
 
 
 ## v0.28.0
+
+- **Fix: Comment preview showed Markdown marks** In the grouped list and the chronological view, the one-line comment preview of a collapsed shift now shows plain text without Markdown marks such as `**` or `_`.

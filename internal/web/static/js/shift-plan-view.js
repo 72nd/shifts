@@ -23,6 +23,7 @@ import { parseBoundaryTime } from './timetable-view-layout.js';
 import { fillState, safeLinkUrl, safePlanLinkUrl } from './timetable-view-model.js';
 import { MyPlanModal, resolveMyName } from './my-plan-modal.js';
 import { PlanRealtime } from './realtime.js';
+import { plainText } from './export/common.js';
 
 /** Adds the properties of `mixin` to `view`, keeping getters and setters (a spread would evaluate them). */
 function composeView(view, mixin) {
@@ -1019,6 +1020,11 @@ document.addEventListener('alpine:init', () => {
         // Raw API shift (list views): comment of the current language, safe link URL and label
         shiftCommentText(shift) {
             return this.plan?.is_multilingual ? (shift.comment_de || shift.comment_en) : shift.comment_en;
+        },
+
+        // One-line preview of a collapsed list row: the comment in the UI language without Markdown marks
+        shiftCommentPreview(shift) {
+            return plainText(this.plan?.is_multilingual && this.$locale() === 'de' ? shift.comment_de : shift.comment_en);
         },
 
         shiftLinkUrl(shift) {

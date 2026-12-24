@@ -18,7 +18,7 @@
                 <!-- Comment preview -->
                 <div x-show="!isExpanded && shiftCommentText(shift)"
                      class="text-xs text-base-content/70 mt-0.5 max-w-[150px] truncate"
-                     x-text="plan.is_multilingual ? ($locale() === 'de' ? shift.comment_de : shift.comment_en) : shift.comment_en">
+                     x-text="shiftCommentPreview(shift)">
                 </div>
             </div>
             <!-- Mobile time display -->
