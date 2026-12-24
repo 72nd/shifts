@@ -114,6 +114,7 @@ func (s *Server) importPeopleData(w http.ResponseWriter, plan *db.ShiftPlan, peo
 			Name:            p.Name,
 			PersonInput:     db.PersonInput{AvailableFrom: p.AvailableFrom, AvailableUntil: p.AvailableUntil, Values: p.Values},
 			TargetMinutes:   p.TargetMinutes,
+			ResetTarget:     p.ResetTarget,
 			PrefersLongDays: p.PrefersLongDays,
 		}
 	}
@@ -174,6 +175,32 @@ func (s *Server) handleDeletePerson(w http.ResponseWriter, r *http.Request) {
 	}
 	s.notifyPlanChanged(plan.ID, scopeParticipants)
 	s.respondNoContent(w)
+}
+
+// handleDeletePeople deletes the stored details of several people.
+func (s *Server) handleDeletePeople(w http.ResponseWriter, r *http.Request) {
+	plan, ok := s.getPlanByToken(w, r)
+	if !ok {
+		return
+	}
+	var req model.PeopleDeleteRequest
+	if !s.parseJSON(w, r, &req) {
+		return
+	}
+	names, result := validation.ValidatePeopleNames(req.Names, util.PersonKey)
+	if result.HasErrors() {
+		s.respondValidationError(w, result)
+		return
+	}
+	deleted, err := s.db.DeletePeople(plan.ID, names)
+	if err != nil {
+		s.peopleError(w, err, "Failed to delete people")
+		return
+	}
+	if deleted > 0 {
+		s.notifyPlanChanged(plan.ID, scopeParticipants)
+	}
+	s.respondJSON(w, model.PeopleDeleteResponse{Deleted: deleted})
 }
 
 // handleLookupPerson returns what a person entered themselves and the admin values they may see

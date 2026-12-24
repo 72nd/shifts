@@ -276,7 +276,7 @@ func ValidatePeopleNames(names []string, key func(string) string) ([]string, *Re
 		return nil, r
 	}
 	if len(names) > MaxImportNames {
-		r.AddInvalid("names", fmt.Sprintf("At most %d names can be imported at once", MaxImportNames))
+		r.AddInvalid("names", fmt.Sprintf("At most %d names are allowed at once", MaxImportNames))
 		return nil, r
 	}
 	seen := map[string]bool{}
@@ -321,6 +321,9 @@ func ValidatePeopleImport(people []model.PersonImport, fields []db.PlanField, ke
 		ValidateAttendance(p.AvailableFrom, p.AvailableUntil, row)
 		if p.TargetMinutes != nil && (*p.TargetMinutes < 0 || *p.TargetMinutes > MaxTargetMinutes) {
 			row.AddInvalid("target_minutes", "Target must be between 0 and "+strconv.Itoa(MaxTargetMinutes)+" minutes")
+		}
+		if p.ResetTarget && p.TargetMinutes != nil {
+			row.AddInvalid("reset_target", "reset_target cannot be combined with target_minutes")
 		}
 		p.Values = ValidateFieldValues(fields, p.Values, db.EditableAdmin, true, row)
 		r.MergeWithPrefix(row, "people["+itoa(i)+"].")

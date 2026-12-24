@@ -262,6 +262,30 @@ func (db *DB) DeletePerson(planID int64, name string) error {
 	return nil
 }
 
+// DeletePeople removes the stored data of several people in one transaction. Names without stored data
+// are ignored; participations are never touched.
+func (db *DB) DeletePeople(planID int64, names []string) (deleted int, err error) {
+	err = db.transaction(func(tx *sql.Tx) error {
+		for _, name := range names {
+			res, err := tx.Exec(`DELETE FROM plan_people WHERE plan_id = ? AND name_key = ?`, planID, util.PersonKey(name))
+			if err != nil {
+				return fmt.Errorf("failed to delete person: %w", err)
+			}
+			n, err := res.RowsAffected()
+			if err != nil {
+				return fmt.Errorf("failed to get rows affected: %w", err)
+			}
+			deleted += int(n)
+		}
+		return nil
+	})
+	if err != nil {
+		db.logError("DeletePeople", err, planID)
+		return 0, err
+	}
+	return deleted, nil
+}
+
 // planParticipantKeys returns the set of person keys that have participations in the plan.
 func planParticipantKeys(tx *sql.Tx, planID int64) (map[string]bool, error) {
 	rows, err := tx.Query(`
@@ -337,6 +361,7 @@ type PersonImport struct {
 	Name string
 	PersonInput
 	TargetMinutes   *int
+	ResetTarget     bool
 	PrefersLongDays *bool
 }
 
@@ -423,6 +448,9 @@ func applyImport(p *PlanPerson, in PersonImport) {
 	}
 	if in.TargetMinutes != nil {
 		p.TargetMinutes = in.TargetMinutes
+	}
+	if in.ResetTarget {
+		p.TargetMinutes = nil
 	}
 	if in.PrefersLongDays != nil {
 		p.PrefersLongDays = *in.PrefersLongDays

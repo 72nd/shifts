@@ -199,6 +199,7 @@ func (s *Server) setupRoutes() {
 	api.HandleFunc("/plans/{token}/people", s.middleware.adminMiddleware(s.handleListPeople)).Methods("GET")
 	api.HandleFunc("/plans/{token}/people", s.middleware.adminMiddleware(s.handleUpsertPerson)).Methods("PUT")
 	api.HandleFunc("/plans/{token}/people/import", s.middleware.adminMiddleware(s.handleImportPeople)).Methods("POST")
+	api.HandleFunc("/plans/{token}/people/delete", s.middleware.adminMiddleware(s.handleDeletePeople)).Methods("POST")
 	api.HandleFunc("/plans/{token}/people/rename", s.middleware.adminMiddleware(s.handleRenamePerson)).Methods("POST")
 	api.HandleFunc("/plans/{token}/personal", s.handlePersonalPlan).Methods("GET")
 	api.HandleFunc("/plans/{token}/people/lookup", s.handleLookupPerson).Methods("GET")

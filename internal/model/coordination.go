@@ -129,9 +129,20 @@ type PersonImport struct {
 	AvailableFrom   *DateTime `json:"available_from,omitempty"`
 	AvailableUntil  *DateTime `json:"available_until,omitempty"`
 	TargetMinutes   *int      `json:"target_minutes,omitempty"`
+	ResetTarget     bool      `json:"reset_target,omitempty"` // back to the plan default; not with target_minutes
 	PrefersLongDays *bool     `json:"prefers_long_days,omitempty"`
 	// Field values by field ID; null removes the value, omitted fields stay
 	Values map[string]any `json:"values,omitempty"`
+}
+
+// PeopleDeleteRequest deletes the stored details of several people (participations stay)
+type PeopleDeleteRequest struct {
+	Names []string `json:"names"`
+}
+
+// PeopleDeleteResponse counts the people whose details were deleted
+type PeopleDeleteResponse struct {
+	Deleted int `json:"deleted"`
 }
 
 // PeopleImportResponse counts the result of an import
