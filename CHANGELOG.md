@@ -418,7 +418,9 @@ All plan views now mark your own shifts, and shifts of one type that overlap by 
 - **Feature: Import people from CSV** "Import people" (Coordination → People) replaces "Paste names". It reads a CSV file or pasted text, matches columns to person fields, target hours and attendance, shows a preview and creates or updates up to 500 people at once. API: `POST /api/plans/{token}/people/import` also accepts `people` with details and reports `updated`.
 
 
-## v0.28.0
+## v0.28.0 – Program and timeline editing
+
+Organisers can enter or import the event program, which appears in the timeline, the shift popover and the PDFs, and can change shift times by dragging bars in the timeline. Several shifts are now created from text (the old line syntax is no longer read), and several people can be changed at once in the coordination. Large plans with many simultaneous sign-ups react faster. Operators need no configuration changes: the database is updated on start after an automatic backup.
 
 - **Fix: Comment preview showed Markdown marks** In the grouped list and the chronological view, the one-line comment preview of a collapsed shift now shows plain text without Markdown marks such as `**` or `_`.
 - **Enhancement: Several shifts as text** "Create several shifts" is now a text input with syntax highlighting, shift type completion and a live preview, replacing the rows and "Paste as text". One line can cover several days, times, series and shift types (`1-3 10-14, 14-18 2 @Bar | comment`). Shift type and participants above the text are the defaults; a default line such as `[2 @Bar]` or an entry in the line overrides them. The old line syntax (`23.5. 10:00 120 3`) is no longer read.
