@@ -1,5 +1,5 @@
 /**
- * Program tab: list of the program items, filters, bulk changes, item dialog and import (prj/ui-plan-programm.md).
+ * Program tab: list of the program items, filters, bulk changes, item dialog and import (prj/archive/ui-plan-programm.md).
  *
  * The items are loaded by the page (programItems); how they relate to shifts is computed in program.js.
  * As in people.js the page scope is passed in as `page`.
