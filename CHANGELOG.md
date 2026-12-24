@@ -432,3 +432,4 @@ All plan views now mark your own shifts, and shifts of one type that overlap by 
 - **Fix: German link labels** Saving a shift from the coordination page no longer drops the German link label in bilingual plans.
 - **Enhancement: Preview in the export dialog** PDF layouts show a small example page in the chosen export language; a click opens it at full size.
 - **Fix: Export dialog labels and buttons** Long format names no longer push the badge out of the button on phones, and shorter names replace the ones that were cut off.
+- **Fix: Oversized file fields** The file fields of the people and program import are now as high as the other form fields, and their button is no longer set in capitals.

@@ -55,6 +55,21 @@
         padding-right: 2rem;
     }
 
+    /* File fields: daisyUI makes them 3rem high with an uppercase button. */
+    .file-input:where(:not(.file-input-xs)) {
+        height: var(--ctl-h);
+        padding-right: var(--ctl-px);
+        font-size: var(--ctl-fs);
+        line-height: 1.25rem;
+    }
+    .file-input:where(:not(.file-input-xs))::file-selector-button {
+        margin-right: var(--ctl-px);
+        padding-left: var(--ctl-px);
+        padding-right: var(--ctl-px);
+        font-size: 0.875rem;
+        text-transform: none;
+    }
+
     .textarea {
         font-size: var(--ctl-fs);
         line-height: 1.25rem;
