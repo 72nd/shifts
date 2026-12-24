@@ -514,6 +514,8 @@
             "my_plan_error": "The plan could not be loaded ({detail}). Check your connection and try again.",
             "export_modal": {
                 "title": "Export shift plan",
+                "preview_caption": "Example",
+                "preview_open": "Open example page in a new tab",
                 "radiogroup_label": "Export format",
                 "group_share": "Post & share",
                 "group_coord": "Coordination",

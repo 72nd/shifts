@@ -514,6 +514,8 @@
             "my_plan_error": "Der Plan konnte nicht geladen werden ({detail}). Prüfe die Verbindung und versuche es noch einmal.",
             "export_modal": {
                 "title": "Schichtplan exportieren",
+                "preview_caption": "Beispiel",
+                "preview_open": "Beispielseite in neuem Tab öffnen",
                 "radiogroup_label": "Exportformat",
                 "group_share": "Aushängen & teilen",
                 "group_coord": "Koordination",

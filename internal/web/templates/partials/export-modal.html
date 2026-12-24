@@ -33,7 +33,7 @@
                 </div>
 
                 <!-- Detail: description and options of the chosen format -->
-                <section class="min-w-0 md:min-h-80" aria-live="polite">
+                <section class="flex min-w-0 flex-col md:min-h-80" aria-live="polite">
                     <h3 class="font-semibold flex items-center gap-2">
                         <span x-text="$t('shift_plans.view.export_modal.format_' + exportModal.exportFormat)"></span>
                         <span class="badge badge-ghost badge-sm" x-text="exportModal.current().badge"></span>
@@ -160,6 +160,23 @@
                             </label>
                         </template>
                     </div>
+
+                    <!-- Example page: takes the height the options leave free (the format list sets the dialog
+                         height on wide screens), so it never pushes the controls around -->
+                    <template x-if="exportModal.previewUrl()">
+                        <figure class="mt-4 flex min-h-56 flex-1 flex-col gap-1 md:min-h-40">
+                            <figcaption class="text-sm font-medium" x-text="$t('shift_plans.view.export_modal.preview_caption')"></figcaption>
+                            <div class="relative flex-1">
+                                <a class="absolute inset-0 flex items-start" target="_blank" rel="noopener"
+                                   :href="exportModal.previewUrl()"
+                                   :title="$t('shift_plans.view.export_modal.preview_open')"
+                                   :aria-label="$t('shift_plans.view.export_modal.preview_open')">
+                                    <img class="max-h-full max-w-full border border-base-300" alt="" loading="lazy"
+                                         :src="exportModal.previewUrl()">
+                                </a>
+                            </div>
+                        </figure>
+                    </template>
                 </section>
             </div>
         </div>

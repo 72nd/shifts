@@ -15,21 +15,22 @@ const PDF_BUILDERS = {
 };
 
 // Export formats shown in the picker, grouped by purpose. `options` lists the settings the format offers
-// (see the template), `filters` tells whether the plan filters can narrow it, `qr` is the QR default.
+// (see the template), `preview` names the help's
+// example image of the layout (docs/images/export-<preview>-<lang>.png), `filters` tells whether the plan filters can narrow it, `qr` is the QR default.
 const deepFreeze = (o) => Object.freeze(o);
 const GROUPS = deepFreeze([
     { id: 'share', label: 'group_share', formats: deepFreeze([
-        { id: 'open_pdf', badge: 'PDF', filters: true, qr: true, options: ['lang', 'qr'] },
-        { id: 'poster', badge: 'PDF', filters: true, options: ['lang', 'qr'] },
-        { id: 'personal_pdf', badge: 'PDF', filters: false, qr: true, options: ['lang', 'qr', 'person'] },
+        { id: 'open_pdf', badge: 'PDF', preview: 'open', filters: true, qr: true, options: ['lang', 'qr'] },
+        { id: 'poster', badge: 'PDF', preview: 'poster', filters: true, options: ['lang', 'qr'] },
+        { id: 'personal_pdf', badge: 'PDF', preview: 'personal-plan', filters: false, qr: true, options: ['lang', 'qr', 'person'] },
         { id: 'vacancies', badge: 'TXT', filters: true, options: [] },
     ]) },
     { id: 'coord', label: 'group_coord', formats: deepFreeze([
-        { id: 'shift_list', badge: 'PDF', filters: true, options: ['lang', 'grouping'] },
-        { id: 'person_list', badge: 'PDF', filters: false, options: ['lang', 'sort', 'paper', 'fields'] },
-        { id: 'matrix', badge: 'PDF', filters: false, needsCoordination: true, options: ['lang', 'paper'] },
-        { id: 'heatmap', badge: 'PDF', filters: false, needsCoordination: true, options: ['lang', 'paper'] },
-        { id: 'timeline', badge: 'PDF', filters: false, options: ['lang', 'paper', 'names', 'axis'] },
+        { id: 'shift_list', badge: 'PDF', preview: 'shift-list', filters: true, options: ['lang', 'grouping'] },
+        { id: 'person_list', badge: 'PDF', preview: 'person-list', filters: false, options: ['lang', 'sort', 'paper', 'fields'] },
+        { id: 'matrix', badge: 'PDF', preview: 'matrix', filters: false, needsCoordination: true, options: ['lang', 'paper'] },
+        { id: 'heatmap', badge: 'PDF', preview: 'heatmap', filters: false, needsCoordination: true, options: ['lang', 'paper'] },
+        { id: 'timeline', badge: 'PDF', preview: 'timeline', filters: false, options: ['lang', 'paper', 'names', 'axis'] },
     ]) },
     { id: 'data', label: 'group_data', formats: deepFreeze([
         { id: 'json', badge: 'JSON', filters: true, options: [] },
@@ -126,6 +127,12 @@ export class ExportModal extends Modal {
 
     current() {
         return FORMATS[this.exportFormat];
+    }
+
+    /** Example page of the chosen layout in the export language; '' for formats without one. */
+    previewUrl() {
+        const { preview } = FORMATS[this.exportFormat];
+        return preview ? `/images/export-${preview}-${this.pdfLang}.png` : '';
     }
 
     /** Whether the chosen format offers the setting (`lang`, `qr`, `person`, `grouping`, `sort`, `paper`, `fields`). */
