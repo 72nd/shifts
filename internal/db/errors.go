@@ -55,6 +55,9 @@ var (
 
 	// ErrInvalidShift is returned when a lab variant refers to a shift that is not part of the plan
 	ErrInvalidShift = errors.New("shift is not part of this plan")
+
+	// ErrExternalIDExists is returned when two program items of a plan would get the same external ID
+	ErrExternalIDExists = errors.New("another program item has this external_id")
 )
 
 // ImportRowError names the row (index) of an import that failed.

@@ -161,6 +161,15 @@ func (s *Server) setupRoutes() {
 	api.HandleFunc("/plans/{token}/types/{typeId}", s.middleware.adminMiddleware(s.handleUpdateShiftType)).Methods("PUT")
 	api.HandleFunc("/plans/{token}/types/{typeId}", s.middleware.adminMiddleware(s.handleDeleteShiftType)).Methods("DELETE")
 
+	// Program items; "batch" before {itemId}
+	api.HandleFunc("/plans/{token}/program", s.handleGetProgram).Methods("GET")
+	api.HandleFunc("/plans/{token}/program", s.middleware.adminMiddleware(s.handleCreateProgramItem)).Methods("POST")
+	api.HandleFunc("/plans/{token}/program/batch", s.middleware.adminMiddleware(s.handleBatchCreateProgram)).Methods("POST")
+	api.HandleFunc("/plans/{token}/program/batch", s.middleware.adminMiddleware(s.handleBatchUpdateProgram)).Methods("PUT")
+	api.HandleFunc("/plans/{token}/program/batch", s.middleware.adminMiddleware(s.handleBatchDeleteProgram)).Methods("DELETE")
+	api.HandleFunc("/plans/{token}/program/{itemId}", s.middleware.adminMiddleware(s.handleUpdateProgramItem)).Methods("PUT")
+	api.HandleFunc("/plans/{token}/program/{itemId}", s.middleware.adminMiddleware(s.handleDeleteProgramItem)).Methods("DELETE")
+
 	// Shift routes
 	api.HandleFunc("/plans/{token}/shifts", s.middleware.adminMiddleware(s.handleCreateShift)).Methods("POST")
 

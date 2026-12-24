@@ -7,7 +7,7 @@ Everything the web interface does is also available as a JSON API under `/api`. 
 - **Admin endpoints** need the admin password in the header `X-Admin-Token`. The password is returned once when the plan is created. `POST /plans/{token}/verify-admin` checks a password.
 - **Dates and times** are floating local event time without offset: dates as `YYYY-MM-DD`, date and time as `YYYY-MM-DDTHH:MM[:SS]`.
 - **Errors** return a plain-text message with the HTTP status: 400 invalid input, 401 missing or wrong admin token, 403 shift locked (admin needed), 404 unknown plan or object, 409 conflict (for example a full shift), 429 rate limit, 500 server error.
-- **Limits:** request bodies are capped at 4 MiB, and data after the JSON value is rejected (400). Batch requests take up to 100 items, coordination requests up to 2000 operations.
+- **Limits:** request bodies are capped at 4 MiB, and data after the JSON value is rejected (400). Batch requests take up to 100 items (program: 500), coordination requests up to 2000 operations.
 - **Rate limits** answer 429. They count per client address (see `client_ip_header` in `config.toml`; behind a reverse proxy without it all visitors share one address):
   - `POST /plans`: `plans_per_hour` (default 30).
   - Sign-ups: `joins_per_minute` (default 120).
@@ -174,6 +174,32 @@ The response lists the updated IDs and, if something failed, the failed items:
 ```
 
 Error codes of failed items: `invalid_input`, `invalid_type_id`, `invalid_required`, `not_found`, `db_error`. Batch create and delete answer in the same style (`created` with the new shifts, `deleted` with the IDs).
+
+## Program
+
+Program items are things that happen at the event, such as talks or acts. An item is linked to shift types (none, one or several); it belongs to a shift if the shift's type is linked and their times overlap.
+
+| Method and path | Auth | Description |
+|---|---|---|
+| `GET /plans/{token}/program` | open | All program items of the plan, ordered by start time. |
+| `POST /plans/{token}/program` | admin | Create one item. |
+| `PUT /plans/{token}/program/{itemId}` | admin | Replace one item. A missing `type_ids` leaves the linked types. |
+| `DELETE /plans/{token}/program/{itemId}` | admin | Delete one item. |
+| `POST /plans/{token}/program/batch` | admin | Create up to 500 items. Body `{"items": [...]}`, returns `{"created": [...]}` in the order sent. |
+| `PUT /plans/{token}/program/batch` | admin | Change up to 500 items. Items carry the `id` and only the fields to change, returns `{"updated": [...]}`. |
+| `DELETE /plans/{token}/program/batch` | admin | Delete up to 500 items. Body `{"ids": [...]}`, returns `{"deleted": [...]}`. |
+
+Fields: `start_time`, `duration` (minutes), `title_en`, `title_de` (required in multilingual plans, ignored otherwise), optional `description_de`, `description_en` (Markdown), `link_url` (`http` or `https`), optional `external_id` and `type_ids`. `external_id` is the ID of the item in the system it comes from (at most 200 characters). It is unique in the plan (a second use answers 409), so a sync can fetch the program, match by it and update instead of creating duplicates. Replacing an item without `external_id` keeps it, `""` removes it. Use an ID that stays the same across releases of the source. The start must lie within the plan period like the start of a shift. Titles are plain text. Batches are all or nothing: an invalid item answers 400, an unknown item or shift type 404, and the message names the position (`items[3]`). The admin export contains the items as `program`. Deleting a shift type keeps its items without that link.
+
+```sh
+curl -X POST https://example.org/api/plans/TOKEN/program/batch \
+  -H 'Content-Type: application/json' -H 'X-Admin-Token: PASSWORD' -d '{
+  "items": [
+    {"title_en": "Opening", "external_id": "hub-7f3a", "start_time": "2026-07-03T10:00:00", "duration": 30, "type_ids": [1]},
+    {"title_en": "Headliner", "start_time": "2026-07-03T21:00:00", "duration": 90, "type_ids": [1, 4]}
+  ]
+}'
+```
 
 ## Participants
 

@@ -129,6 +129,7 @@ def build(api, export, days):
         }, admin=True)
 
     n_shifts = 0
+    type_map = {}  # old shift type id -> new id
     signups = []  # {shift id, name} of all sign-ups
     assignments = []  # (shift id, name, status) for statuses other than the default
     locked = []
@@ -138,6 +139,7 @@ def build(api, export, days):
                                  "location_de", "location_en", "load_factor", "popularity", "exp_min_count")},
             "exp_min_level": level(t.get("exp_min_level")) or "",
         }, admin=True)["id"]
+        type_map[t["id"]] = type_id
 
         shifts = [s for day in t.get("shift_days") or [] for s in day["shifts"]]
         for i in range(0, len(shifts), 100):  # the batch endpoint takes at most 100
@@ -159,6 +161,14 @@ def build(api, export, days):
                         assignments.append({"shift_id": new["id"], "name": p["name"], "status": p["status"]})
                 if s.get("is_locked"):
                     locked.append(new["id"])
+
+    program = export.get("program") or []
+    for i in range(0, len(program), 500):  # the batch endpoint takes at most 500
+        api.call("POST", f"{base}/program/batch", {"items": [{
+            **{k: item[k] for k in ("title_de", "title_en", "description_de", "description_en", "link_url", "external_id", "duration")},
+            "start_time": shift_date(item["start_time"], days),
+            "type_ids": [type_map[x] for x in item["type_ids"] if x in type_map],
+        } for item in program[i:i + 500]]}, admin=True)
 
     for i in range(0, len(signups), 100):  # the batch endpoint takes at most 100
         chunk = signups[i:i + 100]

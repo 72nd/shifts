@@ -61,6 +61,8 @@ type ExportData struct {
 	// personal plan build new ExportData without them, so no person data reaches participants.
 	Fields []model.PlanFieldResponse `json:"fields,omitempty"`
 	People []model.PersonResponse    `json:"people,omitempty"`
+	// Program is part of the admin export of the whole plan, filtered or not.
+	Program []model.ProgramItem `json:"program,omitempty"`
 }
 
 // NewExportData creates a new ExportData instance and validates the input
@@ -187,6 +189,9 @@ func (s *Service) ExportPlanWithFilter(token string, adminToken string, filter *
 
 	if err := s.loadPeople(plan, exportData); err != nil {
 		return nil, err
+	}
+	if exportData.Program, err = s.db.ListProgram(plan.ID); err != nil {
+		return nil, NewError(ErrLoadingPlan, "Failed to load program", err)
 	}
 	return exportData, nil
 }

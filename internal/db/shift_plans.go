@@ -732,7 +732,7 @@ func (db *DB) DeleteShiftPlan(token string, password string) error {
 		}
 
 		// Coordination data (also removed by ON DELETE CASCADE; explicit so it does not depend on the pragma)
-		for _, table := range []string{"coordination_drafts", "plan_people", "plan_fields", "plan_links"} {
+		for _, table := range []string{"coordination_drafts", "plan_people", "plan_fields", "plan_links", "program_items"} {
 			if _, err := tx.Exec("DELETE FROM "+table+" WHERE plan_id = ?", planID); err != nil {
 				return fmt.Errorf("failed to delete %s: %w", table, err)
 			}
