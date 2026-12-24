@@ -433,3 +433,4 @@ All plan views now mark your own shifts, and shifts of one type that overlap by 
 - **Enhancement: Preview in the export dialog** PDF layouts show a small example page in the chosen export language; a click opens it at full size.
 - **Fix: Export dialog labels and buttons** Long format names no longer push the badge out of the button on phones, and shorter names replace the ones that were cut off.
 - **Fix: Oversized file fields** The file fields of the people and program import are now as high as the other form fields, and their button is no longer set in capitals.
+- **Enhancement: Denser shift list** (Coordination → Distribute) On desktop screens the rows of the shift list are lower, so more shifts fit on screen. Phones and tablets below that width keep the larger rows.

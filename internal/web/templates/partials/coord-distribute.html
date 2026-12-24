@@ -44,7 +44,7 @@
                             <template x-for="cs in g.shifts" :key="cs.id">
                                 <li>
                                     <button type="button" :data-shift="cs.id"
-                                        class="w-full min-h-11 px-2 py-1 flex items-center gap-2 text-left hover:bg-base-200"
+                                        class="w-full min-h-11 lg:min-h-8 px-2 py-1 lg:py-0 flex items-center gap-2 text-left hover:bg-base-200"
                                         :class="{ 'bg-base-200 font-semibold': cs.id === selectedShiftId }"
                                         :aria-current="cs.id === selectedShiftId ? 'true' : null"
                                         @click="selectShift(cs.id)">
