@@ -145,7 +145,14 @@ All times are local times of the event and are shown the same on every device.
 - A comment (optional, Markdown), for example for acts or notes.
 - A link (optional): an address that starts with http:// or https://, and a label. The label needs a link, and in bilingual plans you fill in the label in German and English or leave both fields empty.
 
-"Create several shifts" (button in the dialog for a new shift) opens a list in which every row is one shift with its own date, time, duration and number of participants. The shift type is the same for all rows. "Add row" continues after the last row (same duration and participants); the copy button next to a row creates an identical row, for shifts at the same time. Everything is created in one go: if one row is invalid, nothing is created and the row is marked. "Paste as text" takes one shift per line: `[date] start - end participants` or `[date] start duration participants`, for example `23.5. 10:00 - 12:00 3` or `2026-05-23 10:00 120 3`. The syntax and an example are shown below the text box. The date can be `23.5.`, `23.5.2026` or `2026-05-23`; without a date a line uses the date of the line before. Start and end also work without minutes (`10-12`) and with `–` or without spaces around the dash. As duration `120`, `2h`, `1h30` and `1:30` work, and `-1` means unlimited participants. Lines that cannot be read are listed by number and stay in the text box. Up to 100 shifts at once.
+With "Create several shifts" (button in the dialog for a new shift) you write shifts as text. A preview shows at once what comes out of it, sorted by day. A line is built like this: `days times participants @shifttype | comment`, only days and times are required. Example: `1-3 10-14, 14-18 2 @Bar | Back door`.
+
+- **Days:** day numbers from the plan start (`1`, `1-3`, `1,3`) or dates (`23.5.`, `23.5.-25.5.`, `2026-05-23`). With day numbers a time before the day boundary is the night after that day, a date is always the calendar date.
+- **Times:** a range (`10-14`, `22:00-02:00`), start plus duration (`10:30+3:25`, `14+4h`), a series (`10:00 +4h x3 overlap 15m` or `16:00 +2h until 21:00`). Separate several times with commas.
+- **Participants and shift type:** set in the fields above the text. A number after the times (`-1` = unlimited) or `@name` changes them for one line; the name is written without spaces (`@InfoDesk`) and Shifts suggests types while you type (Tab or tap). Several `@` create one shift per type.
+- **Default:** `[2 @Bar]` applies to all following lines, `[]` removes it. Lines starting with `#` are ignored.
+
+Errors are underlined in the text and explained below. As long as a line is wrong, nothing is created. Shifts that exist already are marked "exists", you can still create them. The text stays in this browser until the shifts are created. Up to 100 shifts at once.
 
 **Editing, duplicating, deleting:** These actions are available on every shift: in the list and the chronological view as "Edit" and in the shift's menu. When duplicating, the dialog takes over the shift's values and moves the start time on by the duration. Deleting a shift also removes its sign-ups.
 

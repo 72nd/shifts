@@ -1,147 +1,194 @@
 import { Modal } from './modal.js';
-import { serializeDateTime, toInputValue, fromInputValue, addMinutes } from './datetime.js';
-import { parseShiftLines } from './shift-multi-parse.js';
+import { serializeDate, serializeDateTime, parseDate, fromInputValue, addMinutes, addDays, daysBetween, formatTime, formatDate } from './datetime.js';
+import { parseShiftText, suggestTypes, typeWord, MAX_SHIFTS } from './shift-text-parse.js';
 
-const MAX_ROWS = 100; // the batch endpoint takes at most 100 shifts
+const MAX_PREVIEW = 200; // rows; more than can be created anyway
+
+const emptyResult = () => ({ lines: [], shifts: [], errors: [] });
 
 /**
- * Dialog "Create several shifts": one shift type, a list of rows (date, time, duration,
- * participants), created in one batch request (all or nothing). Opened from ShiftModal,
+ * Dialog "Create several shifts": shifts are written as text (syntax: shift-text-parse.js), shown
+ * as a live preview and created in one batch request (all or nothing). Opened from ShiftModal,
  * which owns the plan data, the tokens and the success callback (`parent`).
  */
 export class ShiftMultiModal extends Modal {
     constructor(parent) {
         super('shift_multi_modal');
         this.parent = parent;
-        this.maxRows = MAX_ROWS;
-        this.reset();
-    }
-
-    reset() {
-        super.clearError();
+        this.maxShifts = MAX_SHIFTS;
+        this.plan = null;
+        this.text = '';
         this.type_id = '';
-        this.typeError = '';
-        this.rows = [];
-        this.pasteOpen = false;
-        this.pasteText = '';
-        this.pasteError = '';
+        this.required = 1;
+        this.result = emptyResult();
+        this.preview = [];
+        this.suggestion = null;
+        this.failed = [];
         this.busy = false;
     }
 
-    /** Opens with the type and first row taken from the single-shift dialog. */
-    openWith(typeId, row) {
-        this.reset();
+    storageKey() {
+        return `shiftText:${this.parent.planToken}`;
+    }
+
+    /** Opens with the type and number of people of the single-shift dialog; the text is kept per plan. */
+    openWith(plan, typeId, required) {
+        super.clearError();
+        this.plan = plan;
         this.type_id = typeId || '';
-        this.rows = [this.newRow(row)];
+        this.required = required;
+        this.failed = [];
+        this.suggestion = null;
+        this.busy = false;
+        this.text = localStorage.getItem(this.storageKey()) || '';
+        this.parse();
         this.open();
     }
 
-    newRow(values = {}) {
-        return { date: '', time: '', duration: 60, required: 1, error: '', errorField: '', ...values };
+    types() {
+        const multilingual = this.plan.is_multilingual;
+        const german = multilingual && AlpineI18n.locale === 'de';
+        return this.parent.shiftTypes.map((t) => ({
+            id: t.id,
+            label: german ? t.title_de : t.title_en,
+            names: multilingual ? [t.title_de, t.title_en] : [t.title_en]
+        }));
     }
 
-    /** Date and time of a row as a floating Date, or null while a field is empty. */
-    rowStart(row) {
-        return row.date && row.time ? fromInputValue(`${row.date}T${row.time}`) : null;
-    }
-
-    /** New row after the last one: starts when the last one ends, same duration and participants. */
-    addRow() {
-        if (this.rows.length >= MAX_ROWS) return;
-        const last = this.rows[this.rows.length - 1];
-        const start = last ? this.rowStart(last) : null;
-        const duration = parseInt(last && last.duration);
-        if (last && start && duration >= 1) {
-            const [date, time] = toInputValue(addMinutes(start, duration)).split('T');
-            this.rows.push(this.newRow({ date, time, duration, required: last.required }));
-        } else {
-            this.rows.push(this.newRow(last ? { date: last.date, time: last.time, duration: last.duration, required: last.required } : {}));
-        }
-    }
-
-    /** Identical copy right below the row (parallel shifts). */
-    duplicateRow(index) {
-        if (this.rows.length >= MAX_ROWS) return;
-        this.rows.splice(index + 1, 0, { ...this.rows[index], error: '', errorField: '' });
-    }
-
-    removeRow(index) {
-        if (this.rows.length > 1) this.rows.splice(index, 1);
-    }
-
-    /** Takes the pasted lines over as rows. An untouched single empty row is replaced. */
-    applyPaste() {
-        const first = this.rows[0];
-        const planStart = this.parent.planStartDate;
-        const lastRow = this.rows[this.rows.length - 1];
-        const ctx = {
-            date: (lastRow && lastRow.date) || planStart,
-            year: parseInt(String(planStart).slice(0, 4))
+    context() {
+        const required = parseInt(this.required, 10);
+        return {
+            startDate: this.plan.start_date,
+            endDate: this.plan.end_date,
+            boundary: this.parent.planDayBoundary,
+            types: this.types(),
+            typeId: this.type_id ? parseInt(this.type_id, 10) : null,
+            required: required >= 1 || required === -1 ? required : null
         };
-        const { rows, badLines } = parseShiftLines(this.pasteText, ctx);
+    }
 
-        const room = MAX_ROWS - this.rows.length;
-        const take = rows.slice(0, Math.max(room, 0));
-        if (take.length) {
-            if (this.rows.length === 1 && first && !first.date && !first.time) this.rows = [];
-            this.rows.push(...take.map(r => this.newRow(r)));
+    parse() {
+        if (!this.plan) return;
+        this.failed = [];
+        this.result = parseShiftText(this.text, this.context());
+        this.preview = this.buildPreview();
+    }
+
+    /** The shifts to create, grouped by logical day and sorted by start. */
+    buildPreview() {
+        const labels = new Map(this.types().map((t) => [t.id, t.label]));
+        const existing = new Set(this.parent.shiftTypes.flatMap((t) =>
+            (t.shifts || []).map((s) => `${t.id}|${s.start_time}|${s.duration}`)));
+        const days = new Map();
+        const rows = this.result.shifts
+            .map((s, index) => ({ ...s, index, start: fromInputValue(`${s.date}T${s.time}`) }))
+            .sort((a, b) => a.start - b.start || a.index - b.index)
+            .slice(0, MAX_PREVIEW);
+        for (const row of rows) {
+            if (!days.has(row.day)) days.set(row.day, []);
+            days.get(row.day).push({
+                key: row.index,
+                times: `${formatTime(row.start)}–${formatTime(addMinutes(row.start, row.duration))}`,
+                type: labels.get(row.typeId),
+                required: row.required,
+                comment: row.comment,
+                exists: existing.has(`${row.typeId}|${serializeDateTime(row.start)}|${row.duration}`)
+            });
         }
+        return [...days].map(([day, shifts]) => ({ day, shifts }));
+    }
 
-        const messages = badLines.map(n => AlpineI18n.t('shift_plans.view.multi_error_line', { n }));
-        if (rows.length > take.length) messages.push(AlpineI18n.t('shift_plans.view.multi_limit'));
-        this.pasteError = messages.join(' ');
-        if (!messages.length) {
-            this.pasteText = '';
-            this.pasteOpen = false;
-        } else if (take.length) {
-            // Keep only the unreadable lines in the text box so they can be corrected
-            const lines = this.pasteText.split(/\r?\n/);
-            this.pasteText = badLines.map(n => lines[n - 1]).join('\n');
+    dayLabel(day, locale) {
+        return formatDate(day, locale, { weekday: 'short', day: 'numeric', month: 'short' });
+    }
+
+    get canSubmit() {
+        const count = this.result.shifts.length;
+        return !this.busy && !this.result.errors.length && count > 0 && count <= MAX_SHIFTS;
+    }
+
+    onInput(textarea) {
+        localStorage.setItem(this.storageKey(), this.text);
+        this.parse();
+        this.updateSuggestion(textarea);
+    }
+
+    updateSuggestion(textarea) {
+        this.suggestion = suggestTypes(textarea.value.slice(0, textarea.selectionStart), this.types());
+    }
+
+    /** Completes the shift type being typed. */
+    accept(item, textarea) {
+        if (!this.suggestion) return;
+        const caret = textarea.selectionStart;
+        const start = caret - this.suggestion.prefix.length;
+        this.text = `${this.text.slice(0, start)}${item.word} ${this.text.slice(caret)}`;
+        // Set the field right away, x-model would only do it later and lose the caret
+        textarea.value = this.text;
+        textarea.focus();
+        textarea.setSelectionRange(start + item.word.length + 1, start + item.word.length + 1);
+        this.onInput(textarea);
+    }
+
+    /** Tab takes the first suggestion; without one it moves the focus as usual. */
+    onKeydown(event) {
+        if (event.key === 'Tab' && !event.shiftKey && this.suggestion) {
+            event.preventDefault();
+            this.accept(this.suggestion.items[0], event.target);
         }
     }
 
-    /** Whether a field of the row is marked: the field named by the error, or all of them for a server error. */
-    bad(row, field) {
-        return !!row.error && (!row.errorField || row.errorField === field);
+    /** Lines for the syntax help, with the days and the first shift type of this plan. */
+    examples() {
+        if (!this.plan) return [];
+        const start = parseDate(this.plan.start_date);
+        const days = daysBetween(start, parseDate(this.plan.end_date)) + 1;
+        const date = (offset) => {
+            const [, month, day] = serializeDate(addDays(start, offset)).split('-');
+            return `${+day}.${+month}.`;
+        };
+        const type = typeWord(this.types()[0]?.label);
+        return [
+            { key: 'days', code: days > 1 ? `1-${Math.min(days, 3)} 10-14, 14-18` : '1 10-14, 14-18' },
+            { key: 'dates', code: days > 1 ? `${date(0)}-${date(1)} 10-12` : `${date(0)} 10-12` },
+            { key: 'people', code: '1 10-12 3' },
+            { key: 'duration', code: '1 10:30+3:25' },
+            { key: 'series', code: '1 10:00 +4h x3 overlap 15m' },
+            { key: 'until', code: '1 16:00 +2h until 21:00' },
+            { key: 'type', code: `1 10-14 @${type}` },
+            { key: 'default', code: `[2 @${type}]` },
+            { key: 'comment', code: '1 10-14 | Foyer' }
+        ];
     }
 
-    validate() {
-        this.clearError();
-        let valid = true;
-        this.typeError = '';
-        if (!this.type_id) {
-            this.typeError = AlpineI18n.t('shift_plans.view.error_shift_type_required');
-            valid = false;
-        }
-        for (const row of this.rows) {
-            row.error = '';
-            row.errorField = '';
-            const required = parseInt(row.required);
-            if (!this.rowStart(row)) {
-                row.error = AlpineI18n.t('shift_plans.view.error_start_time_required');
-                row.errorField = 'start';
-            } else if (!(parseInt(row.duration) >= 1)) {
-                row.error = AlpineI18n.t('shift_plans.view.error_duration_required');
-                row.errorField = 'duration';
-            } else if (!(required >= 1 || required === -1)) {
-                row.error = AlpineI18n.t('shift_plans.view.error_required_participants_required');
-                row.errorField = 'required';
-            }
-            if (row.error) valid = false;
-        }
-        return valid;
+    insertLine(line, textarea) {
+        this.text = this.text && !this.text.endsWith('\n') ? `${this.text}\n${line}\n` : `${this.text}${line}\n`;
+        textarea.value = this.text;
+        textarea.focus();
+        this.onInput(textarea);
+    }
+
+    selectLine(no, textarea) {
+        const lines = this.text.split('\n');
+        const start = lines.slice(0, no - 1).reduce((n, l) => n + l.length + 1, 0);
+        textarea.focus();
+        textarea.setSelectionRange(start, start + (lines[no - 1] || '').length);
     }
 
     async submit() {
-        if (this.busy || !this.validate()) return false;
+        if (!this.canSubmit) return false;
+        this.clearError();
+        this.failed = [];
 
-        const shifts = this.rows.map(row => ({
-            type_id: parseInt(this.type_id),
-            start_time: serializeDateTime(this.rowStart(row)),
-            duration: parseInt(row.duration),
-            required: parseInt(row.required),
-            comment_de: '',
-            comment_en: ''
+        const sent = this.result.shifts;
+        const shifts = sent.map((s) => ({
+            type_id: s.typeId,
+            start_time: serializeDateTime(fromInputValue(`${s.date}T${s.time}`)),
+            duration: s.duration,
+            required: s.required,
+            // One text for both languages of a bilingual plan
+            comment_de: this.plan.is_multilingual ? s.comment : '',
+            comment_en: s.comment
         }));
 
         this.busy = true;
@@ -160,14 +207,11 @@ export class ShiftMultiModal extends Modal {
         const created = data.created || [];
         if (created.length && this.parent.onSuccess) this.parent.onSuccess(created);
 
-        const failed = data.failed || [];
-        if (failed.length) {
-            // Nothing was created (the batch validates everything first): mark the rows
-            for (const f of failed) {
-                if (this.rows[f.index]) this.rows[f.index].error = f.error;
-            }
-            return false;
-        }
+        // Nothing was created (the batch validates everything first): name the lines
+        this.failed = (data.failed || []).map((f) => ({ line: sent[f.index]?.line, error: f.error }));
+        if (this.failed.length) return false;
+
+        localStorage.removeItem(this.storageKey());
         this.close();
         return true;
     }

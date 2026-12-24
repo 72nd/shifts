@@ -303,18 +303,11 @@ export class ShiftModal extends Modal {
         return true;
     }
 
-    /** Hands the entered values over to the "several shifts" dialog (type, start, duration, participants). */
-    openMulti() {
-        const [date, time] = (this.start_time || '').split('T');
-        const duration = parseInt(this.duration);
+    /** Switches to the "several shifts" dialog, keeping shift type and number of people. */
+    openMulti(plan) {
         const required = this.isUnlimited ? -1 : parseInt(this.required);
         this.close();
-        this.multi.openWith(this.type_id, {
-            date: date || '',
-            time: time || '',
-            duration: duration >= 1 ? duration : 60,
-            required: required >= 1 || required === -1 ? required : 1
-        });
+        this.multi.openWith(plan, this.type_id, required >= 1 || required === -1 ? required : 1);
     }
 
     getRelativeDayFromDate(date) {
