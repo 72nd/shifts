@@ -416,3 +416,6 @@ All plan views now mark your own shifts, and shifts of one type that overlap by 
 - **Enhancement: Join form suggests the login name** Behind an authenticating proxy the join form is now prefilled with the login name, even if another name was used before in this browser. The field stays editable.
 - **Feature: Coordination fields visible to participants** A person field filled in by the coordination can now be set to "Coordination, visible to participants" (Coordination → Setup → person fields). Participants see the value under "My shifts as PDF" and when signing up, but cannot change it; anyone who knows the nickname can read it. API: `visible_to_participants` on person fields. The database schema changes; a backup is created automatically.
 - **Feature: Import people from CSV** "Import people" (Coordination → People) replaces "Paste names". It reads a CSV file or pasted text, matches columns to person fields, target hours and attendance, shows a preview and creates or updates up to 500 people at once. API: `POST /api/plans/{token}/people/import` also accepts `people` with details and reports `updated`.
+
+
+## v0.28.0
