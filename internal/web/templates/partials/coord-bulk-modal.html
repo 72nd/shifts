@@ -3,7 +3,7 @@
 <dialog x-ref="bulk" class="modal" aria-labelledby="coord-bulk-title">
     <div class="modal-box max-w-md">
         <h2 id="coord-bulk-title" class="mb-4 text-lg font-semibold"
-            x-text="$t(`coord.people_bulk_${bulk.mode}_title`, { count: picked(personList).length })"></h2>
+            x-text="plural(`people_bulk_${bulk.mode}_title`, picked(personList).length)"></h2>
         {{ template "error-display" "modalError" }}
         <form class="flex flex-col gap-4" @submit.prevent="submitBulk($data, personList, $refs.bulk)">
             <p x-show="bulk.mode === 'delete'" x-text="$t('coord.people_bulk_delete_text')"></p>

@@ -80,7 +80,7 @@
                                 </table>
                             </div>
                             <p class="text-sm text-base-content/70" x-show="preview.people.length > 100"
-                                x-text="$t('coord.import_more', { count: preview.people.length - 100 })"></p>
+                                x-text="preview.people.length > 100 ? plural('import_more', preview.people.length - 100) : ''"></p>
                         </div>
                     </template>
                 </div>

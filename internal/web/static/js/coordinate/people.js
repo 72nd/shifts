@@ -243,12 +243,12 @@ document.addEventListener('alpine:init', () => {
                 if (this.bulk.mode === 'delete') {
                     const result = await page.api('POST', '/people/delete', { names: people.map(p => p.name) });
                     page.lastUndo = null;
-                    page.showToast(page.$t('coord.people_bulk_deleted', { count: result.deleted }), false);
+                    page.showToast(page.plural('people_bulk_deleted', result.deleted), false);
                 } else {
                     const changes = people.map(p => ({ ...this.bulkChange(page, p), stored: !!p.row }));
                     await page.api('POST', '/people/import', { people: changes.map(c => c.change) });
                     page.lastUndo = { run: () => this.undoBulk(page, changes) };
-                    page.showToast(page.$t('coord.people_bulk_done', { count: people.length }), true);
+                    page.showToast(page.plural('people_bulk_done', people.length), true);
                 }
                 dialog.close();
                 this.clearSelection();

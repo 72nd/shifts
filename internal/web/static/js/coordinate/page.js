@@ -722,6 +722,11 @@ document.addEventListener('alpine:init', () => {
             return this.$t(`coord.warn_${w.kind}`, params);
         },
 
+        /** Text with {count} from coord.*, with the key "<key>_one" for exactly one. */
+        plural(key, count, params = {}) {
+            return this.$t(`coord.${key}${count === 1 ? '_one' : ''}`, { count, ...params });
+        },
+
         /** Name of the level an experience need refers to ("" without need). */
         levelLabel(cs) {
             const o = this.model?.experience.options[cs.expNeed.level];
