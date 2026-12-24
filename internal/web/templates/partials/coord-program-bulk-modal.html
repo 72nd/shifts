@@ -1,0 +1,46 @@
+{{ define "coord-program-bulk-modal" }}
+{{/* Move, retype or delete the picked program items. Scope: coordProgram. */}}
+<dialog x-ref="programBulk" class="modal" aria-labelledby="coord-program-bulk-title">
+    <div class="modal-box max-w-md">
+        <h2 id="coord-program-bulk-title" class="mb-4 text-lg font-semibold"
+            x-text="plural(`program_${bulk.mode}_title`, picked($data).length)"></h2>
+        {{ template "error-display" "modalError" }}
+        <form class="flex flex-col gap-4" @submit.prevent="submitBulk($data, $refs.programBulk)">
+            <p x-show="bulk.mode === 'delete'" x-text="$t('coord.program_delete_text')"></p>
+
+            <label class="flex flex-col gap-1" x-show="bulk.mode === 'move'">
+                <span class="text-sm font-medium" x-text="$t('coord.program_move_minutes')"></span>
+                <input type="text" inputmode="numeric" class="input input-bordered w-32" x-model="bulk.minutes" autocomplete="off" placeholder="+15">
+            </label>
+
+            <div class="flex flex-col gap-3" x-show="bulk.mode === 'types'">
+                <div class="join" role="radiogroup" :aria-label="$t('coord.program_types')">
+                    <template x-for="mode in ['add', 'remove', 'replace']" :key="mode">
+                        <input type="radio" name="program-type-mode" class="btn join-item" :value="mode" x-model="bulk.typeMode"
+                            :aria-label="$t(`coord.program_types_${mode}`)">
+                    </template>
+                </div>
+                <fieldset class="flex flex-wrap gap-x-4">
+                    <legend class="sr-only" x-text="$t('coord.program_types')"></legend>
+                    <template x-for="type in types" :key="type.id">
+                        <label class="flex min-h-[var(--ctl-h)] cursor-pointer items-center gap-2 text-sm">
+                            <input type="checkbox" class="checkbox checkbox-primary checkbox-sm" :value="type.id" x-model="bulk.typeIds">
+                            <span class="type-swatch shrink-0" :data-tone="typeTone(type)" aria-hidden="true"></span>
+                            <span x-text="typeTitle(type)"></span>
+                        </label>
+                    </template>
+                </fieldset>
+            </div>
+
+            <div class="modal-action mt-0 border-t border-base-content/20 pt-4">
+                <button type="button" class="btn" @click="clearErrors(); $refs.programBulk.close()" x-text="$t('common.cancel')"></button>
+                <button type="submit" class="btn" :class="bulk.mode === 'delete' ? 'btn-error' : 'btn-primary'" :disabled="busy || !bulkReady"
+                    x-text="bulk.mode === 'delete' ? plural('program_delete_submit', picked($data).length) : $t(`coord.program_${bulk.mode}_submit`)"></button>
+            </div>
+        </form>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button @click="clearErrors()" x-text="$t('a11y.close_dialog')"></button>
+    </form>
+</dialog>
+{{ end }}

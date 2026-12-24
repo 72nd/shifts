@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { coverage, groupByDay } from '../../internal/web/static/js/program.js';
+import { coverage, groupByDay, itemProblems, shiftForGap, movePatches, typePatches } from '../../internal/web/static/js/program.js';
 import { serializeDateTime } from '../../internal/web/static/js/datetime.js';
 
 const shift = (start_time, duration) => ({ start_time, duration });
@@ -41,4 +41,28 @@ test('groups by logical day in time order', () => {
     assert.deepEqual(groupByDay(items, 240).map(g => [g.day, g.items.map(i => i.id)]),
         [['2026-07-18', [1, 2]], ['2026-07-19', [3]]]);
     assert.deepEqual(groupByDay(items, 0).map(g => g.day), ['2026-07-18', '2026-07-19']);
+});
+
+const problems = it => itemProblems(it, types).map(p => [p.kind, p.typeId,
+    serializeDateTime(p.from).slice(11, 16), serializeDateTime(p.to).slice(11, 16)]);
+
+test('problems of an item: no type, no shift at all, gaps per type', () => {
+    assert.deepEqual(problems(item('2026-07-18T14:00:00', 60, [])), [['no_type', null, '14:00', '15:00']]);
+    assert.deepEqual(problems(item('2026-07-18T09:00:00', 60, [1, 2])), [['no_shift', 1, '09:00', '10:00']]);
+    assert.deepEqual(problems(item('2026-07-18T14:30:00', 60, [1, 3])),
+        [['gap', 1, '15:00', '15:30'], ['no_shift', 3, '14:30', '15:30']]);
+    assert.deepEqual(problems(item('2026-07-18T14:00:00', 60, [1])), []);
+});
+
+test('a shift for a gap is rounded up to quarter hours', () => {
+    const [gap] = itemProblems(item('2026-07-18T15:00:00', 50, [1]), types);
+    assert.equal(shiftForGap(gap).duration, 60);
+});
+
+test('moving and retyping items for a batch', () => {
+    const items = [{ id: 7, start_time: '2026-07-18T23:50:00', type_ids: [2, 1] }, { id: 8, start_time: '2026-07-18T10:00:00', type_ids: [] }];
+    assert.deepEqual(movePatches(items, 15).map(p => p.start_time), ['2026-07-19T00:05:00', '2026-07-18T10:15:00']);
+    assert.deepEqual(typePatches(items, 'add', [1]), [{ id: 8, type_ids: [1] }]);
+    assert.deepEqual(typePatches(items, 'remove', [1]), [{ id: 7, type_ids: [2] }]);
+    assert.deepEqual(typePatches(items, 'replace', [2, 1]), [{ id: 8, type_ids: [1, 2] }]);
 });

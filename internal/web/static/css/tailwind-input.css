@@ -261,6 +261,14 @@
         background: oklch(var(--b1));
         border-right: 1px solid oklch(var(--bc) / 0.1);
     }
+    /* Third sticky column of the program table: after the checkbox and the 8rem time column */
+    .data-table .col-sticky-3 {
+        position: sticky;
+        left: 10.75rem;
+        z-index: 1;
+        background: oklch(var(--b1));
+        border-right: 1px solid oklch(var(--bc) / 0.1);
+    }
     .data-table tbody tr[aria-selected='true'] td,
     .data-table tbody tr:hover td {
         background: oklch(var(--b2));

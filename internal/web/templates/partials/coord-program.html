@@ -1,0 +1,194 @@
+{{/* Program tab: talks, acts and other program items, grouped by day. */}}
+{{ define "coord-program" }}
+<div x-data="coordProgram">
+    <div class="space-y-3">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <!-- Picked rows swap the page actions for the bulk actions, so the page gets no taller -->
+        <div class="flex flex-wrap items-center gap-2" x-show="!picked($data).length">
+        </div>
+        <div class="flex flex-wrap items-center gap-2" x-show="picked($data).length">
+            <span class="text-sm" role="status">
+                <span class="font-semibold" x-text="$t('coord.selected', { count: picked($data).length })"></span><span
+                    x-show="hiddenCount($data)" x-text="', ' + $t('coord.selected_hidden', { count: hiddenCount($data) })"></span>
+            </span>
+            <button type="button" class="btn" @click="openBulk('move', $data, $refs.programBulk)" x-text="$t('coord.program_move')"></button>
+            <button type="button" class="btn" x-show="types.length" @click="openBulk('types', $data, $refs.programBulk)" x-text="$t('coord.program_set_types')"></button>
+            <button type="button" class="btn btn-ghost text-error" @click="openBulk('delete', $data, $refs.programBulk)" x-text="$t('common.delete')"></button>
+            <button type="button" class="btn btn-ghost" @click="clearSelection()" x-text="$t('coord.clear_selection')"></button>
+        </div>
+        <div class="flex w-full min-w-0 flex-wrap items-center gap-2 sm:ml-auto sm:w-auto" x-show="programItems.length">
+            <input type="search" class="input input-bordered w-full min-w-0 sm:w-56" x-model="search" autocomplete="off"
+                :placeholder="$t('coord.program_search')" :aria-label="$t('coord.program_search')">
+            <select class="select select-bordered min-w-0 grow sm:w-48 sm:grow-0" x-model="typeFilter" x-show="types.length"
+                :aria-label="$t('coord.program_filter_type')">
+                <option value="" x-text="$t('coord.program_all_types')"></option>
+                <template x-for="type in types" :key="type.id">
+                    <option :value="type.id" :selected="Number(typeFilter) === type.id" x-text="typeTitle(type)"></option>
+                </template>
+            </select>
+            {{ template "quick-filters" "quickFilters($data)" }}
+        </div>
+    </div>
+
+    <p x-show="!programItems.length" class="text-base-content/70" x-text="$t('coord.program_empty')"></p>
+
+    <p class="text-sm text-base-content/60" role="status" x-show="programItems.length"
+        x-text="$t('coord.table_shown', { shown: shown($data).length, total: programItems.length })"></p>
+
+    <div x-show="programItems.length && !shown($data).length" class="flex flex-wrap items-center gap-2">
+        <span class="text-base-content/70" x-text="$t('coord.table_no_match')"></span>
+        <button type="button" class="btn" @click="resetFilters()" x-text="$t('coord.filter_reset')"></button>
+    </div>
+
+    <!-- Wider screens: the page scrolls vertically and the head sticks; only the rows scroll sideways -->
+    <div class="hidden md:block" x-show="shown($data).length">
+        <div class="data-head" x-ref="programHead">
+            <table class="data-table" :style="tableStyle()">
+                <colgroup>
+                    <template x-for="(width, i) in columnWidths" :key="i"><col :style="`width: ${width}rem`"></template>
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th scope="col" class="col-sticky">
+                            <label class="data-check">
+                                <input type="checkbox" class="checkbox checkbox-sm" :aria-label="$t('coord.select_all_shown')"
+                                    :checked="allSelected(keys($data))"
+                                    x-effect="$el.indeterminate = someSelected(keys($data))"
+                                    @change="toggleAll(keys($data))">
+                            </label>
+                        </th>
+                        <th scope="col" class="col-sticky-2" x-text="$t('coord.program_col_time')"></th>
+                        <th scope="col" class="col-sticky-3" x-text="$t('coord.program_col_title')"></th>
+                        <th scope="col" x-text="$t('coord.program_col_types')"></th>
+                        <th scope="col" x-text="$t('coord.program_col_shifts')"></th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+        <div class="overflow-x-auto" @scroll.passive="syncHead($el, $refs.programHead)">
+            <table class="data-table" :style="tableStyle()">
+                <caption class="sr-only" x-text="$t('coord.tab_program')"></caption>
+                <colgroup>
+                    <template x-for="(width, i) in columnWidths" :key="i"><col :style="`width: ${width}rem`"></template>
+                </colgroup>
+                <!-- Names the columns for screen readers; the visible head is the table above -->
+                <thead class="data-sr-head">
+                    <tr>
+                        <th scope="col" x-text="$t('coord.select_all_shown')"></th>
+                        <th scope="col" x-text="$t('coord.program_col_time')"></th>
+                        <th scope="col" x-text="$t('coord.program_col_title')"></th>
+                        <th scope="col" x-text="$t('coord.program_col_types')"></th>
+                        <th scope="col" x-text="$t('coord.program_col_shifts')"></th>
+                    </tr>
+                </thead>
+                <template x-for="g in groups($data)" :key="g.day">
+                    <tbody>
+                        <tr>
+                            <td class="col-sticky">
+                                <label class="data-check">
+                                    <input type="checkbox" class="checkbox checkbox-sm" :aria-label="$t('coord.select_day', { day: dayTitle($data, g.day) })"
+                                        :checked="allSelected(g.items.map(i => i.id))"
+                                        x-effect="$el.indeterminate = someSelected(g.items.map(i => i.id))"
+                                        @change="toggleAll(g.items.map(i => i.id))">
+                                </label>
+                            </td>
+                            <th scope="rowgroup" colspan="2" class="col-sticky-2 !text-sm !text-base-content">
+                                <span x-text="dayTitle($data, g.day)"></span>
+                                <span class="font-normal tabular-nums text-base-content/60" x-text="g.items.length"></span>
+                            </th>
+                            <td colspan="2"></td>
+                        </tr>
+                        <template x-for="item in g.items" :key="item.id">
+                            <tr :aria-selected="selected.has(item.id) ? 'true' : 'false'">
+                                <td class="col-sticky">
+                                    <label class="data-check">
+                                        <input type="checkbox" class="checkbox checkbox-sm" :aria-label="$t('coord.select_row', { name: itemTitle($data, item) })"
+                                            :checked="selected.has(item.id)" @click="toggle(item.id, $event, keys($data))">
+                                    </label>
+                                </td>
+                                <td class="col-sticky-2 tabular-nums" x-text="timeLabel($data, item)"></td>
+                                <td class="col-sticky-3">
+                                    <span class="flex min-w-0 items-center gap-1">
+                                        <span class="truncate font-medium" :title="itemTitle($data, item)" x-text="itemTitle($data, item)"></span>
+                                        <template x-if="item.link_url">
+                                            <a class="inline-flex shrink-0 p-1" :href="item.link_url" target="_blank" rel="noopener noreferrer" @click.stop
+                                                :aria-label="itemTitle($data, item) + ': ' + $t('shift_plans.view.link_external')">
+                                                {{ template "icon-external-link" "" }}
+                                            </a>
+                                        </template>
+                                    </span>
+                                </td>
+                                <td :title="typeNames($data, item)">
+                                    <span class="text-base-content/50" x-show="!item.type_ids.length">–</span>
+                                    <span class="flex min-w-0 items-center gap-3 overflow-hidden">
+                                        <template x-for="type in itemTypes($data, item)" :key="type.id">
+                                            <span class="flex min-w-0 items-center gap-1">
+                                                <span class="type-swatch shrink-0" :data-tone="typeTone(type)" aria-hidden="true"></span>
+                                                <span class="truncate" x-text="typeTitle(type)"></span>
+                                            </span>
+                                        </template>
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="flex min-w-0 items-center justify-between gap-2">
+                                        {{ template "row-issues" "itemIssues($data, item)" }}
+                                        <button type="button" class="btn shrink-0" x-show="openGap($data, item)" @click.stop="addShift($data, item)"
+                                            x-text="$t('coord.program_add_shift')"></button>
+                                    </span>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </template>
+            </table>
+        </div>
+    </div>
+
+    <!-- Phones: two lines per item under sticky day headings -->
+    <div class="md:hidden" x-show="shown($data).length">
+        <template x-for="g in groups($data)" :key="g.day">
+            <section>
+                <h3 class="sticky top-[var(--toolbar-h,0px)] z-[1] flex items-center gap-2 bg-base-100 text-sm font-semibold">
+                    <label class="flex h-[var(--ctl-h)] w-11 shrink-0 cursor-pointer items-center justify-center">
+                        <input type="checkbox" class="checkbox checkbox-sm" :aria-label="$t('coord.select_day', { day: dayTitle($data, g.day) })"
+                            :checked="allSelected(g.items.map(i => i.id))"
+                            x-effect="$el.indeterminate = someSelected(g.items.map(i => i.id))"
+                            @change="toggleAll(g.items.map(i => i.id))">
+                    </label>
+                    <span x-text="dayTitle($data, g.day)"></span>
+                    <span class="font-normal tabular-nums text-base-content/60" x-text="g.items.length"></span>
+                </h3>
+                <ul class="divide-y divide-base-300">
+                    <template x-for="item in g.items" :key="item.id">
+                        <li class="flex items-stretch gap-2">
+                            <label class="flex w-11 shrink-0 cursor-pointer select-none items-center justify-center">
+                                <input type="checkbox" class="checkbox checkbox-sm" :aria-label="$t('coord.select_row', { name: itemTitle($data, item) })"
+                                    :checked="selected.has(item.id)" @click="toggle(item.id, $event, keys($data))">
+                            </label>
+                            <div class="min-w-0 grow space-y-0.5 py-2">
+                                <span class="flex items-baseline gap-2">
+                                    <span class="shrink-0 text-sm tabular-nums" x-text="timeLabel($data, item)"></span>
+                                    <span class="min-w-0 grow truncate font-medium" x-text="itemTitle($data, item)"></span>
+                                </span>
+                                <span class="flex min-h-5 min-w-0 items-center gap-3 text-sm">
+                                    <span class="flex min-w-0 items-center gap-2 overflow-hidden">
+                                        <template x-for="type in itemTypes($data, item)" :key="type.id">
+                                            <span class="flex min-w-0 items-center gap-1">
+                                                <span class="type-swatch shrink-0" :data-tone="typeTone(type)" aria-hidden="true"></span>
+                                                <span class="truncate" x-text="typeTitle(type)"></span>
+                                            </span>
+                                        </template>
+                                    </span>
+                                    {{ template "row-issues" "itemIssues($data, item)" }}
+                                </span>
+                            </div>
+                        </li>
+                    </template>
+                </ul>
+            </section>
+        </template>
+    </div>
+    </div>
+    {{ template "coord-program-bulk-modal" . }}
+</div>
+{{ end }}

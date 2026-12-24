@@ -11,7 +11,7 @@
         <a :href="backUrl()" class="btn" x-text="$t('coord.back_to_plan')"></a>
     </div>
 
-    <div x-show="isAdmin && !coordinationOff">
+    <div x-show="isAdmin">
         {{ template "page-tabs" . }}
     </div>
 
@@ -22,7 +22,7 @@
         </div>
         <div class="flex flex-wrap gap-2">
             <a :href="backUrl()" class="btn btn-ghost" x-text="$t('coord.back_to_plan')"></a>
-            <button type="button" class="btn btn-primary" :disabled="busy" @click="enableCoordination()">
+            <button type="button" class="btn" :disabled="busy" @click="enableCoordination()">
                 <span class="loading loading-spinner loading-xs" x-show="pendingKey === 'enable'"></span>
                 <span x-text="$t('coord.enable')"></span>
             </button>
@@ -38,35 +38,46 @@
         <button type="button" class="btn" @click="load()" x-text="$t('coord.reload')"></button>
     </div>
 
-    <template x-if="isAdmin && !isLoading && !error && model && !coordinationOff">
+    <template x-if="isAdmin && !isLoading && !error && model">
         <div>
-            <section role="tabpanel" id="coord-panel-distribute" aria-labelledby="coord-tab-distribute" x-show="tab === 'distribute'">
-                {{ template "coord-distribute" . }}
+            <section role="tabpanel" id="coord-panel-program" aria-labelledby="coord-tab-program" x-show="tab === 'program'">
+                {{ template "coord-program" . }}
             </section>
-            <section role="tabpanel" id="coord-panel-people" aria-labelledby="coord-tab-people" x-show="tab === 'people'">
-                {{ template "coord-people" . }}
-            </section>
-            <div x-data="coordLab">
-                <section role="tabpanel" id="coord-panel-lab" aria-labelledby="coord-tab-lab" x-show="tab === 'lab'" @keydown="onKey($event)">
-                    {{ template "coord-lab" . }}
-                </section>
-                {{ template "coord-lab-apply-modal" . }}
-                {{ template "coord-lab-name-modal" . }}
-            </div>
-            <section role="tabpanel" id="coord-panel-settings" aria-labelledby="coord-tab-settings" x-show="tab === 'settings'">
-                {{ template "coord-settings" . }}
-            </section>
+            <template x-if="!coordinationOff">
+                <div>
+                    <section role="tabpanel" id="coord-panel-distribute" aria-labelledby="coord-tab-distribute" x-show="tab === 'distribute'">
+                        {{ template "coord-distribute" . }}
+                    </section>
+                    <section role="tabpanel" id="coord-panel-people" aria-labelledby="coord-tab-people" x-show="tab === 'people'">
+                        {{ template "coord-people" . }}
+                    </section>
+                    <div x-data="coordLab">
+                        <section role="tabpanel" id="coord-panel-lab" aria-labelledby="coord-tab-lab" x-show="tab === 'lab'" @keydown="onKey($event)">
+                            {{ template "coord-lab" . }}
+                        </section>
+                        {{ template "coord-lab-apply-modal" . }}
+                        {{ template "coord-lab-name-modal" . }}
+                    </div>
+                    <section role="tabpanel" id="coord-panel-settings" aria-labelledby="coord-tab-settings" x-show="tab === 'settings'">
+                        {{ template "coord-settings" . }}
+                    </section>
+                </div>
+            </template>
         </div>
     </template>
 
-    <template x-if="isAdmin && model && !coordinationOff">
+    <template x-if="isAdmin && model">
         <div>
-            {{ template "coord-move-modal" . }}
-            {{ template "coord-auto-modal" . }}
-            {{ template "coord-person-modal" . }}
-            {{ template "coord-field-modal" . }}
             {{ template "shift-modal" . }}
-            {{ template "shift-type-modal" . }}
+            <template x-if="!coordinationOff">
+                <div>
+                    {{ template "coord-move-modal" . }}
+                    {{ template "coord-auto-modal" . }}
+                    {{ template "coord-person-modal" . }}
+                    {{ template "coord-field-modal" . }}
+                    {{ template "shift-type-modal" . }}
+                </div>
+            </template>
         </div>
     </template>
 
@@ -87,6 +98,7 @@
 <script type="module" src="/static/js/coordinate/distribute.js"></script>
 <script type="module" src="/static/js/coordinate/auto.js"></script>
 <script type="module" src="/static/js/coordinate/people.js"></script>
+<script type="module" src="/static/js/coordinate/program.js"></script>
 <script type="module" src="/static/js/coordinate/settings.js"></script>
 <script type="module" src="/static/js/coordinate/lab-page.js"></script>
 <script type="module" src="/static/js/coordinate/page.js"></script>

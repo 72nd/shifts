@@ -1,10 +1,11 @@
 /**
- * Coordination page (admin only): shared state of the three tabs.
+ * Coordination page (admin only): shared state of the tabs.
  *
  * This component loads the plan, the shift types with participations of every status and the stored
  * person data, builds the CoordModel (compute.js) and applies changes through POST
  * /api/plans/{token}/coordination/apply. The tabs have their own nested components
- * (distribute.js, auto.js, people.js, settings.js) that read this scope and call apply().
+ * (distribute.js, auto.js, people.js, program.js, settings.js) that read this scope and call apply(). The
+ * program tab also works while the coordination is switched off.
  *
  * No fairness or rule logic lives here or in the templates; everything is read from `model`.
  */
@@ -18,7 +19,7 @@ import {
     applyOpsLocally, invertOps, newLottery,
 } from './compute.js';
 
-const TABS = ['distribute', 'people', 'lab', 'settings'];
+const TABS = ['distribute', 'people', 'program', 'lab', 'settings'];
 const VIEWS = ['list', 'timeline', 'people'];
 const WIDE_QUERY = '(min-width: 1024px)'; // Tailwind lg: timeline and people views need the room
 const STATUS_FILTERS = ['overbooked', 'open', 'full', 'experience'];
@@ -33,6 +34,7 @@ document.addEventListener('alpine:init', () => {
         shiftModal: null, // edit dialogs of the plan page, opened from the lab
         shiftTypeModal: null,
         people: [],
+        programItems: [],
         model: null,
         draws: new Map(),      // shiftId → Map<personKey, number>: the lot drawn for a tie in that shift (not stored)
         isLoading: true,
@@ -40,7 +42,10 @@ document.addEventListener('alpine:init', () => {
         error: null,
         realtime: null,
 
-        tabs: TABS,
+        /** Without coordination only the program can be managed. */
+        get tabs() {
+            return this.coordinationOff ? ['program'] : TABS;
+        },
         tabPrefix: 'coord',
         tab: 'distribute',
 
@@ -212,14 +217,16 @@ document.addEventListener('alpine:init', () => {
                 this.error = null;
             }
             try {
-                const [plan, types, people] = await Promise.all([
+                const [plan, types, people, program] = await Promise.all([
                     this.api('GET', ''),
                     this.api('GET', '/types'),
                     this.api('GET', '/people'),
+                    this.api('GET', '/program'),
                 ]);
                 this.plan = plan;
                 this.types = types;
                 this.people = people;
+                this.programItems = program;
                 this.rebuild();
                 if (!this.realtime) this.startRealtime();
             } catch (e) {
@@ -255,6 +262,7 @@ document.addEventListener('alpine:init', () => {
         /** Rebuilds the model from the loaded data (and everything derived from it). */
         rebuild() {
             this.model = buildModel(this.plan, this.types, this.people);
+            if (this.coordinationOff) this.tab = 'program';
             this.syncModals();
             if (this.selectedShiftId && !this.model.shifts.has(this.selectedShiftId)) this.selectedShiftId = null;
             this.refresh();
@@ -487,19 +495,20 @@ document.addEventListener('alpine:init', () => {
         // --- Tabs ---
 
         setTab(tab) {
-            if (!TABS.includes(tab)) return;
+            if (!this.tabs.includes(tab)) return;
             this.tab = tab;
             this.writeUrl();
         },
 
         /** Moves focus between tabs with the arrow keys (WAI-ARIA tabs pattern). */
         tabKey(event) {
-            const i = TABS.indexOf(this.tab);
+            const tabs = this.tabs;
+            const i = tabs.indexOf(this.tab);
             let next = null;
-            if (event.key === 'ArrowRight') next = TABS[(i + 1) % TABS.length];
-            else if (event.key === 'ArrowLeft') next = TABS[(i + TABS.length - 1) % TABS.length];
-            else if (event.key === 'Home') next = TABS[0];
-            else if (event.key === 'End') next = TABS[TABS.length - 1];
+            if (event.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+            else if (event.key === 'ArrowLeft') next = tabs[(i + tabs.length - 1) % tabs.length];
+            else if (event.key === 'Home') next = tabs[0];
+            else if (event.key === 'End') next = tabs[tabs.length - 1];
             if (!next) return;
             event.preventDefault();
             this.setTab(next);
@@ -511,6 +520,7 @@ document.addEventListener('alpine:init', () => {
         },
 
         tabCount(name) {
+            if (name === 'program') return this.programItems.length;
             return name === 'people' && this.model ? this.model.persons.size : 0;
         },
 
