@@ -30,7 +30,7 @@
                         <textarea class="textarea textarea-bordered h-40 w-full" x-model="text" @input.debounce.300ms="read($data)" autocomplete="off"></textarea>
                     </label>
                     <details>
-                        <summary class="flex min-h-[var(--ctl-h)] cursor-pointer items-center text-sm font-medium" x-text="$t('coord.program_import_syntax')"></summary>
+                        <summary class="cursor-pointer py-3 text-sm font-medium" x-text="$t('coord.program_import_syntax')"></summary>
                         <p class="text-sm" x-text="$t('coord.program_import_syntax_intro')"></p>
                         <ul>
                             <template x-for="example in examples($data)" :key="example.key">
@@ -89,7 +89,7 @@
                                         <td class="tabular-nums" x-text="row.line"></td>
                                         <td x-show="row.status === 'error'" colspan="5">
                                             <template x-for="(e, i) in row.errors" :key="i">
-                                                <span class="flex items-start gap-1 text-error">
+                                                <span class="flex max-w-60 items-start gap-1 whitespace-normal text-error sm:max-w-none">
                                                     {{ template "icon-alert-circle" "shrink-0" }}
                                                     <span x-text="errorText($data, e)"></span>
                                                 </span>

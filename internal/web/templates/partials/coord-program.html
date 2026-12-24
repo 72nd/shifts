@@ -176,12 +176,12 @@
                                     <span class="shrink-0 text-sm tabular-nums" x-text="timeLabel($data, item)"></span>
                                     <span class="min-w-0 grow truncate font-medium" x-text="itemTitle($data, item)"></span>
                                 </span>
-                                <span class="flex min-h-5 min-w-0 items-center gap-3 text-sm">
-                                    <span class="flex min-w-0 items-center gap-2 overflow-hidden">
+                                <span class="flex min-h-5 min-w-0 flex-wrap items-center gap-x-3 text-sm">
+                                    <span class="flex min-w-0 flex-wrap items-center gap-x-2">
                                         <template x-for="type in itemTypes($data, item)" :key="type.id">
                                             <span class="flex min-w-0 items-center gap-1">
                                                 <span class="type-swatch shrink-0" :data-tone="typeTone(type)" aria-hidden="true"></span>
-                                                <span class="truncate" x-text="typeTitle(type)"></span>
+                                                <span class="truncate" :title="typeTitle(type)" x-text="typeTitle(type)"></span>
                                             </span>
                                         </template>
                                     </span>
