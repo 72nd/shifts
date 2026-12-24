@@ -15,14 +15,14 @@
                             <div role="presentation" class="grid grid-cols-2 gap-2 md:grid-cols-1 md:gap-1">
                                 <template x-for="fmt in group.formats" :key="fmt.id">
                                     <button type="button" role="radio"
-                                            class="btn btn-ghost border-base-300 justify-between min-w-0 font-normal"
+                                            class="btn btn-ghost border-base-300 flex-nowrap justify-between min-w-0 font-normal"
                                             :id="'export_fmt_' + fmt.id"
                                             :aria-checked="exportModal.exportFormat === fmt.id"
                                             :tabindex="exportModal.exportFormat === fmt.id ? 0 : -1"
                                             :class="exportModal.exportFormat === fmt.id ? 'btn-active border-primary font-semibold' : ''"
                                             @click="exportModal.selectFormat(fmt.id)"
                                             @keydown="exportModal.formatKey($event)">
-                                        <span class="truncate text-left" :title="$t('shift_plans.view.export_modal.format_' + fmt.id)"
+                                        <span class="min-w-0 line-clamp-2 leading-tight text-left" :title="$t('shift_plans.view.export_modal.format_' + fmt.id)"
                                               x-text="$t('shift_plans.view.export_modal.format_' + fmt.id)"></span>
                                         <span class="badge badge-ghost badge-sm shrink-0" x-text="fmt.badge"></span>
                                     </button>

@@ -290,7 +290,7 @@ All data of the shift plan as a JSON file, for further processing or as a backup
 
 All shifts as a table with shift type, times and participants, for spreadsheets.
 
-### Open Shifts as Text File
+### Chat Text (open shifts, TXT)
 
 An overview of the shifts that still have free places as text, handy for sharing in a chat.
 
@@ -300,7 +300,7 @@ One A4 landscape sheet per shift type and day, ordered by shift type. The people
 
 [![Example poster: table with time slots as rows and columns for names, some places hatched](/images/export-poster-en.png)](/images/export-poster-en.png)
 
-### Open Shifts Call (PDF)
+### Notice (open shifts, PDF)
 
 One A4 portrait page for a pin board or a chat: all shifts with free places grouped by day, with the people already signed up and a QR code to the plan (default: on). Full, locked and unlimited shifts are left out.
 

@@ -289,7 +289,7 @@ Alle Daten des Schichtplans als JSON-Datei, zum Weiterverarbeiten oder als Siche
 
 Alle Schichten als Tabelle mit Schichttyp, Zeiten und Teilnehmenden, für Tabellenkalkulationen.
 
-### Offene Schichten als Textdatei
+### Chat-Text (offene Schichten, TXT)
 
 Eine Übersicht der Schichten mit freien Plätzen als Text, praktisch zum Teilen in einem Chat.
 
@@ -299,7 +299,7 @@ Ein DIN-A4-Blatt quer pro Schichttyp und Tag, nach Schichttypen sortiert. Die be
 
 [![Beispiel-Poster: Tabelle mit Zeitfenstern als Zeilen und Spalten für Namen, einige Plätze schraffiert](/images/export-poster-de.png)](/images/export-poster-de.png)
 
-### Offene Schichten (Aushang, PDF)
+### Aushang (offene Schichten, PDF)
 
 Eine A4-Seite hoch für Aushang oder Chat: alle Schichten mit freien Plätzen nach Tagen gegliedert, mit den bereits Eingetragenen und einem QR-Code zum Plan (Voreinstellung: an). Volle, gesperrte und unbegrenzte Schichten fehlen.
 
