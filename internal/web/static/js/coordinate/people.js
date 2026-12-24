@@ -6,7 +6,7 @@
  * not rely on `this` reaching the parent scope.
  */
 import { toInputValue, fromInputValue, serializeDateTime, parseDate, formatDate, daysBetween } from '../datetime.js';
-import { sortRows, sortableTable } from './table.js';
+import { sortRows, sortableTable, selectableTable } from './table.js';
 import { personKey } from '../stats/compute.js';
 import {
     MAX_PEOPLE, decodeText, parseTable, splitHeader, guessMapping, convertRows, changesPerson,
@@ -14,6 +14,9 @@ import {
 
 /** Warnings the difference column shows instead of the warnings column. */
 const TARGET_WARNINGS = ['under_target', 'over_target'];
+
+/** Width of the checkbox column in rem, as .col-sticky-2 assumes (tailwind-input.css). */
+const SELECT_WIDTH = 2.75;
 
 /** Lower case, no diacritics: "Ánna" is found with "anna". */
 function searchKey(str) {
@@ -25,6 +28,8 @@ document.addEventListener('alpine:init', () => {
         search: '',
         quick: 'all', // 'all' | 'warnings' | 'under' | 'missing'
         ...sortableTable('name'),
+        ...selectableTable(),
+        bulk: { mode: 'level', value: '', fieldId: '' },
 
         /** The visible columns in order. Widths in rem; spare width is shared out in proportion. */
         columns(page) {
@@ -50,7 +55,7 @@ document.addEventListener('alpine:init', () => {
 
         /** Head and rows share this so their columns line up. */
         tableStyle(page) {
-            const width = this.columns(page).reduce((sum, c) => sum + c.width, 0);
+            const width = this.columns(page).reduce((sum, c) => sum + c.width, SELECT_WIDTH);
             return `min-width: ${width}rem`;
         },
 
@@ -181,6 +186,85 @@ document.addEventListener('alpine:init', () => {
 
         edit(key) {
             this.$dispatch('coord-person', { key });
+        },
+
+        keys(page, personList) {
+            return this.rows(page, personList).map(p => p.key);
+        },
+
+        /** The picked people, also those a filter hides. Deleted ones drop out. */
+        picked(personList) {
+            return personList.filter(p => this.selected.has(p.key));
+        },
+
+        hiddenCount(page, personList) {
+            const shown = new Set(this.keys(page, personList));
+            return this.picked(personList).filter(p => !shown.has(p.key)).length;
+        },
+
+        openBulk(mode, page, dialog) {
+            page.clearErrors();
+            this.bulk = { mode, value: '', fieldId: this.customFields(page)[0]?.id ?? '' };
+            dialog.showModal();
+        },
+
+        bulkField(page) {
+            return this.customFields(page).find(f => f.id === Number(this.bulk.fieldId));
+        },
+
+        /** What the bulk dialog sends for one person, and what brings the old state back. */
+        bulkChange(page, p) {
+            const change = { name: p.name };
+            const back = { name: p.name };
+            if (this.bulk.mode === 'target') {
+                const hours = parseFloat(String(this.bulk.value).replace(',', '.'));
+                if (Number.isFinite(hours)) change.target_minutes = Math.round(hours * 60);
+                else change.reset_target = true;
+                if (p.row?.target_minutes != null) back.target_minutes = p.row.target_minutes;
+                else back.reset_target = true;
+                return { change, back };
+            }
+            const field = this.bulk.mode === 'level' ? page.model.experience.field : this.bulkField(page);
+            let value = this.bulk.value === '' ? null : this.bulk.value;
+            if (value !== null && field.kind === 'number') value = Number(value);
+            if (field.kind === 'boolean') value = value === 'true' ? true : null;
+            change.values = { [field.id]: value };
+            back.values = { [field.id]: p.row?.values?.[field.id] ?? null };
+            return { change, back };
+        },
+
+        async submitBulk(page, personList, dialog) {
+            const people = this.picked(personList);
+            if (page.busy || !people.length) return;
+            page.busy = true;
+            page.clearErrors();
+            try {
+                if (this.bulk.mode === 'delete') {
+                    const result = await page.api('POST', '/people/delete', { names: people.map(p => p.name) });
+                    page.lastUndo = null;
+                    page.showToast(page.$t('coord.people_bulk_deleted', { count: result.deleted }), false);
+                } else {
+                    const changes = people.map(p => ({ ...this.bulkChange(page, p), stored: !!p.row }));
+                    await page.api('POST', '/people/import', { people: changes.map(c => c.change) });
+                    page.lastUndo = { run: () => this.undoBulk(page, changes) };
+                    page.showToast(page.$t('coord.people_bulk_done', { count: people.length }), true);
+                }
+                dialog.close();
+                this.clearSelection();
+                await page.load(true);
+            } catch (e) {
+                page.fail(e, true);
+            } finally {
+                page.busy = false;
+            }
+        },
+
+        /** Restores the old values; people who had no stored details before lose the new ones again. */
+        async undoBulk(page, changes) {
+            const old = changes.filter(c => c.stored).map(c => c.back);
+            const added = changes.filter(c => !c.stored).map(c => c.change.name);
+            if (old.length) await page.api('POST', '/people/import', { people: old });
+            if (added.length) await page.api('POST', '/people/delete', { names: added });
         },
 
         add() {

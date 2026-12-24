@@ -1,0 +1,70 @@
+{{ define "coord-bulk-modal" }}
+{{/* Change or delete the details of the picked people. Scope: coordPeople. */}}
+<dialog x-ref="bulk" class="modal" aria-labelledby="coord-bulk-title">
+    <div class="modal-box max-w-md">
+        <h2 id="coord-bulk-title" class="mb-4 text-lg font-semibold"
+            x-text="$t(`coord.people_bulk_${bulk.mode}_title`, { count: picked(personList).length })"></h2>
+        {{ template "error-display" "modalError" }}
+        <form class="flex flex-col gap-4" @submit.prevent="submitBulk($data, personList, $refs.bulk)">
+            <p x-show="bulk.mode === 'delete'" x-text="$t('coord.people_bulk_delete_text')"></p>
+
+            <label class="flex flex-col gap-1" x-show="bulk.mode === 'level'">
+                <span class="text-sm font-medium" x-text="$t('coord.col_experience')"></span>
+                <select class="select select-bordered w-full" x-model="bulk.value">
+                    <option value="" x-text="$t('coord.level_none')"></option>
+                    <template x-for="o in model.experience.options" :key="o.id">
+                        <option :value="o.id" x-text="t(o)"></option>
+                    </template>
+                </select>
+            </label>
+
+            <label class="flex flex-col gap-1" x-show="bulk.mode === 'target'">
+                <span class="text-sm font-medium" x-text="$t('coord.target_hours')"></span>
+                <!-- Not a number would reset the target, so the browser holds it back -->
+                <input type="text" inputmode="decimal" pattern="\s*[0-9]+([.,][0-9]+)?\s*" class="input input-bordered w-full" x-model="bulk.value"
+                    :disabled="bulk.mode !== 'target'">
+                <span class="text-sm text-base-content/70" x-text="$t('coord.people_bulk_target_hint')"></span>
+            </label>
+
+            <template x-if="bulk.mode === 'field'">
+                <div class="flex flex-col gap-4">
+                    <label class="flex flex-col gap-1">
+                        <span class="text-sm font-medium" x-text="$t('coord.people_bulk_field_which')"></span>
+                        <select class="select select-bordered w-full" x-model="bulk.fieldId" @change="bulk.value = ''">
+                            <template x-for="f in customFields($data)" :key="f.id">
+                                <option :value="f.id" :selected="f.id === Number(bulk.fieldId)" x-text="fieldLabel(f)"></option>
+                            </template>
+                        </select>
+                    </label>
+                    <div class="flex flex-col gap-1">
+                        <span class="text-sm font-medium" aria-hidden="true" x-text="$t('coord.people_bulk_field_value')"></span>
+                        <select class="select select-bordered w-full" x-model="bulk.value"
+                            x-show="['choice', 'boolean'].includes(bulkField($data)?.kind)" :aria-label="$t('coord.people_bulk_field_value')">
+                            <option value="" x-text="$t('coord.field_unset')"></option>
+                            <template x-for="o in bulkField($data)?.options || []" :key="o.id">
+                                <option :value="o.id" x-text="t(o)"></option>
+                            </template>
+                            <template x-if="bulkField($data)?.kind === 'boolean'">
+                                <option value="true" x-text="$t('coord.yes')"></option>
+                            </template>
+                        </select>
+                        <input type="number" step="0.1" class="input input-bordered w-full" x-model="bulk.value"
+                            x-show="bulkField($data)?.kind === 'number'" :aria-label="$t('coord.people_bulk_field_value')">
+                        <input type="text" maxlength="200" class="input input-bordered w-full" x-model="bulk.value" autocomplete="off"
+                            x-show="bulkField($data)?.kind === 'text'" :aria-label="$t('coord.people_bulk_field_value')">
+                    </div>
+                </div>
+            </template>
+
+            <div class="modal-action mt-0 border-t border-base-content/20 pt-4">
+                <button type="button" class="btn" @click="clearErrors(); $refs.bulk.close()" x-text="$t('common.cancel')"></button>
+                <button type="submit" class="btn" :class="bulk.mode === 'delete' ? 'btn-error' : 'btn-primary'" :disabled="busy"
+                    x-text="$t(`coord.people_bulk_${bulk.mode}_submit`, { count: picked(personList).length })"></button>
+            </div>
+        </form>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button @click="clearErrors()" x-text="$t('a11y.close_dialog')"></button>
+    </form>
+</dialog>
+{{ end }}

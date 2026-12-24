@@ -3,7 +3,6 @@
  *
  * A table is two tables with the same <colgroup> of fixed widths: the head sticks to the page while it
  * scrolls vertically, the rows scroll sideways in their own box and the head follows (like the timeline).
- * Selection (bulk actions) will be added here as well.
  */
 
 /** true for a value that always sorts to the bottom. */
@@ -59,6 +58,49 @@ export function sortableTable(sortKey = 'name') {
         /** The head has no scroll bar of its own; it follows the rows. */
         syncHead(body, head) {
             head.scrollLeft = body.scrollLeft;
+        },
+    };
+}
+
+/** Alpine mixin: rows picked for bulk actions, by key. Keys stay picked when a filter hides their row. */
+export function selectableTable() {
+    return {
+        selected: new Set(),
+        anchor: null,
+
+        /** Picks or drops a row; with Shift also all rows between it and the one clicked before. */
+        toggle(key, event, visibleKeys) {
+            const on = !this.selected.has(key);
+            const a = event.shiftKey ? visibleKeys.indexOf(this.anchor) : -1;
+            const b = visibleKeys.indexOf(key);
+            const keys = a < 0 || b < 0 ? [key] : visibleKeys.slice(Math.min(a, b), Math.max(a, b) + 1);
+            for (const k of keys) {
+                if (on) this.selected.add(k);
+                else this.selected.delete(k);
+            }
+            this.anchor = key;
+        },
+
+        /** All shown rows: picks them, or drops them when all are picked already. */
+        toggleAll(visibleKeys) {
+            const on = !this.allSelected(visibleKeys);
+            for (const k of visibleKeys) {
+                if (on) this.selected.add(k);
+                else this.selected.delete(k);
+            }
+        },
+
+        allSelected(visibleKeys) {
+            return visibleKeys.length > 0 && visibleKeys.every(k => this.selected.has(k));
+        },
+
+        someSelected(visibleKeys) {
+            return !this.allSelected(visibleKeys) && visibleKeys.some(k => this.selected.has(k));
+        },
+
+        clearSelection() {
+            this.selected.clear();
+            this.anchor = null;
         },
     };
 }

@@ -5,8 +5,22 @@
     </template>
     <div x-show="!importing" class="space-y-3">
     <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <button type="button" class="btn btn-primary" @click="add()" x-text="$t('coord.people_add')"></button>
-        <button type="button" class="btn" @click="clearErrors(); importing = true" x-text="$t('coord.import_title')"></button>
+        <!-- Picked rows swap the two page actions for the bulk actions, so the page gets no taller -->
+        <div class="flex flex-wrap items-center gap-2" x-show="!picked(personList).length">
+            <button type="button" class="btn btn-primary" @click="add()" x-text="$t('coord.people_add')"></button>
+            <button type="button" class="btn" @click="clearErrors(); importing = true" x-text="$t('coord.import_title')"></button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2" x-show="picked(personList).length">
+            <span class="text-sm" role="status">
+                <span class="font-semibold" x-text="$t('coord.selected', { count: picked(personList).length })"></span><span
+                    x-show="hiddenCount($data, personList)" x-text="', ' + $t('coord.selected_hidden', { count: hiddenCount($data, personList) })"></span>
+            </span>
+            <button type="button" class="btn" x-show="model.experience.field" @click="openBulk('level', $data, $refs.bulk)" x-text="$t('coord.people_bulk_level')"></button>
+            <button type="button" class="btn" @click="openBulk('target', $data, $refs.bulk)" x-text="$t('coord.people_bulk_target')"></button>
+            <button type="button" class="btn" x-show="customFields($data).length" @click="openBulk('field', $data, $refs.bulk)" x-text="$t('coord.people_bulk_field')"></button>
+            <button type="button" class="btn btn-ghost text-error" @click="openBulk('delete', $data, $refs.bulk)" x-text="$t('coord.person_delete')"></button>
+            <button type="button" class="btn btn-ghost" @click="clearSelection()" x-text="$t('coord.clear_selection')"></button>
+        </div>
         <input type="search" class="input input-bordered w-full min-w-0 sm:ml-auto sm:w-56" x-model="search" autocomplete="off"
             x-show="personList.length" :placeholder="$t('coord.people_search')" :aria-label="$t('coord.people_search')">
         <div x-show="personList.length">{{ template "quick-filters" "quickFilters($data, personList)" }}</div>
@@ -16,6 +30,12 @@
 
     <!-- Phones have no column heads to sort by -->
     <div class="flex items-center gap-2 md:hidden" x-show="personList.length">
+        <label class="flex h-[var(--ctl-h)] w-11 shrink-0 cursor-pointer items-center justify-center">
+            <input type="checkbox" class="checkbox checkbox-sm" :aria-label="$t('coord.select_all_shown')"
+                :checked="allSelected(keys($data, personList))"
+                x-effect="$el.indeterminate = someSelected(keys($data, personList))"
+                @change="toggleAll(keys($data, personList))">
+        </label>
         <label for="coord-people-sort" class="shrink-0 text-sm" x-text="$t('coord.people_sort')"></label>
         <select id="coord-people-sort" class="select select-bordered min-w-0 grow" @change="sortKey = $event.target.value">
             <template x-for="c in columns($data)" :key="c.key">
@@ -41,12 +61,21 @@
         <div class="data-head" x-ref="head">
             <table class="data-table" :style="tableStyle($data)">
                 <colgroup>
+                    <col style="width: 2.75rem">
                     <template x-for="c in columns($data)" :key="c.key"><col :style="`width: ${c.width}rem`"></template>
                 </colgroup>
                 <thead>
                     <tr>
+                        <th scope="col" class="col-sticky">
+                            <label class="data-check">
+                                <input type="checkbox" class="checkbox checkbox-sm" :aria-label="$t('coord.select_all_shown')"
+                                    :checked="allSelected(keys($data, personList))"
+                                    x-effect="$el.indeterminate = someSelected(keys($data, personList))"
+                                    @change="toggleAll(keys($data, personList))">
+                            </label>
+                        </th>
                         <template x-for="c in columns($data)" :key="c.key">
-                            {{ template "table-sort-th" "{ 'col-sticky': c.key === 'name', 'text-right': c.num }" }}
+                            {{ template "table-sort-th" "{ 'col-sticky-2': c.key === 'name', 'text-right': c.num }" }}
                         </template>
                     </tr>
                 </thead>
@@ -56,20 +85,28 @@
             <table class="data-table" :style="tableStyle($data)">
                 <caption class="sr-only" x-text="$t('coord.people_title')"></caption>
                 <colgroup>
+                    <col style="width: 2.75rem">
                     <template x-for="c in columns($data)" :key="c.key"><col :style="`width: ${c.width}rem`"></template>
                 </colgroup>
                 <!-- Names the columns for screen readers; the visible head is the table above -->
                 <thead class="data-sr-head">
                     <tr>
+                        <th scope="col" x-text="$t('coord.select_all_shown')"></th>
                         <template x-for="c in columns($data)" :key="c.key"><th scope="col" x-text="c.title || c.label"></th></template>
                     </tr>
                 </thead>
                 <tbody>
                     <template x-for="p in rows($data, personList)" :key="p.key">
-                        <tr class="cursor-pointer" @click="edit(p.key)">
-                            <td class="col-sticky">
+                        <tr class="cursor-pointer" :aria-selected="selected.has(p.key) ? 'true' : 'false'" @click="edit(p.key, $data, personList)">
+                            <td class="col-sticky" @click.stop>
+                                <label class="data-check">
+                                    <input type="checkbox" class="checkbox checkbox-sm" :aria-label="$t('coord.select_row', { name: p.name })"
+                                        :checked="selected.has(p.key)" @click="toggle(p.key, $event, keys($data, personList))">
+                                </label>
+                            </td>
+                            <td class="col-sticky-2">
                                 <button type="button" class="link link-hover block w-full truncate text-left font-medium" :title="p.name"
-                                    @click.stop="edit(p.key)" x-text="p.name"></button>
+                                    @click.stop="edit(p.key, $data, personList)" x-text="p.name"></button>
                             </td>
                             <td x-show="model.experience.field" @click.stop>
                                 <span class="flex items-center gap-1">
@@ -133,8 +170,12 @@
     <!-- Phones: two lines per person -->
     <ul class="divide-y divide-base-300 md:hidden" x-show="rows($data, personList).length">
         <template x-for="p in rows($data, personList)" :key="p.key">
-            <li>
-                <button type="button" class="w-full space-y-0.5 py-2 text-left" @click="edit(p.key)">
+            <li class="flex items-stretch gap-2">
+                <label class="flex w-11 shrink-0 cursor-pointer select-none items-center justify-center">
+                    <input type="checkbox" class="checkbox checkbox-sm" :aria-label="$t('coord.select_row', { name: p.name })"
+                        :checked="selected.has(p.key)" @click="toggle(p.key, $event, keys($data, personList))">
+                </label>
+                <button type="button" class="min-w-0 grow space-y-0.5 py-2 text-left" @click="edit(p.key, $data, personList)">
                     <span class="flex items-baseline gap-2">
                         <span class="min-w-0 grow truncate font-medium" x-text="p.name"></span>
                         <span class="shrink-0 text-sm tabular-nums"
@@ -152,5 +193,6 @@
         </template>
     </ul>
     </div>
+    {{ template "coord-bulk-modal" . }}
 </div>
 {{ end }}

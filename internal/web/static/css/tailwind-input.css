@@ -241,8 +241,27 @@
         left: 0;
         z-index: 1;
         background: oklch(var(--b1));
+    }
+    /* A checkbox column, always first; the column after it sticks next to it */
+    .data-table .col-sticky:has(.data-check) {
+        padding: 0;
+    }
+    .data-check {
+        display: flex;
+        height: var(--row-h);
+        cursor: pointer;
+        align-items: center;
+        justify-content: center;
+        user-select: none; /* Shift-click picks a range, not text */
+    }
+    .data-table .col-sticky-2 {
+        position: sticky;
+        left: 2.75rem;
+        z-index: 1;
+        background: oklch(var(--b1));
         border-right: 1px solid oklch(var(--bc) / 0.1);
     }
+    .data-table tbody tr[aria-selected='true'] td,
     .data-table tbody tr:hover td {
         background: oklch(var(--b2));
     }

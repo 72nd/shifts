@@ -580,8 +580,11 @@ document.addEventListener('alpine:init', () => {
             this.busy = true;
             this.clearErrors();
             try {
-                await this.api('POST', '/coordination/apply', { ops: last.ops, lock: [] });
-                for (const id of last.unlock) await this.api('POST', `/shifts/${id}/unlock`);
+                if (last.run) await last.run(); // changes outside the coordination, such as person data
+                else {
+                    await this.api('POST', '/coordination/apply', { ops: last.ops, lock: [] });
+                    for (const id of last.unlock) await this.api('POST', `/shifts/${id}/unlock`);
+                }
                 this.lastUndo = null;
                 this.showToast(this.$t('coord.undone'), false);
                 await this.load(true);
