@@ -5,11 +5,15 @@
  * through the page ($data of the page scope is passed in as `page`), so the nested components do
  * not rely on `this` reaching the parent scope.
  */
-import { toInputValue, fromInputValue, serializeDateTime } from '../datetime.js';
+import { toInputValue, fromInputValue, serializeDateTime, parseDate, formatDate, daysBetween } from '../datetime.js';
+import { sortRows, sortableTable } from './table.js';
 import { personKey } from '../stats/compute.js';
 import {
     MAX_PEOPLE, decodeText, parseTable, splitHeader, guessMapping, convertRows, changesPerson,
 } from './import-parse.js';
+
+/** Warnings the difference column shows instead of the warnings column. */
+const TARGET_WARNINGS = ['under_target', 'over_target'];
 
 /** Lower case, no diacritics: "Ánna" is found with "anna". */
 function searchKey(str) {
@@ -19,14 +23,160 @@ function searchKey(str) {
 document.addEventListener('alpine:init', () => {
     Alpine.data('coordPeople', () => ({
         search: '',
-        onlyWarnings: false,
+        quick: 'all', // 'all' | 'warnings' | 'under' | 'missing'
+        ...sortableTable('name'),
 
-        /** People matching the search and the warnings filter, sorted by name. */
-        rows(personList) {
+        /** The visible columns in order. Widths in rem; spare width is shared out in proportion. */
+        columns(page) {
+            const t = key => page.$t(`coord.${key}`);
+            const flags = page.model.flags;
+            const col = (key, label, width, extra = {}) => ({ key, label, width, ...extra });
+            const num = (key, label, width, extra = {}) => col(key, label, width, { num: true, descFirst: true, ...extra });
+            return [
+                col('name', t('col_name'), 12),
+                page.model.experience.field && col('level', t('col_experience'), 8, { descFirst: true }),
+                num('hours', t('col_hours_target'), 7.5, { title: t('col_hours_target_long') }),
+                this.hasTarget(page) && num('diff', t('col_diff'), 5.5, { title: t('col_diff_long'), descFirst: false }),
+                col('warnings', t('col_warnings'), 16, { descFirst: true }),
+                flags.anyFactor && num('load', t('col_load'), 4.5),
+                flags.anyFactor && num('avg', t('col_avg_short'), 4, { title: t('col_avg_factor') }),
+                flags.anyPopular && num('popular', '★', 3.5, { title: t('col_popular') }),
+                flags.anyDeclined && num('declined', '✗', 3.5, { title: t('col_declined') }),
+                page.plan.attendance_mode !== 'off' && col('present', t('col_present'), 11),
+                ...this.customFields(page).map(f => col(`f${f.id}`, page.fieldLabel(f), f.kind === 'number' ? 6 : 8,
+                    { field: f, num: f.kind === 'number', descFirst: f.kind === 'number' })),
+            ].filter(Boolean);
+        },
+
+        /** Head and rows share this so their columns line up. */
+        tableStyle(page) {
+            const width = this.columns(page).reduce((sum, c) => sum + c.width, 0);
+            return `min-width: ${width}rem`;
+        },
+
+        customFields(page) {
+            return page.plan.fields.filter(f => f.id !== page.plan.experience_field_id);
+        },
+
+        hasTarget(page) {
+            return [...page.model.persons.values()].some(p => p.targetMin !== null);
+        },
+
+        matches(p, quick) {
+            if (quick === 'warnings') return p.warnings.some(w => !TARGET_WARNINGS.includes(w.kind));
+            if (quick === 'under') return p.warnings.some(w => w.kind === 'under_target');
+            if (quick === 'missing') return p.missingRequired;
+            return true;
+        },
+
+        quickFilters(page, personList) {
+            const labels = { all: 'filter_all', warnings: 'people_filter_warnings', under: 'people_filter_under', missing: 'people_filter_missing' };
+            return Object.entries(labels)
+                .map(([key, label]) => ({ key, label: page.$t(`coord.${label}`), count: personList.filter(p => this.matches(p, key)).length }))
+                // A filter that would show nothing is left out, unless it is the active one
+                .filter(q => q.key === 'all' || q.count || q.key === this.quick);
+        },
+
+        /** People matching search and quick filter in the chosen order. */
+        rows(page, personList) {
             const q = searchKey(this.search);
-            return personList
-                .filter(p => (!q || searchKey(p.name).includes(q)) && (!this.onlyWarnings || p.warnings.length > 0))
-                .sort((a, b) => a.name.localeCompare(b.name));
+            const shown = personList.filter(p => (!q || searchKey(p.name).includes(q)) && this.matches(p, this.quick));
+            const column = this.columns(page).find(c => c.key === this.sortKey);
+            return sortRows(shown, p => this.sortValue(page, p, column), this.sortDesc, (a, b) => a.name.localeCompare(b.name));
+        },
+
+        sortValue(page, p, column) {
+            if (column?.field) {
+                const f = column.field;
+                const v = p.row?.values?.[f.id];
+                if (v === undefined || v === null || v === '') return null;
+                if (f.kind === 'choice') return f.options.findIndex(o => o.id === v);
+                if (f.kind === 'boolean') return v ? 1 : 0;
+                return v;
+            }
+            switch (column?.key) {
+                case 'level': return p.level < 0 ? null : p.level;
+                case 'hours': return p.hours;
+                case 'diff': return this.diff(p);
+                case 'warnings': {
+                    const issues = this.issues(page, p);
+                    return issues.length ? issues.filter(i => i.error).length * 100 + issues.length : null;
+                }
+                case 'load': return p.load;
+                case 'avg': return p.hours > 0 ? p.load / p.hours : null;
+                case 'popular': return p.popularScore;
+                case 'declined': return p.wishesDeclined;
+                case 'present': {
+                    const start = p.attendance.from || p.attendance.until;
+                    return start ? start.getTime() : null;
+                }
+                default: return p.name;
+            }
+        },
+
+        /** Hours above (+) or below (-) the target; null without a target. */
+        diff(p) {
+            return p.targetMin === null ? null : Math.round((p.hours - p.targetMin / 60) * 10) / 10;
+        },
+
+        diffLabel(page, p) {
+            const d = this.diff(p);
+            if (d === null) return '';
+            if (!d) return '±0';
+            return (d > 0 ? '+' : '−') + page.number(Math.abs(d));
+        },
+
+        isOver(p) {
+            return p.warnings.some(w => w.kind === 'over_target');
+        },
+
+        targetTitle(page, p) {
+            return p.row?.target_minutes == null ? page.$t('coord.target_default', { hours: page.number(p.targetMin / 60) }) : '';
+        },
+
+        /**
+         * Warnings of a person as { error, text }, errors first, several of one kind merged. Below and above
+         * target are not listed: the difference column shows them.
+         */
+        issues(page, p) {
+            const kinds = new Map();
+            for (const w of p.warnings) {
+                if (TARGET_WARNINGS.includes(w.kind)) continue;
+                const entry = kinds.get(w.kind);
+                if (entry) entry.count++;
+                else kinds.set(w.kind, { warning: w, count: 1 });
+            }
+            return [...kinds.values()]
+                .map(({ warning, count }) => {
+                    const text = page.warningText(warning);
+                    return { error: warning.kind === 'overlap', text: count > 1 ? page.$t('coord.warn_times', { text, count }) : text };
+                })
+                .sort((a, b) => b.error - a.error);
+        },
+
+        /** The phone row has no field columns, so it also names a missing required field. */
+        phoneIssues(page, p) {
+            const issues = this.issues(page, p);
+            if (p.missingRequired) issues.push({ error: false, text: this.missingText(page, p) });
+            return issues;
+        },
+
+        /** On phones: the value of the sorted column when the row does not show it anyway. */
+        extraLabel(page, p) {
+            if (['name', 'level', 'hours', 'diff', 'warnings'].includes(this.sortKey)) return '';
+            const column = this.columns(page).find(c => c.key === this.sortKey);
+            if (!column) return '';
+            let value;
+            if (column.field) value = this.fieldValue(page, p, column.field);
+            else if (column.key === 'present') value = this.attendanceLabel(page, p);
+            else if (column.key === 'avg') value = page.avgFactor(p);
+            else if (column.key === 'load') value = page.number(p.load);
+            else value = String(this.sortValue(page, p, column));
+            return `${column.label}: ${value || '–'}`;
+        },
+
+        isMissing(p, f) {
+            return p.missingFields.some(m => m.id === f.id);
         },
 
         edit(key) {
@@ -44,12 +194,6 @@ document.addEventListener('alpine:init', () => {
             this.importing = false;
         },
 
-        /** Experience level label of a person ("" if none). */
-        levelLabel(page, p) {
-            const o = page.model.experience.options[p.level];
-            return o ? page.t(o) : '';
-        },
-
         /** "{Field} fehlt" for the first missing field, "+n" for further ones. */
         missingText(page, p) {
             const [first] = p.missingFields;
@@ -58,23 +202,19 @@ document.addEventListener('alpine:init', () => {
             return p.missingFields.length > 1 ? `${text} +${p.missingFields.length - 1}` : text;
         },
 
-        /** Attendance as "Fr 18.07. 16:00 bis So 14:00" with open ends left out. */
+        /** Attendance as "Fr 16:00 bis So 14:00" with open ends left out; with dates in plans over a week. */
         attendanceLabel(page, p) {
             const { from, until } = p.attendance;
-            const fmt = d => `${page.dayLabel(d)} ${page.time(d)}`;
+            const short = daysBetween(parseDate(page.plan.start_date), parseDate(page.plan.end_date)) < 7;
+            const day = d => (short ? formatDate(d, page.lang(), { weekday: 'short' }) : page.dayLabel(d));
+            const fmt = d => `${day(d)} ${page.time(d)}`;
             if (from && until) return page.$t('coord.attendance_range', { from: fmt(from), until: fmt(until) });
             if (from) return page.$t('coord.attendance_from', { from: fmt(from) });
             if (until) return page.$t('coord.attendance_until', { until: fmt(until) });
             return '';
         },
 
-        /** Target in hours; the plan default is marked with an asterisk. */
-        targetLabel(page, p) {
-            if (p.targetMin === null) return '';
-            return page.number(p.targetMin / 60) + (p.row?.target_minutes == null ? '*' : '');
-        },
-
-        /** Shown value of a custom field for a person. */
+        /** Shown value of a custom field for a person ("" = empty). */
         fieldValue(page, p, f) {
             const v = p.row?.values?.[f.id];
             if (v === undefined || v === null || v === '') return '';

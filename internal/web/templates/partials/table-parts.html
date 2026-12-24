@@ -1,0 +1,37 @@
+{{ define "table-sort-th" }}
+{{/* Sortable column head. Use inside <template x-for="c in …">: needs c.key/label/title/num/descFirst and
+     sortableTable() (table.js) in scope. Parameter: extra x-bind class expression for the <th>. */}}
+<th scope="col" :aria-sort="ariaSort(c.key)" :class="{{ . }}">
+    <button type="button" class="data-sort" :class="{ 'flex-row-reverse': c.num }" :title="c.title || c.label" @click="sortBy(c)">
+        <span class="truncate" x-text="c.label"></span>
+        <span aria-hidden="true" class="w-3 shrink-0" x-text="sortKey === c.key ? (sortDesc ? '↓' : '↑') : ''"></span>
+    </button>
+</th>
+{{ end }}
+
+{{ define "row-issues" }}
+{{/* The problems of a row on one line: icon of the worst, its text, "+n" for the rest; all of them in the
+     title and for screen readers. Parameter: JS expression of a list of { error, text }, worst first. */}}
+<span class="flex min-w-0 items-center gap-1" x-show="{{ . }}.length"
+    :title="{{ . }}.map(i => i.text).join(', ')">
+    <span class="inline-flex shrink-0 text-error" x-show="{{ . }}[0]?.error">{{ template "icon-alert-circle" "" }}</span>
+    <span class="inline-flex shrink-0 text-warning" x-show="!{{ . }}[0]?.error">{{ template "icon-warning" "" }}</span>
+    <span class="truncate" aria-hidden="true" x-text="{{ . }}[0]?.text"></span>
+    <span class="sr-only" x-text="{{ . }}.map(i => i.text).join(', ')"></span>
+    <span class="badge badge-ghost badge-sm shrink-0" aria-hidden="true" x-show="{{ . }}.length > 1" x-text="'+' + ({{ . }}.length - 1)"></span>
+</span>
+{{ end }}
+
+{{ define "quick-filters" }}
+{{/* One-of-many filter chips with counts. Needs `quick` (active key) in scope. Parameter: JS expression of a
+     list of { key, label, count }. */}}
+<div class="flex flex-wrap gap-1" role="group" :aria-label="$t('coord.table_filters')">
+    <template x-for="q in {{ . }}" :key="q.key">
+        <button type="button" class="btn" :class="{ 'btn-active': quick === q.key }"
+            :aria-pressed="quick === q.key ? 'true' : 'false'" @click="quick = q.key">
+            <span x-text="q.label"></span>
+            <span class="badge badge-ghost badge-sm tabular-nums" x-text="q.count"></span>
+        </button>
+    </template>
+</div>
+{{ end }}

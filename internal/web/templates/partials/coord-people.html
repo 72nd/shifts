@@ -3,111 +3,154 @@
     <template x-if="importing">
         {{ template "coord-import" . }}
     </template>
-    <div x-show="!importing" class="space-y-4">
-    <div class="flex flex-wrap items-end gap-x-3 gap-y-2">
+    <div x-show="!importing" class="space-y-3">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
         <button type="button" class="btn btn-primary" @click="add()" x-text="$t('coord.people_add')"></button>
         <button type="button" class="btn" @click="clearErrors(); importing = true" x-text="$t('coord.import_title')"></button>
-        <label class="flex flex-col gap-1 text-sm min-w-0 sm:ml-auto">
-            <span x-text="$t('coord.people_search')"></span>
-            <input type="search" class="input input-bordered w-full sm:w-56" x-model="search" autocomplete="off">
-        </label>
-        <label class="flex items-center gap-2 min-h-11 cursor-pointer">
-            <input type="checkbox" class="checkbox checkbox-sm" x-model="onlyWarnings">
-            <span x-text="$t('coord.people_only_warnings')"></span>
-        </label>
+        <input type="search" class="input input-bordered w-full min-w-0 sm:ml-auto sm:w-56" x-model="search" autocomplete="off"
+            x-show="personList.length" :placeholder="$t('coord.people_search')" :aria-label="$t('coord.people_search')">
+        <div x-show="personList.length">{{ template "quick-filters" "quickFilters($data, personList)" }}</div>
     </div>
 
-    <div x-show="!personList.length" class="space-y-2">
-        <p class="text-base-content/70" x-text="$t('coord.people_empty')"></p>
+    <p x-show="!personList.length" class="text-base-content/70" x-text="$t('coord.people_empty')"></p>
+
+    <!-- Phones have no column heads to sort by -->
+    <div class="flex items-center gap-2 md:hidden" x-show="personList.length">
+        <label for="coord-people-sort" class="shrink-0 text-sm" x-text="$t('coord.people_sort')"></label>
+        <select id="coord-people-sort" class="select select-bordered min-w-0 grow" @change="sortKey = $event.target.value">
+            <template x-for="c in columns($data)" :key="c.key">
+                <option :value="c.key" :selected="c.key === sortKey" x-text="c.title || c.label"></option>
+            </template>
+        </select>
+        <button type="button" class="btn btn-square" :aria-label="$t(sortDesc ? 'stats.sort_asc' : 'stats.sort_desc')"
+            :title="$t(sortDesc ? 'stats.sort_asc' : 'stats.sort_desc')" @click="sortDesc = !sortDesc">
+            <span aria-hidden="true" x-text="sortDesc ? '↓' : '↑'"></span>
+        </button>
     </div>
 
-    <!-- Table on wider screens; scrolls inside its own container -->
-    <div class="hidden md:block overflow-x-auto" x-show="personList.length">
-        <table class="table table-sm">
-            <thead>
-                <tr>
-                    <th scope="col" x-text="$t('coord.col_name')"></th>
-                    <th scope="col" x-show="model.experience.field" x-text="$t('coord.col_experience')"></th>
-                    <th scope="col" x-show="plan.attendance_mode !== 'off'" x-text="$t('coord.col_present')"></th>
-                    <th scope="col" class="text-right" x-text="$t('coord.col_target')"></th>
-                    <th scope="col" class="text-right" x-text="$t('coord.col_hours')"></th>
-                    <th scope="col" class="text-right" x-text="$t('coord.col_load')"></th>
-                    <th scope="col" class="text-right" x-show="model.flags.anyFactor" :title="$t('coord.col_avg_factor')" x-text="$t('coord.col_avg_short')"></th>
-                    <th scope="col" class="text-right" :title="$t('coord.col_popular')"><span aria-hidden="true">★</span><span class="sr-only" x-text="$t('coord.col_popular')"></span></th>
-                    <th scope="col" class="text-right" :title="$t('coord.col_declined')"><span aria-hidden="true">✗</span><span class="sr-only" x-text="$t('coord.col_declined')"></span></th>
-                    <template x-for="f in plan.fields.filter(f => f.id !== plan.experience_field_id)" :key="f.id">
-                        <th scope="col" class="max-w-40 truncate" :title="fieldLabel(f)" x-text="fieldLabel(f)"></th>
-                    </template>
-                    <th scope="col" x-text="$t('coord.col_warnings')"></th>
-                </tr>
-            </thead>
-            <tbody>
-                <template x-for="p in rows(personList)" :key="p.key">
-                    <tr class="hover cursor-pointer" @click="edit(p.key)">
-                        <td class="max-w-56">
-                            <button type="button" class="link link-hover min-h-11 text-left truncate max-w-full" :title="p.name"
-                                @click.stop="edit(p.key)" x-text="p.name"></button>
-                        </td>
-                        <td x-show="model.experience.field" @click.stop>
-                            <select class="select select-bordered w-full min-w-28"
-                                :aria-label="$t('coord.experience_of', { name: p.name })"
-                                :disabled="levelState[p.key]?.saving" @change="setLevel(p, $event)">
-                                <option value="" :selected="p.level < 0">–</option>
-                                <template x-for="o in model.experience.options" :key="o.id">
-                                    <option :value="o.id" :selected="p.level === o.level" x-text="t(o)"></option>
-                                </template>
-                            </select>
-                            <span class="loading loading-spinner loading-xs" x-show="levelState[p.key]?.saving"></span>
-                            <span class="block text-error text-xs" role="alert" x-show="levelState[p.key]?.error" x-text="levelState[p.key]?.error"></span>
-                        </td>
-                        <td x-show="plan.attendance_mode !== 'off'" class="whitespace-nowrap" x-text="attendanceLabel($data, p)"></td>
-                        <td class="text-right tabular-nums" x-text="targetLabel($data, p)"></td>
-                        <td class="text-right tabular-nums" x-text="number(p.hours)"></td>
-                        <td class="text-right tabular-nums" x-text="number(p.load)"></td>
-                        <td class="text-right tabular-nums" x-show="model.flags.anyFactor" x-text="avgFactor(p)"></td>
-                        <td class="text-right tabular-nums" x-text="p.popularScore"></td>
-                        <td class="text-right tabular-nums" x-text="p.wishesDeclined"></td>
-                        <template x-for="f in plan.fields.filter(f => f.id !== plan.experience_field_id)" :key="f.id">
-                            <td class="max-w-40 truncate" :title="fieldValue($data, p, f)" x-text="fieldValue($data, p, f)"></td>
+    <p class="text-sm text-base-content/60" role="status" x-show="personList.length"
+        x-text="$t('coord.table_shown', { shown: rows($data, personList).length, total: personList.length })"></p>
+
+    <div x-show="personList.length && !rows($data, personList).length" class="flex flex-wrap items-center gap-2">
+        <span class="text-base-content/70" x-text="$t('coord.table_no_match')"></span>
+        <button type="button" class="btn" @click="search = ''; quick = 'all'" x-text="$t('coord.filter_reset')"></button>
+    </div>
+
+    <!-- Wider screens: the page scrolls vertically and the head sticks; only the rows scroll sideways -->
+    <div class="hidden md:block" x-show="rows($data, personList).length">
+        <div class="data-head" x-ref="head">
+            <table class="data-table" :style="tableStyle($data)">
+                <colgroup>
+                    <template x-for="c in columns($data)" :key="c.key"><col :style="`width: ${c.width}rem`"></template>
+                </colgroup>
+                <thead>
+                    <tr>
+                        <template x-for="c in columns($data)" :key="c.key">
+                            {{ template "table-sort-th" "{ 'col-sticky': c.key === 'name', 'text-right': c.num }" }}
                         </template>
-                        <td>
-                            <ul class="flex flex-wrap gap-1">
-                                <template x-for="w in p.warnings" :key="w.kind + w.shiftIds.join('-')">
-                                    <li class="badge badge-warning badge-sm" x-text="warningText(w)"></li>
-                                </template>
-                                <li class="badge badge-ghost badge-sm" x-show="p.missingRequired" x-text="missingText($data, p)"></li>
-                            </ul>
-                        </td>
                     </tr>
-                </template>
-            </tbody>
-        </table>
+                </thead>
+            </table>
+        </div>
+        <div class="overflow-x-auto" @scroll.passive="syncHead($el, $refs.head)">
+            <table class="data-table" :style="tableStyle($data)">
+                <caption class="sr-only" x-text="$t('coord.people_title')"></caption>
+                <colgroup>
+                    <template x-for="c in columns($data)" :key="c.key"><col :style="`width: ${c.width}rem`"></template>
+                </colgroup>
+                <!-- Names the columns for screen readers; the visible head is the table above -->
+                <thead class="data-sr-head">
+                    <tr>
+                        <template x-for="c in columns($data)" :key="c.key"><th scope="col" x-text="c.title || c.label"></th></template>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template x-for="p in rows($data, personList)" :key="p.key">
+                        <tr class="cursor-pointer" @click="edit(p.key)">
+                            <td class="col-sticky">
+                                <button type="button" class="link link-hover block w-full truncate text-left font-medium" :title="p.name"
+                                    @click.stop="edit(p.key)" x-text="p.name"></button>
+                            </td>
+                            <td x-show="model.experience.field" @click.stop>
+                                <span class="flex items-center gap-1">
+                                    <span class="inline-flex shrink-0 text-warning" x-show="isMissing(p, model.experience.field)" :title="missingText($data, p)">
+                                        {{ template "icon-warning" "" }}
+                                        <span class="sr-only" x-text="$t('coord.field_missing_short')"></span>
+                                    </span>
+                                    <select class="select select-xs level-select h-6 min-h-6 w-full min-w-0 px-1"
+                                        :class="[levelTone(p.level, model.experience.options.length), { 'select-error': levelState[p.key]?.error }]"
+                                        :aria-label="$t('coord.experience_of', { name: p.name })" :title="levelState[p.key]?.error || ''"
+                                        :disabled="!!levelState[p.key]?.saving" @change="setLevel(p, $event)">
+                                        <option value="" :selected="p.level < 0">–</option>
+                                        <template x-for="o in model.experience.options" :key="o.id">
+                                            <option :value="o.id" :selected="p.level === o.level" x-text="t(o)"></option>
+                                        </template>
+                                    </select>
+                                </span>
+                            </td>
+                            <td class="text-right tabular-nums">
+                                <span x-text="number(p.hours)"></span>
+                                <span class="text-base-content/60" x-show="p.targetMin !== null" :title="targetTitle($data, p)"
+                                    :class="{ 'opacity-70': p.row?.target_minutes == null }"
+                                    x-text="'/ ' + number(p.targetMin / 60)"></span>
+                            </td>
+                            <td class="text-right tabular-nums" x-show="model.persons && hasTarget($data)">
+                                <span class="inline-flex items-center gap-1">
+                                    <span class="inline-flex text-warning" x-show="isOver(p)" :title="$t('coord.warn_over_target')">
+                                        {{ template "icon-warning" "" }}
+                                        <span class="sr-only" x-text="$t('coord.warn_over_target')"></span>
+                                    </span>
+                                    <span :class="{ 'text-base-content/50': !diff(p) }" x-text="diffLabel($data, p)"></span>
+                                </span>
+                            </td>
+                            <td>{{ template "row-issues" "issues($data, p)" }}</td>
+                            <td class="text-right tabular-nums" x-show="model.flags.anyFactor" x-text="number(p.load)"></td>
+                            <td class="text-right tabular-nums" x-show="model.flags.anyFactor" x-text="avgFactor(p)"></td>
+                            <td class="text-right tabular-nums" x-show="model.flags.anyPopular"
+                                :class="{ 'text-base-content/50': !p.popularScore }" x-text="p.popularScore"></td>
+                            <td class="text-right tabular-nums" x-show="model.flags.anyDeclined"
+                                :class="{ 'text-base-content/50': !p.wishesDeclined }" x-text="p.wishesDeclined"></td>
+                            <td x-show="plan.attendance_mode !== 'off'" :title="attendanceLabel($data, p)"
+                                :class="{ 'text-base-content/50': !attendanceLabel($data, p) }"
+                                x-text="attendanceLabel($data, p) || '–'"></td>
+                            <template x-for="f in customFields($data)" :key="f.id">
+                                <td :class="{ 'text-right tabular-nums': f.kind === 'number' }" :title="fieldValue($data, p, f)">
+                                    <span class="inline-flex items-center gap-1" x-show="isMissing(p, f)">
+                                        <span class="inline-flex text-warning">{{ template "icon-warning" "" }}</span>
+                                        <span x-text="$t('coord.field_missing_short')"></span>
+                                    </span>
+                                    <span x-show="!isMissing(p, f)" :class="{ 'text-base-content/50': !fieldValue($data, p, f) }"
+                                        x-text="fieldValue($data, p, f) || '–'"></span>
+                                </td>
+                            </template>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
     </div>
 
-    <!-- List on phones -->
-    <ul class="md:hidden divide-y divide-base-300" x-show="personList.length">
-        <template x-for="p in rows(personList)" :key="p.key">
+    <!-- Phones: two lines per person -->
+    <ul class="divide-y divide-base-300 md:hidden" x-show="rows($data, personList).length">
+        <template x-for="p in rows($data, personList)" :key="p.key">
             <li>
-                <button type="button" class="w-full min-h-11 py-2 text-left space-y-1" @click="edit(p.key)">
-                    <span class="block font-medium truncate" x-text="p.name"></span>
-                    <span class="block text-sm text-base-content/70"
-                        x-text="number(p.hours) + ' ' + $t('coord.col_hours_short') + ', ' + $t('coord.col_load') + ' ' + number(p.load) + (model.flags.anyFactor ? ', ' + $t('coord.col_avg_short') + ' ' + avgFactor(p) : '')"></span>
-                    <span class="flex flex-wrap gap-1">
+                <button type="button" class="w-full space-y-0.5 py-2 text-left" @click="edit(p.key)">
+                    <span class="flex items-baseline gap-2">
+                        <span class="min-w-0 grow truncate font-medium" x-text="p.name"></span>
+                        <span class="shrink-0 text-sm tabular-nums"
+                            x-text="number(p.hours) + (p.targetMin === null ? '' : ' / ' + number(p.targetMin / 60)) + ' ' + $t('coord.col_hours_short')"></span>
+                        <span class="w-12 shrink-0 text-right text-sm tabular-nums" x-show="p.targetMin !== null"
+                            :class="{ 'text-base-content/50': !diff(p) }" x-text="diffLabel($data, p)"></span>
+                    </span>
+                    <span class="flex min-h-5 min-w-0 items-center gap-2 text-sm">
                         <span class="contents" x-show="model.experience.field && p.level >= 0">{{ template "coord-level-badge" "p.level" }}</span>
-                        <template x-for="f in plan.fields.filter(f => f.id !== plan.experience_field_id)" :key="f.id">
-                            <span class="badge badge-ghost badge-sm" x-show="fieldValue($data, p, f)" x-text="fieldValue($data, p, f)"></span>
-                        </template>
-                        <template x-for="w in p.warnings" :key="w.kind + w.shiftIds.join('-')">
-                            <span class="badge badge-warning badge-sm" x-text="warningText(w)"></span>
-                        </template>
-                        <span class="badge badge-ghost badge-sm" x-show="p.missingRequired" x-text="missingText($data, p)"></span>
+                        <span class="shrink-0 text-base-content/70" x-show="extraLabel($data, p)" x-text="extraLabel($data, p)"></span>
+                        {{ template "row-issues" "phoneIssues($data, p)" }}
                     </span>
                 </button>
             </li>
         </template>
     </ul>
-
-    <p class="text-base-content/70" x-show="personList.length && !rows(personList).length" x-text="$t('coord.no_match')"></p>
     </div>
 </div>
 {{ end }}

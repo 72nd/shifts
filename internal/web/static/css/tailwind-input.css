@@ -15,11 +15,13 @@
     --ctl-px: 0.75rem;
     --ctl-fs: 0.875rem;
     --radius-inner: 0.375rem;
+    --row-h: 2.25rem; /* rows of .data-table */
 }
 @media (pointer: coarse) {
     :root {
         --ctl-h: 2.75rem;
         --ctl-fs: 1rem;
+        --row-h: 2.75rem;
     }
 }
 
@@ -205,6 +207,65 @@
     }
     .shift-text-input::placeholder {
         color: oklch(var(--bc) / 0.4);
+    }
+
+    /* Coordination tables (partials/table-parts.html, js/coordinate/table.js): dense rows, sticky first
+       column; head and rows are two tables with the same columns (.data-head sticks to the page). */
+    .data-table {
+        width: 100%;
+        table-layout: fixed;
+        border-collapse: separate; /* sticky cells lose collapsed borders */
+        border-spacing: 0;
+        font-size: 0.875rem;
+    }
+    .data-table th,
+    .data-table td {
+        height: var(--row-h);
+        overflow: hidden;
+        padding: 0 0.5rem;
+        border-bottom: 1px solid oklch(var(--bc) / 0.1);
+        text-align: start;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .data-table .text-right {
+        text-align: end;
+    }
+    .data-table th {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: oklch(var(--bc) / 0.6);
+    }
+    .data-table .col-sticky {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        background: oklch(var(--b1));
+        border-right: 1px solid oklch(var(--bc) / 0.1);
+    }
+    .data-table tbody tr:hover td {
+        background: oklch(var(--b2));
+    }
+    .data-head {
+        position: sticky;
+        top: var(--toolbar-h, 0px);
+        z-index: 2;
+        overflow: hidden; /* scrolled by syncHead only */
+        background: oklch(var(--b1));
+    }
+    .data-sort {
+        display: flex;
+        width: 100%;
+        height: var(--row-h);
+        align-items: center;
+        gap: 0.25rem;
+    }
+    .data-sr-head th {
+        height: 0;
+        padding-block: 0;
+        border: 0;
+        font-size: 0;
+        line-height: 0;
     }
 
     .container {
