@@ -180,6 +180,7 @@ def build(api, sc, start):
         api.call("POST", f"{base}/program/batch", {"items": [{
             "start_time": stamp(p["day"], p["time"]), "type_ids": [type_ids[t] for t in p["types"]],
             **{k: p[k] for k in ("duration", "title_de", "title_en", "description_de", "description_en", "link_url")},
+            **{k: p[k] for k in ("link_label_de", "link_label_en") if k in p},
         } for p in program]}, admin=True)
 
     signups = [{"shift_id": shift_id, "name": name} for shift_id, s in shifts for name in s["participants"]]

@@ -1,0 +1,773 @@
+{
+  "name": "program",
+  "summary": "Two days made for the program UI: short to very long items, overlaps, midnight, gaps, uncovered and untyped items, shifts with 0/1/3/5/8 items, long titles and Markdown descriptions.",
+  "weekday": 5,
+  "plan": {
+    "title_de": "Programm-Testfest {{year}}",
+    "title_en": "Program test festival {{year}}",
+    "description_de": "Testplan für das Programm, {{dates_de}}.",
+    "description_en": "Test plan for the program, {{dates_en}}.",
+    "days": 2,
+    "is_multilingual": true,
+    "collaborative_mode": true,
+    "day_boundary_time": "04:00",
+    "time_zone": "Europe/Berlin"
+  },
+  "fields": [],
+  "people": [],
+  "types": [
+    {
+      "title_de": "Bühnencrew",
+      "title_en": "Main Stage Crew",
+      "description_de": "",
+      "description_en": "",
+      "location_de": "Hauptbühne",
+      "location_en": "Main stage",
+      "load_factor": 1,
+      "popularity": "auto",
+      "exp_min_count": 0,
+      "shifts": [
+        {
+          "day": 0,
+          "time": "08:00",
+          "duration": 120,
+          "required": 3,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": [
+            "Alex",
+            "Kim"
+          ]
+        },
+        {
+          "day": 0,
+          "time": "10:00",
+          "duration": 120,
+          "required": 3,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": [
+            "Sam"
+          ]
+        },
+        {
+          "day": 0,
+          "time": "12:00",
+          "duration": 180,
+          "required": 3,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": [
+            "Noor",
+            "Jo",
+            "Alex"
+          ]
+        },
+        {
+          "day": 0,
+          "time": "15:00",
+          "duration": 180,
+          "required": 3,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": [
+            "Ben",
+            "Kim"
+          ]
+        },
+        {
+          "day": 0,
+          "time": "18:00",
+          "duration": 300,
+          "required": 4,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": [
+            "Cem",
+            "Dora",
+            "Sam"
+          ]
+        },
+        {
+          "day": 0,
+          "time": "23:00",
+          "duration": 180,
+          "required": 2,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": [
+            "Eli"
+          ]
+        },
+        {
+          "day": 1,
+          "time": "08:00",
+          "duration": 180,
+          "required": 2,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": []
+        },
+        {
+          "day": 1,
+          "time": "16:00",
+          "duration": 240,
+          "required": 3,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": [
+            "Gus"
+          ]
+        }
+      ]
+    },
+    {
+      "title_de": "Bühnentechnik",
+      "title_en": "Stage Tech",
+      "description_de": "",
+      "description_en": "",
+      "location_de": "FOH-Zelt",
+      "location_en": "FOH tent",
+      "load_factor": 1,
+      "popularity": "auto",
+      "exp_min_count": 0,
+      "shifts": [
+        {
+          "day": 0,
+          "time": "09:00",
+          "duration": 360,
+          "required": 2,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": [
+            "Lena"
+          ]
+        },
+        {
+          "day": 0,
+          "time": "17:00",
+          "duration": 420,
+          "required": 2,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": [
+            "Mike",
+            "Noor"
+          ]
+        },
+        {
+          "day": 1,
+          "time": "16:00",
+          "duration": 240,
+          "required": 2,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": []
+        }
+      ]
+    },
+    {
+      "title_de": "Bar",
+      "title_en": "Bar",
+      "description_de": "",
+      "description_en": "",
+      "location_de": "",
+      "location_en": "",
+      "load_factor": 1,
+      "popularity": "auto",
+      "exp_min_count": 0,
+      "shifts": [
+        {
+          "day": 0,
+          "time": "12:00",
+          "duration": 240,
+          "required": 2,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": [
+            "Tariq"
+          ]
+        },
+        {
+          "day": 0,
+          "time": "20:00",
+          "duration": 240,
+          "required": 3,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": [
+            "Uwe",
+            "Lena"
+          ]
+        },
+        {
+          "day": 1,
+          "time": "08:00",
+          "duration": 180,
+          "required": 1,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": []
+        },
+        {
+          "day": 1,
+          "time": "17:00",
+          "duration": 180,
+          "required": 2,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": []
+        }
+      ]
+    },
+    {
+      "title_de": "Workshops",
+      "title_en": "Workshops",
+      "description_de": "",
+      "description_en": "",
+      "location_de": "Werkstattzelt",
+      "location_en": "Workshop tent",
+      "load_factor": 1,
+      "popularity": "auto",
+      "exp_min_count": 0,
+      "shifts": [
+        {
+          "day": 0,
+          "time": "10:00",
+          "duration": 240,
+          "required": 2,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": [
+            "Rosa"
+          ]
+        },
+        {
+          "day": 0,
+          "time": "14:00",
+          "duration": 240,
+          "required": 2,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": [
+            "Sven"
+          ]
+        },
+        {
+          "day": 1,
+          "time": "08:00",
+          "duration": 180,
+          "required": 1,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": []
+        }
+      ]
+    },
+    {
+      "title_de": "Infostand, Fundbüro, Barrierefreiheits-Assistenz und Willkommenspunkt für Freiwillige",
+      "title_en": "Info Desk, Lost & Found, Accessibility Assistance and Volunteer Welcome Point",
+      "description_de": "",
+      "description_en": "",
+      "location_de": "Eingang Nord",
+      "location_en": "North entrance",
+      "load_factor": 1,
+      "popularity": "auto",
+      "exp_min_count": 0,
+      "shifts": [
+        {
+          "day": 0,
+          "time": "09:00",
+          "duration": 300,
+          "required": 2,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": [
+            "Tilda"
+          ]
+        },
+        {
+          "day": 0,
+          "time": "14:00",
+          "duration": 300,
+          "required": 2,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": [
+            "Omar",
+            "Zoe"
+          ]
+        },
+        {
+          "day": 1,
+          "time": "16:00",
+          "duration": 180,
+          "required": 2,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": []
+        }
+      ]
+    },
+    {
+      "title_de": "Aufräumen",
+      "title_en": "Cleanup",
+      "description_de": "",
+      "description_en": "",
+      "location_de": "",
+      "location_en": "",
+      "load_factor": 1,
+      "popularity": "auto",
+      "exp_min_count": 0,
+      "shifts": [
+        {
+          "day": 1,
+          "time": "08:00",
+          "duration": 180,
+          "required": 4,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": [
+            "Elif"
+          ]
+        },
+        {
+          "day": 1,
+          "time": "20:00",
+          "duration": 180,
+          "required": 6,
+          "comment_de": "",
+          "comment_en": "",
+          "locked": false,
+          "participants": [
+            "Ravi",
+            "Yusuf"
+          ]
+        }
+      ]
+    }
+  ],
+  "program": [
+    {
+      "day": 0,
+      "time": "10:30",
+      "duration": 30,
+      "title_de": "Soundcheck",
+      "title_en": "Soundcheck",
+      "description_de": "",
+      "description_en": "",
+      "link_url": "",
+      "types": [
+        "Main Stage Crew",
+        "Stage Tech"
+      ]
+    },
+    {
+      "day": 0,
+      "time": "12:00",
+      "duration": 15,
+      "title_de": "Eröffnung",
+      "title_en": "Opening",
+      "description_de": "Begrüßung durch die Orga.",
+      "description_en": "Welcome by the organisers.",
+      "link_url": "https://example.org/opening",
+      "types": [
+        "Main Stage Crew",
+        "Stage Tech",
+        "Bar",
+        "Info Desk, Lost & Found, Accessibility Assistance and Volunteer Welcome Point"
+      ],
+      "link_label_de": "Zum Ablauf",
+      "link_label_en": "See the schedule"
+    },
+    {
+      "day": 0,
+      "time": "12:30",
+      "duration": 60,
+      "title_de": "Die Parkbänke",
+      "title_en": "The Park Benches",
+      "description_de": "Akustik-Folk, 4 Mikrofone.",
+      "description_en": "Acoustic folk, 4 microphones.",
+      "link_url": "",
+      "types": [
+        "Main Stage Crew"
+      ]
+    },
+    {
+      "day": 0,
+      "time": "14:00",
+      "duration": 45,
+      "title_de": "Nora Vell",
+      "title_en": "Nora Vell",
+      "description_de": "",
+      "description_en": "",
+      "link_url": "https://example.org/nora-vell",
+      "types": [
+        "Main Stage Crew"
+      ]
+    },
+    {
+      "day": 0,
+      "time": "15:00",
+      "duration": 5,
+      "title_de": "Ansage Kinderprogramm",
+      "title_en": "Kids' programme announcement",
+      "description_de": "",
+      "description_en": "",
+      "link_url": "",
+      "types": [
+        "Main Stage Crew"
+      ]
+    },
+    {
+      "day": 0,
+      "time": "15:15",
+      "duration": 45,
+      "title_de": "Kollektiv Kupfer",
+      "title_en": "Copper Collective",
+      "description_de": "Brassband mit 9 Personen.",
+      "description_en": "Nine-piece brass band.",
+      "link_url": "",
+      "types": [
+        "Main Stage Crew"
+      ]
+    },
+    {
+      "day": 0,
+      "time": "16:00",
+      "duration": 10,
+      "title_de": "Umbau",
+      "title_en": "Changeover",
+      "description_de": "",
+      "description_en": "",
+      "link_url": "",
+      "types": [
+        "Main Stage Crew"
+      ]
+    },
+    {
+      "day": 0,
+      "time": "16:15",
+      "duration": 60,
+      "title_de": "Podiumsgespräch: Wie organisieren wir ein ehrenamtliches Festival ohne auszubrennen? Erfahrungen aus zehn Jahren Nachbarschaftsarbeit",
+      "title_en": "Panel discussion: how do we run a volunteer festival without burning out? Lessons from ten years of neighbourhood work",
+      "description_de": "Mit **offener Fragerunde**.",
+      "description_en": "With an **open Q&A**.",
+      "link_url": "https://example.org/panel?topic=volunteers&year=10",
+      "types": [
+        "Main Stage Crew"
+      ],
+      "link_label_de": "Anmeldung und Hintergrundinfos zum Podiumsgespräch",
+      "link_label_en": "Registration and background on the panel"
+    },
+    {
+      "day": 0,
+      "time": "17:30",
+      "duration": 30,
+      "title_de": "Poetry Slam",
+      "title_en": "Poetry slam",
+      "description_de": "",
+      "description_en": "",
+      "link_url": "",
+      "types": [
+        "Main Stage Crew"
+      ]
+    },
+    {
+      "day": 0,
+      "time": "18:00",
+      "duration": 15,
+      "title_de": "Preisverleihung",
+      "title_en": "Award ceremony",
+      "description_de": "",
+      "description_en": "",
+      "link_url": "",
+      "types": [
+        "Main Stage Crew"
+      ]
+    },
+    {
+      "day": 0,
+      "time": "18:15",
+      "duration": 75,
+      "title_de": "Mondfisch",
+      "title_en": "Sunfish",
+      "description_de": "Indie-Pop, **langer Umbau**.",
+      "description_en": "Indie pop, **long changeover**.",
+      "link_url": "https://example.org/sunfish",
+      "types": [
+        "Main Stage Crew",
+        "Stage Tech"
+      ],
+      "link_label_de": "Band-Website",
+      "link_label_en": "Band website"
+    },
+    {
+      "day": 0,
+      "time": "19:00",
+      "duration": 60,
+      "title_de": "Feuershow auf der Wiese",
+      "title_en": "Fire show on the lawn",
+      "description_de": "",
+      "description_en": "",
+      "link_url": "",
+      "types": [
+        "Main Stage Crew"
+      ]
+    },
+    {
+      "day": 0,
+      "time": "19:45",
+      "duration": 10,
+      "title_de": "Durchsage Sperrstunde",
+      "title_en": "Curfew announcement",
+      "description_de": "",
+      "description_en": "",
+      "link_url": "",
+      "types": [
+        "Main Stage Crew"
+      ]
+    },
+    {
+      "day": 0,
+      "time": "20:00",
+      "duration": 90,
+      "title_de": "The Night Buses",
+      "title_en": "The Night Buses",
+      "description_de": "",
+      "description_en": "",
+      "link_url": "",
+      "types": [
+        "Main Stage Crew",
+        "Stage Tech"
+      ]
+    },
+    {
+      "day": 0,
+      "time": "20:30",
+      "duration": 30,
+      "title_de": "Interview im Backstage",
+      "title_en": "Backstage interview",
+      "description_de": "",
+      "description_en": "",
+      "link_url": "",
+      "types": [
+        "Main Stage Crew"
+      ]
+    },
+    {
+      "day": 0,
+      "time": "21:45",
+      "duration": 15,
+      "title_de": "Umbau Headliner",
+      "title_en": "Headliner changeover",
+      "description_de": "",
+      "description_en": "",
+      "link_url": "",
+      "types": [
+        "Main Stage Crew"
+      ]
+    },
+    {
+      "day": 0,
+      "time": "22:00",
+      "duration": 60,
+      "title_de": "Headliner: Ada & die Antennen",
+      "title_en": "Headliner: Ada & the Antennas",
+      "description_de": "## Ablauf\n\nDie **Hauptband** spielt in voller Besetzung, mit Bläsern, Streichern und Gästen. Bitte lest die Hinweise vor der Schicht ganz durch.\n\n### Vor dem Auftritt\n- Bühne freiräumen und Kabelwege abkleben\n- Podeste für das Schlagzeug aufbauen (2 × 1 m, 40 cm hoch)\n- Wasser an jedem Mikrofon bereitstellen\n- Rücksprache mit der Technik zum *Linecheck*\n\n### Während des Auftritts\n1. Der Bühnengraben bleibt frei.\n2. Nur Personen mit Bändchen dürfen hinter die Bühne.\n3. Bei Regen die Planen über die Monitore ziehen.\n\n> Bei Gewitterwarnung entscheidet die Orga über eine Unterbrechung.\n\nDanach wird gemeinsam abgebaut, die Instrumente gehen direkt in den Transporter und die Leihtechnik bleibt bis zur Abholung am nächsten Morgen im abgeschlossenen Container. Danach wird gemeinsam abgebaut, die Instrumente gehen direkt in den Transporter und die Leihtechnik bleibt bis zur Abholung am nächsten Morgen im abgeschlossenen Container. Danach wird gemeinsam abgebaut, die Instrumente gehen direkt in den Transporter und die Leihtechnik bleibt bis zur Abholung am nächsten Morgen im abgeschlossenen Container. Danach wird gemeinsam abgebaut, die Instrumente gehen direkt in den Transporter und die Leihtechnik bleibt bis zur Abholung am nächsten Morgen im abgeschlossenen Container. Danach wird gemeinsam abgebaut, die Instrumente gehen direkt in den Transporter und die Leihtechnik bleibt bis zur Abholung am nächsten Morgen im abgeschlossenen Container. Danach wird gemeinsam abgebaut, die Instrumente gehen direkt in den Transporter und die Leihtechnik bleibt bis zur Abholung am nächsten Morgen im abgeschlossenen Container. Danach wird gemeinsam abgebaut, die Instrumente gehen direkt in den Transporter und die Leihtechnik bleibt bis zur Abholung am nächsten Morgen im abgeschlossenen Container. Danach wird gemeinsam abgebaut, die Instrumente gehen direkt in den Transporter und die Leihtechnik bleibt bis zur Abholung am nächsten Morgen im abgeschlossenen Container. \n\nMehr dazu im [Bühnenplan](https://example.org/buehnenplan) und im [Sicherheitskonzept](https://example.org/sicherheit).",
+      "description_en": "## Run of show\n\nThe **main band** plays with the full line-up, including horns, strings and guests. Please read all notes before your shift.\n\n### Before the set\n- Clear the stage and tape down cable runs\n- Build the drum risers (2 × 1 m, 40 cm high)\n- Put water next to every microphone\n- Check back with the technicians about the *line check*\n\n### During the set\n1. The pit stays clear.\n2. Only people with a wristband are allowed backstage.\n3. If it rains, pull the covers over the monitors.\n\n> In case of a thunderstorm warning the organisers decide whether to interrupt.\n\nAfterwards we strike together, the instruments go straight into the van and the rented gear stays in the locked container until it is picked up the next morning. Afterwards we strike together, the instruments go straight into the van and the rented gear stays in the locked container until it is picked up the next morning. Afterwards we strike together, the instruments go straight into the van and the rented gear stays in the locked container until it is picked up the next morning. Afterwards we strike together, the instruments go straight into the van and the rented gear stays in the locked container until it is picked up the next morning. Afterwards we strike together, the instruments go straight into the van and the rented gear stays in the locked container until it is picked up the next morning. Afterwards we strike together, the instruments go straight into the van and the rented gear stays in the locked container until it is picked up the next morning. Afterwards we strike together, the instruments go straight into the van and the rented gear stays in the locked container until it is picked up the next morning. Afterwards we strike together, the instruments go straight into the van and the rented gear stays in the locked container until it is picked up the next morning. \n\nSee the [stage plan](https://example.org/stage-plan) and the [safety concept](https://example.org/safety).",
+      "link_url": "https://example.org/antennas",
+      "types": [
+        "Main Stage Crew",
+        "Stage Tech",
+        "Bar"
+      ],
+      "link_label_de": "Technik-Rider",
+      "link_label_en": "Tech rider"
+    },
+    {
+      "day": 0,
+      "time": "23:30",
+      "duration": 75,
+      "title_de": "DJ-Set: Tiefgang",
+      "title_en": "DJ set: Deep End",
+      "description_de": "Bis nach Mitternacht.",
+      "description_en": "Runs past midnight.",
+      "link_url": "",
+      "types": [
+        "Main Stage Crew",
+        "Stage Tech",
+        "Bar"
+      ]
+    },
+    {
+      "day": 0,
+      "time": "17:00",
+      "duration": 120,
+      "title_de": "Siebdruck-Werkstatt",
+      "title_en": "Screen printing workshop",
+      "description_de": "Die letzte Stunde hat keine Schicht.",
+      "description_en": "No shift covers the last hour.",
+      "link_url": "",
+      "types": [
+        "Workshops"
+      ]
+    },
+    {
+      "day": 0,
+      "time": "11:00",
+      "duration": 90,
+      "title_de": "Frühschoppen",
+      "title_en": "Morning pint",
+      "description_de": "",
+      "description_en": "",
+      "link_url": "",
+      "types": [
+        "Bar"
+      ]
+    },
+    {
+      "day": 0,
+      "time": "11:00",
+      "duration": 60,
+      "title_de": "Löten für Einsteiger:innen",
+      "title_en": "Soldering for beginners",
+      "description_de": "",
+      "description_en": "",
+      "link_url": "",
+      "types": [
+        "Workshops"
+      ]
+    },
+    {
+      "day": 0,
+      "time": "11:30",
+      "duration": 60,
+      "title_de": "Fahrradreparatur",
+      "title_en": "Bike repair",
+      "description_de": "",
+      "description_en": "",
+      "link_url": "",
+      "types": [
+        "Workshops"
+      ]
+    },
+    {
+      "day": 0,
+      "time": "09:00",
+      "duration": 720,
+      "title_de": "Ausstellung: 10 Jahre Nachbarschaftsfest",
+      "title_en": "Exhibition: ten years of the street party",
+      "description_de": "## Ablauf\n\nDie **Ausstellung** zeigt Fotos, Plakate und Fundstücke aus zehn Jahren. Bitte lest die Hinweise vor der Schicht ganz durch.\n\n### Vor dem Auftritt\n- Bühne freiräumen und Kabelwege abkleben\n- Podeste für das Schlagzeug aufbauen (2 × 1 m, 40 cm hoch)\n- Wasser an jedem Mikrofon bereitstellen\n- Rücksprache mit der Technik zum *Linecheck*\n\n### Während des Auftritts\n1. Der Bühnengraben bleibt frei.\n2. Nur Personen mit Bändchen dürfen hinter die Bühne.\n3. Bei Regen die Planen über die Monitore ziehen.\n\n> Bei Gewitterwarnung entscheidet die Orga über eine Unterbrechung.\n\nDanach wird gemeinsam abgebaut, die Instrumente gehen direkt in den Transporter und die Leihtechnik bleibt bis zur Abholung am nächsten Morgen im abgeschlossenen Container. Danach wird gemeinsam abgebaut, die Instrumente gehen direkt in den Transporter und die Leihtechnik bleibt bis zur Abholung am nächsten Morgen im abgeschlossenen Container. Danach wird gemeinsam abgebaut, die Instrumente gehen direkt in den Transporter und die Leihtechnik bleibt bis zur Abholung am nächsten Morgen im abgeschlossenen Container. Danach wird gemeinsam abgebaut, die Instrumente gehen direkt in den Transporter und die Leihtechnik bleibt bis zur Abholung am nächsten Morgen im abgeschlossenen Container. Danach wird gemeinsam abgebaut, die Instrumente gehen direkt in den Transporter und die Leihtechnik bleibt bis zur Abholung am nächsten Morgen im abgeschlossenen Container. Danach wird gemeinsam abgebaut, die Instrumente gehen direkt in den Transporter und die Leihtechnik bleibt bis zur Abholung am nächsten Morgen im abgeschlossenen Container. Danach wird gemeinsam abgebaut, die Instrumente gehen direkt in den Transporter und die Leihtechnik bleibt bis zur Abholung am nächsten Morgen im abgeschlossenen Container. Danach wird gemeinsam abgebaut, die Instrumente gehen direkt in den Transporter und die Leihtechnik bleibt bis zur Abholung am nächsten Morgen im abgeschlossenen Container. \n\nMehr dazu im [Bühnenplan](https://example.org/buehnenplan) und im [Sicherheitskonzept](https://example.org/sicherheit).",
+      "description_en": "## Run of show\n\nThe **exhibition** shows photos, posters and finds from ten years. Please read all notes before your shift.\n\n### Before the set\n- Clear the stage and tape down cable runs\n- Build the drum risers (2 × 1 m, 40 cm high)\n- Put water next to every microphone\n- Check back with the technicians about the *line check*\n\n### During the set\n1. The pit stays clear.\n2. Only people with a wristband are allowed backstage.\n3. If it rains, pull the covers over the monitors.\n\n> In case of a thunderstorm warning the organisers decide whether to interrupt.\n\nAfterwards we strike together, the instruments go straight into the van and the rented gear stays in the locked container until it is picked up the next morning. Afterwards we strike together, the instruments go straight into the van and the rented gear stays in the locked container until it is picked up the next morning. Afterwards we strike together, the instruments go straight into the van and the rented gear stays in the locked container until it is picked up the next morning. Afterwards we strike together, the instruments go straight into the van and the rented gear stays in the locked container until it is picked up the next morning. Afterwards we strike together, the instruments go straight into the van and the rented gear stays in the locked container until it is picked up the next morning. Afterwards we strike together, the instruments go straight into the van and the rented gear stays in the locked container until it is picked up the next morning. Afterwards we strike together, the instruments go straight into the van and the rented gear stays in the locked container until it is picked up the next morning. Afterwards we strike together, the instruments go straight into the van and the rented gear stays in the locked container until it is picked up the next morning. \n\nSee the [stage plan](https://example.org/stage-plan) and the [safety concept](https://example.org/safety).",
+      "link_url": "https://example.org/exhibition",
+      "types": [
+        "Info Desk, Lost & Found, Accessibility Assistance and Volunteer Welcome Point"
+      ]
+    },
+    {
+      "day": 0,
+      "time": "20:00",
+      "duration": 90,
+      "title_de": "Nachtworkshop Lichtmalerei",
+      "title_en": "Night workshop: light painting",
+      "description_de": "",
+      "description_en": "",
+      "link_url": "",
+      "types": [
+        "Workshops"
+      ]
+    },
+    {
+      "day": 0,
+      "time": "13:00",
+      "duration": 45,
+      "title_de": "Kinderschminken",
+      "title_en": "Face painting",
+      "description_de": "",
+      "description_en": "",
+      "link_url": "",
+      "types": []
+    },
+    {
+      "day": 0,
+      "time": "16:00",
+      "duration": 5,
+      "title_de": "Gruppenfoto aller Helfer:innen",
+      "title_en": "Group photo of all volunteers",
+      "description_de": "",
+      "description_en": "",
+      "link_url": "",
+      "types": []
+    },
+    {
+      "day": 1,
+      "time": "12:30",
+      "duration": 60,
+      "title_de": "Sonntagschor",
+      "title_en": "Sunday Choir",
+      "description_de": "40 Stimmen, Podeste aufbauen.",
+      "description_en": "40 voices, set up the risers.",
+      "link_url": "",
+      "types": [
+        "Main Stage Crew",
+        "Info Desk, Lost & Found, Accessibility Assistance and Volunteer Welcome Point"
+      ]
+    },
+    {
+      "day": 1,
+      "time": "13:00",
+      "duration": 30,
+      "title_de": "Nachbarschaftsbrunch: Ansprache",
+      "title_en": "Neighbourhood brunch: speech",
+      "description_de": "",
+      "description_en": "",
+      "link_url": "",
+      "types": []
+    },
+    {
+      "day": 1,
+      "time": "17:00",
+      "duration": 90,
+      "title_de": "Abschlusskonzert",
+      "title_en": "Closing concert",
+      "description_de": "",
+      "description_en": "",
+      "link_url": "https://example.org/closing",
+      "types": [
+        "Main Stage Crew",
+        "Stage Tech",
+        "Bar"
+      ]
+    }
+  ],
+  "coordination": {
+    "attendance_mode": "participant",
+    "default_target_minutes": 360,
+    "min_rest_minutes": null,
+    "max_day_minutes": 600,
+    "show_declined": false
+  }
+}
