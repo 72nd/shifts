@@ -2,7 +2,21 @@
 <div x-data="coordPersonModal" @coord-person.window="open($event.detail, $data, $refs.dlg)">
     <dialog x-ref="dlg" class="modal" aria-labelledby="coord-person-modal-title">
         <div class="modal-box max-w-2xl">
-            <h2 id="coord-person-modal-title" class="text-lg font-semibold mb-4" x-text="isNew ? $t('coord.people_add') : originalName"></h2>
+            <div class="mb-4 flex items-center gap-2">
+                <h2 id="coord-person-modal-title" class="min-w-0 grow truncate text-lg font-semibold" x-text="isNew ? $t('coord.people_add') : originalName"></h2>
+                <!-- Through the list in its current order; changes are saved on the way -->
+                <div class="flex shrink-0 items-center gap-1" x-show="position >= 0 && keys.length > 1">
+                    <span class="text-sm tabular-nums text-base-content/60" x-text="(position + 1) + ' / ' + keys.length"></span>
+                    <button type="button" class="btn btn-ghost btn-square" :disabled="busy || position <= 0" @click="step($data, $refs.dlg, -1)"
+                        :aria-label="$t('coord.person_previous')" :title="$t('coord.person_previous')">
+                        {{ template "icon-chevron-left" "icon-lg" }}
+                    </button>
+                    <button type="button" class="btn btn-ghost btn-square" :disabled="busy || position >= keys.length - 1" @click="step($data, $refs.dlg, 1)"
+                        :aria-label="$t('coord.person_next')" :title="$t('coord.person_next')">
+                        {{ template "icon-chevron-right" "icon-lg" }}
+                    </button>
+                </div>
+            </div>
             {{ template "error-display" "modalError" }}
 
             <form class="flex flex-col gap-4" @submit.prevent="save($data, $refs.dlg)">

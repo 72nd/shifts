@@ -184,8 +184,9 @@ document.addEventListener('alpine:init', () => {
             return p.missingFields.some(m => m.id === f.id);
         },
 
-        edit(key) {
-            this.$dispatch('coord-person', { key });
+        /** Opens the dialog; it can step through the rows in the order shown. */
+        edit(key, page, personList) {
+            this.$dispatch('coord-person', { key, keys: this.keys(page, personList) });
         },
 
         keys(page, personList) {
@@ -319,12 +320,17 @@ document.addEventListener('alpine:init', () => {
         form: { name: '', from: '', until: '', targetHours: '', prefersLongDays: false, values: {} },
         mergeAsk: false,
         confirmDelete: false,
+        keys: [], // person keys in the order of the list the dialog was opened from
+        opened: '', // the form as opened, to notice changes
+        next: null, // key to show after a merge that interrupted stepping
 
         /** Opens the dialog for a person key, or empty for a new person. */
         open(detail, page, dialog) {
             page.clearErrors();
             this.mergeAsk = false;
             this.confirmDelete = false;
+            this.next = null;
+            this.keys = detail.keys || [];
             const p = detail.key ? page.model.persons.get(detail.key) : null;
             this.isNew = !p;
             this.originalName = p ? p.name : '';
@@ -337,7 +343,33 @@ document.addEventListener('alpine:init', () => {
                 prefersLongDays: !!p?.prefersLongDays,
                 values: { ...(p?.row?.values || {}) },
             };
-            dialog.showModal();
+            this.opened = JSON.stringify(this.form);
+            if (!dialog.open) dialog.showModal();
+        },
+
+        get position() {
+            return this.isNew ? -1 : this.keys.indexOf(personKey(this.originalName));
+        },
+
+        /** Saves a changed form and shows the previous (-1) or next (+1) person of the list. */
+        async step(page, dialog, by) {
+            const key = this.keys[this.position + by];
+            if (!key || page.busy) return;
+            if (JSON.stringify(this.form) !== this.opened) {
+                if (!dialog.querySelector('form').reportValidity()) return;
+                if (!(await this.store(page))) {
+                    if (this.mergeAsk) this.next = key;
+                    return;
+                }
+            }
+            this.show(page, dialog, key);
+        },
+
+        /** Opens another person of the list; those deleted meanwhile drop out. */
+        show(page, dialog, key) {
+            const keys = this.keys.filter(k => page.model.persons.has(k));
+            if (keys.includes(key)) this.open({ key, keys }, page, dialog);
+            else dialog.close();
         },
 
         close(page, dialog) {
@@ -370,24 +402,48 @@ document.addEventListener('alpine:init', () => {
          * to somebody else the server answers 409 and the dialog asks whether to merge.
          */
         async save(page, dialog, merge = false) {
-            if (page.busy) return;
+            const next = merge ? this.next : null;
+            this.next = null;
+            if (!(await this.store(page, merge))) return;
+            if (next) this.show(page, dialog, next);
+            else dialog.close();
+        },
+
+        /** true when saved; the dialog stays open. */
+        async store(page, merge = false) {
+            if (page.busy) return false;
             const body = this.payload(page.plan);
-            if (!body.name) return;
+            if (!body.name) return false;
             page.busy = true;
             page.clearErrors();
+            this.mergeAsk = false;
             try {
                 if (!this.isNew && body.name !== this.originalName) {
                     await page.api('POST', '/people/rename', { from: this.originalName, to: body.name, merge });
+                    this.renamed(body.name);
                 }
                 await page.api('PUT', '/people', body);
-                dialog.close();
                 await page.load(true);
+                return true;
             } catch (e) {
                 if (e.status === 409 && !merge) this.mergeAsk = true;
                 else page.fail(e, true);
+                return false;
             } finally {
                 page.busy = false;
             }
+        },
+
+        /** The list knows the person under the new name; after a merge only once. */
+        renamed(name) {
+            const from = personKey(this.originalName);
+            const to = personKey(name);
+            if (from !== to) {
+                this.keys = this.keys.includes(to)
+                    ? this.keys.filter(k => k !== from)
+                    : this.keys.map(k => (k === from ? to : k));
+            }
+            this.originalName = name;
         },
 
         /** Deletes the stored details of the person (participations stay). */

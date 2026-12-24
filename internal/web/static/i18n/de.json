@@ -886,6 +886,8 @@
         "people_bulk_delete_submit": "Personendaten löschen",
         "people_bulk_done": "{count} Personen geändert",
         "people_bulk_deleted": "Personendaten von {count} Personen gelöscht",
+        "person_previous": "Vorherige Person",
+        "person_next": "Nächste Person",
         "table_shown": "{shown} von {total}",
         "table_no_match": "Nichts passt zu Suche und Filter.",
         "table_filters": "Schnellfilter",
