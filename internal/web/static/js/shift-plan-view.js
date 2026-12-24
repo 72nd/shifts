@@ -76,6 +76,10 @@ document.addEventListener('alpine:init', () => {
         viewMode: 'timetable',
         planToken: '',
 
+        // Whether any participation has a status other than signed up (status icons appear only then)
+        planHasStatuses: false,
+        collapsedTypes: {}, // list view: type id -> true; kept while the list is not shown
+
         // Collision detection state
         participantCollisions: {}, // Map: participant name -> array of colliding shift IDs
 
@@ -356,6 +360,11 @@ document.addEventListener('alpine:init', () => {
             this.initTimelineModel();
             this.initShiftPopover();
             this.initProgramView();
+            // Computed once per change, not by a getter: it is read next to every participant name
+            Alpine.effect(() => {
+                this.planHasStatuses = this.shiftTypes.some(t => t.shifts.some(s =>
+                    (s.declinedParticipants?.length || 0) > 0 || (s.participants || []).some(p => p.status === 'assigned')));
+            });
 
             // Filters and target shift from the URL, read once; the URL is not written back
             const urlParams = new URLSearchParams(window.location.search);
@@ -631,12 +640,6 @@ document.addEventListener('alpine:init', () => {
         optionLabel(o) {
             const de = window.AlpineI18n?.locale !== 'en';
             return (de ? o.de : o.en) || o.en || o.de || '';
-        },
-
-        /** Whether any participation has a status other than signed up (status icons appear only then). */
-        get planHasStatuses() {
-            return this.shiftTypes.some(t => t.shifts.some(s =>
-                (s.declinedParticipants?.length || 0) > 0 || (s.participants || []).some(p => p.status === 'assigned')));
         },
 
         /** Whether declined participations are loaded at all (the filter switch appears only then). */

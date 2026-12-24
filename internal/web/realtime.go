@@ -47,7 +47,7 @@ func mergeScope(pending, scope string) string {
 }
 
 const (
-	realtimeCoalesce      = 300 * time.Millisecond
+	realtimeCoalesce      = time.Second // every event makes all viewers reload
 	realtimePingInterval  = 25 * time.Second
 	realtimeWriteTimeout  = 10 * time.Second // a client that does not read within this time is dropped
 	realtimeMaxPerPlan    = 500

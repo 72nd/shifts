@@ -350,7 +350,10 @@ export class JoinModal extends Modal {
 
         // Update the current shift's participants
         this.currentShift.participants = this.currentShift.participants || [];
-        this.currentShift.participants.push(data);
+        // A realtime reload may have brought the new entry already
+        if (!this.currentShift.participants.some(p => p.id === data.id)) {
+            this.currentShift.participants.push(data);
+        }
 
         this.close();
         

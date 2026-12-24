@@ -1,7 +1,7 @@
 {{ define "shift-type-card" }}
 <div class="card card-bordered border-base-content/10 shadow">
     <div class="card-body p-2.5 md:p-4"
-        x-data="{ isTypeExpanded: true, isDescriptionExpanded: false, openShiftsCount: 0, isDescriptionLong: false }"
+        x-data="{ isDescriptionExpanded: false, openShiftsCount: 0, isDescriptionLong: false }"
         x-init="
         openShiftsCount = type.shifts ? type.shifts.reduce((count, shift) => count + Math.max(0, shift.required - (shift.participants?.length || 0)), 0) : 0;
         $nextTick(() => {
@@ -18,7 +18,7 @@
         <!-- Type Header -->
         <div class="flex items-start justify-between mb-2">
             <div class="flex-1">
-                <div class="flex flex-col cursor-pointer" @click.stop="isTypeExpanded = !isTypeExpanded">
+                <div class="flex flex-col cursor-pointer" @click.stop="collapsedTypes[type.id] = !collapsedTypes[type.id]">
                     <h2 class="text-xl font-bold flex items-center gap-2">
                         <span class="type-swatch shrink-0" :data-tone="typeTone(type)" aria-hidden="true"></span>
                         <span x-text="plan.is_multilingual ? ($locale() === 'de' ? type.title_de : type.title_en) : type.title_en"></span>
@@ -85,16 +85,16 @@
                 </div>
 
                 <!-- Toggle Button for Type Card (always at the right edge) -->
-                <button type="button" @click.stop="isTypeExpanded = !isTypeExpanded" class="btn btn-ghost btn-square"
-                    :aria-expanded="isTypeExpanded ? 'true' : 'false'"
+                <button type="button" @click.stop="collapsedTypes[type.id] = !collapsedTypes[type.id]" class="btn btn-ghost btn-square"
+                    :aria-expanded="collapsedTypes[type.id] ? 'false' : 'true'"
                     :aria-label="$t('a11y.toggle_type', { title: plan.is_multilingual ? ($locale() === 'de' ? type.title_de : type.title_en) : type.title_en })">
-                    <span class="inline-flex transition-transform duration-200" :class="{ 'rotate-180': isTypeExpanded }">{{ template "icon-chevron-down" "icon-lg" }}</span>
+                    <span class="inline-flex transition-transform duration-200" :class="{ 'rotate-180': !collapsedTypes[type.id] }">{{ template "icon-chevron-down" "icon-lg" }}</span>
                 </button>
             </div>
         </div>
 
         <!-- Content (only visible when expanded) -->
-        <div x-show="isTypeExpanded">
+        <div x-show="!collapsedTypes[type.id]">
             <!-- Description with toggle -->
             <div class="cursor-pointer" @click.stop>
                 <div class="relative">

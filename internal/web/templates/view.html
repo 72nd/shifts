@@ -41,11 +41,14 @@
             {{ template "plan-toolbar" . }}
 
             <!-- Shift Types -->
-            <div x-show="viewMode === 'list'" class="grid gap-3">
-                <template x-for="type in filteredShiftTypes" :key="type.id">
-                    {{ template "shift-type-card" . }}
-                </template>
-            </div>
+            <!-- x-if, not x-show: the list of a large plan must not be built and updated behind another view -->
+            <template x-if="viewMode === 'list'">
+                <div class="grid gap-3">
+                    <template x-for="type in filteredShiftTypes" :key="type.id">
+                        {{ template "shift-type-card" . }}
+                    </template>
+                </div>
+            </template>
 
             <!-- Chronological View -->
             {{ template "chrono-view" . }}

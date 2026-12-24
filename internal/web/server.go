@@ -19,10 +19,10 @@ import (
 	"github.com/72nd/shifts/internal/export"
 	"github.com/gorilla/mux"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
-
 )
 
 // "static" without "/*": hidden entries (.DS_Store, tool folders) are left out
+//
 //go:embed templates/* static docs/*.md docs/images/*
 var content embed.FS
 
@@ -35,9 +35,10 @@ type Server struct {
 	middleware    *middlewareManager
 	router        *mux.Router
 	exportService *export.Service
+	typesCache    typesCache
 	etags         map[string]string // of the embedded files, see fileETags
-	defaultView   string // "list", "chrono", "timetable" or "timeline" — fallback for shift plan page view mode
-	defaultZone   string // IANA name of the default time zone for new plans
+	defaultView   string            // "list", "chrono", "timetable" or "timeline" — fallback for shift plan page view mode
+	defaultZone   string            // IANA name of the default time zone for new plans
 
 	hub             *realtimeHub
 	realtimeEnabled bool

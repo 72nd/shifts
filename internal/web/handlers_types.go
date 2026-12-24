@@ -18,6 +18,23 @@ func (s *Server) handleGetShiftTypes(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Without realtime the revision is not reliable enough to cache on (as for the ETag)
+	if s.realtimeEnabled && r.Header.Get("X-Admin-Token") == "" {
+		body, err := s.publicTypes(plan)
+		if err != nil {
+			s.RespondWithError(w, NewAppError(
+				ErrDatabaseError,
+				"Failed to get shift types",
+				http.StatusInternalServerError,
+				err,
+			))
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write(body)
+		return
+	}
+
 	// Get shift types with their shifts
 	types, err := s.db.GetShiftTypesByPlan(plan.ID)
 	if err != nil {

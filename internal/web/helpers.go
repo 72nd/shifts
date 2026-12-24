@@ -285,6 +285,11 @@ func (s *Server) hideDeclined(r *http.Request, plan *db.ShiftPlan, types []db.Sh
 	if plan.ShowDeclined || s.isAdminRequest(r, plan) {
 		return
 	}
+	removeDeclined(types)
+}
+
+// removeDeclined drops the declined participations from the types.
+func removeDeclined(types []db.ShiftType) {
 	for i := range types {
 		for j := range types[i].Shifts {
 			kept := types[i].Shifts[j].Participants[:0]
