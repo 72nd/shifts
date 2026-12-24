@@ -434,3 +434,4 @@ All plan views now mark your own shifts, and shifts of one type that overlap by 
 - **Fix: Export dialog labels and buttons** Long format names no longer push the badge out of the button on phones, and shorter names replace the ones that were cut off.
 - **Fix: Oversized file fields** The file fields of the people and program import are now as high as the other form fields, and their button is no longer set in capitals.
 - **Enhancement: Denser shift list** (Coordination → Distribute) On desktop screens the rows of the shift list are lower, so more shifts fit on screen. Phones and tablets below that width keep the larger rows.
+- **Enhancement: Resizable panels** (Coordination → Distribute) On desktop screens the handles between the panels change the width of the shift list and the person column and the height of the timeline and the people view. The sizes are remembered in the browser; a double-click resets one.

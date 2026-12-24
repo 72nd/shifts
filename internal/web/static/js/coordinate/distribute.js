@@ -165,6 +165,15 @@ document.addEventListener('alpine:init', () => {
 
         // --- Person column ---
 
+        /** Narrowest person column: all other table columns, gaps, padding, scrollbar and a few letters of the name
+         *  (plus the jump icon); longer names are cut off with "…". */
+        personMinWidth(model) {
+            const cols = this.personCols(model).split(' ').slice(1); // without the name column
+            const rem = cols.reduce((sum, c) => sum + parseFloat(c), 0);
+            const gaps = cols.length * 0.25, name = 3, edges = 2;
+            return `${rem + gaps + name + edges}rem`;
+        },
+
         /** Grid columns of the person table: only those that carry information. */
         personCols(model) {
             const f = model.flags;

@@ -214,3 +214,76 @@
     min-height: 0;
   }
 }
+
+/* Coordination, distribute tab: draggable panel borders (js/coordinate/split.js sets --split-*). The
+   limits keep every panel usable; without a stored size the defaults below apply. */
+.split-root {
+  --col-shifts: clamp(14rem, var(--split-shifts, 18rem), 30vw);
+  --col-persons: clamp(var(--persons-min, 22rem), var(--split-persons, max(22rem, var(--persons-min, 22rem) + 3rem)), 40vw);
+}
+
+@media (min-width: 1280px) {
+  .split-root {
+    --col-shifts: clamp(14rem, var(--split-shifts, 19rem), 30vw);
+  }
+}
+
+@media (min-width: 1536px) {
+  .split-root {
+    --col-shifts: clamp(14rem, var(--split-shifts, 22rem), 30vw);
+    --col-persons: clamp(var(--persons-min, 22rem), var(--split-persons, max(28rem, var(--persons-min, 22rem) + 3rem)), 40vw);
+  }
+}
+
+@media (min-width: 1024px) {
+  .split-band {
+    max-height: clamp(6rem, var(--split-band, 22vh), max(22vh, 100dvh - 28rem));
+  }
+
+  .split-matrix {
+    max-height: clamp(6rem, var(--split-matrix, 32vh), max(32vh, 100dvh - 28rem));
+  }
+}
+
+/* The handle fills the gap between two panels and shows a short grip */
+.splitter {
+  position: relative;
+  touch-action: none;
+  user-select: none;
+}
+
+.splitter-x {
+  cursor: col-resize;
+}
+
+.splitter-y {
+  height: 0.75rem;
+  margin-bottom: -0.75rem; /* lies in the gap to the panel below, so the layout keeps its height */
+  cursor: row-resize;
+}
+
+.splitter::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  border-radius: 9999px;
+  background: oklch(var(--bc) / 0.2);
+}
+
+.splitter-x::after {
+  width: 0.25rem;
+  height: 2rem;
+}
+
+.splitter-y::after {
+  width: 2rem;
+  height: 0.25rem;
+}
+
+.splitter:hover::after,
+.splitter:active::after,
+.splitter:focus-visible::after {
+  background: oklch(var(--p));
+}

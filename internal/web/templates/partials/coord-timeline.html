@@ -5,7 +5,7 @@
     <div class="shrink-0">
         <p class="text-base-content/70" x-show="!timeline.rows.length" x-text="$t('coord.timeline_empty')"></p>
         <template x-for="tl in [timeline]" :key="currentTimelineDay">
-            <div x-show="tl.rows.length" class="lg:max-h-[22vh] overflow-auto border border-base-300 rounded-box">
+            <div x-show="tl.rows.length" class="split-band overflow-auto border border-base-300 rounded-box">
                 <div :style="{ minWidth: timelineWidth(tl.hours, 9) }">
                     <!-- Hour header -->
                     <div class="sticky top-0 z-20 flex bg-base-100 border-b border-base-300">
@@ -54,6 +54,7 @@
                 </div>
             </div>
         </template>
+        <div x-data="coordSplit('band')" x-bind="handle" x-show="timeline.rows.length" class="splitter splitter-y hidden lg:block"></div>
     </div>
 </template>
 {{ end }}

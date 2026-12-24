@@ -1,5 +1,5 @@
 {{ define "coord-distribute" }}
-<div x-data="coordDistribute" class="space-y-3">
+<div x-data="coordDistribute" class="split-root space-y-3" :style="model ? { '--persons-min': personMinWidth(model) } : {}">
     {{ template "coord-filters" . }}
 
     <!-- Preview of the auto-distribution replaces the views -->
@@ -15,7 +15,7 @@
 
     <!-- Workbench: with the list (shifts, workbench, persons), under the timeline (workbench, persons) or alone (people view) -->
     <div class="grid gap-4 min-w-0"
-        :class="activeView === 'list' ? 'md:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)_22rem] 2xl:grid-cols-[22rem_minmax(0,1fr)_28rem] md:grid-rows-[minmax(0,1fr)] md:h-[calc(100dvh-14rem)] md:min-h-[32rem]' : (activeView === 'timeline' ? 'xl:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_28rem] lg:grid-rows-[minmax(0,1fr)] lg:flex-1 lg:min-h-0' : 'lg:grid-rows-[minmax(0,1fr)] lg:flex-1 lg:min-h-0')">
+        :class="activeView === 'list' ? 'md:grid-cols-[18rem_minmax(0,1fr)] lg:grid-cols-[var(--col-shifts)_1rem_minmax(0,1fr)] xl:grid-cols-[var(--col-shifts)_1rem_minmax(0,1fr)_1rem_var(--col-persons)] lg:gap-x-0 md:grid-rows-[minmax(0,1fr)] md:h-[calc(100dvh-14rem)] md:min-h-[32rem]' : (activeView === 'timeline' ? 'xl:grid-cols-[minmax(0,1fr)_1rem_var(--col-persons)] xl:gap-x-0 lg:grid-rows-[minmax(0,1fr)] lg:flex-1 lg:min-h-0' : 'lg:grid-rows-[minmax(0,1fr)] lg:flex-1 lg:min-h-0')">
 
         <!-- Shifts: grouped by day -->
         <aside x-show="activeView === 'list'" class="relative min-w-0 min-h-0 space-y-3 md:overflow-y-auto">
@@ -68,6 +68,7 @@
                 </template>
             </div>
         </aside>
+        <div x-data="coordSplit('shifts')" x-bind="handle" x-show="activeView === 'list'" class="splitter splitter-x hidden lg:block"></div>
 
         <!-- Workbench -->
         <section class="relative min-w-0 min-h-0 space-y-4 md:overflow-y-auto" aria-live="polite">
@@ -273,6 +274,7 @@
         </section>
 
         <!-- Persons: column on wide screens -->
+        <div x-data="coordSplit('persons')" x-bind="handle" x-show="activeView !== 'people'" class="splitter splitter-x hidden xl:block"></div>
         <aside x-show="activeView !== 'people'" class="relative hidden xl:block min-w-0 min-h-0 overflow-y-auto">
             <h2 class="font-medium mb-2" x-text="$t('coord.people_title')"></h2>
             {{ template "coord-persons-column" . }}
