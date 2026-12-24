@@ -22,7 +22,8 @@ import (
 
 )
 
-//go:embed templates/* static/* docs/*.md docs/images/*
+// "static" without "/*": hidden entries (.DS_Store, tool folders) are left out
+//go:embed templates/* static docs/*.md docs/images/*
 var content embed.FS
 
 // Server represents the HTTP server
