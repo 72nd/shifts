@@ -272,6 +272,7 @@ document.addEventListener('alpine:init', () => {
                 this.shiftTypeModal = new ShiftTypeModal(this.plan.is_multilingual, this.token, this.adminToken, reload);
             }
             this.shiftModal.shiftTypes = this.types;
+            this.shiftModal.multilingual = this.plan.is_multilingual;
             this.shiftTypeModal.isMultilingual = this.plan.is_multilingual;
         },
 
