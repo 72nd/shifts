@@ -8,12 +8,17 @@ const sh = (day, h, hours, names, o = {}) => ({
   participants: names.map(([name, status = 'assigned']) => ({ name, status, added_by_admin: false })), ...o,
 });
 const type = (title, days, popularity = 'normal', place = 'Halle') => ({
+  id: ['Küche', 'Bar', 'Kasse'].indexOf(title) + 1,
   title_de: title, title_en: title, location_de: place, location_en: place === 'Halle' ? 'Hall' : place,
   load_factor: 1, popularity, exp_min_count: 0, exp_min_level: null,
   shift_days: Object.entries(days).map(([d, shifts]) => ({ date: '2025-07-' + d, day_count: 1, shifts })),
 });
 const plan = { title_en: 'Summer fest', title_de: 'Sommerfest', is_multilingual: true, time_zone: 'Europe/Berlin', token: 'T', start_date: '2025-07-11', end_date: '2025-07-16', day_boundary_time: '04:00', fields: [] };
 const data = (types) => ({ exported_at: '2025-07-01T10:00:00Z', plan, shift_types: types });
+const item = (day, time, minutes, title, typeIds) => ({
+  id: ++id, start_time: `2025-07-${day}T${time}:00`, duration: minutes, title_de: title, title_en: title, type_ids: typeIds,
+});
+const withProgram = (c, program) => ({ ...c, d: { ...c.d, program } });
 const make = (build, extra = {}) => { id = 0; const types = build(); const d = data(types); return { d, qr: true, opts: { people: personalPeople(d), person: null }, ...extra }; };
 const only = (c, person) => ({ ...c, opts: { ...c.opts, person } });
 
@@ -33,6 +38,13 @@ const many = () => make(() => {
 });
 
 export const personalPlanCases = {
+  // none, one, two, more than three (+N) and a very long title; an item of another type is left out
+  program: withProgram(only(normal(), 'Anna'), [
+    item('12', '09:00', 45, 'Frühstück mit der Crew', [1]), item('12', '12:30', 60, 'Eröffnung', [2]),
+    item('12', '13:30', 30, 'Lesung: Ein außerordentlich langer Titel über die Geschichte des Sommerfests', [2]),
+    item('12', '14:00', 30, 'Soundcheck', [1]), item('12', '14:30', 30, 'Kochshow', [1]), item('12', '15:30', 30, 'Band A', [1]),
+    item('12', '16:00', 30, 'Band B', [1]), item('13', '10:00', 30, 'Nur für die Bar', [2]),
+  ]),
   normal: only(normal(), 'Anna'),
   nothing: only(make(() => [type('Küche', { 12: [sh(12, 8, 4, [['Bo']]), sh(12, 10, 2, [['Dora', 'declined']])] })]), 'Dora'),
   many: only(many(), 'Anna'),

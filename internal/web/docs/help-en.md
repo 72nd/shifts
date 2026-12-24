@@ -324,7 +324,7 @@ All shifts in chronological order as a table with time, area, staffing, names an
 
 ### Personal Plan (PDF)
 
-One or more A5 pages per person with their own shifts: a time strip per day and a list with place and comment below. Open wishes are dashed. No other names appear on it. Choose a single person or "All persons" (one page each), optionally with a QR code to the plan.
+One or more A5 pages per person with their own shifts: a time strip per day and a list with place and comment below. Open wishes are dashed. No other names appear on it. Choose a single person or "All persons" (one page each), optionally with a QR code to the plan. Next to each shift it lists what of the program runs during it (start, end, title and duration).
 
 [![Example personal plan: a timeline per day and below it a list of the own shifts](/images/export-personal-plan-en.png)](/images/export-personal-plan-en.png)
 
@@ -350,7 +350,7 @@ When is how much covered where? One overview per day: shift types as rows, times
 
 ### Timeline Overview (PDF)
 
-The day as a timeline: one block per day with shift types as rows and the time running horizontally. Each shift is a bar with its time and staffing (e.g. "2/3"), the fill shows the share of places taken; nobody signed up (thick red frame), overbooked (double frame and +), unlimited (dashed, ∞) and locked shifts (padlock) are marked. Overlapping shifts of one type are stacked. Very short bars show only the number or no text at all. Optionally the signed-up names are printed in the bars. The time axis is either separate per day (default) or the same for all days (earliest start to latest end of the whole plan), so days can be compared. This format does not need the coordination and replaces the former timetable; paper A4 or A3 landscape. Filters do not apply.
+The day as a timeline: one block per day with shift types as rows and the time running horizontally. Each shift is a bar with its time and staffing (e.g. "2/3"), the fill shows the share of places taken; nobody signed up (thick red frame), overbooked (double frame and +), unlimited (dashed, ∞) and locked shifts (padlock) are marked. Overlapping shifts of one type are stacked. Very short bars show only the number or no text at all. Optionally the signed-up names are printed in the bars. The time axis is either separate per day (default) or the same for all days (earliest start to latest end of the whole plan), so days can be compared. This format does not need the coordination and replaces the former timetable; paper A4 or A3 landscape. Filters do not apply. If program items are entered, they stand with start time and title above the bars of their shift type, also where no shift exists yet; items without a shift type are left out.
 
 [![Example timeline: shifts as bars on the time axis, one row per shift type](/images/export-timeline-en.png)](/images/export-timeline-en.png)
 

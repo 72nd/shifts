@@ -60,6 +60,7 @@
         "timeline_over": "überbucht (+)",
         "timeline_cell": "Balken: Uhrzeit und Eingetragene/Bedarf. Die Füllung zeigt den besetzten Anteil. Bei beliebig vielen Plätzen steht nur die Zahl der Eintragungen.",
         "timeline_names": "Darunter stehen die eingetragenen Namen.",
+        "timeline_program": "Über den Balken: Programm mit Beginn.",
         "timeline_axis_common": "Gemeinsame Zeitachse für alle Tage:",
         "timeline_no_shifts": "Keine Schichten an diesem Tag",
         "matrix_doc": "Matrix Bereich × Tag",

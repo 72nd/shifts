@@ -41,12 +41,19 @@
 //   height grows with the lines needed. Not printed: declined participations, experience, comments.
 // - Lanes: shifts of one type that overlap in time are stacked (the first lane that is free). Lane height is the same
 //   for the whole row (header lines plus name lines of the highest bar).
+// - Program: above the bars of a type row, what happens there (items linked to the type, `data.program`): a black
+//   line over the item's time with a tick at its start, below it "20:00 Title" in 8 pt. The text may run on to the
+//   right up to the next item of its line; items that would leave each other less than `PROG_MIN` pt (or their text,
+//   if shorter) go into another line. Start time and title only. An item over the day boundary is split like in the
+//   web timeline. A type (and a day) with program but without a shift gets a row too, so the gap shows, and the hour
+//   axis covers the program. Items without a type are not printed. No program: the plan looks as before.
 // - Tokens only (sizes, grays, tints); the legend draws bars with the same code as the rows. Symbols are vector shapes.
-// - No shift in the plan: the PDF stays empty (the modal shows a message).
+// - No shift in the plan (program or not): the PDF stays empty (the modal shows a message).
 
-import { formatDate, formatTime } from '../datetime.js';
+import { formatDate, formatTime, parseDateTime } from '../datetime.js';
 import { boundaryMinutes } from '../stats/compute.js';
 import { assignOverlapLanes } from '../timetable-view-layout.js';
+import { timelineProgram } from '../program.js';
 import { pick, t } from './common.js';
 import { SIZE, PAGE_MARGIN, GRAY, LINE, BORDER, INK, PAPER, ALERT, TYPE_COLORS } from './tokens.js';
 import { eventDay, exportStamp, footer, tableLayout, participantNames, planDays, periodText, infinity, padlock } from './parts.js';
@@ -71,6 +78,8 @@ const GAP = 5;          // between time and number
 const HEAD_RESERVE = 90; // title block and legend on the first page
 const DAY_HEAD = 40;    // day bar and axis
 const DASH = { length: 2, space: 2 };
+const PROG_LANE = LH + 4; // one line of program items: mark and text
+const PROG_MIN = 90;      // room an item claims for its text before it moves to another line
 
 const cut = (text, max) => (text.length > max ? text.slice(0, max - 1) + '…' : text);
 const rect = (x, y, w, h, o) => ({ type: 'rect', x, y, w, h, ...o });
@@ -131,16 +140,28 @@ export function buildTimeline(data, opts, messages, logoSvg) {
         }
     });
 
+    // day -> type id -> program items of that type on that day, as offsets like the shifts
+    const program = programByDay(data.program || [], data.shift_types || [], boundary, lang, multi);
+
     const content = [];
     if (byDay.size > 0) {
+        for (const [date, types] of program) {
+            if (!byDay.has(date)) byDay.set(date, []);
+            const rows = byDay.get(date);
+            for (const [typeIdx, marks] of types) {
+                let row = rows.find((r) => r.typeIdx === typeIdx);
+                if (!row) rows.push(row = { type: data.shift_types[typeIdx], typeIdx, items: [] });
+                row.program = marks;
+            }
+        }
         const dates = planDays(plan, [...byDay.keys()]);
         content.push(header({ planTitle, period: periodText(dates, lang), logoSvg, messages }));
         // axis 'common': one span for all days (earliest start to latest end of the whole plan), else each day has its own
-        const commonSpan = opts.axis === 'common' ? gridSpan([...byDay.values()].flatMap((rows) => rows.flatMap((r) => r.items)), boundary, MIN_SPAN) : null;
+        const commonSpan = opts.axis === 'common' ? gridSpan([...byDay.values()].flatMap((rows) => rows.flatMap(spanItems)), boundary, MIN_SPAN) : null;
         const axisNote = commonSpan
             ? t(messages, 'export_pdf.timeline_axis_common') + ' ' + formatTime(clockDate(dates[0], commonSpan.startMin, boundary), lang) + '\u2013' + formatTime(clockDate(dates[0], commonSpan.endMin, boundary), lang)
             : '';
-        content.push(legend(messages, !!opts.names, axisNote));
+        content.push(legend(messages, !!opts.names, program.size > 0, axisNote));
         for (const date of dates) {
             content.push(...dayBlock(date, byDay.get(date) || [], { plan: data.plan, lang, multi, messages, boundary, paper, contentWidth, pageHeight, names: !!opts.names, commonSpan }));
         }
@@ -157,6 +178,52 @@ export function buildTimeline(data, opts, messages, logoSvg) {
         }),
         content,
     };
+}
+
+/** Program items per logical day and shift type index; items without a (known) type are left out. */
+function programByDay(items, types, boundary, lang, multi) {
+    const days = new Map();
+    for (const item of items) {
+        const start = formatTime(parseDateTime(item.start_time), lang);
+        const text = start + ' ' + pick(item, 'title', lang, multi);
+        // one item at a time: the web timeline merges overlapping items, here each keeps its own title
+        for (const [typeId, parts] of timelineProgram([item], boundary)) {
+            const typeIdx = types.findIndex((type) => type.id === typeId);
+            if (typeIdx < 0) continue;
+            for (const [date, [part]] of parts) {
+                if (!days.has(date)) days.set(date, new Map());
+                if (!days.get(date).has(typeIdx)) days.get(date).set(typeIdx, []);
+                days.get(date).get(typeIdx).push({ from: part.start, to: part.end, text });
+            }
+        }
+    }
+    return days;
+}
+
+/** Everything the hour axis of a row has to cover. */
+const spanItems = (row) => [...row.items, ...(row.program || [])];
+
+/**
+ * Places the program items of a row: each gets `x`, `w` (its time), `lane` and `room` (width for its text,
+ * up to the next item of the lane). Returns the number of lanes.
+ */
+function layoutProgram(marks, span, gridW) {
+    const lanes = [];
+    for (const mark of [...marks].sort((a, b) => a.from - b.from || a.to - b.to)) {
+        mark.x = minuteToX(mark.from, span, gridW);
+        mark.w = Math.max(2, minuteToX(mark.to, span, gridW) - mark.x);
+        const claim = Math.max(mark.w, Math.min(PROG_MIN, textW(mark.text) + 4));
+        // an item near the right edge starts its text early enough to stay inside
+        mark.textX = Math.max(0, Math.min(mark.x + 1, gridW - claim));
+        let lane = lanes.findIndex((l) => l.end <= Math.min(mark.x, mark.textX));
+        if (lane < 0) lane = lanes.push({ end: 0, last: null }) - 1;
+        const previous = lanes[lane].last;
+        if (previous) previous.room = Math.min(mark.x, mark.textX) - previous.textX - 2;
+        mark.lane = lane;
+        mark.room = gridW - mark.textX;
+        lanes[lane] = { end: Math.max(mark.x + mark.w, mark.textX + claim), last: mark };
+    }
+    return lanes.length;
 }
 
 function header({ planTitle, period, logoSvg, messages }) {
@@ -295,7 +362,7 @@ function emitLine(segs, x, y, shapes, texts) {
 
 // ---- legend ----
 
-function legend(messages, withNames, axisNote) {
+function legend(messages, withNames, withProgram, axisNote) {
     const w = 40;
     const h = 12;
     const tint = TYPE_COLORS[0];
@@ -316,7 +383,7 @@ function legend(messages, withNames, axisNote) {
     return {
         stack: [
             { columns, columnGap: 3 },
-            { text: t(messages, 'export_pdf.timeline_cell') + (withNames ? ' ' + t(messages, 'export_pdf.timeline_names') : '') + (axisNote ? ' ' + axisNote : ''), fontSize: SIZE.small, color: GRAY.line, margin: [0, 3, 0, 0] },
+            { text: t(messages, 'export_pdf.timeline_cell') + (withNames ? ' ' + t(messages, 'export_pdf.timeline_names') : '') + (withProgram ? ' ' + t(messages, 'export_pdf.timeline_program') : '') + (axisNote ? ' ' + axisNote : ''), fontSize: SIZE.small, color: GRAY.line, margin: [0, 3, 0, 0] },
         ],
         margin: [0, 0, 0, 10],
     };
@@ -334,7 +401,7 @@ function dayBlock(date, rows, { plan, lang, multi, messages, boundary, paper, co
         return [{ stack: [dayBar(dayText), { text: t(messages, 'export_pdf.timeline_no_shifts'), color: GRAY.line, margin: [0, 4, 0, 0] }], margin: [0, 0, 0, 10], unbreakable: true }];
     }
     rows.sort((a, b) => a.typeIdx - b.typeIdx);
-    const span = commonSpan || gridSpan(rows.flatMap((r) => r.items), boundary, MIN_SPAN);
+    const span = commonSpan || gridSpan(rows.flatMap(spanItems), boundary, MIN_SPAN);
     const gridW = contentWidth - paper.label;
     const hours = [];
     for (let m = span.startMin; m < span.endMin; m += 60) hours.push(m);
@@ -365,7 +432,7 @@ function dayBlock(date, rows, { plan, lang, multi, messages, boundary, paper, co
     };
 
     const labelChars = Math.floor(paper.label / (SIZE.body * 0.62));
-    const body = rows.map(({ type, typeIdx, items }) => {
+    const body = rows.map(({ type, typeIdx, items, program = [] }) => {
         const tint = TYPE_COLORS[typeIdx % TYPE_COLORS.length];
         const lanes = assignOverlapLanes(items);
         // bars and their text
@@ -380,12 +447,22 @@ function dayBlock(date, rows, { plan, lang, multi, messages, boundary, paper, co
         const maxLines = Math.max(2, ...bars.map((b) => b.lines.length));
         const rowPad = bars.some((b) => b.c.kind === 'over') ? PAD_OVER : PAD;
         const laneH = maxLines * LH + 2 * rowPad;
-        const rowH = Math.max(MIN_ROW, lanes * (laneH + LANE_GAP) + LANE_GAP);
+        // program lines sit above the bars; a row may have program and no shift
+        const progH = layoutProgram(program, span, gridW) * PROG_LANE;
+        const barsH = items.length ? lanes * (laneH + LANE_GAP) + LANE_GAP : 0;
+        const rowH = Math.max(MIN_ROW, progH + barsH);
         const shapes = hours.flatMap((m) => hourLine(m, rowH));
         shapes.push({ type: 'line', x1: 0, y1: rowH, x2: gridW, y2: rowH, lineWidth: LINE, lineColor: GRAY.line });
         const texts = [];
+        for (const mark of program) {
+            const y = mark.lane * PROG_LANE + 2;
+            shapes.push(
+                { type: 'line', x1: mark.x, y1: y, x2: mark.x + mark.w, y2: y, lineWidth: BORDER.mid, lineColor: INK },
+                { type: 'line', x1: mark.x + 0.5, y1: y, x2: mark.x + 0.5, y2: y + 5, lineWidth: LINE, lineColor: INK });
+            texts.push({ text: fitText(mark.text, mark.room - 2), fontSize: SIZE.small, noWrap: true, relativePosition: { x: mark.textX + 2, y: y + 1.5 } });
+        }
         for (const b of bars) {
-            const y = LANE_GAP + b.item.laneIndex * (laneH + LANE_GAP);
+            const y = progH + LANE_GAP + b.item.laneIndex * (laneH + LANE_GAP);
             const top = y + rowPad;
             // lines of text that the edge of the fill would cross
             const edge = b.x + b.w * b.c.ratio;

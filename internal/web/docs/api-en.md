@@ -28,7 +28,7 @@ Everything the web interface does is also available as a JSON API under `/api`. 
 | `GET /plans/{token}/stats` | open | Statistics (overview, helpers, types, days). Meant for API clients; the web UI computes its own. |
 | `GET /plans/{token}/export` | admin | Export as JSON, CSV or text list of open shifts, see below. |
 | `GET /plans/{token}/activity` | admin | Activity log, only behind an auth proxy (otherwise 404), see below. |
-| `GET /plans/{token}/personal?name=` | open | The export structure reduced to one person: only that person's shifts and entry. The nickname is matched as a normalised name (see Participants). |
+| `GET /plans/{token}/personal?name=` | open | The export structure reduced to one person: only that person's shifts and entry, plus the whole `program`. The nickname is matched as a normalised name (see Participants). |
 | `GET /plans/{token}/events` | open | Server-Sent Events stream with live changes, see below. |
 
 Example, create a plan:

@@ -60,6 +60,7 @@
         "timeline_over": "overbooked (+)",
         "timeline_cell": "Bar: time and signed up/needed. The fill shows the share of places taken. With any number of places only the number of sign-ups is shown.",
         "timeline_names": "The signed-up names are printed below.",
+        "timeline_program": "Above the bars: program with start time.",
         "timeline_axis_common": "Common time axis for all days:",
         "timeline_no_shifts": "No shifts on this day",
         "matrix_doc": "Area × day matrix",

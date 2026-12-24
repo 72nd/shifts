@@ -161,4 +161,20 @@ func TestJSONExportContainsFieldsAndPeopleButPersonalDoesNot(t *testing.T) {
 	if _, ok := personal["fields"]; ok {
 		t.Error("personal export contains fields")
 	}
+
+	// It carries the program (which is open anyway), so the PDF can list what runs during a shift.
+	wantStatus(t, e.do("POST", "/api/plans/"+token+"/program", pw, map[string]any{
+		"title_en": "Opening", "start_time": "2030-06-01T10:00", "duration": 30, "type_ids": []int64{typeID},
+	}), http.StatusOK)
+	rec = e.do("GET", "/api/plans/"+token+"/personal?name=Anna", "", nil)
+	wantStatus(t, rec, http.StatusOK)
+	var withProgram struct {
+		Program []struct {
+			TitleEN string `json:"title_en"`
+		} `json:"program"`
+	}
+	decode(t, rec, &withProgram)
+	if len(withProgram.Program) != 1 || withProgram.Program[0].TitleEN != "Opening" {
+		t.Errorf("personal program = %+v", withProgram.Program)
+	}
 }

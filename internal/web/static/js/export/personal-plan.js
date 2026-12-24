@@ -25,6 +25,10 @@
 //   and is cut at twice the number of characters that fit one line at 13 pt.
 // - List below the strip: status box (same look as the bar, with the type hatching), time, type with place,
 //   comment (8 pt, at most 3 lines). Sorted by start.
+// - Program: what runs during the shift (items linked to its type and overlapping it, `itemsForShift`), one line
+//   "20:00–21:30 Title (1 h 30′)" each in black 8 pt at the top of the last column, above the grey comment (no
+//   description, no link). One line each, only the title is cut; at most 3 lines, then "+N". No heading: the time says what it
+//   is. It uses the free width beside the shift, so the plan stays compact; a plan without a program looks as before.
 // - Printed: assignments and open wishes. Not printed: declined participations (never), other
 //   people (no "with whom" column), experience requirements, load. `opts.people` decides what is an assignment and
 //   what is a wish (derived in `personal-people.js` from buildModel(), not reimplemented here).
@@ -36,6 +40,7 @@
 // - Footer: plan title and "Personal plan", export time, page counter of the whole PDF.
 
 import { formatDate, formatTime, parseDateTime, parseDate, addMinutes } from '../datetime.js';
+import { itemsForShift, formatDuration } from '../program.js';
 import { pick, pickPlain, t } from './common.js';
 import { SIZE, PAGE_MARGIN, GRAY, LINE, INK, PAPER, TYPE_COLORS } from './tokens.js';
 import { eventDay, exportStamp, footer, tableLayout, COL_OVERHEAD } from './parts.js';
@@ -61,6 +66,7 @@ const MIN_SPAN = 240;     // minutes: shortest axis
 const PATTERNS = 6;
 const DASH = { length: 3, space: 2 };
 const MAX_COMMENT_LINES = 3;
+const MAX_PROGRAM_LINES = 3;
 
 const cut = (text, max) => (text.length > max ? text.slice(0, max - 1) + '…' : text);
 
@@ -91,7 +97,7 @@ export function buildPersonalPlan(data, opts, messages, logoSvg) {
         const rows = person.entries
             .filter((e) => index.has(e.shiftId))
             .map((e) => ({ ...index.get(e.shiftId), wish: e.wish }));
-        content.push(...personPages({ person, rows, first: i === 0, plan, planTitle, withQr, logoSvg, messages, lang, multi }));
+        content.push(...personPages({ person, rows, first: i === 0, plan, program: data.program || [], planTitle, withQr, logoSvg, messages, lang, multi }));
     });
 
     return {
@@ -108,7 +114,7 @@ export function buildPersonalPlan(data, opts, messages, logoSvg) {
     };
 }
 
-function personPages({ person, rows, first, plan, planTitle, withQr, logoSvg, messages, lang, multi }) {
+function personPages({ person, rows, first, plan, program, planTitle, withQr, logoSvg, messages, lang, multi }) {
     const out = [];
     const hasWish = rows.some((r) => r.wish);
     const einsatz = rows.filter((r) => !r.wish);
@@ -149,7 +155,7 @@ function personPages({ person, rows, first, plan, planTitle, withQr, logoSvg, me
     for (const date of [...days.keys()].sort()) {
         const dayRows = days.get(date).sort((a, b) =>
             a.shift.start_time.localeCompare(b.shift.start_time) || a.typeIdx - b.typeIdx);
-        out.push(dayTable(date, dayRows, { name: person.name, lang, multi, messages, plan }));
+        out.push(dayTable(date, dayRows, { name: person.name, lang, multi, messages, plan, program }));
     }
     return out;
 }
@@ -322,7 +328,23 @@ function label(r, start, lang, multi) {
     return formatTime(start, lang) + '–' + formatTime(end, lang) + ' ' + cut(pick(r.type, 'title', lang, multi), 22);
 }
 
-function dayTable(date, rows, { name, lang, multi, messages, plan }) {
+/**
+ * Lines "20:00–21:30 Title (1 h 30′)" of the items running during the shift, at most MAX_PROGRAM_LINES, then "+N".
+ * Only the title is cut: times and duration stay complete.
+ */
+function programLines(r, program, perLine, lang, multi) {
+    const items = itemsForShift({ typeId: r.type.id, startTime: r.shift.start_time, lengthMinutes: r.shift.duration }, program);
+    const hidden = items.length - MAX_PROGRAM_LINES;
+    return items.slice(0, MAX_PROGRAM_LINES).map((item, i) => {
+        const start = parseDateTime(item.start_time);
+        const time = formatTime(start, lang) + '–' + formatTime(addMinutes(start, item.duration), lang) + ' ';
+        const tail = ' (' + formatDuration(item.duration) + ')' + (hidden > 0 && i === MAX_PROGRAM_LINES - 1 ? ' +' + hidden : '');
+        const title = cut(pick(item, 'title', lang, multi), Math.max(4, perLine - time.length - tail.length));
+        return { text: time + title + tail, fontSize: SIZE.small, noWrap: true };
+    });
+}
+
+function dayTable(date, rows, { name, lang, multi, messages, plan, program }) {
     const dayText = eventDay(plan, date, formatDate(date, lang, { weekday: 'long', day: 'numeric', month: 'long' }), messages);
     const commentWidth = CONTENT - (BOX_WIDTH + TIME_WIDTH + TYPE_WIDTH) - 4 * COL_OVERHEAD;
     const stripWidth = CONTENT - 2 * COL_OVERHEAD;
@@ -349,7 +371,10 @@ function dayTable(date, rows, { name, lang, multi, messages, plan }) {
                     ...(location ? [{ text: location, fontSize: SIZE.small }] : []),
                 ],
             },
-            { text: comment, fontSize: SIZE.small, color: GRAY.line },
+            { stack: [
+                ...programLines(r, program, perLine, lang, multi),
+                { text: comment, fontSize: SIZE.small, color: GRAY.line },
+            ] },
         ]);
     }
 

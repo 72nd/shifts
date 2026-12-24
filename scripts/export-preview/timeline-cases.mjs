@@ -35,7 +35,26 @@ const many = Array.from({ length: 14 }, (_, i) => type('Bereich Nummer ' + (i + 
   [D2]: [shift(D2, 9, 0, 300, 2, i % 3)],
 }));
 
+const item = (day, time, minutes, title, typeIds) => ({
+  id: ++itemId, start_time: `${day}T${time}:00`, duration: minutes, title_de: title, title_en: title, type_ids: typeIds,
+});
+let itemId = 0;
+// Types with ids; Bar has no shift on day 2 but program, Workshop has program only
+const programData = () => ({
+  ...data(normal().map((t, i) => ({ ...t, id: i + 1 })).concat({ ...type('Workshop', {}), id: 4 })),
+  program: [
+    item(D1, '09:00', 60, 'Frühstück mit der Crew', [1]), item(D1, '12:00', 30, 'Eröffnung', [1]),
+    item(D1, '12:30', 15, 'Grußwort', [1]), item(D1, '12:45', 15, 'Kurze Ansage mit langem Titel zum Programm', [1]),
+    item(D1, '19:00', 90, 'Band: Die Außerordentlichen', [2]), item(D1, '19:30', 60, 'Parallel: Lesung', [2]),
+    item(D1, '23:00', 420, 'Nachtprogramm über die Tagesgrenze', [2]), item(D2, '03:30', 30, 'Spät', [2]),
+    item(D2, '11:00', 120, 'Siebdruck für Anfänger:innen', [4]), item(D2, '15:00', 60, 'Ohne Bereich', []),
+    item(D2, '12:00', 60, 'Kassensturz', [3]),
+  ],
+});
+
 export const timelineCases = {
+  program: { d: programData() },
+  programa3: { opts: { paper: 'A3', names: true, axis: 'common' }, d: programData() },
   normal: { d: data(normal()) },
   a3: { opts: { paper: 'A3' }, d: data(normal()) },
   english: { lang: 'en', d: data(normal()) },

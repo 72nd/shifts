@@ -323,7 +323,7 @@ Alle Schichten chronologisch als Tabelle mit Zeit, Bereich, Besetzung, Namen und
 
 ### Persönlicher Plan (PDF)
 
-Eine oder mehrere A5-Seiten pro Person mit den eigenen Schichten: ein Zeitstrahl pro Tag und darunter eine Liste mit Ort und Kommentar. Offene Wünsche sind gestrichelt. Andere Namen stehen nicht darauf. Wähle eine einzelne Person oder „Alle Personen“ (eine Seite je Person), optional mit QR-Code zum Plan.
+Eine oder mehrere A5-Seiten pro Person mit den eigenen Schichten: ein Zeitstrahl pro Tag und darunter eine Liste mit Ort und Kommentar. Offene Wünsche sind gestrichelt. Neben jeder Schicht steht, was aus dem Programm währenddessen läuft (Beginn, Ende, Titel und Dauer). Andere Namen stehen nicht darauf. Wähle eine einzelne Person oder „Alle Personen“ (eine Seite je Person), optional mit QR-Code zum Plan.
 
 [![Beispiel eines persönlichen Plans: Zeitstrahl pro Tag und darunter eine Liste der eigenen Schichten](/images/export-personal-plan-de.png)](/images/export-personal-plan-de.png)
 
@@ -349,7 +349,7 @@ Wann ist wo wie viel besetzt? Je Tag eine Übersicht: Schichttypen als Zeilen, U
 
 ### Zeitstrahl-Übersicht (PDF)
 
-Der Tag als Zeitstrahl: je Tag ein Block mit Schichttypen als Zeilen und der Uhrzeit waagerecht. Jede Schicht ist ein Balken mit Zeit und Besetzung (z. B. „2/3“), die Füllung zeigt den besetzten Anteil; niemand eingetragen (roter, dicker Rahmen), überbucht (Doppelrahmen und +), beliebig viele (gestrichelt, ∞) und gesperrte Schichten (Schloss) sind markiert. Überlappende Schichten eines Typs stehen untereinander. Sehr kurze Balken zeigen nur die Zahl oder gar keinen Text. Optional druckst Du die eingetragenen Namen in die Balken mit. Die Zeitachse ist wahlweise je Tag eigen (Standard) oder für alle Tage gleich (frühester Beginn bis spätestes Ende des ganzen Plans), damit sich Tage vergleichen lassen. Das Format braucht keine Koordination und ersetzt die frühere Zeittafel; Papier A4 oder A3 quer, Filter gelten hier nicht.
+Der Tag als Zeitstrahl: je Tag ein Block mit Schichttypen als Zeilen und der Uhrzeit waagerecht. Jede Schicht ist ein Balken mit Zeit und Besetzung (z. B. „2/3“), die Füllung zeigt den besetzten Anteil; niemand eingetragen (roter, dicker Rahmen), überbucht (Doppelrahmen und +), beliebig viele (gestrichelt, ∞) und gesperrte Schichten (Schloss) sind markiert. Überlappende Schichten eines Typs stehen untereinander. Sind Programmpunkte eingetragen, stehen sie mit Beginn und Titel über den Balken ihres Schichttyps, auch dort, wo noch keine Schicht angelegt ist; Punkte ohne Schichttyp fehlen. Sehr kurze Balken zeigen nur die Zahl oder gar keinen Text. Optional druckst Du die eingetragenen Namen in die Balken mit. Die Zeitachse ist wahlweise je Tag eigen (Standard) oder für alle Tage gleich (frühester Beginn bis spätestes Ende des ganzen Plans), damit sich Tage vergleichen lassen. Das Format braucht keine Koordination und ersetzt die frühere Zeittafel; Papier A4 oder A3 quer, Filter gelten hier nicht.
 
 [![Beispiel-Zeitstrahl: Schichten als Balken auf der Uhrzeit-Achse, nach Schichttypen in Zeilen](/images/export-timeline-de.png)](/images/export-timeline-de.png)
 

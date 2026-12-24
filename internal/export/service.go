@@ -61,7 +61,7 @@ type ExportData struct {
 	// personal plan build new ExportData without them, so no person data reaches participants.
 	Fields []model.PlanFieldResponse `json:"fields,omitempty"`
 	People []model.PersonResponse    `json:"people,omitempty"`
-	// Program is part of the admin export of the whole plan, filtered or not.
+	// Program is part of the admin export of the whole plan, filtered or not, and of the personal plan.
 	Program []model.ProgramItem `json:"program,omitempty"`
 }
 
@@ -247,7 +247,12 @@ func (s *Service) ExportPersonal(plan *db.ShiftPlan, name string) (*ExportData, 
 	if err != nil {
 		return nil, err
 	}
-	return data.onlyPerson(name), nil
+	out := data.onlyPerson(name)
+	// The whole program: it is open to everybody, the PDF picks what runs during the person's shifts.
+	if out.Program, err = s.db.ListProgram(plan.ID); err != nil {
+		return nil, NewError(ErrLoadingPlan, "Failed to load program", err)
+	}
+	return out, nil
 }
 
 // onlyPerson returns a copy of the data restricted to the active participations of one person.

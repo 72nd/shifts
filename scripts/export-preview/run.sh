@@ -12,7 +12,7 @@ mkdir -p "$work"
 trap 'rm -rf "$work"' EXIT
 # The browser modules are ES modules without a package.json, so run copies of them as ESM.
 mkdir -p "$work/js"
-cp -R "$static/js/export" "$static/js/coordinate" "$static/js/stats" "$static/js/datetime.js" "$static/js/timetable-view-layout.js" "$work/js/"
+cp -R "$static/js/export" "$static/js/coordinate" "$static/js/stats" "$static/js/datetime.js" "$static/js/timetable-view-layout.js" "$static/js/program.js" "$static/js/shift-overlap.js" "$work/js/"
 echo '{"type":"module"}' > "$work/package.json"
 cp "$here"/*.mjs "$work/"
 cd "$work"
