@@ -162,7 +162,8 @@ func (s *Server) handleUpdateShift(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Update the shift
-	if err := s.db.UpdateShift(shiftID, shift); err != nil {
+	change, err := s.db.UpdateShift(shiftID, shift)
+	if err != nil {
 		s.RespondWithError(w, NewAppError(
 			ErrDatabaseError,
 			"Failed to update shift",
@@ -172,6 +173,7 @@ func (s *Server) handleUpdateShift(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	s.recordShiftTimes(r, plan.ID, change)
 	s.notifyPlanChanged(plan.ID, scopeShifts)
 	s.respondNoContent(w)
 }
@@ -374,7 +376,7 @@ func (s *Server) handleBatchUpdateShifts(w http.ResponseWriter, r *http.Request)
 	updates := BatchShiftUpdateRequestToBatchUpdates(req.Shifts)
 
 	// Call DB layer
-	result, err := s.db.UpdateShiftsBatch(updates, plan.ID)
+	result, changes, err := s.db.UpdateShiftsBatch(updates, plan.ID)
 	if err != nil {
 		s.RespondWithError(w, NewAppError(
 			ErrDatabaseError,
@@ -385,6 +387,7 @@ func (s *Server) handleBatchUpdateShifts(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
+	s.recordShiftTimes(r, plan.ID, changes...)
 	s.notifyPlanChanged(plan.ID, scopeShifts)
 
 	// Map response

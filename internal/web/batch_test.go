@@ -2,9 +2,11 @@ package web
 
 import (
 	"net/http"
+	"reflect"
 	"strconv"
 	"testing"
 
+	"github.com/72nd/shifts/internal/db"
 	"github.com/72nd/shifts/internal/model"
 )
 
@@ -97,4 +99,65 @@ func (e *testEnv) createOtherPlanShift() int64 {
 	e.t.Helper()
 	token, pw := e.createPlan()
 	return createShift(e.t, e, token, pw, createType(e.t, e, token, pw), "2030-06-01T10:00:00", 1)
+}
+
+// TestBatchUpdateShiftTimesKeepsTheRest moves and resizes a shift with only start_time and duration:
+// comment, link, overrides, sign-ups and lock stay as they are.
+func TestBatchUpdateShiftTimesKeepsTheRest(t *testing.T) {
+	e := newTestEnv(t)
+	token, pw := e.createPlan()
+	typeID := createType(t, e, token, pw)
+	path := "/api/plans/" + token + "/shifts/batch"
+
+	rec := e.do("POST", "/api/plans/"+token+"/shifts", pw, map[string]any{
+		"type_id": typeID, "start_time": "2030-06-01T10:00:00", "duration": 60, "required": 3,
+		"comment_de": "Hallo", "comment_en": "Hello", "link_url": "https://example.org",
+		"link_label_de": "Mehr", "link_label_en": "More", "load_factor": 1.5, "popularity": "popular", "exp_min_count": 0,
+	})
+	wantStatus(t, rec, http.StatusOK)
+	var created model.ShiftResponse
+	decode(t, rec, &created)
+	base := "/api/plans/" + token + "/shifts/" + strconv.FormatInt(created.ID, 10)
+	wantStatus(t, signUp(e, token, created.ID, "Anna"), http.StatusOK)
+	wantStatus(t, e.do("POST", base+"/lock", pw, nil), http.StatusNoContent)
+
+	read := func() db.Shift {
+		t.Helper()
+		s, err := e.server.db.GetShiftByID(created.ID)
+		if err != nil || s == nil {
+			t.Fatalf("read shift: %v", err)
+		}
+		return *s
+	}
+	want := read()
+
+	rec = e.do("PUT", path, pw, map[string]any{"shifts": []map[string]any{
+		{"id": created.ID, "start_time": "2030-06-02T11:30:00", "duration": 105},
+	}})
+	wantStatus(t, rec, http.StatusOK)
+	got := read()
+	if got.StartTime.String() != "2030-06-02T11:30:00" || got.Duration != 105 {
+		t.Errorf("time = %s %d", got.StartTime, got.Duration)
+	}
+	want.StartTime, want.Duration = got.StartTime, got.Duration
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("shift changed:\n got %+v\nwant %+v", got, want)
+	}
+
+	// Outside the plan: rejected as a whole
+	wantStatus(t, e.do("PUT", path, pw, map[string]any{"shifts": []map[string]any{
+		{"id": created.ID, "start_time": "2040-01-01T10:00:00", "duration": 60},
+	}}), http.StatusBadRequest)
+
+	// Deleted shift: reported as not_found
+	wantStatus(t, e.do("DELETE", base, pw, nil), http.StatusNoContent)
+	rec = e.do("PUT", path, pw, map[string]any{"shifts": []map[string]any{{"id": created.ID, "duration": 60}}})
+	wantStatus(t, rec, http.StatusOK)
+	var resp struct {
+		Failed []model.BatchItemError `json:"failed"`
+	}
+	decode(t, rec, &resp)
+	if len(resp.Failed) != 1 || resp.Failed[0].Code != "not_found" {
+		t.Errorf("deleted shift: %s", rec.Body.String())
+	}
 }

@@ -14,6 +14,7 @@ import { FilterManager } from './filter-manager.js';
 import { ExportModal } from './export-modal.js';
 import { timetableViewState } from './timetable-view-state.js';
 import { timelineViewState } from './timeline-view-state.js';
+import { timelineEditState } from './timeline-edit-state.js';
 import { shiftPopoverState } from './shift-popover-state.js';
 import { programViewState } from './program-view-state.js';
 import './program-modal.js';
@@ -467,6 +468,12 @@ document.addEventListener('alpine:init', () => {
         setViewMode(mode) {
             if (!this.isValidViewMode(mode)) return;
             if (this.viewMode === mode) return;
+            // Unsaved times only show in the timeline: ask before leaving it
+            if (this.timelineEditOn) {
+                this.flushTimelineKeys();
+                if (this.timelineChangeCount) return this.cancelTimelineEdit(mode);
+                this.endTimelineEdit();
+            }
             this.viewMode = mode;
             if (this.viewHintOpen) this.dismissViewHint();
             if (this.planToken) {
@@ -534,6 +541,8 @@ document.addEventListener('alpine:init', () => {
                 return;
             }
             this.activityModal?.refresh();
+            // Not under a running drag or save; one reload follows (see timeline-edit-state.js)
+            if (this.timelineEditBusy) return this.deferTimelineReload(scope);
             return this.refreshData(scope);
         },
 
@@ -559,6 +568,9 @@ document.addEventListener('alpine:init', () => {
             if (!typesResponse.ok) throw new Error('Failed to load shift types');
             const types = await typesResponse.json();
 
+            // A drag or save started while loading: this answer may be older than what is shown
+            if (this.timelineEditBusy) return this.deferTimelineReload(scope);
+
             const before = this.participantSignatures();
 
             if (plan) {
@@ -571,6 +583,7 @@ document.addEventListener('alpine:init', () => {
 
             this.markChangedShifts(before);
             this.rebindShiftDialogs();
+            this.pruneTimelineDraft();
             this.detectCollisions();
             // Sign-ups leave the program as it is
             if (scope !== 'participants') await this.loadProgram();
@@ -950,9 +963,9 @@ document.addEventListener('alpine:init', () => {
             // Reset collisions map
             this.participantCollisions = {};
 
-            // Collect all shifts from all types
+            // Collect all shifts from all types, with the unsaved times of the timeline edit mode
             const allShifts = [];
-            this.shiftTypes.forEach(type => {
+            this.timelineDraftTypes(this.shiftTypes).forEach(type => {
                 if (type.shifts && Array.isArray(type.shifts)) {
                     type.shifts.forEach(shift => {
                         if (shift.participants && Array.isArray(shift.participants)) {
@@ -1186,6 +1199,8 @@ document.addEventListener('alpine:init', () => {
                 return;
             }
 
+            this.endTimelineEdit();
+
             this.isAdmin = false;
             this.adminToken = '';
             if (this.joinModal) this.joinModal.adminToken = '';
@@ -1338,6 +1353,7 @@ document.addEventListener('alpine:init', () => {
             });
 
             // Recalculate collisions after shifts are updated
+            this.pruneTimelineDraft();
             this.detectCollisions();
 
         },
@@ -1474,5 +1490,5 @@ document.addEventListener('alpine:init', () => {
                 alert(AlpineI18n.t('shift_plans.view.error_unlocking_shift'));
             }
         }
-    }, composeView(composeView(composeView(timetableViewState(), timelineViewState()), shiftPopoverState()), programViewState())));
+    }, composeView(composeView(composeView(composeView(timetableViewState(), timelineViewState()), timelineEditState()), shiftPopoverState()), programViewState())));
 }); 

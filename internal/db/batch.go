@@ -147,21 +147,23 @@ type ShiftBatchUpdate struct {
 }
 
 // UpdateShiftsBatch updates multiple shifts in a single transaction.
-// It validates all updates first, then applies them.
-func (db *DB) UpdateShiftsBatch(updates []ShiftBatchUpdate, planID int64) (*model.BatchResult[int64], error) {
+// It validates all updates first, then applies them. The second result holds the time changes of
+// the updated shifts that touched start or duration and really changed one of them.
+func (db *DB) UpdateShiftsBatch(updates []ShiftBatchUpdate, planID int64) (*model.BatchResult[int64], []ShiftTimeChange, error) {
+	var changes []ShiftTimeChange
 	result := &model.BatchResult[int64]{
 		Success: []int64{},
 		Failed:  []model.BatchItemError{},
 	}
 
 	if len(updates) == 0 {
-		return result, nil
+		return result, nil, nil
 	}
 
 	// Get valid type IDs for this plan
 	types, err := db.GetShiftTypesByPlan(planID)
 	if err != nil {
-		return nil, fmt.Errorf("failed to get shift types: %w", err)
+		return nil, nil, fmt.Errorf("failed to get shift types: %w", err)
 	}
 	validTypeIDs := make(map[int64]bool)
 	for _, t := range types {
@@ -215,7 +217,7 @@ func (db *DB) UpdateShiftsBatch(updates []ShiftBatchUpdate, planID int64) (*mode
 
 	// If any validation failed, return early without updating anything
 	if len(result.Failed) > 0 {
-		return result, nil
+		return result, nil, nil
 	}
 
 	// All validations passed, update shifts in a transaction
@@ -278,6 +280,30 @@ func (db *DB) UpdateShiftsBatch(updates []ShiftBatchUpdate, planID int64) (*mode
 			// Add ID to args
 			args = append(args, update.ID)
 
+			// Read the old time before writing (only if the update touches it)
+			var change *ShiftTimeChange
+			if update.StartTime != nil || update.Duration != nil {
+				c, err := shiftTimeInTx(tx, update.ID)
+				switch {
+				case errors.Is(err, sql.ErrNoRows): // the update below reports not_found
+				case err != nil:
+					result.Failed = append(result.Failed, model.BatchItemError{
+						Index: i,
+						Error: fmt.Sprintf("failed to read shift: %v", err),
+						Code:  "db_error",
+					})
+					continue
+				default:
+					if update.StartTime != nil {
+						c.NewStart = *update.StartTime
+					}
+					if update.Duration != nil {
+						c.NewDuration = *update.Duration
+					}
+					change = &c
+				}
+			}
+
 			res, err := tx.Exec(query, args...)
 			if err != nil {
 				result.Failed = append(result.Failed, model.BatchItemError{
@@ -308,6 +334,9 @@ func (db *DB) UpdateShiftsBatch(updates []ShiftBatchUpdate, planID int64) (*mode
 			}
 
 			result.Success = append(result.Success, update.ID)
+			if change != nil && change.Changed() {
+				changes = append(changes, *change)
+			}
 		}
 
 		return nil
@@ -315,10 +344,10 @@ func (db *DB) UpdateShiftsBatch(updates []ShiftBatchUpdate, planID int64) (*mode
 
 	if err != nil {
 		db.logError("UpdateShiftsBatch", err, len(updates))
-		return nil, err
+		return nil, nil, err
 	}
 
-	return result, nil
+	return result, changes, nil
 }
 
 // DeleteShiftsBatch deletes multiple shifts in a single transaction.

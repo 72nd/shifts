@@ -1418,3 +1418,87 @@ tbody.is-mine > tr > td:first-child {
 .timeline-chip.is-mine {
   background: color-mix(in oklch, oklch(var(--p)) 10%, transparent);
 }
+
+/* Edit mode of the timeline (admin, timeline-edit-state.js). Everything hangs below .is-editing or on the ghost. */
+/* The day bar is tinted while editing */
+.timeline.is-editing .timeline-day-bar {
+  background: color-mix(in oklab, oklch(var(--p)) 12%, oklch(var(--b1)));
+}
+
+.timeline.is-editing .timeline-scroll {
+  user-select: none;
+}
+
+.timeline.is-editing .timeline-bar {
+  cursor: grab;
+}
+
+/* Handles at both ends; a shift over midnight has them only at its own start and end */
+.timeline.is-editing .timeline-bar:not(.is-continuation)::before,
+.timeline.is-editing .timeline-bar:not(.is-continued)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: min(8px, 25%);
+  cursor: ew-resize;
+}
+
+.timeline.is-editing .timeline-bar:not(.is-continuation)::before {
+  left: 0;
+}
+
+.timeline.is-editing .timeline-bar:not(.is-continued)::after {
+  right: 0;
+}
+
+.timeline.is-editing .timeline-bar:not(.is-continuation):hover::before {
+  border-left: 3px solid oklch(var(--p));
+}
+
+.timeline.is-editing .timeline-bar:not(.is-continued):hover::after {
+  border-right: 3px solid oklch(var(--p));
+}
+
+.timeline.is-editing .timeline-scroll.is-moving,
+.timeline.is-editing .timeline-scroll.is-moving * {
+  cursor: grabbing;
+}
+
+.timeline.is-editing .timeline-scroll.is-resizing,
+.timeline.is-editing .timeline-scroll.is-resizing * {
+  cursor: ew-resize;
+}
+
+.timeline.is-editing .timeline-bar.is-drag-source {
+  opacity: 0.4;
+}
+
+/* Where the shift will be; viewport coordinates */
+.timeline-ghost {
+  position: fixed;
+  z-index: 40;
+  border: 2px dashed oklch(var(--p));
+  border-radius: var(--radius-inner);
+  background: color-mix(in oklch, oklch(var(--p)) 15%, transparent);
+  pointer-events: none;
+}
+
+.timeline-ghost.is-outside {
+  border-color: oklch(var(--er));
+  background: color-mix(in oklch, oklch(var(--er)) 15%, transparent);
+}
+
+.timeline-ghost-time {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: -2px;
+  padding: 0.125rem 0.375rem;
+  border: 1px solid oklch(var(--bc) / 0.3);
+  border-radius: var(--radius-inner);
+  background: oklch(var(--b1));
+  color: oklch(var(--bc));
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

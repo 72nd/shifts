@@ -1,0 +1,49 @@
+{{ define "timeline-edit-dialogs" }}
+<!-- Dialogs of the timeline edit mode (timeline-edit-state.js) -->
+<template x-if="isAdmin">
+<div>
+    <dialog id="timeline_edit_save_modal" class="modal" aria-labelledby="timeline_edit_save_modal-title">
+        <div class="modal-box max-w-lg">
+            <h2 id="timeline_edit_save_modal-title" class="text-lg font-semibold mb-4" x-text="$t('shift_plans.view.timeline_edit_save_title')"></h2>
+            {{ template "error-display" "timelineSaveError" }}
+            <p class="mb-2 text-base-content/70" x-text="$t('shift_plans.view.timeline_edit_save_text')"></p>
+            <ul class="divide-y divide-base-content/10">
+                <template x-for="row in timelineSaveRows" :key="row.id">
+                    <li class="py-2">
+                        <div class="flex justify-between gap-2">
+                            <span class="min-w-0 truncate font-medium" :title="row.title" x-text="row.title"></span>
+                            <span class="shrink-0 text-sm" x-show="row.count" x-text="$t('shift_plans.view.timeline_edit_signed_up', { count: row.count })"></span>
+                        </div>
+                        <div class="text-sm tabular-nums text-base-content/70" x-text="`${row.from} → ${row.to}`"></div>
+                    </li>
+                </template>
+            </ul>
+            <form method="dialog" @submit.prevent="writeTimelineDraft(timelineSaveError)">
+                <div class="modal-action border-t border-base-content/20 pt-4 mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                    <button type="button" class="btn" @click="$el.closest('dialog').close()" x-text="$t('common.cancel')"></button>
+                    <button type="submit" class="btn btn-primary" :disabled="timelineSaveRunning" x-text="$t('shift_plans.view.timeline_edit_save')"></button>
+                </div>
+            </form>
+        </div>
+        <form method="dialog" class="modal-backdrop">
+            <button x-text="$t('a11y.close_dialog')"></button>
+        </form>
+    </dialog>
+
+    <dialog id="timeline_edit_discard_modal" class="modal" aria-labelledby="timeline_edit_discard_modal-title">
+        <div class="modal-box max-w-lg">
+            <h2 id="timeline_edit_discard_modal-title" class="text-lg font-semibold mb-4" x-text="$t('shift_plans.view.timeline_edit_discard_title', { count: timelineChangeCount })"></h2>
+            <form method="dialog" @submit.prevent="discardTimelineEdit()">
+                <div class="modal-action border-t border-base-content/20 pt-4 mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                    <button type="button" class="btn" @click="$el.closest('dialog').close()" x-text="$t('shift_plans.view.timeline_edit_keep')"></button>
+                    <button type="submit" class="btn btn-error" x-text="$t('shift_plans.view.timeline_edit_discard')"></button>
+                </div>
+            </form>
+        </div>
+        <form method="dialog" class="modal-backdrop">
+            <button x-text="$t('a11y.close_dialog')"></button>
+        </form>
+    </dialog>
+</div>
+</template>
+{{ end }}

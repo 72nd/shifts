@@ -69,6 +69,26 @@ func (s *Server) recordActivity(planID int64, entries ...db.ActivityEntry) {
 	}
 }
 
+// recordShiftTimes logs one entry per shift whose start or duration changed (admin requests).
+func (s *Server) recordShiftTimes(r *http.Request, planID int64, changes ...db.ShiftTimeChange) {
+	if !s.auth.Enabled {
+		return
+	}
+	entries := make([]db.ActivityEntry, 0, len(changes))
+	for _, c := range changes {
+		if !c.Changed() {
+			continue
+		}
+		snap := s.shiftSnapshot(planID, c.ShiftID)
+		snap.start = c.NewStart.String()
+		e := s.activityEntry(r, db.ActivityShiftTime, &snap, "", true)
+		e.OldStart, e.OldDuration = c.OldStart.String(), c.OldDuration
+		e.NewStart, e.NewDuration = c.NewStart.String(), c.NewDuration
+		entries = append(entries, e)
+	}
+	s.recordActivity(planID, entries...)
+}
+
 // newGroupID returns a random ID that ties the entries of one coordination run together.
 func newGroupID() string {
 	b := make([]byte, 8)
@@ -211,6 +231,7 @@ func toActivityEntry(e db.ActivityEntry, exist map[int64]bool) model.ActivityEnt
 		Action: e.Action, ShiftID: e.ShiftID, ShiftTitleDE: e.ShiftTitleDE, ShiftTitleEN: e.ShiftTitleEN,
 		ShiftStart: e.ShiftStart, ShiftDeleted: e.ShiftID != nil && !exist[*e.ShiftID],
 		Name: e.Name, Self: e.Self, Count: e.Count,
+		OldStart: e.OldStart, OldDuration: e.OldDuration, NewStart: e.NewStart, NewDuration: e.NewDuration,
 	}
 	for _, c := range e.Children {
 		out.Children = append(out.Children, toActivityEntry(c, exist))

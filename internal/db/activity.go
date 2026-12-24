@@ -19,6 +19,7 @@ const (
 	ActivityUnlock       = "unlock"       // shift unlocked
 	ActivityCoordination = "coordination" // summary of one coordination run (count = number of changes)
 	ActivityShiftDeleted = "shift_deleted"
+	ActivityShiftTime    = "shift_time" // start or duration of a shift changed
 )
 
 // activityKinds maps the filter kinds of the API to the actions they cover.
@@ -28,7 +29,7 @@ var activityKinds = map[string][]string{
 	"decisions":    {ActivityAssigned, ActivityDeclined},
 	"locks":        {ActivityLock, ActivityUnlock},
 	"coordination": {ActivityCoordination},
-	"edits":        {ActivityShiftDeleted},
+	"edits":        {ActivityShiftDeleted, ActivityShiftTime},
 }
 
 // ValidActivityKind reports whether kind is a known filter kind ("" means all).
@@ -54,6 +55,11 @@ type ActivityEntry struct {
 	Self         bool   // the actor acted for themselves
 	GroupID      string // entries of one coordination run share it
 	Count        int    // coordination summary: number of changes
+	// Time of the shift before and after an ActivityShiftTime change, empty otherwise.
+	OldStart    string
+	OldDuration int // minutes
+	NewStart    string
+	NewDuration int // minutes
 	// Children are the single changes of a coordination summary (only filled by ListActivity).
 	Children []ActivityEntry
 }
@@ -72,14 +78,16 @@ type ActivityFilter struct {
 const maxActivityChildren = 200
 
 const activityColumns = `id, plan_id, created_at, actor, as_admin, action, shift_id,
-	shift_title_de, shift_title_en, shift_start, name, self, group_id, count`
+	shift_title_de, shift_title_en, shift_start, name, self, group_id, count,
+	old_start, old_duration, new_start, new_duration`
 
 func scanActivity(row rowScanner) (ActivityEntry, error) {
 	var e ActivityEntry
 	var created string
 	var shiftID sql.NullInt64
 	if err := row.Scan(&e.ID, &e.PlanID, &created, &e.Actor, &e.AsAdmin, &e.Action, &shiftID,
-		&e.ShiftTitleDE, &e.ShiftTitleEN, &e.ShiftStart, &e.Name, &e.Self, &e.GroupID, &e.Count); err != nil {
+		&e.ShiftTitleDE, &e.ShiftTitleEN, &e.ShiftStart, &e.Name, &e.Self, &e.GroupID, &e.Count,
+		&e.OldStart, &e.OldDuration, &e.NewStart, &e.NewDuration); err != nil {
 		return e, err
 	}
 	if shiftID.Valid {
@@ -104,9 +112,11 @@ func (db *DB) AddActivity(planID int64, entries []ActivityEntry) error {
 			}
 			if _, err := tx.Exec(`INSERT INTO activity_log
 				(plan_id, created_at, actor, as_admin, action, shift_id, shift_title_de, shift_title_en,
-				 shift_start, name, self, group_id, count) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+				 shift_start, name, self, group_id, count, old_start, old_duration, new_start, new_duration)
+				VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
 				planID, now, e.Actor, e.AsAdmin, e.Action, shiftID, e.ShiftTitleDE, e.ShiftTitleEN,
-				e.ShiftStart, e.Name, e.Self, e.GroupID, e.Count); err != nil {
+				e.ShiftStart, e.Name, e.Self, e.GroupID, e.Count,
+				e.OldStart, e.OldDuration, e.NewStart, e.NewDuration); err != nil {
 				return fmt.Errorf("failed to add activity: %w", err)
 			}
 		}

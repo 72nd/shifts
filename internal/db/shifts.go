@@ -2,6 +2,7 @@ package db
 
 import (
 	"database/sql"
+	"errors"
 	"fmt"
 	"time"
 
@@ -294,11 +295,35 @@ func (db *DB) groupShiftsResult(rows *sql.Rows) ([]Shift, error) {
 	return shifts, nil
 }
 
-// UpdateShift updates an existing shift
-func (db *DB) UpdateShift(id int64, shift Shift) error {
+// ShiftTimeChange is the time of a shift before and after an update.
+type ShiftTimeChange struct {
+	ShiftID     int64
+	OldStart    model.DateTime
+	OldDuration int // minutes
+	NewStart    model.DateTime
+	NewDuration int // minutes
+}
+
+// Changed reports whether the start or the duration differs.
+func (c ShiftTimeChange) Changed() bool {
+	return !c.OldStart.Equal(c.NewStart.Time) || c.OldDuration != c.NewDuration
+}
+
+// shiftTimeInTx reads the current time of a shift as both sides of a change.
+func shiftTimeInTx(tx *sql.Tx, id int64) (ShiftTimeChange, error) {
+	c := ShiftTimeChange{ShiftID: id}
+	err := tx.QueryRow(`SELECT start_time, duration FROM shifts WHERE id = ?`, id).Scan(&c.OldStart, &c.OldDuration)
+	c.NewStart, c.NewDuration = c.OldStart, c.OldDuration
+	return c, err
+}
+
+// UpdateShift updates an existing shift and returns its time before and after. The old values
+// are read in the writing transaction, so no other update can come in between.
+func (db *DB) UpdateShift(id int64, shift Shift) (ShiftTimeChange, error) {
+	var change ShiftTimeChange
 	// Validate required field
 	if shift.Required != -1 && shift.Required < 1 {
-		return ErrInvalidRequired
+		return change, ErrInvalidRequired
 	}
 
 	query := `
@@ -317,36 +342,53 @@ func (db *DB) UpdateShift(id int64, shift Shift) error {
             exp_min_level = ?
         WHERE id = ? AND type_id = ?
     `
-	result, err := db.Exec(query,
-		shift.StartTime,
-		shift.Duration,
-		shift.Required,
-		shift.CommentDE,
-		shift.CommentEN,
-		shift.LinkURL,
-		shift.LinkLabelDE,
-		shift.LinkLabelEN,
-		shift.LoadFactor,
-		shift.Popularity,
-		shift.ExpMinCount,
-		shift.ExpMinLevel,
-		id,
-		shift.TypeID,
-	)
+	err := db.transaction(func(tx *sql.Tx) error {
+		var err error
+		if change, err = shiftTimeInTx(tx, id); err != nil {
+			if errors.Is(err, sql.ErrNoRows) {
+				return ErrNotFound
+			}
+			return err
+		}
+		change.NewStart, change.NewDuration = shift.StartTime, shift.Duration
+
+		result, err := tx.Exec(query,
+			shift.StartTime,
+			shift.Duration,
+			shift.Required,
+			shift.CommentDE,
+			shift.CommentEN,
+			shift.LinkURL,
+			shift.LinkLabelDE,
+			shift.LinkLabelEN,
+			shift.LoadFactor,
+			shift.Popularity,
+			shift.ExpMinCount,
+			shift.ExpMinLevel,
+			id,
+			shift.TypeID,
+		)
+		if err != nil {
+			return err
+		}
+		rows, err := result.RowsAffected()
+		if err != nil {
+			return fmt.Errorf("failed to get rows affected: %w", err)
+		}
+		if rows == 0 {
+			return ErrNotFound
+		}
+		return nil
+	})
+	if errors.Is(err, ErrNotFound) {
+		return change, ErrNotFound
+	}
 	if err != nil {
 		db.logError("UpdateShift", err, id, shift)
-		return fmt.Errorf("failed to update shift: %w", err)
+		return change, fmt.Errorf("failed to update shift: %w", err)
 	}
 
-	rows, err := result.RowsAffected()
-	if err != nil {
-		return fmt.Errorf("failed to get rows affected: %w", err)
-	}
-	if rows == 0 {
-		return ErrNotFound
-	}
-
-	return nil
+	return change, nil
 }
 
 // DeleteShift deletes a shift and all its participants

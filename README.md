@@ -63,7 +63,7 @@ A full list of features can be found [below](#features).
 
 - **Docker:** Images for linux/amd64 and linux/arm64 are published with every release, a `docker-compose.yml` is included, and the whole configuration works via environment variables (see [Docker](#docker)).
 - **Behind a login proxy:** The whole app can run behind oauth2-proxy (or a similar proxy). The user name is suggested as nickname, and the navigation offers a logout (see [Behind oauth2-proxy](#behind-oauth2-proxy)).
-- **Activity log (admins, behind a login proxy):** Admins see which proxy user signed up, removed or assigned whom and who locked a shift, per shift and for the whole plan. Hovering a name shows who signed that person up. Participants never see it.
+- **Activity log (admins, behind a login proxy):** Admins see which proxy user signed up, removed or assigned whom, who locked a shift and who changed its time, per shift and for the whole plan. Hovering a name shows who signed that person up. Participants never see it.
 - **Single binary deployment:** Written in Go, with SQLite as the database backend. Deployment requires just a single binary.
 - **Unlimited shift plans per instance:** A single Shifts instance manages any number of independent shift schedules. No login is required to create them.
 
@@ -85,6 +85,7 @@ A full list of features can be found [below](#features).
 - **Collaborative and controlled planning mode:** Designed for scenarios where a significantly larger number of people are interested in shifts, or where organisers wish to retain control over the final allocation. Participants *apply* for shifts; organisers then confirm selections and lock the shift against further changes by non-admins.
 - **Time zone per shift plan:** Each plan has its own time zone, chosen when the plan is created and fixed afterwards. Shift times are local times of the event and look the same on every device, regardless of the browser's time zone.
 - **Create several shifts at once:** Write shifts as text, one line for several days, times and shift types (`1-3 10-14, 14-18 2 @Bar`), including series with overlap. Syntax highlighting, completion of shift types and a live preview by day; all or nothing, up to 100 shifts.
+- **Change times in the timeline (admins, desktop):** An "Edit times" button lets organisers move shifts and change their start or end by dragging the bars (mouse or pen) or with the arrow keys. The changes stay a draft until "Save" (which lists them first if people are signed up) or "Cancel"; Ctrl/Cmd+Z undoes a step.
 - **Easy application for multiple shifts:** The interface is designed to make signing up for several shifts as effortless as possible.
 
 ### Organiser Tools
@@ -402,7 +403,7 @@ With `auth_proxy_enabled` the app
 - suggests the user name from the header `auth_proxy_user_header` as nickname in the join form (an e-mail address is cut at the `@`, the result is shortened to 20 characters; it wins over a nickname used before in this browser and can be changed),
 - shows the logged-in user name (the full header value) in the meta line of the plan header, next to the viewer counter,
 - shows a logout link in the navigation (`auth_proxy_logout_url`, the oauth2-proxy endpoint `/oauth2/sign_out`),
-- records an activity log for admins: which proxy user signed up, removed or assigned whom and who locked a shift (kept `auth_proxy_activity_days` days). The user names are personal data of your users: mention the log in your privacy notice,
+- records an activity log for admins: which proxy user signed up, removed or assigned whom, who locked a shift and who changed its time (kept `auth_proxy_activity_days` days). The user names are personal data of your users: mention the log in your privacy notice,
 - reloads the page when the proxy session has expired (an API call is answered with a redirect to the login), which leads to the login instead of an error.
 
 Notes:

@@ -1,4 +1,4 @@
-import { instantInZone, formatDate, formatTime, parseDateTime, dateKey } from './datetime.js';
+import { instantInZone, formatDate, formatTime, parseDateTime, dateKey, addMinutes } from './datetime.js';
 
 /** Sentence keys (activity.*) per action; the "self" variant is used when the actor acted for themselves. */
 const SENTENCES = {
@@ -10,6 +10,7 @@ const SENTENCES = {
     unlock: ['unlocked', 'unlocked'],
     coordination: ['coordination_applied', 'coordination_applied'],
     shift_deleted: ['shift_deleted', 'shift_deleted'],
+    shift_time: ['shift_time', 'shift_time'],
 };
 
 /**
@@ -162,7 +163,21 @@ export class ActivityLog {
         const keys = SENTENCES[entry.action];
         if (!keys) return entry.action;
         const key = keys[entry.self ? 1 : 0];
-        return AlpineI18n.t(`activity.${key}`, { name: entry.name, n: entry.count });
+        const params = { name: entry.name, n: entry.count };
+        if (entry.action === 'shift_time') {
+            params.old = this.timeRange(entry.old_start, entry.old_duration);
+            params.new = this.timeRange(entry.new_start, entry.new_duration);
+        }
+        return AlpineI18n.t(`activity.${key}`, params);
+    }
+
+    /** "Sa., 13.06. 18:00–20:00" (floating event time); from 24 hours on the end has its date too. */
+    timeRange(start, duration) {
+        const from = parseDateTime(start);
+        const to = addMinutes(from, duration);
+        const day = (d) => formatDate(d, this.lang(), { weekday: 'short', day: '2-digit', month: '2-digit' });
+        const end = duration >= 24 * 60 ? `${day(to)} ${formatTime(to, this.lang())}` : formatTime(to, this.lang());
+        return `${day(from)} ${formatTime(from, this.lang())}–${end}`;
     }
 
     /** "Bar, Sa 13.06. 18:00", the title in the UI language. Deleted shifts get a suffix. */

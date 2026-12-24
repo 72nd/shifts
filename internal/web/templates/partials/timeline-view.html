@@ -4,8 +4,8 @@
 <template x-if="isTimelineView">
     <!-- timetable-container: same full-width breakout as the timetable; only .timeline-scroll scrolls horizontally -->
     <div class="timeline timetable-container" x-init="initTimeline()"
-        :style="timelineZoomStyle()" :data-zoom="timelineScale" :class="{ 'is-compact': timetableDensity === 'compact' }"
-        @keydown="handleTimelineKey($event)">
+        :style="timelineZoomStyle()" :data-zoom="timelineScale" :class="{ 'is-compact': timetableDensity === 'compact', 'is-editing': timelineEditOn }"
+        @keydown="handleTimelineKey($event)" @keydown.window="timelineEditKeydown($event)">
         <template x-if="!timetableModel.hasAnyShifts">
             <div class="card card-bordered border-base-content/10 shadow">
                 <div class="card-body p-4 flex-row flex-wrap items-center gap-3 text-sm text-base-content/70">
@@ -44,6 +44,27 @@
                             :checked="timetableDensity === 'compact'"
                             @change="toggleTimetableDensity()">
                     </label>
+                    <!-- Admin: move and resize shifts (timeline-edit-state.js). Entering is desktop only, leaving always shown.
+                         Icons only below lg. -->
+                    <template x-if="isAdmin && !timelineEditOn">
+                        <button type="button" class="btn shrink-0 gap-1 max-md:hidden" :title="$t('shift_plans.view.timeline_edit_title')" @click="startTimelineEdit()">
+                            {{ template "icon-pencil" "" }}
+                            <span class="sr-only lg:not-sr-only" x-text="$t('shift_plans.view.timeline_edit')"></span>
+                        </button>
+                    </template>
+                    <template x-if="timelineEditOn">
+                        <div class="flex shrink-0 gap-2">
+                            <button type="button" class="btn gap-1" :title="$t('shift_plans.view.timeline_edit_cancel')" @click="cancelTimelineEdit()">
+                                <span class="inline-flex lg:hidden">{{ template "icon-close" "" }}</span>
+                                <span class="sr-only lg:not-sr-only" x-text="$t('shift_plans.view.timeline_edit_cancel')"></span>
+                            </button>
+                            <button type="button" class="btn btn-primary gap-1" :title="$t('shift_plans.view.timeline_edit_save')" :disabled="timelineSaveRunning" @click="saveTimelineEdit()">
+                                <span class="inline-flex lg:hidden">{{ template "icon-check" "" }}</span>
+                                <span class="sr-only lg:not-sr-only" x-text="$t('shift_plans.view.timeline_edit_save')"></span>
+                                <span class="tabular-nums" x-show="timelineChangeCount" x-text="`(${timelineChangeCount})`"></span>
+                            </button>
+                        </div>
+                    </template>
                     <div class="join timeline-zoom shrink-0 max-md:hidden" role="group" :aria-label="$t('shift_plans.view.timeline_zoom')">
                         <button type="button" class="btn join-item btn-square" :disabled="timelineZoomAtMin"
                             :aria-label="$t('shift_plans.view.timeline_zoom_out')" :title="$t('shift_plans.view.timeline_zoom_out')"
@@ -82,6 +103,30 @@
                         <span class="inline-flex" x-show="timelineOverview" x-cloak>{{ template "icon-widen" "icon-lg" }}</span>
                     </button>
                 </div>
+
+                <!-- Edit mode: what a screen reader hears, and problems at the place of the change -->
+                <template x-if="isAdmin">
+                    <div class="sr-only" aria-live="polite" x-text="timelineEditAnnounce"></div>
+                </template>
+                <template x-if="timelineEditNotice">
+                    <div role="alert" class="alert alert-warning mb-1 flex items-center gap-2">
+                        {{ template "icon-warning" "icon-lg shrink-0" }}
+                        <span class="min-w-0 flex-1" x-text="timelineEditNotice"></span>
+                        <button type="button" class="btn btn-ghost btn-square" :aria-label="$t('common.close')" @click="timelineEditNotice = ''">
+                            {{ template "icon-close" "" }}
+                        </button>
+                    </div>
+                </template>
+                <template x-if="timelineEditError.hasError">
+                    <div id="timeline_edit_error" class="max-h-[50vh] overflow-y-auto bg-base-100">
+                        <div class="flex justify-end">
+                            <button type="button" class="btn btn-ghost btn-square" :aria-label="$t('common.close')" @click="timelineEditError.clearError()">
+                                {{ template "icon-close" "" }}
+                            </button>
+                        </div>
+                        {{ template "error-display" "timelineEditError" }}
+                    </div>
+                </template>
 
                 <div class="timeline-sticky">
                     <div class="timeline-ruler-scroll" x-ref="timelineHead">
@@ -138,7 +183,9 @@
                 </div>
                 </div>
 
-                <div class="timeline-scroll" x-ref="timelineScroll" @scroll.passive="handleTimelineScroll()" @wheel="handleTimelineWheel($event)">
+                <div class="timeline-scroll" x-ref="timelineScroll" @scroll.passive="handleTimelineScroll()" @wheel="handleTimelineWheel($event)"
+                    @pointerdown="timelinePointerDown($event)" @click.capture="timelineClickCapture($event)"
+                    @keydown="timelineBarKey($event)" @focusout="flushTimelineKeys()">
                     <div class="timeline-canvas">
                         <!-- One row per shift type: caption, then the track over all days -->
                         <template x-for="row in timelineRows" :key="`row-${row.id}`">
@@ -200,6 +247,13 @@
                         </template>
                     </div>
                 </div>
+            </div>
+        </template>
+
+        <!-- New time of the dragged shift -->
+        <template x-if="timelineGhost">
+            <div class="timeline-ghost" :class="{ 'is-outside': timelineGhost?.outside }" :style="timelineGhostStyle()" aria-hidden="true">
+                <span class="timeline-ghost-time" x-text="timelineGhost?.time"></span>
             </div>
         </template>
     </div>
