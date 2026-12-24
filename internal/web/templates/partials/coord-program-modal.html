@@ -1,0 +1,124 @@
+{{ define "coord-program-modal" }}
+{{/* Add or edit one program item. */}}
+<div x-data="coordProgramModal" @coord-program-item.window="open($event.detail, $data, $refs.programItem)">
+    <dialog x-ref="programItem" class="modal" aria-labelledby="coord-program-item-title">
+        <div class="modal-box max-w-2xl">
+            <div class="mb-4 flex items-center gap-2">
+                <h2 id="coord-program-item-title" class="min-w-0 grow truncate text-lg font-semibold"
+                    x-text="id === null || !item($data) ? $t('coord.program_add') : itemTitle($data, item($data))"></h2>
+                <!-- Through the list in its current order; changes are saved on the way -->
+                <div class="flex shrink-0 items-center gap-1" x-show="position >= 0 && keys.length > 1">
+                    <span class="text-sm tabular-nums text-base-content/60" x-text="(position + 1) + ' / ' + keys.length"></span>
+                    <button type="button" class="btn btn-ghost btn-square" :disabled="busy || position <= 0" @click="step($data, $refs.programItem, -1)"
+                        :aria-label="$t('coord.program_previous')" :title="$t('coord.program_previous')">
+                        {{ template "icon-chevron-left" "icon-lg" }}
+                    </button>
+                    <button type="button" class="btn btn-ghost btn-square" :disabled="busy || position >= keys.length - 1" @click="step($data, $refs.programItem, 1)"
+                        :aria-label="$t('coord.program_next')" :title="$t('coord.program_next')">
+                        {{ template "icon-chevron-right" "icon-lg" }}
+                    </button>
+                </div>
+            </div>
+            {{ template "error-display" "modalError" }}
+
+            <form class="flex flex-col gap-4" novalidate @submit.prevent="save($data, $refs.programItem)">
+                <div class="grid grid-cols-1 gap-4" :class="{ 'sm:grid-cols-2': plan.is_multilingual }">
+                    <label class="flex min-w-0 flex-col gap-1" x-show="plan.is_multilingual">
+                        <span class="text-sm font-medium" x-text="$t('coord.program_title_de')"></span>
+                        <input type="text" maxlength="150" class="input input-bordered w-full" x-model="form.titleDE" @input="germanTitle()"
+                            x-ref="titleDE" :class="{ 'input-error': errors.title }" :aria-invalid="!!errors.title" autocomplete="off">
+                    </label>
+                    <label class="flex min-w-0 flex-col gap-1">
+                        <span class="text-sm font-medium" x-text="$t(plan.is_multilingual ? 'coord.program_title_en' : 'coord.program_col_title')"></span>
+                        <input type="text" maxlength="150" class="input input-bordered w-full" x-model="form.titleEN" @input="englishTouched = true"
+                            x-ref="titleEN" :class="{ 'input-error': errors.title }" :aria-invalid="!!errors.title" autocomplete="off">
+                    </label>
+                </div>
+                <p class="-mt-2 text-sm text-error" role="alert" x-show="errors.title" x-text="errors.title"></p>
+
+                <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
+                    <label class="flex w-full min-w-0 flex-col gap-1 sm:w-64">
+                        <span class="text-sm font-medium" x-text="$t('coord.program_start')"></span>
+                        <input type="datetime-local" class="input input-bordered w-full" x-model="form.start"
+                            :class="{ 'input-error': errors.start }" :aria-invalid="!!errors.start">
+                    </label>
+                    <label class="flex flex-col gap-1">
+                        <span class="text-sm font-medium" x-text="$t('coord.program_duration')"></span>
+                        <input type="number" min="1" step="5" class="input input-bordered w-28" x-model="form.duration"
+                            :class="{ 'input-error': errors.duration }" :aria-invalid="!!errors.duration">
+                    </label>
+                    <span class="flex h-[var(--ctl-h)] items-center text-sm tabular-nums text-base-content/70" x-text="until($data)"></span>
+                </div>
+                <p class="-mt-2 text-sm text-error" role="alert" x-show="errors.start" x-text="errors.start"></p>
+                <p class="-mt-2 text-sm text-error" role="alert" x-show="errors.duration" x-text="errors.duration"></p>
+
+                <fieldset x-show="types.length">
+                    <legend class="text-sm font-medium" x-text="$t('coord.program_types')"></legend>
+                    <div class="flex flex-wrap gap-x-4">
+                        <template x-for="type in types" :key="type.id">
+                            <label class="flex min-h-[var(--ctl-h)] cursor-pointer items-center gap-2 text-sm">
+                                <input type="checkbox" class="checkbox checkbox-primary checkbox-sm" :value="type.id" x-model="form.typeIds">
+                                <span class="type-swatch shrink-0" :data-tone="typeTone(type)" aria-hidden="true"></span>
+                                <span x-text="typeTitle(type)"></span>
+                            </label>
+                        </template>
+                    </div>
+                </fieldset>
+
+                <ul class="space-y-1" x-show="issues($data).length">
+                    <template x-for="(issue, i) in issues($data)" :key="i">
+                        <li class="flex flex-wrap items-center gap-2 text-sm">
+                            <span class="inline-flex shrink-0 text-warning">{{ template "icon-warning" "" }}</span>
+                            <span x-text="issue.text"></span>
+                            <button type="button" class="btn" @click="addShift($data, issue)" x-text="$t('coord.program_add_shift')"></button>
+                        </li>
+                    </template>
+                </ul>
+
+                <details class="border-t border-base-content/20 pt-2" :open="!!(form.link || form.descDE || form.descEN || externalId || errors.link)">
+                    <summary class="flex min-h-[var(--ctl-h)] cursor-pointer items-center text-sm font-medium" x-text="$t('coord.program_details')"></summary>
+                    <div class="flex flex-col gap-4 pt-2">
+                        <label class="flex flex-col gap-1">
+                            <span class="text-sm font-medium" x-text="$t('coord.program_link')"></span>
+                            <input type="url" maxlength="2048" class="input input-bordered w-full" x-model="form.link" placeholder="https://"
+                                :class="{ 'input-error': errors.link }" :aria-invalid="!!errors.link">
+                            <span class="text-sm text-error" role="alert" x-show="errors.link" x-text="errors.link"></span>
+                        </label>
+                        <label class="flex flex-col gap-1" x-show="plan.is_multilingual">
+                            <span class="text-sm font-medium" x-text="$t('coord.program_description_de')"></span>
+                            <textarea maxlength="5000" rows="3" class="textarea textarea-bordered w-full" x-model="form.descDE"></textarea>
+                        </label>
+                        <label class="flex flex-col gap-1">
+                            <span class="text-sm font-medium" x-text="$t(plan.is_multilingual ? 'coord.program_description_en' : 'coord.program_description')"></span>
+                            <textarea maxlength="5000" rows="3" class="textarea textarea-bordered w-full" x-model="form.descEN"></textarea>
+                        </label>
+                        <p class="break-all text-sm text-base-content/60" x-show="externalId" x-text="$t('coord.program_external_id', { id: externalId })"></p>
+                    </div>
+                </details>
+
+                <div class="modal-action mt-0 flex flex-col-reverse gap-2 border-t border-base-content/20 pt-4 sm:flex-row sm:flex-wrap sm:justify-end">
+                    <template x-if="id !== null">
+                        <div class="sm:mr-auto">
+                            <button type="button" class="btn btn-error btn-outline" x-show="!confirmDelete" @click="confirmDelete = true" x-text="$t('coord.program_delete')"></button>
+                            <div class="flex flex-wrap items-center gap-2" x-show="confirmDelete">
+                                <span class="min-w-0 text-sm" x-text="item($data) ? $t('coord.program_delete_confirm', { title: itemTitle($data, item($data)) }) : ''"></span>
+                                <button type="button" class="btn btn-error" :disabled="busy" @click="remove($data, $refs.programItem)" x-text="$t('common.delete')"></button>
+                            </div>
+                        </div>
+                    </template>
+                    <button type="button" class="btn" @click="clearErrors(); $refs.programItem.close()" x-text="$t('common.cancel')"></button>
+                    <button type="button" class="btn" x-show="id === null" :disabled="busy"
+                        @click="saveAndNext($data, () => plan.is_multilingual ? $refs.titleDE : $refs.titleEN)" x-text="$t('coord.program_submit_next')"></button>
+                    <button type="submit" class="btn btn-primary" :disabled="busy">
+                        <span class="loading loading-spinner loading-xs" x-show="busy"></span>
+                        <span x-text="id === null ? $t('coord.program_submit_add') : $t('common.save')"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+        <form method="dialog" class="modal-backdrop">
+            <button @click="clearErrors()" x-text="$t('a11y.close_dialog')"></button>
+        </form>
+    </dialog>
+</div>
+{{ end }}

@@ -361,8 +361,8 @@ export function parseProgram(text, ctx, mapping) {
 
 // --- matching and preview ---------------------------------------------------
 
-/** Undoes the entity escaping of stored descriptions, for comparison. */
-function plain(text) {
+/** Undoes the entity escaping of stored descriptions, for comparison and editing. */
+export function plain(text) {
     const named = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
     return String(text || '')
         .replace(/&(#\d+|amp|lt|gt|quot|apos);/g, (all, e) => (e[0] === '#' ? String.fromCodePoint(+e.slice(1)) : named[e]))

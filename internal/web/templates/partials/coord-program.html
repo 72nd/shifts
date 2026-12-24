@@ -5,6 +5,7 @@
     <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
         <!-- Picked rows swap the page actions for the bulk actions, so the page gets no taller -->
         <div class="flex flex-wrap items-center gap-2" x-show="!picked($data).length">
+            <button type="button" class="btn btn-primary" @click="add()" x-text="$t('coord.program_add')"></button>
         </div>
         <div class="flex flex-wrap items-center gap-2" x-show="picked($data).length">
             <span class="text-sm" role="status">
@@ -99,8 +100,8 @@
                             <td colspan="2"></td>
                         </tr>
                         <template x-for="item in g.items" :key="item.id">
-                            <tr :aria-selected="selected.has(item.id) ? 'true' : 'false'">
-                                <td class="col-sticky">
+                            <tr class="cursor-pointer" :aria-selected="selected.has(item.id) ? 'true' : 'false'" @click="edit(item.id, $data)">
+                                <td class="col-sticky" @click.stop>
                                     <label class="data-check">
                                         <input type="checkbox" class="checkbox checkbox-sm" :aria-label="$t('coord.select_row', { name: itemTitle($data, item) })"
                                             :checked="selected.has(item.id)" @click="toggle(item.id, $event, keys($data))">
@@ -109,7 +110,8 @@
                                 <td class="col-sticky-2 tabular-nums" x-text="timeLabel($data, item)"></td>
                                 <td class="col-sticky-3">
                                     <span class="flex min-w-0 items-center gap-1">
-                                        <span class="truncate font-medium" :title="itemTitle($data, item)" x-text="itemTitle($data, item)"></span>
+                                        <button type="button" class="link link-hover min-w-0 truncate text-left font-medium" :title="itemTitle($data, item)"
+                                            @click.stop="edit(item.id, $data)" x-text="itemTitle($data, item)"></button>
                                         <template x-if="item.link_url">
                                             <a class="inline-flex shrink-0 p-1" :href="item.link_url" target="_blank" rel="noopener noreferrer" @click.stop
                                                 :aria-label="itemTitle($data, item) + ': ' + $t('shift_plans.view.link_external')">
@@ -165,7 +167,7 @@
                                 <input type="checkbox" class="checkbox checkbox-sm" :aria-label="$t('coord.select_row', { name: itemTitle($data, item) })"
                                     :checked="selected.has(item.id)" @click="toggle(item.id, $event, keys($data))">
                             </label>
-                            <div class="min-w-0 grow space-y-0.5 py-2">
+                            <button type="button" class="min-w-0 grow space-y-0.5 py-2 text-left" @click="edit(item.id, $data)">
                                 <span class="flex items-baseline gap-2">
                                     <span class="shrink-0 text-sm tabular-nums" x-text="timeLabel($data, item)"></span>
                                     <span class="min-w-0 grow truncate font-medium" x-text="itemTitle($data, item)"></span>
@@ -181,7 +183,7 @@
                                     </span>
                                     {{ template "row-issues" "itemIssues($data, item)" }}
                                 </span>
-                            </div>
+                            </button>
                         </li>
                     </template>
                 </ul>

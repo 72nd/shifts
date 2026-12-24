@@ -68,6 +68,7 @@
 
     <template x-if="isAdmin && model">
         <div>
+            {{ template "coord-program-modal" . }}
             {{ template "shift-modal" . }}
             <template x-if="!coordinationOff">
                 <div>
