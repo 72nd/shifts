@@ -127,10 +127,13 @@ export class FilterManager {
             ? shiftTypes 
             : shiftTypes.filter(type => this.selectedTypes.includes(type.id));
 
-        // Then apply other filters to the shifts of each type
+        // Then apply other filters to the shifts of each type, also to the day groups the grouped list renders
         return filteredTypes.map(type => ({
             ...type,
-            shifts: this.filterShifts(type.shifts)
+            shifts: this.filterShifts(type.shifts),
+            shiftsByDate: (type.shiftsByDate || [])
+                .map(group => ({ ...group, shifts: this.filterShifts(group.shifts) }))
+                .filter(group => group.shifts.length > 0)
         }));
     }
 
