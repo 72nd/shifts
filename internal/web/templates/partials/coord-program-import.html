@@ -1,0 +1,142 @@
+{{/* Import of program items from a table or lines; replaces the list of the Program tab while it is open. */}}
+{{ define "coord-program-import" }}
+<section x-data="coordProgramImport" x-effect="check($data)" class="min-w-0 space-y-4" aria-labelledby="coord-program-import-title">
+    <h2 id="coord-program-import-title" class="text-lg font-semibold" x-text="$t('coord.program_import')"></h2>
+    {{ template "error-display" "modalError" }}
+
+    <template x-if="!result">
+        <div class="space-y-4">
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div class="flex min-w-0 flex-col items-start gap-1">
+                    <label class="flex w-full flex-col gap-1">
+                        <span class="text-sm font-medium" x-text="$t('coord.import_file')"></span>
+                        <input type="file" class="file-input file-input-bordered w-full" accept=".csv,.tsv,.txt,text/csv,text/plain"
+                            @change="pickFile($data, $event.target)">
+                    </label>
+                    <button type="button" class="link min-h-11 text-sm" @click="downloadTemplate($data)" x-text="$t('coord.import_template')"></button>
+                    <label class="flex w-full flex-col gap-1 sm:max-w-xs" x-show="types.length">
+                        <span class="text-sm font-medium" x-text="$t('coord.program_import_default_type')"></span>
+                        <select class="select select-bordered w-full" x-model="defaultTypeId">
+                            <option value="" x-text="$t('coord.program_import_no_type')"></option>
+                            <template x-for="type in types" :key="type.id">
+                                <option :value="type.id" x-text="typeTitle(type)"></option>
+                            </template>
+                        </select>
+                    </label>
+                </div>
+                <div class="flex min-w-0 flex-col gap-1">
+                    <label class="flex flex-col gap-1">
+                        <span class="text-sm font-medium" x-text="$t('coord.program_import_paste')"></span>
+                        <textarea class="textarea textarea-bordered h-40 w-full" x-model="text" @input.debounce.300ms="read($data)" autocomplete="off"></textarea>
+                    </label>
+                    <details>
+                        <summary class="flex min-h-[var(--ctl-h)] cursor-pointer items-center text-sm font-medium" x-text="$t('coord.program_import_syntax')"></summary>
+                        <p class="text-sm" x-text="$t('coord.program_import_syntax_intro')"></p>
+                        <ul>
+                            <template x-for="example in examples($data)" :key="example.key">
+                                <li class="flex flex-wrap items-center gap-x-3">
+                                    <button type="button" class="link min-h-[var(--ctl-h)] break-all text-left font-mono text-sm" @click="insert($data, example.text)"
+                                        x-text="example.text"></button>
+                                    <span class="text-sm text-base-content/70" x-text="$t(`coord.program_import_help_${example.key}`)"></span>
+                                </li>
+                            </template>
+                        </ul>
+                    </details>
+                </div>
+            </div>
+
+            <p class="text-sm" role="status" x-show="text.trim() && parsed.format === 'empty'" x-text="$t('coord.import_empty')"></p>
+
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-4" x-show="parsed.format === 'table'">
+                <template x-for="(key, i) in parsed.mapping" :key="i">
+                    <label class="flex min-w-0 flex-col gap-1">
+                        <span class="truncate text-sm font-medium" :title="parsed.header?.[i]"
+                            x-text="parsed.header?.[i] || $t('coord.import_column', { number: i + 1 })"></span>
+                        <select class="select select-bordered w-full" @change="assign($data, i, $event.target.value)">
+                            <option value="" :selected="!key" x-text="$t('coord.import_ignore')"></option>
+                            <template x-for="t in targets" :key="t">
+                                <option :value="t" :selected="key === t" x-text="$t(`coord.program_target_${t}`)"></option>
+                            </template>
+                        </select>
+                    </label>
+                </template>
+            </div>
+
+            <p class="text-sm text-error" role="alert" x-show="parsed.missing.length" x-text="$t('coord.program_import_need')"></p>
+            <p class="text-sm text-error" role="alert" x-show="preview?.tooMany" x-text="$t('coord.program_import_too_many')"></p>
+
+            <template x-if="preview && preview.rows.length">
+                <div class="min-w-0 space-y-2">
+                    <p class="font-medium" role="status">
+                        <span x-text="$t('coord.import_counts', { created: preview.counts.new, changed: preview.counts.changed, same: preview.counts.unchanged, errors: preview.counts.error })"></span>
+                        <span class="block font-normal" x-show="preview.counts.noShift" x-text="$t('coord.program_import_gaps', { count: preview.counts.noShift })"></span>
+                    </p>
+                    <div class="max-h-96 overflow-auto">
+                        <table class="table table-pin-rows table-sm">
+                            <thead>
+                                <tr>
+                                    <th scope="col" x-text="$t('coord.import_line')"></th>
+                                    <th scope="col" x-text="$t('coord.import_status')"></th>
+                                    <th scope="col" x-text="$t('coord.program_col_time')"></th>
+                                    <th scope="col" x-text="$t('coord.program_col_title')"></th>
+                                    <th scope="col" x-text="$t('coord.program_col_types')"></th>
+                                    <th scope="col" x-text="$t('coord.program_col_shifts')"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template x-for="row in preview.rows.slice(0, 100)" :key="row.line">
+                                    <tr>
+                                        <td class="tabular-nums" x-text="row.line"></td>
+                                        <td x-show="row.status === 'error'" colspan="5">
+                                            <template x-for="(e, i) in row.errors" :key="i">
+                                                <span class="flex items-start gap-1 text-error">
+                                                    {{ template "icon-alert-circle" "shrink-0" }}
+                                                    <span x-text="errorText($data, e)"></span>
+                                                </span>
+                                            </template>
+                                        </td>
+                                        <template x-if="row.status !== 'error'">
+                                            <td class="min-w-32" x-text="statusText($data, row)"></td>
+                                        </template>
+                                        <template x-if="row.status !== 'error'">
+                                            <td class="whitespace-nowrap tabular-nums" x-text="when($data, row.item)"></td>
+                                        </template>
+                                        <template x-if="row.status !== 'error'">
+                                            <td class="max-w-64 truncate" :title="itemTitle($data, row.item)" x-text="itemTitle($data, row.item)"></td>
+                                        </template>
+                                        <template x-if="row.status !== 'error'">
+                                            <td class="max-w-48 truncate" :title="rowTypes($data, row)" x-text="rowTypes($data, row) || '–'"></td>
+                                        </template>
+                                        <template x-if="row.status !== 'error'">
+                                            <td class="min-w-40">{{ template "row-issues" "itemIssues($data, row.item)" }}</td>
+                                        </template>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-sm text-base-content/70" x-show="preview.rows.length > 100"
+                        x-text="preview.rows.length > 100 ? plural('import_more', preview.rows.length - 100) : ''"></p>
+                    <div x-show="preview.missing.length">
+                        <label class="flex min-h-[var(--ctl-h)] cursor-pointer items-center gap-2 text-sm">
+                            <input type="checkbox" class="checkbox checkbox-primary checkbox-sm" x-model="deleteMissing">
+                            <span x-text="plural('program_import_delete_missing', preview.missing.length)"></span>
+                        </label>
+                        <p class="line-clamp-2 text-sm text-base-content/70" :title="preview.missing.map(i => itemTitle($data, i)).join(', ')"
+                            x-text="preview.missing.map(i => itemTitle($data, i)).join(', ')"></p>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </template>
+
+    <p role="status" x-show="result"
+        x-text="result ? $t('coord.program_import_result', { created: result.created, updated: result.updated, deleted: result.deleted }) : ''"></p>
+
+    <div class="flex flex-col-reverse gap-2 border-t border-base-content/20 pt-4 sm:flex-row sm:justify-end">
+        <button type="button" class="btn" @click="closeImport($data)" x-text="result ? $t('coord.close') : $t('common.cancel')"></button>
+        <button type="button" class="btn btn-primary" x-show="!result" :disabled="busy || !canSubmit"
+            @click="submit($data)" x-text="$t('coord.import_submit')"></button>
+    </div>
+</section>
+{{ end }}

@@ -1,9 +1,10 @@
+import { readFileSync } from 'node:fs';
 // Tests for internal/web/static/js/program-import.js (import of program items).
 // Run from the repo root: node --test scripts/js-tests/
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseProgram, previewProgram, programRequests } from '../../internal/web/static/js/program-import.js';
+import { parseProgram, previewProgram, programRequests, PROGRAM_TARGETS } from '../../internal/web/static/js/program-import.js';
 
 const types = [
   { id: 1, title_de: 'Bühne', title_en: 'Stage', shifts: [{ start_time: '2026-05-22T12:00:00', duration: 240 }] },
@@ -227,4 +228,21 @@ describe('requests', () => {
     const requests = programRequests(preview('1 10-11 A', existing), { deleteMissing: true });
     assert.deepEqual(requests.remove.map((r) => r.ids.length), [500, 1]);
   });
+});
+
+it('every error reason has a text and every column label is a recognised heading', () => {
+  const root = new URL('../../internal/web/static/', import.meta.url);
+  const reasons = [
+    'bad_day', 'ambiguous_day', 'bad_time', 'bad_end', 'outside', 'bad_duration', 'no_start', 'no_day', 'no_end',
+    'unknown_type', 'ambiguous_type', 'no_title', 'title_long', 'description_long', 'bad_link', 'external_id_long',
+    'bad_line', 'duplicate_id', 'duplicate',
+  ];
+  for (const lang of ['de', 'en']) {
+    const texts = JSON.parse(readFileSync(new URL(`i18n/${lang}.json`, root), 'utf8')).coord;
+    for (const key of reasons) assert.ok(texts[`program_err_${key}`], `${lang} program_err_${key}`);
+    for (const target of PROGRAM_TARGETS) {
+      const label = texts[`program_target_${target.key}`];
+      assert.ok(target.names.some(n => n.toLowerCase() === label?.toLowerCase()), `${lang} ${target.key}: ${label}`);
+    }
+  }
 });

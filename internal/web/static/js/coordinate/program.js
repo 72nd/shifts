@@ -1,5 +1,5 @@
 /**
- * Program tab: list of the program items, filters, bulk changes and the item dialog (prj/ui-plan-programm.md).
+ * Program tab: list of the program items, filters, bulk changes, item dialog and import (prj/ui-plan-programm.md).
  *
  * The items are loaded by the page (programItems); how they relate to shifts is computed in program.js.
  * As in people.js the page scope is passed in as `page`.
@@ -9,7 +9,10 @@ import {
     parseDate, dateKey, formatDate,
 } from '../datetime.js';
 import { groupByDay, itemProblems, shiftForGap, movePatches, typePatches } from '../program.js';
-import { PROGRAM_BATCH, plain } from '../program-import.js';
+import {
+    PROGRAM_BATCH, PROGRAM_TARGETS, plain, parseProgram, previewProgram, programRequests,
+} from '../program-import.js';
+import { decodeText } from './import-parse.js';
 import { selectableTable, sortableTable } from './table.js';
 
 /** Widths of the columns in rem: checkbox, time, title, types, shifts (see .col-sticky-3). */
@@ -78,6 +81,7 @@ document.addEventListener('alpine:init', () => {
         typeFilter: '',
         quick: 'all', // 'all' | 'gaps'
         ...selectableTable(),
+        importing: false,
         syncHead: sortableTable().syncHead,
         bulk: { mode: 'move', minutes: '', typeMode: 'add', typeIds: [] },
 
@@ -166,6 +170,11 @@ document.addEventListener('alpine:init', () => {
         addShift(page, item) {
             const gap = this.openGap(page, item);
             if (gap) addShiftFor(page, gap);
+        },
+
+        closeImport(page) {
+            page.clearErrors();
+            this.importing = false;
         },
 
         // --- Bulk changes ---
@@ -422,6 +431,147 @@ document.addEventListener('alpine:init', () => {
             } finally {
                 page.busy = false;
                 this.confirmDelete = false;
+            }
+        },
+    }));
+
+    Alpine.data('coordProgramImport', () => ({
+        text: '',
+        parsed: parseProgram('', {}),
+        preview: null,
+        defaultTypeId: '',
+        deleteMissing: false,
+        result: null,
+
+        context(page) {
+            return {
+                startDate: page.plan.start_date,
+                endDate: page.plan.end_date,
+                boundary: boundaryMinutes(page.plan),
+                multilingual: page.plan.is_multilingual,
+                types: page.types,
+                defaultTypeId: Number(this.defaultTypeId) || null,
+            };
+        },
+
+        async pickFile(page, input) {
+            const file = input.files?.[0];
+            if (!file) return;
+            this.text = decodeText(new Uint8Array(await file.arrayBuffer()));
+            input.value = ''; // the same file can be chosen again after a correction
+            this.read(page);
+        },
+
+        /** Reads the text anew and guesses the columns. */
+        read(page) {
+            page.clearErrors();
+            this.deleteMissing = false;
+            this.parsed = parseProgram(this.text, this.context(page));
+        },
+
+        /** Assigns a column; a target can only be used by one column. */
+        assign(page, column, key) {
+            const mapping = this.parsed.mapping.map((k, i) => (i === column ? key : k === key ? '' : k));
+            this.parsed = parseProgram(this.text, this.context(page), mapping);
+        },
+
+        /** Compares the list with the stored program; run by x-effect, so it follows live changes. */
+        check(page) {
+            this.preview = previewProgram(this.parsed, page.programItems, this.context(page));
+        },
+
+        get targets() {
+            return PROGRAM_TARGETS.map(t => t.key);
+        },
+
+        get canSubmit() {
+            const p = this.preview;
+            return !!p && !p.blocked && p.counts.new + p.counts.changed + (this.deleteMissing ? p.missing.length : 0) > 0;
+        },
+
+        errorText(page, error) {
+            return page.$t(`coord.program_err_${error.key}`, { value: error.value });
+        },
+
+        statusText(page, row) {
+            if (row.status !== 'changed') return page.$t(`coord.import_status_${row.status === 'new' ? 'new' : 'same'}`);
+            const labels = {
+                start_time: 'program_start', duration: 'program_target_duration', title_de: 'program_col_title',
+                title_en: 'program_col_title', description_de: 'program_description', description_en: 'program_description',
+                link_url: 'program_link', external_id: 'program_target_external_id', type_ids: 'program_types',
+            };
+            const fields = [...new Set(row.changes.map(c => page.$t(`coord.${labels[c]}`)))].join(', ');
+            return page.$t('coord.program_import_changed', { fields });
+        },
+
+        /** Day and time of a previewed item. */
+        when(page, item) {
+            const start = parseDateTime(item.start_time);
+            return `${page.dayLabel(start)} ${page.time(start)}–${page.time(addMinutes(start, item.duration))}`;
+        },
+
+        rowTypes(page, row) {
+            return page.types.filter(t => row.item.type_ids.includes(t.id)).map(t => page.typeTitle(t)).join(', ');
+        },
+
+        /** Examples of the line form with the plan's own type names. */
+        examples(page) {
+            const [first, second] = page.types.map(t => page.typeTitle(t));
+            const a = `@${first || page.$t('coord.program_import_example_type')}`;
+            const b = second ? ` @${second}` : '';
+            return [
+                { key: 'line', text: `1 14:00-14:45 Keynote ${a}` },
+                { key: 'range', text: `1 15:00+90m Panel ${a}${b}` },
+                { key: 'default', text: `[${a}]` },
+                { key: 'comment', text: `# ${page.$t('coord.program_import_example_comment')}` },
+            ];
+        },
+
+        insert(page, line) {
+            this.text = this.text && !this.text.endsWith('\n') ? `${this.text}\n${line}\n` : `${this.text}${line}\n`;
+            this.read(page);
+        },
+
+        /** CSV with only the header row, readable by Excel. */
+        downloadTemplate(page) {
+            const languages = key => (page.plan.is_multilingual ? [`${key}_de`, `${key}_en`] : [key]);
+            const keys = ['external_id', 'day', 'start', 'end', ...languages('title'), 'types', 'link', ...languages('description')];
+            const header = keys.map(k => page.$t(`coord.program_target_${k}`)).join(';');
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(new Blob([`\uFEFF${header}\r\n`], { type: 'text/csv;charset=utf-8' }));
+            link.download = `${page.$t('coord.program_import_template_file')}.csv`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        },
+
+        /** The three requests are atomic one by one, so a failure names what is saved already. */
+        async submit(page) {
+            if (page.busy || !this.canSubmit) return;
+            page.busy = true;
+            page.clearErrors();
+            const requests = programRequests(this.preview, { deleteMissing: this.deleteMissing });
+            const done = { created: 0, updated: 0, deleted: 0 };
+            const steps = [
+                ['POST', requests.create, 'created', 'items'],
+                ['PUT', requests.update, 'updated', 'items'],
+                ['DELETE', requests.remove, 'deleted', 'ids'],
+            ];
+            try {
+                for (const [method, bodies, count, key] of steps) {
+                    for (const body of bodies) {
+                        await page.api(method, '/program/batch', body);
+                        done[count] += body[key].length;
+                    }
+                }
+                this.result = done;
+                page.lastUndo = null;
+            } catch (e) {
+                const saved = done.created + done.updated + done.deleted;
+                if (saved) e.message = page.$t('coord.program_import_partial', { done: saved, message: e.message });
+                page.fail(e, true);
+            } finally {
+                await page.load(true);
+                page.busy = false;
             }
         },
     }));

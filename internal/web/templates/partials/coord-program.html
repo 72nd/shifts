@@ -1,11 +1,15 @@
 {{/* Program tab: talks, acts and other program items, grouped by day. */}}
 {{ define "coord-program" }}
 <div x-data="coordProgram">
-    <div class="space-y-3">
+    <template x-if="importing">
+        {{ template "coord-program-import" . }}
+    </template>
+    <div x-show="!importing" class="space-y-3">
     <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
         <!-- Picked rows swap the page actions for the bulk actions, so the page gets no taller -->
         <div class="flex flex-wrap items-center gap-2" x-show="!picked($data).length">
             <button type="button" class="btn btn-primary" @click="add()" x-text="$t('coord.program_add')"></button>
+            <button type="button" class="btn" @click="clearErrors(); importing = true" x-text="$t('coord.program_import')"></button>
         </div>
         <div class="flex flex-wrap items-center gap-2" x-show="picked($data).length">
             <span class="text-sm" role="status">
