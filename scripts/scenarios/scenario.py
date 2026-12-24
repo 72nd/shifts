@@ -154,11 +154,13 @@ def build(api, sc, start):
         return None if index is None else levels[index]["id"]
 
     shifts = []  # (shift id, scenario shift)
+    type_ids = {}  # English title -> id
     for t in sc["types"]:
         type_body = {k: t[k] for k in ("title_de", "title_en", "description_de", "description_en",
                                        "location_de", "location_en", "load_factor", "popularity", "exp_min_count")}
         type_body["exp_min_level"] = level_id(t.get("exp_min_level")) or ""
         type_id = api.call("POST", f"{base}/types", type_body, admin=True)["id"]
+        type_ids[t["title_en"]] = type_id
         for i in range(0, len(t["shifts"]), 100):  # the batch endpoint takes at most 100
             chunk = t["shifts"][i:i + 100]
             result = api.call("POST", f"{base}/shifts/batch", {"shifts": [{
@@ -171,6 +173,14 @@ def build(api, sc, start):
             if result.get("failed") or len(result["created"]) != len(chunk):
                 sys.exit(f"Batch create of '{t['title_en']}' failed: {result.get('failed')}")
             shifts += [(c["id"], s) for c, s in zip(result["created"], chunk)]
+
+    # Program items, linked to shift types by their English title
+    program = sc.get("program", [])
+    if program:
+        api.call("POST", f"{base}/program/batch", {"items": [{
+            "start_time": stamp(p["day"], p["time"]), "type_ids": [type_ids[t] for t in p["types"]],
+            **{k: p[k] for k in ("duration", "title_de", "title_en", "description_de", "description_en", "link_url")},
+        } for p in program]}, admin=True)
 
     signups = [{"shift_id": shift_id, "name": name} for shift_id, s in shifts for name in s["participants"]]
     for i in range(0, len(signups), 100):  # the batch endpoint takes at most 100

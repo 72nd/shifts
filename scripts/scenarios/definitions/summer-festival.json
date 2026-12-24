@@ -1,6 +1,6 @@
 {
  "name": "summer-festival",
- "summary": "Two-day volunteer festival built to test the coordination: 7 shift types, 59 shifts, 154 sign-ups, a required select field 'Experience' (New/Experienced/Pro, set for ~60% of the people), attendance and targets, Bar and Stage Tech need one experienced person, two bottleneck windows (d0 22:00 and d1 20:00), one with plenty of experienced people (d1 14:00), shifts across midnight and the 04:00 day boundary, five shifts with links, three of them with label pairs.",
+ "summary": "Two-day volunteer festival built to test the coordination: 8 shift types, 63 shifts, 160 sign-ups, 20 program items, a required select field 'Experience' (New/Experienced/Pro, set for ~60% of the people), attendance and targets, Bar and Stage Tech need one experienced person, two bottleneck windows (d0 22:00 and d1 20:00), one with plenty of experienced people (d1 14:00), shifts across midnight and the 04:00 day boundary, five shifts with links, three of them with label pairs.",
  "weekday": 5,
  "plan": {
   "title_de": "Summer Sound Festival {{year}}",
@@ -1379,6 +1379,69 @@
      ]
     }
    ]
+  },
+  {
+   "title_de": "Workshop-Zelt",
+   "title_en": "Workshop Tent",
+   "description_de": "Betreut die Workshops im Zelt neben der Wiese.\n\n**Aufgaben:**\n\n- Zelt und Material vorbereiten\n- Workshop-Leitungen empfangen\n- Anmeldungen und freie Plätze im Blick behalten\n- Zwischen den Workshops aufräumen",
+   "description_en": "Look after the workshops in the tent next to the meadow.\n\n**Duties:**\n\n- Prepare the tent and material\n- Welcome the workshop hosts\n- Keep track of sign-ups and free places\n- Tidy up between workshops",
+   "location_de": "Workshop-Zelt",
+   "location_en": "Workshop tent",
+   "load_factor": 1,
+   "popularity": "auto",
+   "exp_min_count": 0,
+   "shifts": [
+    {
+     "day": 0,
+     "time": "11:00",
+     "duration": 240,
+     "required": 2,
+     "comment_de": "Aufbau und erste Workshops",
+     "comment_en": "Setup and first workshops",
+     "locked": false,
+     "participants": [
+      "Juna",
+      "Malik"
+     ]
+    },
+    {
+     "day": 0,
+     "time": "15:00",
+     "duration": 240,
+     "required": 2,
+     "comment_de": "Nachmittag, am Ende abbauen",
+     "comment_en": "Afternoon, pack up at the end",
+     "locked": false,
+     "participants": [
+      "Ida"
+     ]
+    },
+    {
+     "day": 1,
+     "time": "11:00",
+     "duration": 240,
+     "required": 2,
+     "comment_de": "Vormittag",
+     "comment_en": "Morning",
+     "locked": false,
+     "participants": [
+      "Juna",
+      "Noor"
+     ]
+    },
+    {
+     "day": 1,
+     "time": "15:00",
+     "duration": 180,
+     "required": 2,
+     "comment_de": "Letzte Workshops und Abbau",
+     "comment_en": "Last workshops and teardown",
+     "locked": false,
+     "participants": [
+      "Malik"
+     ]
+    }
+   ]
   }
  ],
  "coordination": {
@@ -1387,5 +1450,281 @@
   "min_rest_minutes": 60,
   "max_day_minutes": 600,
   "show_declined": false
- }
+ },
+ "program": [
+  {
+   "day": 0,
+   "time": "11:00",
+   "duration": 30,
+   "title_de": "Eröffnung",
+   "title_en": "Opening",
+   "description_de": "Begrüßung durch die Orga.",
+   "description_en": "Welcome by the organisers.",
+   "link_url": "",
+   "types": [
+    "Stage Crew",
+    "Stage Tech"
+   ]
+  },
+  {
+   "day": 0,
+   "time": "12:00",
+   "duration": 60,
+   "title_de": "Die Parkbänke",
+   "title_en": "The Park Benches",
+   "description_de": "Akustik-Folk, 4 Personen, 4 Mikrofone.",
+   "description_en": "Acoustic folk, 4 people, 4 microphones.",
+   "link_url": "",
+   "types": [
+    "Stage Crew",
+    "Stage Tech"
+   ]
+  },
+  {
+   "day": 0,
+   "time": "13:30",
+   "duration": 60,
+   "title_de": "Nora Vell",
+   "title_en": "Nora Vell",
+   "description_de": "Solo mit Klavier.",
+   "description_en": "Solo with piano.",
+   "link_url": "",
+   "types": [
+    "Stage Crew",
+    "Stage Tech"
+   ]
+  },
+  {
+   "day": 0,
+   "time": "15:00",
+   "duration": 75,
+   "title_de": "Kollektiv Kupfer",
+   "title_en": "Copper Collective",
+   "description_de": "Brassband mit 9 Personen.",
+   "description_en": "Nine-piece brass band.",
+   "link_url": "",
+   "types": [
+    "Stage Crew",
+    "Stage Tech"
+   ]
+  },
+  {
+   "day": 0,
+   "time": "17:00",
+   "duration": 60,
+   "title_de": "Poetry Slam",
+   "title_en": "Poetry slam",
+   "description_de": "",
+   "description_en": "",
+   "link_url": "",
+   "types": [
+    "Stage Crew",
+    "Stage Tech"
+   ]
+  },
+  {
+   "day": 0,
+   "time": "18:30",
+   "duration": 75,
+   "title_de": "Mondfisch",
+   "title_en": "Sunfish",
+   "description_de": "Indie-Pop. Eigenes Schlagzeug, **langer Umbau**.",
+   "description_en": "Indie pop. Own drum kit, **long changeover**.",
+   "link_url": "https://example.org/mondfisch",
+   "types": [
+    "Stage Crew",
+    "Stage Tech"
+   ]
+  },
+  {
+   "day": 0,
+   "time": "20:15",
+   "duration": 90,
+   "title_de": "The Night Buses",
+   "title_en": "The Night Buses",
+   "description_de": "",
+   "description_en": "",
+   "link_url": "",
+   "types": [
+    "Stage Crew",
+    "Stage Tech"
+   ]
+  },
+  {
+   "day": 0,
+   "time": "22:30",
+   "duration": 90,
+   "title_de": "Headliner: Ada & die Antennen",
+   "title_en": "Headliner: Ada & the Antennas",
+   "description_de": "Mit Pyro-Effekten, Bühnengraben bleibt frei.",
+   "description_en": "With pyro effects, keep the pit clear.",
+   "link_url": "https://example.org/antennen",
+   "types": [
+    "Stage Crew",
+    "Stage Tech"
+   ]
+  },
+  {
+   "day": 1,
+   "time": "00:30",
+   "duration": 90,
+   "title_de": "DJ-Set: Tiefgang",
+   "title_en": "DJ set: Deep End",
+   "description_de": "",
+   "description_en": "",
+   "link_url": "",
+   "types": [
+    "Stage Crew",
+    "Stage Tech"
+   ]
+  },
+  {
+   "day": 1,
+   "time": "14:00",
+   "duration": 60,
+   "title_de": "Sonntagschor",
+   "title_en": "Sunday Choir",
+   "description_de": "40 Stimmen, Podeste aufbauen.",
+   "description_en": "40 voices, set up the risers.",
+   "link_url": "",
+   "types": [
+    "Stage Crew",
+    "Stage Tech"
+   ]
+  },
+  {
+   "day": 1,
+   "time": "15:30",
+   "duration": 60,
+   "title_de": "Kindertheater: Der Dachs",
+   "title_en": "Children's theatre: The Badger",
+   "description_de": "",
+   "description_en": "",
+   "link_url": "",
+   "types": [
+    "Stage Crew",
+    "Stage Tech"
+   ]
+  },
+  {
+   "day": 1,
+   "time": "17:00",
+   "duration": 75,
+   "title_de": "Salzwiesen",
+   "title_en": "Salt Marsh",
+   "description_de": "",
+   "description_en": "",
+   "link_url": "",
+   "types": [
+    "Stage Crew",
+    "Stage Tech"
+   ]
+  },
+  {
+   "day": 1,
+   "time": "20:00",
+   "duration": 60,
+   "title_de": "Ferne Häfen",
+   "title_en": "Distant Harbours",
+   "description_de": "",
+   "description_en": "",
+   "link_url": "",
+   "types": [
+    "Stage Crew",
+    "Stage Tech"
+   ]
+  },
+  {
+   "day": 1,
+   "time": "21:30",
+   "duration": 90,
+   "title_de": "Abschlusskonzert: Kollektiv Kupfer & Gäste",
+   "title_en": "Closing concert: Copper Collective & friends",
+   "description_de": "",
+   "description_en": "",
+   "link_url": "",
+   "types": [
+    "Stage Crew",
+    "Stage Tech"
+   ]
+  },
+  {
+   "day": 0,
+   "time": "11:30",
+   "duration": 90,
+   "title_de": "Siebdruck",
+   "title_en": "Screen printing",
+   "description_de": "Eigene Shirts mitbringen.",
+   "description_en": "Bring your own shirts.",
+   "link_url": "",
+   "types": [
+    "Workshop Tent"
+   ]
+  },
+  {
+   "day": 0,
+   "time": "14:00",
+   "duration": 90,
+   "title_de": "Trommeln für alle",
+   "title_en": "Drumming for everyone",
+   "description_de": "",
+   "description_en": "",
+   "link_url": "",
+   "types": [
+    "Workshop Tent"
+   ]
+  },
+  {
+   "day": 0,
+   "time": "16:30",
+   "duration": 90,
+   "title_de": "Lastenrad reparieren",
+   "title_en": "Cargo bike repair",
+   "description_de": "",
+   "description_en": "",
+   "link_url": "",
+   "types": [
+    "Workshop Tent"
+   ]
+  },
+  {
+   "day": 1,
+   "time": "11:30",
+   "duration": 60,
+   "title_de": "Morgen-Yoga",
+   "title_en": "Morning yoga",
+   "description_de": "Matten liegen im Zelt.",
+   "description_en": "Mats are in the tent.",
+   "link_url": "",
+   "types": [
+    "Workshop Tent"
+   ]
+  },
+  {
+   "day": 1,
+   "time": "13:30",
+   "duration": 90,
+   "title_de": "Kräuterkunde",
+   "title_en": "Foraging herbs",
+   "description_de": "",
+   "description_en": "",
+   "link_url": "",
+   "types": [
+    "Workshop Tent"
+   ]
+  },
+  {
+   "day": 1,
+   "time": "16:00",
+   "duration": 90,
+   "title_de": "Songwriting",
+   "title_en": "Songwriting",
+   "description_de": "Höchstens 12 Plätze.",
+   "description_en": "Limited to 12 places.",
+   "link_url": "https://example.org/songwriting",
+   "types": [
+    "Workshop Tent"
+   ]
+  }
+ ]
 }

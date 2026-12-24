@@ -1,6 +1,6 @@
 # Test scenarios
 
-Creates complete shift plans (types, shifts, sign-ups, people, fields) on a running instance via the API. Python 3 only, no packages.
+Creates complete shift plans (types, shifts, sign-ups, people, fields, program items) on a running instance via the API. Python 3 only, no packages.
 
 ```
 ./scenario.py                                  # list scenarios
@@ -19,7 +19,7 @@ If the instance sits behind oauth2-proxy, pass credentials with `--bearer-token 
 
 | Name | Content |
 |------|---------|
-| `summer-festival` | Two-day volunteer festival made for trying the coordination (switched on, day boundary 04:00, attendance by participants, default target 6 h). 7 types, 59 shifts, 154 sign-ups, one locked shift, five shifts with links (three with DE/EN labels, one with a long label, one with "&"). Required select field "Experience" (New / Experienced / Pro; the option order is the level) is the experience field; 34 of 36 people with a record have a level, everyone else shows "Experience missing". **Bar** (1x Experienced; 2x on Sat 18:00 as per-shift override) and **Stage Tech** (popular, 1x Experienced) need experience. Load factors: Cleanup 2, Bar 1.5, Stage Tech 1.2. Bar shifts are overbooked (10 wishes for 4 places). Targets: Emma 600, Jonas 480, Hannah 240, Tariq 120 min. Absent: Mike/Tom/Yusuf leave Sat 18:00, Omar/Zoe arrive Sun 08:00, Elif/Ravi Sun 08:00-18:00, Lena/Rosa/Sven/Tilda/Uwe leave Sun 12:00. |
+| `summer-festival` | Two-day volunteer festival made for trying the coordination (switched on, day boundary 04:00, attendance by participants, default target 6 h). 8 types, 63 shifts, 160 sign-ups, 20 program items (stage acts for Stage Crew and Stage Tech, workshops for the Workshop Tent), one locked shift, five shifts with links (three with DE/EN labels, one with a long label, one with "&"). Required select field "Experience" (New / Experienced / Pro; the option order is the level) is the experience field; 34 of 36 people with a record have a level, everyone else shows "Experience missing". **Bar** (1x Experienced; 2x on Sat 18:00 as per-shift override) and **Stage Tech** (popular, 1x Experienced) need experience. Load factors: Cleanup 2, Bar 1.5, Stage Tech 1.2. Bar shifts are overbooked (10 wishes for 4 places). Targets: Emma 600, Jonas 480, Hannah 240, Tariq 120 min. Absent: Mike/Tom/Yusuf leave Sat 18:00, Omar/Zoe arrive Sun 08:00, Elif/Ravi Sun 08:00-18:00, Lena/Rosa/Sven/Tilda/Uwe leave Sun 12:00. |
 | `coordination-lab` | One-day plan for the coordination lab (1 day, 7 shifts, 18 sign-ups). Bar A and Bar B run at the same time, so Anna and Cem have two wishes there. Stage Tech 12:00 is very popular (5 wishes for 2 places, automatic level 2) and overlaps both Bars. Ben has overlapping wishes in Bar C and Stage Tech 16:00. Bar C has Dora assigned. The required field "Experience" (New/Experienced/Pro) is set for six of the eleven people (Anna, Ben, Cem, Dora, Eli, Gus); the others have no record and show "Experience missing". Bars need one experienced person. |
 | `handover` | One day, three types, for the drawing of short overlaps: handovers of 15 and 20 minutes, a chain, a locked and an empty shift, one person in both shifts of a handover (no warning), and a 45 minute overlap that stays in two lanes. |
 
@@ -28,6 +28,8 @@ If the instance sits behind oauth2-proxy, pass credentials with `--bearer-token 
 Copy a file in `definitions/`. All days are offsets from the plan start (`0` = first day), `weekday` (0 = Monday) picks the default start. In the plan title and description `{{year}}`, `{{dates_de}}` and `{{dates_en}}` are replaced by the real dates. The `plan` block may have an optional `links` array (max 8 entries, each `{"label_de", "label_en", "url"}`; `url` may use http, https, mailto or tel); without it the plan gets no links. Person fields are referenced by their index in `fields`.
 
 Optional keys: a shift may have `assigned` (names from its participants that get status "assigned") and the overrides `load_factor`, `popularity`, `exp_min_count`, `exp_min_level`. A shift may have a link: `link_url` (http/https) with optional `link_label_de` and `link_label_en` (both or neither, max 60 characters each). The choice field value of a person and `exp_min_level` are option indices (0 = lowest level). `coordination` holds the plan's coordination settings, the field with `"experience": true` becomes the experience field. People need no record: without one they have no field values.
+
+The optional top-level `program` array holds program items: `day`, `time`, `duration` (minutes), `title_de`, `title_en`, `description_de`, `description_en` (Markdown, may be empty), `link_url` (may be empty) and `types`, the English titles of the linked shift types (at most 500 items).
 
 Not part of a scenario: shift type passwords.
 
