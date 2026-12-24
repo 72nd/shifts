@@ -185,6 +185,40 @@ describe('preview', () => {
   });
 });
 
+describe('link labels', () => {
+  const head = 'Day;Start;End;Title;Link;Link label (German);Link label (English)';
+  const url = 'https://example.org';
+  const linked = (extra) => [stored(1, 'A', '2026-05-22T10:00:00', { link_url: url, link_label_de: '', link_label_en: '', ...extra })];
+
+  it('reads both columns; one of them fills both languages', () => {
+    const rows = preview(`${head}\n1;10:00;11:00;A;${url};Folien;Slides\n1;12:00;13:00;B;${url};;Map`).rows;
+    assert.deepEqual(rows.map((r) => [r.item.link_label_de, r.item.link_label_en]), [['Folien', 'Slides'], ['Map', 'Map']]);
+    const [row] = preview(`${head}\n1;10:00;11:00;A;;Folien;`, linked()).rows;
+    assert.deepEqual(row.patch, { link_label_de: 'Folien', link_label_en: 'Folien' });
+  });
+
+  it('a monolingual plan keeps one label', () => {
+    const [row] = preview(`${head}\n1;10:00;11:00;A;${url};Folien;`, [], { multilingual: false }).rows;
+    assert.deepEqual([row.item.link_label_de, row.item.link_label_en], ['', 'Folien']);
+  });
+
+  it('compares with the stored labels and keeps them without a column', () => {
+    const existing = linked({ external_id: 'x', link_label_de: 'Folien', link_label_en: 'Slides' });
+    const table = (de, en) => `${head};ID\n1;10:00;11:00;A;${url};${de};${en};x`;
+    assert.equal(preview(table('Folien', 'Slides'), existing).rows[0].status, 'unchanged');
+    assert.equal(preview(table('', ''), existing).rows[0].status, 'unchanged');
+    assert.equal(preview('1 10-11 A', existing).rows[0].status, 'unchanged');
+    assert.deepEqual(preview(table('Folien', 'Deck'), existing).rows[0].patch, { link_label_en: 'Deck' });
+  });
+
+  it('rejects long labels and labels without a link', () => {
+    assert.deepEqual(keys(`${head}\n1;10:00;11:00;A;${url};${'x'.repeat(61)};y`), ['link_label_long']);
+    const result = preview(`${head}\n1;10:00;11:00;A;;Folien;Slides`);
+    assert.deepEqual(result.rows[0].errors.map((e) => e.key), ['label_without_link']);
+    assert.equal(result.blocked, true);
+  });
+});
+
 describe('missing items', () => {
   const existing = [
     stored(1, 'A', '2026-05-22T10:00:00', { external_id: 'a' }),
@@ -215,7 +249,7 @@ describe('requests', () => {
     assert.deepEqual(requests.update, [{ items: [{ id: 1, duration: 30 }] }]);
     assert.deepEqual(requests.create, [{ items: [{
       start_time: '2026-05-22T13:00:00', duration: 60, title_de: 'B', title_en: 'B',
-      description_de: '', description_en: '', link_url: '', type_ids: [2],
+      description_de: '', description_en: '', link_url: '', link_label_de: '', link_label_en: '', type_ids: [2],
     }] }]);
   });
 
@@ -235,7 +269,7 @@ it('every error reason has a text and every column label is a recognised heading
   const reasons = [
     'bad_day', 'ambiguous_day', 'bad_time', 'bad_end', 'outside', 'bad_duration', 'no_start', 'no_day', 'no_end',
     'unknown_type', 'ambiguous_type', 'no_title', 'title_long', 'description_long', 'bad_link', 'external_id_long',
-    'bad_line', 'duplicate_id', 'duplicate',
+    'bad_line', 'duplicate_id', 'duplicate', 'link_label_long', 'label_without_link',
   ];
   for (const lang of ['de', 'en']) {
     const texts = JSON.parse(readFileSync(new URL(`i18n/${lang}.json`, root), 'utf8')).coord;

@@ -32,6 +32,12 @@
                         {{ template "day-tabs" . }}
                     </div>
                     <!-- Desktop only: lane height and time scale. The middle button shows the scale and resets it. -->
+                    <label class="flex shrink-0 cursor-pointer items-center gap-2 text-sm max-md:hidden" x-show="programItems.length">
+                        <span x-text="$t('shift_plans.view.timeline_program')"></span>
+                        <input type="checkbox" class="toggle toggle-sm toggle-primary"
+                            :checked="timelineProgramShown"
+                            @change="toggleTimelineProgram()">
+                    </label>
                     <label class="flex shrink-0 cursor-pointer items-center gap-2 text-sm max-md:hidden">
                         <span x-text="$t('shift_plans.view.timetable_compact')"></span>
                         <input type="checkbox" class="toggle toggle-sm toggle-primary"
@@ -56,6 +62,15 @@
                             {{ template "icon-plus" "" }}
                         </button>
                     </div>
+                    <button type="button" class="btn btn-ghost btn-square h-full shrink-0 rounded-none border-0 border-s border-base-content/10 focus-visible:outline-offset-[-3px] md:hidden"
+                        x-show="programItems.length" x-cloak
+                        :class="{ 'text-primary': timelineProgramShown }"
+                        :aria-pressed="timelineProgramShown ? 'true' : 'false'"
+                        :aria-label="$t('shift_plans.view.timeline_program')"
+                        :title="$t('shift_plans.view.timeline_program')"
+                        @click="toggleTimelineProgram()">
+                        {{ template "icon-program" "icon-lg" }}
+                    </button>
                     <!-- Phones: two steps, overview (more hours on the screen) and detail -->
                     <button type="button" class="btn btn-ghost btn-square -me-2 h-full shrink-0 rounded-none border-0 border-s border-base-content/10 focus-visible:outline-offset-[-3px] md:hidden"
                         :class="{ 'text-primary': timelineOverview }"
@@ -102,6 +117,9 @@
                                                         <template x-for="box in timelineMarkBoxes(segment)" :key="`mark-${box.cellKey}`">
                                                             <div class="timeline-ruler-mark" :style="timelineMarkStyle(box)" aria-hidden="true"></div>
                                                         </template>
+                                                        <template x-for="mark in timelineProgramMarks(day, segment)" :key="mark.key">
+                                                            <div class="timeline-ruler-mark" :style="timelineProgramMarkStyle(mark, segment)" aria-hidden="true"></div>
+                                                        </template>
                                                         <template x-for="slot in segment.slots" :key="slot.minute">
                                                             <div class="timeline-slot" :class="{ 'is-hour': slot.isHour, 'is-major': timelineSlotIsMajor(slot) }">
                                                                 <span x-show="timelineSlotLabelShown(slot)" x-text="slot.label"></span>
@@ -125,7 +143,26 @@
                         <!-- One row per shift type: caption, then the track over all days -->
                         <template x-for="row in timelineRows" :key="`row-${row.id}`">
                             <section class="timeline-row">
-                                <div class="timeline-caption" :data-tone="row.tone">
+                                <!-- Caption and, in the same line behind it, the program of the type -->
+                                <div class="timeline-captionline" :class="{ 'has-program': timelineProgramVisible && programLines.has(row.id) }">
+                                <template x-if="timelineProgramVisible && programLines.has(row.id)">
+                                    <div class="timeline-program">
+                                        <template x-for="day in timetableModel.days" :key="`program-${row.id}-${day.dateKey}`">
+                                            <div class="timeline-day" :style="timelineDayStyle(day)">
+                                                <template x-for="segment in day.segments" :key="`program-${day.dateKey}-${segment.key}`">
+                                                    <div :class="segment.kind === 'gap' ? 'timeline-program-gap' : 'timeline-program-seg'"
+                                                        :style="timelineSegmentStyle(segment)">
+                                                        <template x-for="part in timelineProgramParts(row, day, segment)" :key="part.key">
+                                                            {{ template "timeline-program-line" . }}
+                                                        </template>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </template>
+                                <div class="timeline-caption" :data-tone="row.tone"
+                                    x-init="new ResizeObserver(() => $el.closest('.timeline-row').style.setProperty('--caption-w', $el.offsetWidth + 'px')).observe($el)">
                                     <h2 class="min-w-0 truncate text-sm font-medium" :title="row.title" x-text="row.title"></h2>
                                     <button type="button" x-show="isAdmin"
                                         @click="openShiftTypeModal(shiftTypes.find(t => t.id === row.id))"
@@ -134,6 +171,7 @@
                                         :title="$t('shift_plans.view.edit_shift_type')">
                                         {{ template "icon-pencil-square" "" }}
                                     </button>
+                                </div>
                                 </div>
                                 <div class="timeline-track" :class="{ 'has-handover': row.hasHandover }" :style="`--lanes: ${row.lanes}`">
                                     <template x-for="day in timetableModel.days" :key="`track-${row.id}-${day.dateKey}`">
@@ -206,5 +244,25 @@
         <span class="inline-flex text-warning" x-show="shiftHasCollision(shift.id)">{{ template "icon-warning" "" }}</span>
     </span>
     <span x-show="timelineBarShowsNames(shift)" class="truncate" x-text="shift.participants.map(p => p.name).join(', ')"></span>
+</button>
+{{ end }}
+
+{{ define "timeline-program-line" }}
+<!-- One program line: like a dimension line, no box, so it does not read as a shift. Alpine scope: `row`, `day`, `part`. -->
+<button type="button" class="timeline-program-line"
+    :class="{ 'is-continuation': part.isContinuation, 'is-continued': part.continues, 'is-dimmed': (filterManager.selectedTypes.length && !filterManager.selectedTypes.includes(row.id)) || (filterManager.selectedDays.length && !filterManager.selectedDays.includes(day.dateKey)) }"
+    :style="timelineProgramStyle(part, segment)"
+    :data-program-key="part.key"
+    aria-haspopup="dialog"
+    :aria-expanded="programPopoverKey === part.key ? 'true' : 'false'"
+    :title="timelineProgramLabel(part)"
+    :aria-label="timelineProgramLabel(part)"
+    @click="openProgramPopover(row.id, part)"
+    @mouseenter="timelineProgramMark = { ...part, day: day.dateKey }" @mouseleave="timelineProgramMark = null"
+    @focus="timelineProgramMark = { ...part, day: day.dateKey }" @blur="timelineProgramMark = null">
+    <span class="timeline-program-title" x-show="part.isMain" aria-hidden="true">
+        <span class="truncate" x-show="timelineProgramShowsTitle(part)" x-text="programTitle(programById(part.ids[0]))"></span>
+        <span class="shrink-0" x-show="part.ids.length > 1" x-text="`+${part.ids.length - 1}`"></span>
+    </span>
 </button>
 {{ end }}

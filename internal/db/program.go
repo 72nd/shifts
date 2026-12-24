@@ -9,7 +9,7 @@ import (
 	"github.com/mattn/go-sqlite3"
 )
 
-const programColumns = `id, start_time, duration, title_de, title_en, description_de, description_en, link_url, external_id`
+const programColumns = `id, start_time, duration, title_de, title_en, description_de, description_en, link_url, link_label_de, link_label_en, external_id`
 
 // ListProgram returns the program items of a plan ordered by start time.
 func (db *DB) ListProgram(planID int64) ([]model.ProgramItem, error) {
@@ -39,7 +39,7 @@ func queryProgram(tx *sql.Tx, where string, arg any) ([]model.ProgramItem, error
 	for rows.Next() {
 		it := model.ProgramItem{TypeIDs: []int64{}}
 		if err := rows.Scan(&it.ID, &it.StartTime, &it.Duration, &it.TitleDE, &it.TitleEN,
-			&it.DescriptionDE, &it.DescriptionEN, &it.LinkURL, &it.ExternalID); err != nil {
+			&it.DescriptionDE, &it.DescriptionEN, &it.LinkURL, &it.LinkLabelDE, &it.LinkLabelEN, &it.ExternalID); err != nil {
 			return nil, fmt.Errorf("failed to scan program item: %w", err)
 		}
 		if it.DescriptionDE != "" {
@@ -86,10 +86,12 @@ func (db *DB) CreateProgramItems(planID int64, reqs []model.ProgramItemRequest) 
 		}
 		for i, req := range reqs {
 			res, err := tx.Exec(`INSERT INTO program_items
-				(plan_id, start_time, duration, title_de, title_en, description_de, description_en, link_url, external_id)
-				VALUES (?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?, ''))`,
+				(plan_id, start_time, duration, title_de, title_en, description_de, description_en,
+				 link_url, link_label_de, link_label_en, external_id)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?, ''))`,
 				planID, req.StartTime, req.Duration, req.TitleDE, req.TitleEN,
-				req.DescriptionDE, req.DescriptionEN, req.LinkURL, req.ExternalID)
+				req.DescriptionDE, req.DescriptionEN, req.LinkURL,
+				req.LinkLabelDE, req.LinkLabelEN, req.ExternalID)
 			if err != nil {
 				return programWriteError(i, "insert", err)
 			}
@@ -130,10 +132,12 @@ func (db *DB) UpdateProgramItems(planID int64, patches []model.ProgramItemPatch)
 				start_time = COALESCE(?, start_time), duration = COALESCE(?, duration),
 				title_de = COALESCE(?, title_de), title_en = COALESCE(?, title_en),
 				description_de = COALESCE(?, description_de), description_en = COALESCE(?, description_en),
-				link_url = COALESCE(?, link_url), external_id = COALESCE(?, external_id)
+				link_url = COALESCE(?, link_url), link_label_de = COALESCE(?, link_label_de),
+				link_label_en = COALESCE(?, link_label_en), external_id = COALESCE(?, external_id)
 				WHERE id = ? AND plan_id = ?`,
 				nullableDateTime(p.StartTime), p.Duration, p.TitleDE, p.TitleEN,
-				p.DescriptionDE, p.DescriptionEN, p.LinkURL, p.ExternalID, p.ID, planID)
+				p.DescriptionDE, p.DescriptionEN, p.LinkURL,
+				p.LinkLabelDE, p.LinkLabelEN, p.ExternalID, p.ID, planID)
 			if err != nil {
 				return programWriteError(i, "update", err)
 			}

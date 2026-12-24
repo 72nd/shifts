@@ -12,6 +12,7 @@ import {
     sanitizeZoom, stepZoom, zoomPercent, barWidthRem, anchoredScrollLeft
 } from './timeline-zoom.js';
 
+const PROGRAM_TITLE_REM = 2.5; // narrower program lines have no title
 const NOW_REFRESH_MS = 60 * 1000;
 const ZOOM_KEY = 'timeline_zoom';
 const OVERVIEW_KEY = 'timeline_overview'; // phones: '1' while the overview is on
@@ -173,6 +174,52 @@ export function timelineViewState() {
             return boxes;
         },
 
+        /** Program lines of a row that start in a segment. */
+        timelineProgramParts(row, day, segment) {
+            if (segment.kind !== 'visible') return [];
+            return (this.programLines.get(row.id)?.get(day.dateKey) ?? [])
+                .filter(part => part.start >= segment.start && part.start < segment.end);
+        },
+
+        /** A few letters say nothing: short lines stay bare, their popover names them. */
+        timelineProgramShowsTitle(part) {
+            return barWidthRem(part.end - part.start, this.timelineScale) >= PROGRAM_TITLE_REM;
+        },
+
+        timelineProgramStyle(part, segment) {
+            const slot = 'var(--timeline-slot-width)';
+            const gapLeft = part.isContinuation ? 0 : 1;
+            const gapRight = part.continues ? 0 : 1;
+            return {
+                left: `calc(${part.start - segment.start} * ${slot} / 15 + ${gapLeft}px)`,
+                width: `max(0.75rem, calc(${part.end - part.start} * ${slot} / 15) - ${gapLeft + gapRight}px)`
+            };
+        },
+
+        timelineProgramLabel(part) {
+            const items = part.ids.map(id => this.programById(id)).filter(Boolean);
+            if (!items.length) return '';
+            if (items.length === 1) {
+                return this.$t('shift_plans.view.program_line_label', { time: this.programTime(items[0]), title: this.programTitle(items[0]) });
+            }
+            return this.$t('shift_plans.view.program_group_label', { count: items.length, titles: items.map(i => this.programTitle(i)).join(', ') });
+        },
+
+        /** The marked program line, if it lies in this segment of this day. */
+        timelineProgramMarks(day, segment) {
+            const mark = this.timelineProgramMark;
+            if (!mark || mark.day !== day.dateKey || segment.kind !== 'visible' || mark.start < segment.start || mark.start >= segment.end) return [];
+            return [mark];
+        },
+
+        timelineProgramMarkStyle(mark, segment) {
+            const slot = 'var(--timeline-slot-width)';
+            return {
+                left: `calc(${mark.start - segment.start} * ${slot} / 15)`,
+                width: `max(${slot}, calc(${mark.end - mark.start} * ${slot} / 15))`
+            };
+        },
+
         timelineMarkStyle(shift) {
             const slot = 'var(--timeline-slot-width)';
             return {
@@ -283,6 +330,7 @@ export function timelineViewState() {
                 if (head) scroller.scrollLeft = anchoredScrollLeft(head.offsetLeft, head.offsetWidth, anchor.fraction, anchor.x);
                 this.syncTimelineHead();
                 if (this.shiftPopoverId !== null) this.positionShiftPopover();
+                if (this.programPopoverKey !== null) this.positionProgramPopover();
             });
         },
 

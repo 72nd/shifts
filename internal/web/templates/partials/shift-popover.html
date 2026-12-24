@@ -3,13 +3,35 @@
      neighbouring shifts stay in view; a bottom sheet below 640 px. Closes on a click outside and on Esc (popover="auto").
      Actions that open their own dialog close it first (shiftPopoverAction). -->
 <div id="shift_popover" popover="auto" tabindex="-1"
-    class="fixed m-0 inset-auto w-[min(22rem,calc(100vw-1rem))] max-h-[min(32rem,calc(100vh-1rem))] overflow-y-auto p-3 rounded-box border border-base-content/20 bg-base-100 text-base-content shadow-lg max-sm:inset-x-0 max-sm:bottom-0 max-sm:w-full max-sm:max-h-[80vh] max-sm:rounded-b-none max-sm:border-b-0 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+    class="view-popover fixed m-0 inset-auto w-[min(22rem,calc(100vw-1rem))] max-h-[min(32rem,calc(100vh-1rem))] overflow-y-auto p-3 rounded-box border border-base-content/20 bg-base-100 text-base-content shadow-lg max-sm:inset-x-0 max-sm:bottom-0 max-sm:w-full max-sm:max-h-[80vh] max-sm:rounded-b-none max-sm:border-b-0 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     :class="{ 'invisible': !shiftPopoverPos }"
     :style="shiftPopoverPos?.left !== undefined ? `left: ${shiftPopoverPos.left}px; top: ${shiftPopoverPos.top}px` : ''"
-    x-effect="shiftPopoverId !== null && !shiftPopoverShift && closeShiftPopover(false)"
+    x-effect="shiftPopoverId !== null && !shiftPopoverShift && closeShiftPopover(false); shiftProgramId !== null && !shiftProgramItem && (shiftProgramId = null)"
     @toggle="onShiftPopoverToggle($event)"
     @keydown.escape.stop="closeShiftPopover()">
-    <template x-if="shiftPopoverShift">
+    <!-- Detail view of a program item, in place of the shift -->
+    <template x-if="shiftPopoverShift && shiftProgramItem">
+        <div class="flex flex-col gap-2">
+            <template x-for="item in [shiftProgramItem]" :key="item.id">
+                <div class="flex flex-col gap-2">
+                    <header class="flex items-start gap-2">
+                        <button type="button" class="btn btn-ghost btn-circle btn-sm relative -ml-1 -mt-1 shrink-0 after:absolute after:-inset-1.5 after:content-['']"
+                            :aria-label="$t('shift_plans.view.program_back_shift')" :title="$t('shift_plans.view.program_back_shift')"
+                            @click="leaveShiftProgramItem()">
+                            {{ template "icon-chevron-left" "icon-lg" }}
+                        </button>
+                        {{ template "program-detail-head" . }}
+                        <button type="button" class="btn btn-ghost btn-circle btn-sm relative -mr-1 -mt-1 ml-auto shrink-0 after:absolute after:-inset-1.5 after:content-['']"
+                            :aria-label="$t('common.close')" @click="closeShiftPopover()">
+                            {{ template "icon-close" "" }}
+                        </button>
+                    </header>
+                    {{ template "program-detail-body" . }}
+                </div>
+            </template>
+        </div>
+    </template>
+    <template x-if="shiftPopoverShift && !shiftProgramItem">
         <div class="flex flex-col gap-2">
             <!-- What, when, how full -->
             <header class="flex items-start justify-between gap-2">
@@ -48,6 +70,26 @@
 
             <div x-show="shiftPopoverShift?.comment" class="md-content text-sm text-base-content/80 [&_p]:mb-0"
                 x-html="shiftPopoverShift?.commentHtml || ''"></div>
+
+            <!-- What runs during the shift -->
+            <template x-if="shiftProgram.length">
+                <section>
+                    <h3 class="sr-only" x-text="$t('shift_plans.view.program_during')"></h3>
+                    <ul>
+                        <template x-for="item in programRows(shiftProgram)" :key="item.id">
+                            <li>
+                                <button type="button" class="program-row" :data-program-row="item.id" :aria-label="programRowLabel(item)"
+                                    @click="showShiftProgramItem(item.id)">
+                                    {{ template "program-row-content" . }}
+                                </button>
+                            </li>
+                        </template>
+                    </ul>
+                    <button type="button" class="link link-primary text-sm min-h-[var(--ctl-h)]" x-show="programRowsHidden(shiftProgram)"
+                        @click="programRowsAll = true; $nextTick(() => positionShiftPopover())"
+                        x-text="$t('shift_plans.view.program_more', { count: programRowsHidden(shiftProgram) })"></button>
+                </section>
+            </template>
 
             <!-- Participants: one row per name -->
             <section>
@@ -91,7 +133,7 @@
             </section>
 
             <!-- Toolbar: join (blue +) first, then the admin tools; delete last and in the error colour -->
-            <div x-show="shiftPopoverShift?.canRegister || isAdmin || shiftPopoverShift?.linkUrl" class="flex flex-wrap items-center gap-1 border-t border-base-content/10 pt-2">
+            <div x-show="shiftPopoverShift?.canRegister || isAdmin || shiftPopoverShift?.linkUrl" class="pop-tools flex flex-wrap items-center gap-1 border-t border-base-content/10 pt-2">
                 <button type="button" class="btn btn-primary gap-1"
                     x-show="shiftPopoverShift?.canRegister"
                     :aria-label="$t('shift_plans.view.register')" :title="$t('shift_plans.view.register')"

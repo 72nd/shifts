@@ -91,7 +91,7 @@ The JSON export of the whole plan (without `day`, `status`, `type_ids` and `sear
 `GET /plans/{token}/events` is a Server-Sent Events stream (404 if realtime is disabled). Events:
 
 - `hello`: `{instance, rev, viewers}`, sent first.
-- `change`: `{rev, scope, viewers}`. `scope` is `participants`, `shifts`, `types`, `plan` or `deleted`. Clients reload the affected data.
+- `change`: `{rev, scope, viewers}`. `scope` is `participants`, `shifts`, `types`, `program`, `plan` or `deleted`. Clients reload the affected data. Changes in quick succession arrive as one event: `program` together with another scope is sent as `plan`, so a client must also reload the program on `plan`.
 - `presence`: `{viewers}`.
 
 ## Shift types
@@ -189,7 +189,7 @@ Program items are things that happen at the event, such as talks or acts. An ite
 | `PUT /plans/{token}/program/batch` | admin | Change up to 500 items. Items carry the `id` and only the fields to change, returns `{"updated": [...]}`. |
 | `DELETE /plans/{token}/program/batch` | admin | Delete up to 500 items. Body `{"ids": [...]}`, returns `{"deleted": [...]}`. |
 
-Fields: `start_time`, `duration` (minutes), `title_en`, `title_de` (required in multilingual plans, ignored otherwise), optional `description_de`, `description_en` (Markdown), `link_url` (`http` or `https`), optional `external_id` and `type_ids`. `external_id` is the ID of the item in the system it comes from (at most 200 characters). It is unique in the plan (a second use answers 409), so a sync can fetch the program, match by it and update instead of creating duplicates. Replacing an item without `external_id` keeps it, `""` removes it. Use an ID that stays the same across releases of the source. The start must lie within the plan period like the start of a shift. Titles are plain text. Batches are all or nothing: an invalid item answers 400, an unknown item or shift type 404, and the message names the position (`items[3]`). The admin export contains the items as `program`. Deleting a shift type keeps its items without that link.
+Fields: `start_time`, `duration` (minutes), `title_en`, `title_de` (required in multilingual plans, ignored otherwise), optional `description_de`, `description_en` (Markdown), `link_url` (`http` or `https`), optional `link_label_de` and `link_label_en` (button label of the link, at most 60 characters; empty shows "Link öffnen" or "Open link"), optional `external_id` and `type_ids`. `external_id` is the ID of the item in the system it comes from (at most 200 characters). It is unique in the plan (a second use answers 409), so a sync can fetch the program, match by it and update instead of creating duplicates. Replacing an item without `external_id` keeps it, `""` removes it. Use an ID that stays the same across releases of the source. The start must lie within the plan period like the start of a shift. Titles and link labels are plain text. A label needs a `link_url`, and in a multilingual plan the two labels are filled together or not at all; a monolingual plan uses only `link_label_en`. Batches are all or nothing: an invalid item answers 400, an unknown item or shift type 404, and the message names the position (`items[3]`). The admin export contains the items as `program`. Deleting a shift type keeps its items without that link.
 
 ```sh
 curl -X POST https://example.org/api/plans/TOKEN/program/batch \

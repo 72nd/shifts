@@ -49,7 +49,7 @@ func (s *Server) handleCreateProgramItem(w http.ResponseWriter, r *http.Request)
 		s.respondProgramError(w, err)
 		return
 	}
-	s.notifyPlanChanged(plan.ID, scopeTypes)
+	s.notifyPlanChanged(plan.ID, scopeProgram)
 	s.respondJSON(w, items[0])
 }
 
@@ -70,6 +70,7 @@ func (s *Server) handleUpdateProgramItem(w http.ResponseWriter, r *http.Request)
 	items, err := s.db.UpdateProgramItems(plan.ID, []model.ProgramItemPatch{{
 		ID: id, StartTime: &req.StartTime, Duration: &req.Duration, TitleDE: &req.TitleDE, TitleEN: &req.TitleEN,
 		DescriptionDE: &req.DescriptionDE, DescriptionEN: &req.DescriptionEN, LinkURL: &req.LinkURL,
+		LinkLabelDE: &req.LinkLabelDE, LinkLabelEN: &req.LinkLabelEN,
 		ExternalID: req.ExternalID,
 		TypeIDs:    req.TypeIDs,
 	}})
@@ -77,7 +78,7 @@ func (s *Server) handleUpdateProgramItem(w http.ResponseWriter, r *http.Request)
 		s.respondProgramError(w, err)
 		return
 	}
-	s.notifyPlanChanged(plan.ID, scopeTypes)
+	s.notifyPlanChanged(plan.ID, scopeProgram)
 	s.respondJSON(w, items[0])
 }
 
@@ -90,7 +91,7 @@ func (s *Server) handleDeleteProgramItem(w http.ResponseWriter, r *http.Request)
 		s.respondProgramError(w, err)
 		return
 	}
-	s.notifyPlanChanged(plan.ID, scopeTypes)
+	s.notifyPlanChanged(plan.ID, scopeProgram)
 	s.respondNoContent(w)
 }
 
@@ -112,7 +113,7 @@ func (s *Server) handleBatchCreateProgram(w http.ResponseWriter, r *http.Request
 		s.respondProgramError(w, err)
 		return
 	}
-	s.notifyPlanChanged(plan.ID, scopeTypes)
+	s.notifyPlanChanged(plan.ID, scopeProgram)
 	s.respondJSON(w, model.BatchProgramCreateResponse{Created: items})
 }
 
@@ -134,7 +135,7 @@ func (s *Server) handleBatchUpdateProgram(w http.ResponseWriter, r *http.Request
 		s.respondProgramError(w, err)
 		return
 	}
-	s.notifyPlanChanged(plan.ID, scopeTypes)
+	s.notifyPlanChanged(plan.ID, scopeProgram)
 	s.respondJSON(w, model.BatchProgramUpdateResponse{Updated: items})
 }
 
@@ -155,7 +156,7 @@ func (s *Server) handleBatchDeleteProgram(w http.ResponseWriter, r *http.Request
 		s.respondProgramError(w, err)
 		return
 	}
-	s.notifyPlanChanged(plan.ID, scopeTypes)
+	s.notifyPlanChanged(plan.ID, scopeProgram)
 	s.respondJSON(w, model.BatchProgramDeleteResponse{Deleted: req.IDs})
 }
 

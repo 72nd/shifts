@@ -1108,14 +1108,175 @@
   height: 0.75rem;
 }
 
-/* Toolbox buttons: 44 px touch targets (daisyUI btn-sm is 32 px) */
-#timeline_shift_popover .btn-sm:not(.btn-circle) {
-  height: 2.75rem;
-  min-height: 2.75rem;
+/* Popovers of shifts and program items: the tools stay at the bottom while the content scrolls */
+.view-popover .pop-tools {
+  position: sticky;
+  bottom: -0.75rem;
+  z-index: 1;
+  margin: 0 -0.75rem -0.75rem;
+  padding: 0.5rem 0.75rem 0.75rem;
+  background: oklch(var(--b1));
 }
 
-#timeline_shift_popover .btn-square {
-  width: 2.75rem;
+@media (max-width: 639px) {
+  .view-popover .pop-tools {
+    bottom: calc(-1 * max(0.75rem, env(safe-area-inset-bottom)));
+    margin-bottom: calc(-1 * max(0.75rem, env(safe-area-inset-bottom)));
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+}
+
+/* Toolbox buttons: 44 px touch targets (daisyUI btn-sm is 32 px) */
+@media (pointer: coarse) {
+  .pop-tools .btn-sm:not(.btn-circle) {
+    height: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .pop-tools .btn-square {
+    width: 2.75rem;
+  }
+}
+
+/* One program item in a popover: time, duration, title */
+.program-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 1.75rem;
+  text-align: left;
+  font-size: 0.875rem;
+  border-radius: var(--radius-inner);
+}
+
+.program-row:hover {
+  background: oklch(var(--b2));
+}
+
+.program-row-time,
+.program-row-duration {
+  flex: none;
+  color: oklch(var(--bc) / 0.7);
+  font-variant-numeric: tabular-nums;
+}
+
+.program-row-time {
+  min-width: 5.5rem;
+}
+
+.program-row-duration {
+  min-width: 3.25rem; /* "1 h 15′", so the titles stay in one column */
+}
+
+@media (pointer: coarse) {
+  .program-row {
+    min-height: 2.75rem;
+  }
+}
+
+/* Program of the timeline: in the caption line, behind the sticky caption */
+.timeline-captionline {
+  display: grid;
+  grid-template-columns: 100%;
+}
+
+.timeline-captionline > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.timeline-captionline > .timeline-caption {
+  justify-self: start;
+  z-index: 2;
+}
+
+.timeline-captionline.has-program > .timeline-caption {
+  background: oklch(var(--b1));
+}
+
+@media (max-width: 767px) {
+  .timeline-captionline.has-program > .timeline-caption {
+    max-width: 45vw;
+  }
+}
+
+.timeline-program {
+  display: flex;
+  min-height: 1.5rem;
+}
+
+.timeline-program-seg {
+  position: relative;
+  flex: none;
+  width: calc(var(--slots) * var(--timeline-slot-width));
+}
+
+.timeline-program-gap {
+  flex: none;
+  width: var(--timeline-gap-width);
+}
+
+.timeline-program-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: oklch(var(--bc) / 0.8);
+  cursor: pointer;
+}
+
+/* The line with its end ticks */
+.timeline-program-line::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 0;
+  left: 0;
+  height: 6px;
+  border: 1px solid oklch(var(--bc) / 0.4);
+  border-bottom: 0;
+}
+
+/* The two parts of an item over the day boundary have no tick where they meet */
+.timeline-program-line.is-continuation::before {
+  border-left: 0;
+}
+
+.timeline-program-line.is-continued::before {
+  border-right: 0;
+}
+
+/* Short items stay easy to hit */
+@media (pointer: coarse) {
+  .timeline-program-line::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: max(100%, 2.75rem);
+    transform: translateX(-50%);
+  }
+}
+
+/* Stays readable next to the caption while its line is in view */
+.timeline-program-title {
+  position: sticky;
+  left: var(--caption-w, 0px);
+  display: flex;
+  gap: 0.25rem;
+  max-width: 100%;
+  padding: 0 0.125rem;
+}
+
+.timeline-program-line.is-dimmed {
+  opacity: 0.35;
 }
 
 /* A name in the toolbox; a button when the person can be removed */

@@ -1,0 +1,136 @@
+{{ define "program-popover" }}
+<!-- Popover of a program line of the timeline; same frame and behaviour as the shift popover. A line with
+     several items shows their rows first. -->
+<div id="program_popover" popover="auto" tabindex="-1"
+    class="view-popover fixed m-0 inset-auto w-[min(22rem,calc(100vw-1rem))] max-h-[min(32rem,calc(100vh-1rem))] overflow-y-auto p-3 rounded-box border border-base-content/20 bg-base-100 text-base-content shadow-lg max-sm:inset-x-0 max-sm:bottom-0 max-sm:w-full max-sm:max-h-[80vh] max-sm:rounded-b-none max-sm:border-b-0 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+    :class="{ 'invisible': !programPopoverPos }"
+    :style="programPopoverPos?.left !== undefined ? `left: ${programPopoverPos.left}px; top: ${programPopoverPos.top}px` : ''"
+    x-effect="programPopoverKey !== null && (!programPopoverItems.length || (programPopoverItemId !== null && !programPopoverItem)) && closeProgramPopover(false)"
+    @toggle="onProgramPopoverToggle($event)"
+    @keydown.escape.stop="closeProgramPopover()">
+    <template x-if="programPopoverKey !== null && programPopoverItem">
+        <div class="flex flex-col gap-2">
+            <template x-for="item in [programPopoverItem]" :key="item.id">
+                <div class="flex flex-col gap-2">
+                    <header class="flex items-start gap-2">
+                        <button type="button" x-show="programPopoverIds.length > 1" class="btn btn-ghost btn-circle btn-sm relative -ml-1 -mt-1 shrink-0 after:absolute after:-inset-1.5 after:content-['']"
+                            :aria-label="$t('shift_plans.view.program_back_list')" :title="$t('shift_plans.view.program_back_list')"
+                            @click="leaveProgramPopoverItem()">
+                            {{ template "icon-chevron-left" "icon-lg" }}
+                        </button>
+                        {{ template "program-detail-head" . }}
+                        <button type="button" class="btn btn-ghost btn-circle btn-sm relative -mr-1 -mt-1 ml-auto shrink-0 after:absolute after:-inset-1.5 after:content-['']"
+                            :aria-label="$t('common.close')" @click="closeProgramPopover()">
+                            {{ template "icon-close" "" }}
+                        </button>
+                    </header>
+
+                    <!-- Missing shifts, admins only -->
+                    <template x-if="isAdmin && programIssues(item).length">
+                        <ul class="space-y-1">
+                            <template x-for="(issue, i) in programIssues(item)" :key="i">
+                                <li class="flex flex-wrap items-center gap-2 text-sm">
+                                    <span class="inline-flex shrink-0 text-warning">{{ template "icon-warning" "" }}</span>
+                                    <span x-text="issue.problem.kind === 'no_shift' && item.type_ids.length === 1 ? $t('shift_plans.view.program_no_shift') : issue.text"></span>
+                                    <button type="button" class="btn" @click="programAddShift(issue)" x-text="$t('coord.program_add_shift')"></button>
+                                </li>
+                            </template>
+                        </ul>
+                    </template>
+
+                    {{ template "program-detail-body" . }}
+                </div>
+            </template>
+        </div>
+    </template>
+    <template x-if="programPopoverKey !== null && !programPopoverItem && programPopoverItems.length">
+        <div class="flex flex-col gap-2">
+            <header class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                    <h2 class="text-base font-semibold leading-tight" x-text="$t('shift_plans.view.program_count', { count: programPopoverItems.length })"></h2>
+                    <p class="text-sm text-base-content/70 truncate mt-0.5" x-text="typeTitle(shiftTypes.find(t => t.id === programPopoverTypeId))"></p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-circle btn-sm relative -mr-1 -mt-1 shrink-0 after:absolute after:-inset-1.5 after:content-['']"
+                    :aria-label="$t('common.close')" @click="closeProgramPopover()">
+                    {{ template "icon-close" "" }}
+                </button>
+            </header>
+            <ul>
+                <template x-for="item in programPopoverItems" :key="item.id">
+                    <li>
+                        <button type="button" class="program-row" :data-program-row="item.id" :aria-label="programRowLabel(item)"
+                            @click="showProgramPopoverItem(item.id)">
+                            {{ template "program-row-content" . }}
+                        </button>
+                    </li>
+                </template>
+            </ul>
+        </div>
+    </template>
+</div>
+
+<dialog id="program_delete_modal" class="modal" aria-labelledby="program_delete_modal-title">
+    <div class="modal-box max-w-md">
+        <h2 id="program_delete_modal-title" class="text-lg font-semibold mb-4" x-text="$t('shift_plans.view.program_delete_question')"></h2>
+        <p class="text-base-content/70" x-text="programToDelete ? $t('coord.program_delete_confirm', { title: programTitle(programToDelete) }) : ''"></p>
+        <p class="mt-2 text-sm text-error" role="alert" x-show="programDeleteError" x-text="programDeleteError"></p>
+        <div class="modal-action border-t border-base-content/20 pt-4 mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="btn" @click="$el.closest('dialog').close()" x-text="$t('common.cancel')"></button>
+            <button type="button" class="btn btn-error" :disabled="programDeleting" @click="deleteProgramItem($el.closest('dialog'))" x-text="$t('coord.program_delete')"></button>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button x-text="$t('a11y.close_dialog')"></button>
+    </form>
+</dialog>
+{{ end }}
+
+{{ define "program-row-content" }}
+<!-- One compact program row: time, duration, title. Alpine scope: `item`. -->
+<span class="program-row-time" x-text="programTime(item)"></span>
+<span class="program-row-duration" x-text="programDuration(item)"></span>
+<span class="min-w-0 grow truncate" :title="programTitle(item)" x-text="programTitle(item)"></span>
+{{ template "icon-chevron-right" "shrink-0 opacity-50" }}
+{{ end }}
+
+{{ define "program-detail-head" }}
+<!-- Title, date, time, duration and types of an item. Alpine scope: `item`. -->
+<div class="min-w-0">
+    <h2 class="text-base font-semibold leading-tight break-words outline-none" tabindex="-1" data-program-title x-text="programTitle(item)"></h2>
+    <p class="text-sm leading-5 text-base-content/70 mt-0.5 flex flex-wrap gap-x-2 tabular-nums">
+        <span x-text="programDate(item)"></span>
+        <span x-text="programTime(item)"></span>
+        <span x-text="programDuration(item)" :aria-label="programDurationWords(item)"></span>
+        <span x-text="programTypeNames(item)"></span>
+    </p>
+</div>
+{{ end }}
+
+{{ define "program-detail-body" }}
+<!-- Description (cut after some lines), link and admin tools. Alpine scope: `item`. -->
+<div x-show="programDescription(item)" x-data="{ open: false, clamped: false }"
+    x-init="requestAnimationFrame(() => clamped = $refs.text.scrollHeight > $refs.text.clientHeight + 1)">
+    <div x-ref="text" class="md-content text-sm text-base-content/80 [&_p]:mb-0" :class="{ 'line-clamp-6': !open }"
+        x-html="programDescription(item)"></div>
+    <button type="button" x-show="clamped" class="link link-primary text-sm min-h-[var(--ctl-h)]" :aria-expanded="open ? 'true' : 'false'"
+        @click="open = !open" x-text="$t(open ? 'shift_plans.view.program_show_less' : 'shift_plans.view.program_show_more')"></button>
+</div>
+<div x-show="programLinkUrl(item) || isAdmin" class="pop-tools flex items-center gap-1 border-t border-base-content/10 pt-2">
+    <a x-show="programLinkUrl(item)" :href="programLinkUrl(item)" target="_blank" rel="noopener noreferrer nofollow"
+        class="btn btn-outline border-base-content/20 flex-nowrap min-w-0 gap-1" :title="programLinkUrl(item)"
+        :aria-label="programLinkLabel(item) + ', ' + $t('shift_plans.view.link_external')">
+        {{ template "icon-external-link" "shrink-0" }}
+        <span class="truncate" x-text="programLinkLabel(item)"></span>
+    </a>
+    <div x-show="isAdmin" class="ml-auto flex shrink-0 items-center gap-1">
+        <button type="button" class="btn btn-ghost btn-square btn-sm"
+            :aria-label="$t('shift_plans.view.program_edit')" :title="$t('shift_plans.view.program_edit')" @click="programEdit(item)">
+            {{ template "icon-pencil-square" "icon-lg" }}
+        </button>
+        <button type="button" class="btn btn-ghost btn-square btn-sm ml-1 text-error"
+            :aria-label="$t('coord.program_delete')" :title="$t('coord.program_delete')" @click="askProgramDelete(item)">
+            {{ template "icon-trash" "icon-lg" }}
+        </button>
+    </div>
+</div>
+{{ end }}

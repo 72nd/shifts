@@ -11,11 +11,12 @@ import (
 	"time"
 )
 
-// Realtime scopes, ordered by rank: when events are coalesced the highest rank wins.
+// Realtime scopes. See mergeScope for how coalesced events combine them.
 const (
 	scopeParticipants = "participants"
 	scopeShifts       = "shifts"
 	scopeTypes        = "types"
+	scopeProgram      = "program"
 	scopePlan         = "plan"
 	scopeDeleted      = "deleted"
 )
@@ -26,6 +27,23 @@ var scopeRank = map[string]int{
 	scopeTypes:        3,
 	scopePlan:         4,
 	scopeDeleted:      5,
+}
+
+// mergeScope returns the scope of one event that covers both changes. The highest rank wins, as
+// a reload for it includes the lower ones. "program" is not part of that order: combined with any
+// other scope it becomes "plan" (reload everything), so that neither change gets lost.
+func mergeScope(pending, scope string) string {
+	switch {
+	case pending == "" || pending == scope:
+		return scope
+	case pending == scopeDeleted || scope == scopeDeleted:
+		return scopeDeleted
+	case pending == scopeProgram || scope == scopeProgram:
+		return scopePlan
+	case scopeRank[scope] > scopeRank[pending]:
+		return scope
+	}
+	return pending
 }
 
 const (
@@ -120,9 +138,7 @@ func (h *realtimeHub) Publish(planID int64, scope string) {
 	defer h.mu.Unlock()
 	p := h.plan(planID)
 	p.rev++
-	if scopeRank[scope] >= scopeRank[p.scope] {
-		p.scope = scope
-	}
+	p.scope = mergeScope(p.scope, scope)
 	if len(p.subs) > 0 {
 		h.arm(planID, p)
 	}

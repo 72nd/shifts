@@ -66,7 +66,11 @@ export function timetableViewState() {
         initTimetableModel() {
             Alpine.effect(() => {
                 if (!this.isTimetableView && !this.isTimelineView) return;
+                const types = this.shiftTypes || [];
+                const withProgram = this.isTimelineView && this.timelineProgramVisible;
                 this.timetableModel = buildTimetableModel({
+                    // Timeline only: program times open collapsed empty stretches
+                    extraIntervals: withProgram ? this.programIntervals(types.filter(t => t.shifts?.length).map(t => t.id)) : {},
                     // All shifts, so rows, columns, days and times keep their place; filtered-out shifts are dimmed
                     shiftTypes: this.shiftTypes || [],
                     isDimmed: (shift, typeId) => !this.filterManager.matchesShift(shift, typeId),

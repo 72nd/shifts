@@ -23,6 +23,10 @@ type ProgramItemRequest struct {
 	DescriptionEN string `json:"description_en"`
 	// Optional http/https URL with more information
 	LinkURL string `json:"link_url"`
+	// Optional button label of the link in German (only used in multilingual plans)
+	LinkLabelDE string `json:"link_label_de"`
+	// Optional button label of the link in English
+	LinkLabelEN string `json:"link_label_en"`
 	// ID of the item in the system it came from (for example the Hub); unique in the plan, "" = none.
 	// When replacing an item, omitted or null keeps it.
 	ExternalID *string `json:"external_id,omitempty"`
@@ -41,6 +45,8 @@ type ProgramItemPatch struct {
 	DescriptionDE *string   `json:"description_de,omitempty"`
 	DescriptionEN *string   `json:"description_en,omitempty"`
 	LinkURL       *string   `json:"link_url,omitempty"`
+	LinkLabelDE   *string   `json:"link_label_de,omitempty"`
+	LinkLabelEN   *string   `json:"link_label_en,omitempty"`
 	ExternalID    *string   `json:"external_id,omitempty"`
 	// Replaces the linked shift types; [] removes all, omitted or null leaves them
 	TypeIDs []int64 `json:"type_ids,omitempty"`
@@ -59,6 +65,8 @@ type ProgramItem struct {
 	DescriptionDEHTML *string `json:"description_de_html,omitempty"`
 	DescriptionENHTML *string `json:"description_en_html,omitempty"`
 	LinkURL           string  `json:"link_url"`
+	LinkLabelDE       string  `json:"link_label_de"`
+	LinkLabelEN       string  `json:"link_label_en"`
 	ExternalID        string  `json:"external_id"`
 	// Linked shift types, never null
 	TypeIDs []int64 `json:"type_ids"`

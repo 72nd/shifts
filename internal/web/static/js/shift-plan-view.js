@@ -15,6 +15,8 @@ import { ExportModal } from './export-modal.js';
 import { timetableViewState } from './timetable-view-state.js';
 import { timelineViewState } from './timeline-view-state.js';
 import { shiftPopoverState } from './shift-popover-state.js';
+import { programViewState } from './program-view-state.js';
+import './program-modal.js';
 import {
     parseDateTime, serializeDateTime, addMinutes as addWallMinutes, dateKey as toDateKey, logicalDay,
     formatTime as formatWallTime, formatDate as formatWallDate, formatDateRange as formatWallDateRange, formatDateRangeShort as formatWallDateRangeShort, parseDate, daysBetween
@@ -352,6 +354,7 @@ document.addEventListener('alpine:init', () => {
             this.initTimetableModel();
             this.initTimelineModel();
             this.initShiftPopover();
+            this.initProgramView();
 
             // Filters and target shift from the URL, read once; the URL is not written back
             const urlParams = new URLSearchParams(window.location.search);
@@ -569,6 +572,8 @@ document.addEventListener('alpine:init', () => {
             this.markChangedShifts(before);
             this.rebindShiftDialogs();
             this.detectCollisions();
+            // Sign-ups leave the program as it is
+            if (scope !== 'participants') await this.loadProgram();
         },
 
         findShift(shiftId) {
@@ -783,6 +788,7 @@ document.addEventListener('alpine:init', () => {
                     this.handleSettingsSuccess.bind(this)
                 );
 
+                this.loadProgram(); // not awaited: the plan is usable without it
                 this.startRealtime(token);
 
             } catch (error) {
@@ -1468,5 +1474,5 @@ document.addEventListener('alpine:init', () => {
                 alert(AlpineI18n.t('shift_plans.view.error_unlocking_shift'));
             }
         }
-    }, composeView(composeView(timetableViewState(), timelineViewState()), shiftPopoverState())));
+    }, composeView(composeView(composeView(timetableViewState(), timelineViewState()), shiftPopoverState()), programViewState())));
 }); 

@@ -15,7 +15,7 @@
         <li><button type="button" role="menuitem" @click="openExportModal()">{{ template "icon-download" "" }}<span x-text="$t('shift_plans.view.export')"></span></button></li>
         <li class="mt-1 border-t border-base-content/15 pt-1" x-show="plan.coordination_enabled"><a role="menuitem" :href="'/plans/' + plan.token + '/coordinate'">{{ template "icon-users" "" }}<span x-text="$t('shift_plans.view.coordination')"></span></a></li>
         <!-- Without coordination the program still has its own entry -->
-        <li class="mt-1 border-t border-base-content/15 pt-1" x-show="!plan.coordination_enabled"><a role="menuitem" :href="'/plans/' + plan.token + '/coordinate?tab=program'">{{ template "icon-calendar" "" }}<span x-text="$t('shift_plans.view.program')"></span></a></li>
+        <li class="mt-1 border-t border-base-content/15 pt-1" x-show="!plan.coordination_enabled"><a role="menuitem" :href="'/plans/' + plan.token + '/coordinate?tab=program'">{{ template "icon-program" "" }}<span x-text="$t('shift_plans.view.program')"></span></a></li>
         <li><a role="menuitem" :href="'/plans/' + plan.token + '/stats'">{{ template "icon-chart" "" }}<span x-text="$t('shift_plans.view.statistics')"></span></a></li>
         <li x-show="authEnabled"><a role="menuitem" :href="'/plans/' + plan.token + '/activity'">{{ template "icon-history" "" }}<span x-text="$t('activity.title')"></span></a></li>
         <li class="mt-1 border-t border-base-content/15 pt-1"><button type="button" role="menuitem" @click="logoutAdmin()">{{ template "icon-logout" "" }}<span x-text="$t('shift_plans.view.admin_logout')"></span></button></li>

@@ -5,10 +5,13 @@
 // bottom sheet. It relies on the host for `timetableModel`, `isTimelineView`, `isAdmin` and the
 // shift handlers of the timetable (register, edit, remove, ...).
 //
+// Rows and detail view of the program items are in program-view-state.js.
+//
 // Rendering lives in templates/partials/shift-popover.html.
 
+import { popoverPosition, anchorOutOfView } from './popover-position.js';
+
 const POPOVER_ID = 'shift_popover';
-const SHEET_QUERY = '(max-width: 639px)'; // Tailwind's `sm` breakpoint
 const REOPEN_GUARD_MS = 300;
 
 /** Returns a fresh object per component: state must not be shared between instances. */
@@ -77,6 +80,8 @@ export function shiftPopoverState() {
             if (!popover) return;
             this.shiftPopoverId = shift.id;
             this.shiftPopoverAnchorKey = shift.cellKey;
+            this.shiftProgramId = null;
+            this.programRowsAll = false;
             this.shiftPopoverPos = null; // hidden until measured
             if (!popover.matches(':popover-open')) popover.showPopover();
             this.$nextTick(() => {
@@ -114,31 +119,8 @@ export function shiftPopoverState() {
             if (!popover || !scroller || this.shiftPopoverId === null) return;
             const anchor = this.shiftPopoverAnchor();
             if (!anchor) return this.closeShiftPopover(false);
-            const anchorRect = anchor.getBoundingClientRect();
-            const view = scroller.getBoundingClientRect();
-            // The page scrolls vertically: the visible part is the viewport below the sticky toolbar
-            const topEdge = Math.max(view.top, this.$refs.planToolbar?.offsetHeight || 0);
-            const bottomEdge = Math.min(view.bottom, window.innerHeight);
-            const outside = anchorRect.right < view.left || anchorRect.left > view.right
-                || anchorRect.bottom < topEdge || anchorRect.top > bottomEdge;
-            if (outside) return this.closeShiftPopover(false);
-            if (window.matchMedia(SHEET_QUERY).matches) {
-                this.shiftPopoverPos = {};
-                return;
-            }
-
-            const margin = 8;
-            const gap = 6;
-            const width = popover.offsetWidth;
-            const height = popover.offsetHeight;
-            const viewportWidth = document.documentElement.clientWidth;
-            const left = Math.min(Math.max(anchorRect.left, margin), Math.max(margin, viewportWidth - width - margin));
-            let top = anchorRect.bottom + gap;
-            if (top + height > window.innerHeight - margin) {
-                const above = anchorRect.top - gap - height;
-                top = above >= margin ? above : Math.max(margin, window.innerHeight - margin - height);
-            }
-            this.shiftPopoverPos = { left, top };
+            if (anchorOutOfView(anchor, scroller, this.$refs.planToolbar?.offsetHeight || 0)) return this.closeShiftPopover(false);
+            this.shiftPopoverPos = popoverPosition(popover, anchor, this.shiftPopoverPos?.side);
         },
 
         /** Actions that open their own dialog close the popover first, then run. */

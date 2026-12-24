@@ -40,6 +40,7 @@ func ValidateProgramItem(item *model.ProgramItemRequest, rules ProgramRules) *Re
 	item.DescriptionDE = ValidateMaxLength(item.DescriptionDE, "description_de", "German description", MaxDescriptionLength, r)
 	item.DescriptionEN = ValidateMaxLength(item.DescriptionEN, "description_en", "English description", MaxDescriptionLength, r)
 	item.LinkURL = validateLinkURL(item.LinkURL, "link_url", r)
+	validateProgramLinkLabels(item, rules.Multilingual, r)
 	if item.ExternalID != nil {
 		v := validateExternalID(*item.ExternalID, r)
 		item.ExternalID = &v
@@ -106,6 +107,7 @@ func ValidateProgramPatches(req *model.BatchProgramUpdateRequest, rules ProgramR
 			v := validateLinkURL(*p.LinkURL, "link_url", ir)
 			p.LinkURL = &v
 		}
+		validateProgramLabelPatch(p, rules.Multilingual, ir)
 		if p.ExternalID != nil {
 			v := validateExternalID(*p.ExternalID, ir)
 			p.ExternalID = &v
@@ -116,6 +118,46 @@ func ValidateProgramPatches(req *model.BatchProgramUpdateRequest, rules ProgramR
 		mergeItem(r, ir, i)
 	}
 	return r
+}
+
+// validateProgramLinkLabels follows the rules of a shift link (see validateLink): a label needs a
+// link and the two labels are a pair. As with titles, a monolingual plan only keeps the English one.
+func validateProgramLinkLabels(item *model.ProgramItemRequest, multilingual bool, r *Result) {
+	item.LinkLabelEN = validateLinkLabel(item.LinkLabelEN, "link_label_en", "English link label", r)
+	if multilingual {
+		item.LinkLabelDE = validateLinkLabel(item.LinkLabelDE, "link_label_de", "German link label", r)
+	} else {
+		item.LinkLabelDE = ""
+	}
+	switch {
+	case item.LinkURL == "" && (item.LinkLabelDE != "" || item.LinkLabelEN != ""):
+		r.AddInvalid("link_label_de", "A link label needs a link")
+	case multilingual && (item.LinkLabelDE == "") != (item.LinkLabelEN == ""):
+		r.AddInvalid("link_label_de", "Fill in the link label in both languages or leave both empty")
+	}
+}
+
+// validateProgramLabelPatch checks the labels that a batch update sets. Whether they fit to the
+// stored link and the other stored label cannot be checked here (as for shifts).
+func validateProgramLabelPatch(p *model.ProgramItemPatch, multilingual bool, r *Result) {
+	if p.LinkLabelEN != nil {
+		v := validateLinkLabel(*p.LinkLabelEN, "link_label_en", "English link label", r)
+		p.LinkLabelEN = &v
+	}
+	if p.LinkLabelDE != nil {
+		v := ""
+		if multilingual {
+			v = validateLinkLabel(*p.LinkLabelDE, "link_label_de", "German link label", r)
+		}
+		p.LinkLabelDE = &v
+	}
+	set := func(s *string) bool { return s != nil && *s != "" }
+	if p.LinkURL != nil && *p.LinkURL == "" && (set(p.LinkLabelDE) || set(p.LinkLabelEN)) {
+		r.AddInvalid("link_label_de", "A link label needs a link")
+	}
+	if multilingual && p.LinkLabelDE != nil && p.LinkLabelEN != nil && (*p.LinkLabelDE == "") != (*p.LinkLabelEN == "") {
+		r.AddInvalid("link_label_de", "Fill in the link label in both languages or leave both empty")
+	}
 }
 
 // ValidateProgramDelete checks a batch delete request.

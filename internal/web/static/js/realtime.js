@@ -14,7 +14,7 @@
 const JITTER_MAX_MS = 400;
 const HIDDEN_CLOSE_MS = 60 * 1000;
 // Strongest scope wins. 'deleted' is handled immediately and never queued.
-const SCOPE_RANK = { participants: 1, shifts: 2, types: 3, plan: 4 };
+const SCOPE_RANK = { participants: 1, program: 1, shifts: 2, types: 3, plan: 4 };
 
 export class PlanRealtime {
   /**
@@ -183,6 +183,10 @@ export class PlanRealtime {
   /** Queues a reload after random jitter; the strongest scope wins. */
   schedule(scope) {
     if (this.stopped) return;
+    // The program is loaded on its own: together with another change everything is reloaded
+    if (this.pendingScope && this.pendingScope !== scope && (scope === 'program' || this.pendingScope === 'program')) {
+      scope = 'plan';
+    }
     if (!this.pendingScope || (SCOPE_RANK[scope] || 0) > (SCOPE_RANK[this.pendingScope] || 0)) {
       this.pendingScope = scope;
     }

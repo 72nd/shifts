@@ -106,3 +106,88 @@ export function typePatches(items, mode, typeIds) {
     }
     return patches;
 }
+
+/** "45′", "1 h", "1 h 30′": short, in the notation of the handover marker. */
+export function formatDuration(minutes) {
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    if (!hours) return `${rest}′`;
+    return rest ? `${hours} h ${rest}′` : `${hours} h`;
+}
+
+const byStart = (a, b) => a.start_time.localeCompare(b.start_time) || a.id - b.id;
+
+/**
+ * The items running during a shift: linked to its type and overlapping its whole length (a handover does
+ * not shorten it).
+ *
+ * @param {{typeId: number, startTime: string, lengthMinutes: number}} shift a box of the timetable model
+ */
+export function itemsForShift(shift, items) {
+    const { from, to } = span(shift.startTime, shift.lengthMinutes);
+    return items
+        .filter(item => {
+            if (!item.type_ids.includes(shift.typeId)) return false;
+            const s = span(item.start_time, item.duration);
+            return s.from < to && s.to > from;
+        })
+        .sort(byStart);
+}
+
+/**
+ * The program lines of the timeline: per shift type and logical day, in minutes after the day boundary.
+ * Overlapping items of a type share one line; a line over the day boundary is split, and its longest part
+ * carries the title (`isMain`).
+ *
+ * @returns {Map<number, Map<string, {key: string, ids: number[], start: number, end: number,
+ *     isContinuation: boolean, continues: boolean, isMain: boolean}[]>>} type id -> day -> parts
+ */
+export function timelineProgram(items, boundaryMinutes) {
+    const byType = new Map();
+    for (const item of [...items].sort(byStart)) {
+        const { from, to } = span(item.start_time, item.duration);
+        for (const typeId of item.type_ids) {
+            if (!byType.has(typeId)) byType.set(typeId, []);
+            const groups = byType.get(typeId);
+            const last = groups.at(-1);
+            if (last && from < last.to) {
+                last.ids.push(item.id);
+                if (to > last.to) last.to = to;
+            } else {
+                groups.push({ from, to, ids: [item.id] });
+            }
+        }
+    }
+
+    const rows = new Map();
+    for (const [typeId, groups] of byType) {
+        const days = new Map();
+        for (const group of groups) {
+            const parts = [];
+            let from = group.from;
+            while (from < group.to) {
+                const day = logicalDay(from, boundaryMinutes);
+                const dayStart = addMinutes(day, boundaryMinutes);
+                const dayEnd = addMinutes(dayStart, 1440);
+                const to = group.to < dayEnd ? group.to : dayEnd;
+                const key = dateKey(day);
+                const part = {
+                    key: `${typeId}:${group.ids.join('-')}@${key}`,
+                    ids: group.ids,
+                    start: (from - dayStart) / 60000,
+                    end: (to - dayStart) / 60000,
+                    isContinuation: from > group.from,
+                    continues: to < group.to,
+                    isMain: false,
+                };
+                if (!days.has(key)) days.set(key, []);
+                days.get(key).push(part);
+                parts.push(part);
+                from = to;
+            }
+            parts.reduce((best, p) => (p.end - p.start > best.end - best.start ? p : best)).isMain = true;
+        }
+        rows.set(typeId, days);
+    }
+    return rows;
+}

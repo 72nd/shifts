@@ -194,8 +194,8 @@ function normalizeShift({
  * shifts and columns over them. Shifts get `segmentTop`, their start in minutes
  * relative to their segment, which is what the template positions them by.
  */
-function buildDaySegmentsForDay(dateKey, columns, boundaryMinutes, expandedGaps) {
-    const intervals = [];
+function buildDaySegmentsForDay(dateKey, columns, boundaryMinutes, expandedGaps, extra) {
+    const intervals = [...extra];
     columns.forEach(column => column.shifts.forEach(shift => {
         intervals.push({ start: shift.startMinutes, end: shift.endMinutes });
     }));
@@ -228,6 +228,7 @@ export function buildTimetableModel({
     plan = {},
     locale = 'en',
     expandedGaps = {},
+    extraIntervals = {}, // day key -> [{ start, end }] besides the shifts, not collapsed either
     isDimmed = () => false,
     highlightMatches = false // a filter is active: matching shifts stand out, the others are dimmed
 }) {
@@ -329,7 +330,7 @@ export function buildTimetableModel({
                 };
             });
 
-            const segments = buildDaySegmentsForDay(dayEntry.dateKey, columns, boundaryMinutes, expandedGaps);
+            const segments = buildDaySegmentsForDay(dayEntry.dateKey, columns, boundaryMinutes, expandedGaps, extraIntervals[dayEntry.dateKey] ?? []);
             return {
                 dateKey: dayEntry.dateKey,
                 dateLabel: formatDisplayDate(dayEntry.date, locale),
