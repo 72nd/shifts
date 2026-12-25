@@ -4,7 +4,8 @@
 <dialog id="app_menu" class="modal modal-bottom" aria-labelledby="app_menu-title">
     <div class="modal-box max-h-[85dvh] p-0">
         <div class="flex items-center justify-between gap-2 px-4 py-2">
-            <h2 id="app_menu-title" class="flex items-center gap-2 text-xl font-semibold">
+            <!-- Takes the initial focus of showModal(), so the close button shows no focus ring on open -->
+            <h2 id="app_menu-title" tabindex="-1" autofocus class="flex items-center gap-2 text-xl font-semibold outline-none">
                 <span class="h-8 w-8 shrink-0">{{ template "brand-logo" "menu" }}</span>
                 Shifts
             </h2>
