@@ -451,3 +451,4 @@ Organisers can enter or import the event program, which appears in the timeline,
 ## v0.29.0
 
 - **Feature: Second link for program items** A program item can have a second link with its own button text, in the item dialog, the import columns and the API (`link2_url`, `link2_label_de`, `link2_label_en`). The database is backed up automatically before the update.
+- **Fix: Empty space below the footer on iPhone** When a page was only slightly longer than the screen, for example the timeline with few shift types, Safari on iOS showed a blank area under the footer.
