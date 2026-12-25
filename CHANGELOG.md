@@ -459,3 +459,6 @@ Shifts and shift types can require several experience levels at once, the timeta
 - **Enhancement: Program without shifts in the timeline** The timeline also shows shift types, days and hours that have program items but no shifts yet.
 - **Feature: Program in the timetable** The timetable can show the program as vertical lines at the left edge of its columns, off until switched on with "Program" (ticket button on phones). On desktop a click on a line opens its details.
 - **Fix: Empty plan reported as a filter without matches** In the chronological view and the timeline, a plan without shifts now says so instead of "No shifts match these filters". The card in timeline and timetable has the normal page width.
+
+
+## v0.30.0
