@@ -28,6 +28,7 @@ function loadShown() {
 export function programViewState() {
     return {
         programItems: [],
+        programLoaded: false,
         programLines: new Map(), // see timelineProgram
         timelineProgramShown: loadShown(),
         timelineProgramMark: null, // part under the pointer or focus, marked in the ruler
@@ -64,6 +65,9 @@ export function programViewState() {
                 const response = await fetch(`/api/plans/${this.planToken}/program`);
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 this.programItems = await response.json();
+                // The first load can add days in front of the shifts: find today and the active day again
+                if (!this.programLoaded && this.isTimelineView) this.$nextTick(() => this.initTimeline());
+                this.programLoaded = true;
             } catch (e) {
                 console.error('Error loading the program:', e);
             }
@@ -84,7 +88,7 @@ export function programViewState() {
             });
         },
 
-        /** Times of the lines the timeline draws, per day, so that they open collapsed empty stretches. */
+        /** Times of the lines the timeline draws, per day, so that the model has room for them. */
         programIntervals(typeIds) {
             const intervals = {};
             for (const typeId of typeIds) {

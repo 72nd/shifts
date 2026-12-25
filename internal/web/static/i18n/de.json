@@ -637,6 +637,7 @@
             "join_details_summary": "Deine Angaben: {summary}",
             "join_change_details": "Ändern",
             "timeline_program": "Programm",
+            "timeline_program_show": "Programm einblenden",
             "timeline_program_shown": "Programm eingeblendet",
             "timeline_program_hidden": "Programm ausgeblendet",
             "timeline_edit": "Zeiten ändern",

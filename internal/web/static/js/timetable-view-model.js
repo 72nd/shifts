@@ -9,7 +9,7 @@ import {
     parseBoundaryTime,
     resolveDayContext
 } from './timetable-view-layout.js';
-import { parseDateTime, formatTime, addMinutes, addDays, dateKey as toDateKey } from './datetime.js';
+import { parseDateTime, parseDate, formatTime, addMinutes, addDays, dateKey as toDateKey } from './datetime.js';
 
 // Number of type colours the headers rotate through (see --type-N in timetable.css)
 const TYPE_TONES = 8;
@@ -228,7 +228,7 @@ export function buildTimetableModel({
     plan = {},
     locale = 'en',
     expandedGaps = {},
-    extraIntervals = {}, // day key -> [{ start, end }] besides the shifts, not collapsed either
+    extraIntervals = {}, // day key -> [{ start, end }] besides the shifts: not collapsed, and enough for a day of its own
     isDimmed = () => false,
     highlightMatches = false // a filter is active: matching shifts stand out, the others are dimmed
 }) {
@@ -308,6 +308,8 @@ export function buildTimetableModel({
         });
     });
 
+    Object.keys(extraIntervals).forEach(key => getDay(dayMap, key, parseDate(key)));
+
     // Lane of every shift that continues into the next day, so its continuation can take the same lane
     const continuedLanes = new Map();
 
@@ -343,7 +345,7 @@ export function buildTimetableModel({
                 gapCount: segments.filter(segment => segment.kind === 'gap').length
             };
         })
-        .filter(day => day.hasShifts);
+        .filter(day => day.hasShifts || day.dateKey in extraIntervals);
 
     // Create continuous column structure for unified table
     const allColumns = [];

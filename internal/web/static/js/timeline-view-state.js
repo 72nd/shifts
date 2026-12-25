@@ -23,10 +23,10 @@ const DAY_SWITCH_SHARE = 0.25; // the day under the left quarter of the viewport
 const JUMP_LOCK_MS = 700; // scroll events of a smooth jump must not flip the active day on the way
 
 /**
- * Rows of the timeline: the shift types that have shifts, each with the number of lanes
- * (overlapping shifts of one type) needed on its busiest day. A row has one height on all days.
+ * Rows of the timeline: the shift types that have shifts or drawn program lines, each with the number
+ * of lanes (overlapping shifts of one type) needed on its busiest day. A row has one height on all days.
  */
-export function buildTimelineRows(model) {
+export function buildTimelineRows(model, programLines = new Map()) {
     return (model.normalizedTypes || []).map((type, index) => {
         let lanes = 1;
         let hasShifts = false;
@@ -38,7 +38,7 @@ export function buildTimelineRows(model) {
         });
         const hasHandover = model.days.some(day => day.columns[index]?.shifts.some(s => s.handoverMinutes));
         return { ...type, index, lanes, hasShifts, hasHandover };
-    }).filter(row => row.hasShifts);
+    }).filter(row => row.hasShifts || programLines.has(row.id));
 }
 
 function loadZoom() {
@@ -73,7 +73,8 @@ export function timelineViewState() {
 
         initTimelineModel() {
             Alpine.effect(() => {
-                this.timelineRows = this.isTimelineView ? buildTimelineRows(this.timetableModel) : [];
+                const lines = this.timelineProgramVisible ? this.programLines : undefined;
+                this.timelineRows = this.isTimelineView ? buildTimelineRows(this.timetableModel, lines) : [];
             });
             // One timer for the page lifetime; it only works while the timeline is shown
             setInterval(() => this.updateTimelineNow(), NOW_REFRESH_MS);
