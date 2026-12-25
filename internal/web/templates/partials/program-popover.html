@@ -97,11 +97,13 @@
 <!-- Title, date, time, duration and types of an item. Alpine scope: `item`. -->
 <div class="min-w-0">
     <h2 class="text-base font-semibold leading-tight break-words outline-none" tabindex="-1" data-program-title x-text="programTitle(item)"></h2>
-    <p class="text-sm leading-5 text-base-content/70 mt-0.5 flex flex-wrap gap-x-2 tabular-nums">
-        <span x-text="programDate(item)"></span>
-        <span x-text="programTime(item)"></span>
-        <span x-text="programDuration(item)" :aria-label="programDurationWords(item)"></span>
-        <span x-text="programTypeNames(item)"></span>
+    <p class="text-sm leading-5 text-base-content/70 mt-0.5 tabular-nums">
+        <span class="block" x-text="programDate(item)"></span>
+        <span class="flex flex-wrap gap-x-2">
+            <span x-text="programTime(item)"></span>
+            <span x-text="programDuration(item)" :aria-label="programDurationWords(item)"></span>
+        </span>
+        <span class="block" x-text="programTypeNames(item)"></span>
     </p>
 </div>
 {{ end }}

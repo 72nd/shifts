@@ -207,7 +207,7 @@ export function programViewState() {
         programDate(item) {
             const start = parseDateTime(item.start_time);
             const day = logicalDay(start, parseBoundaryTime(this.plan.day_boundary_time || '00:00'));
-            return this.withEventDay(formatDate(start, this.$locale(), { weekday: 'short', day: 'numeric', month: 'numeric' }), day);
+            return this.withEventDay(formatDate(start, this.$locale(), { weekday: 'short', day: 'numeric', month: 'short' }), day);
         },
 
         programDuration(item) {
