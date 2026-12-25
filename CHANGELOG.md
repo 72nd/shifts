@@ -461,8 +461,11 @@ Shifts and shift types can require several experience levels at once, the timeta
 - **Fix: Empty plan reported as a filter without matches** In the chronological view and the timeline, a plan without shifts now says so instead of "No shifts match these filters". The card in timeline and timetable has the normal page width.
 
 
-## v0.30.0
+## v0.30.0 – Adding shifts in the timeline
+
+Organisers can now add shifts by dragging on a free spot in the timeline edit mode. On phones, the "My shifts" PDF is downloaded or shared with one tap, and the first-visit view hint offers a choice between German and English. The join dialog no longer mixes up details when the pre-filled name is changed. Operators have nothing to do.
 
 - **Enhancement: Add shifts by dragging in the timeline** While "Edit times" is on, drag across a free spot of a row (or click it for one hour) to open the dialog for a new shift with shift type, start and duration filled in.
 - **Enhancement: "My shifts" PDF on phones in one tap** The two steps "Create PDF" and "Share or save PDF" are replaced by two buttons, "Download PDF" and "Share PDF". The PDF is prepared as soon as a name is chosen.
 - **Fix: Join dialog keeps details with the right name** After changing the pre-filled name, the dialog no longer shows the details of the previous name, and it no longer asks a known person for details that are already saved.
+- **Enhancement: Language switch in the first-visit hint** The hint about the views shown on a first visit now has buttons for German and English; the switch in the menu cannot be reached while the hint is open.
