@@ -446,3 +446,6 @@ Organisers can enter or import the event program, which appears in the timeline,
 - **Enhancement: Many sign-ups at once** When many people have a plan open and sign up at the same time, the server now computes the shift list once per change instead of once per browser. Changes by others are bundled and appear after about one second.
 - **Enhancement: Lighter plan view** Large plans react faster, especially on phones: the grouped list is only built while it is shown. Switching back to it closes expanded shift details and descriptions; collapsed shift types stay collapsed.
 - **Fix: Own name listed twice** After signing up, the name could briefly appear twice in the shift.
+
+
+## v0.29.0
