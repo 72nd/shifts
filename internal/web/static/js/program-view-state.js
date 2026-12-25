@@ -1,9 +1,9 @@
 // Program items in the plan view, mixed into the `shiftPlanView` Alpine component (see composeView in
-// shift-plan-view.js): loading, the program lines of the timeline with their popover, the program rows
+// shift-plan-view.js): loading, the program lines of the timeline and timetable with their popover, the program rows
 // and detail view of the shift popover, and the admin actions. It relies on the host for `plan`,
 // `shiftTypes`, `planToken`, `isAdmin`, `adminToken`, `shiftModal`, the timeline and the shift popover.
 //
-// Rendering lives in templates/partials/program-popover.html and timeline-view.html.
+// Rendering lives in templates/partials/program-popover.html, timeline-view.html and timetable-view.html.
 import { parseDateTime, addMinutes, logicalDay, daysBetween, formatDate, formatTime } from './datetime.js';
 import { parseBoundaryTime } from './timetable-view-layout.js';
 import { safeLinkUrl } from './timetable-view-model.js';
@@ -13,6 +13,8 @@ import { popoverPosition, anchorOutOfView } from './popover-position.js';
 
 const POPOVER_ID = 'program_popover';
 const HIDDEN_KEY = 'timeline_program'; // '0' while the program is hidden
+const TIMETABLE_KEY = 'timetable_program'; // '1' while the program is shown: off by default
+const PHONE_QUERY = '(max-width: 767px)'; // Tailwind md; phones only show the lines of the timetable
 const ROWS_MAX = 5; // more than this: one row less and a "+n more" button
 const REOPEN_GUARD_MS = 300;
 
@@ -24,6 +26,14 @@ function loadShown() {
     }
 }
 
+function loadTimetableShown() {
+    try {
+        return localStorage.getItem(TIMETABLE_KEY) === '1';
+    } catch (e) {
+        return false;
+    }
+}
+
 /** Returns a fresh object per component: state must not be shared between instances. */
 export function programViewState() {
     return {
@@ -32,6 +42,8 @@ export function programViewState() {
         programLines: new Map(), // see timelineProgram
         timelineProgramShown: loadShown(),
         timelineProgramMark: null, // part under the pointer or focus, marked in the ruler
+        timetableProgramShown: loadTimetableShown(),
+        timetableProgramNotice: '', // read out by screen readers after switching
 
         // Popover of a program line: the items of the line, or one of them
         programPopoverKey: null, // line (part key) the popover hangs at
@@ -67,6 +79,7 @@ export function programViewState() {
                 this.programItems = await response.json();
                 // The first load can add days in front of the shifts: find today and the active day again
                 if (!this.programLoaded && this.isTimelineView) this.$nextTick(() => this.initTimeline());
+                else if (!this.programLoaded && this.timetableProgramVisible) this.$nextTick(() => this.initTimetableActiveDay());
                 this.programLoaded = true;
             } catch (e) {
                 console.error('Error loading the program:', e);
@@ -84,11 +97,57 @@ export function programViewState() {
                 try {
                     localStorage.setItem(HIDDEN_KEY, this.timelineProgramShown ? '1' : '0');
                 } catch (e) { /* not persisted */ }
-                return this.$t(this.timelineProgramShown ? 'shift_plans.view.timeline_program_shown' : 'shift_plans.view.timeline_program_hidden');
+                return this.$t(this.timelineProgramShown ? 'shift_plans.view.program_shown' : 'shift_plans.view.program_hidden');
             });
         },
 
-        /** Times of the lines the timeline draws, per day, so that the model has room for them. */
+        // --- Lines of the timetable ---
+
+        /** Whether there is anything to draw: an item linked to a shift type of the plan. */
+        get timetableProgramAvailable() {
+            return (this.shiftTypes || []).some(type => this.programLines.has(type.id));
+        },
+
+        get timetableProgramVisible() {
+            return this.timetableProgramShown && this.timetableProgramAvailable;
+        },
+
+        toggleTimetableProgram() {
+            this.timetableProgramShown = !this.timetableProgramShown;
+            this.timetableProgramNotice = this.$t(this.timetableProgramShown ? 'shift_plans.view.program_shown' : 'shift_plans.view.program_hidden');
+            try {
+                localStorage.setItem(TIMETABLE_KEY, this.timetableProgramShown ? '1' : '0');
+            } catch (e) { /* not persisted */ }
+        },
+
+        /** The column of the type makes room for lines, on all days alike so that nothing jumps. */
+        timetableColumnHasProgram(typeId) {
+            return this.timetableProgramVisible && this.programLines.has(typeId);
+        },
+
+        /** Program lines of a column that start in a segment. */
+        timetableProgramParts(typeId, day, segment) {
+            if (!this.timetableProgramVisible) return [];
+            return (this.programLines.get(typeId)?.get(day.dateKey) ?? [])
+                .filter(part => part.start >= segment.start && part.start < segment.end);
+        },
+
+        /** 1 px off each real end, so that two items following each other stay apart. */
+        timetableProgramStyle(part, segment) {
+            const slot = 'var(--timetable-slot-height)';
+            const gapTop = part.isContinuation ? 0 : 1;
+            const gapBottom = part.continues ? 0 : 1;
+            return {
+                top: `calc(${part.start - segment.start} * ${slot} / 15 + ${gapTop}px)`,
+                height: `calc(max(${slot}, ${part.end - part.start} * ${slot} / 15) - ${gapTop + gapBottom}px)`
+            };
+        },
+
+        get programLinesStatic() {
+            return window.matchMedia(PHONE_QUERY).matches;
+        },
+
+        /** Times of the lines a view draws, per day, so that the model has room for them. */
         programIntervals(typeIds) {
             const intervals = {};
             for (const typeId of typeIds) {
@@ -239,8 +298,13 @@ export function programViewState() {
             return this.programPopoverIds.length === 1 ? items[0] || null : null;
         },
 
+        /** The sideways scroller of the current view, which holds the lines. */
+        programScroller() {
+            return this.isTimelineView ? this.$refs.timelineScroll : this.$refs.timetableBody;
+        },
+
         programPopoverAnchor() {
-            return this.$refs.timelineScroll?.querySelector(`[data-program-key="${this.programPopoverKey}"]`);
+            return this.programScroller()?.querySelector(`[data-program-key="${this.programPopoverKey}"]`);
         },
 
         openProgramPopover(typeId, part) {
@@ -263,10 +327,10 @@ export function programViewState() {
 
         positionProgramPopover() {
             const popover = document.getElementById(POPOVER_ID);
-            const scroller = this.$refs.timelineScroll;
+            const scroller = this.programScroller();
             if (!popover || !scroller || this.programPopoverKey === null) return;
             const anchor = this.programPopoverAnchor();
-            if (!anchor || anchorOutOfView(anchor, scroller, this.$refs.planToolbar?.offsetHeight || 0)) {
+            if (!anchor || anchorOutOfView(anchor, scroller, this.isTimelineView ? this.$refs.planToolbar?.offsetHeight || 0 : this.timetableStickyTop())) {
                 return this.closeProgramPopover(false);
             }
             this.programPopoverPos = popoverPosition(popover, anchor, this.programPopoverPos?.side);

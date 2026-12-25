@@ -68,9 +68,9 @@ export function timetableViewState() {
                 if (!this.isTimetableView && !this.isTimelineView) return;
                 // The timeline shows the unsaved times of its edit mode, the timetable the saved ones
                 const types = this.isTimelineView ? this.timelineDraftTypes(this.shiftTypes || []) : this.shiftTypes || [];
-                const withProgram = this.isTimelineView && this.timelineProgramVisible;
+                const withProgram = this.isTimelineView ? this.timelineProgramVisible : this.timetableProgramVisible;
                 this.timetableModel = buildTimetableModel({
-                    // Timeline only: program times add days and open collapsed empty stretches
+                    // Shown program times add days and open collapsed empty stretches
                     extraIntervals: withProgram ? this.programIntervals(types.map(t => t.id)) : {},
                     // All shifts, so rows, columns, days and times keep their place; filtered-out shifts are dimmed
                     shiftTypes: types,
@@ -163,8 +163,11 @@ export function timetableViewState() {
             return {
                 top,
                 height,
-                left: `calc(${leftPercent}% + 2px)`,
-                width: `calc(${widthPercent}% - ${horizontalPadding}px)`,
+                // The first lane leaves room for the program lines (--program-inset of the column)
+                left: laneIndex ? `calc(${leftPercent}% + 2px)` : 'calc(var(--program-inset, 0px) + 2px)',
+                width: laneIndex
+                    ? `calc(${widthPercent}% - ${horizontalPadding}px)`
+                    : `calc(${widthPercent}% - ${horizontalPadding}px - var(--program-inset, 0px))`,
                 '--names-wide': nameLines(shift, compact ? SLOT_PX_NARROW : SLOT_PX_WIDE, this.shiftShowsComment(shift, false)),
                 '--names-narrow': nameLines(shift, compact ? SLOT_PX_PHONE_COMPACT : SLOT_PX_NARROW, this.shiftShowsComment(shift, true))
             };

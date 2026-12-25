@@ -348,7 +348,7 @@
 /* Where a click creates a shift: one hour, dashed, in the brand colour (admins, mouse) */
 .timetable-add-ghost {
   position: absolute;
-  inset-inline: 2px;
+  inset-inline: calc(var(--program-inset, 0px) + 2px) 2px;
   height: calc(4 * var(--timetable-slot-height));
   padding: 0.125rem 0.25rem;
   font-size: 0.75rem;
@@ -358,6 +358,107 @@
   border: 1px dashed oklch(var(--p));
   border-radius: var(--radius-inner);
   pointer-events: none;
+}
+
+/* Program lines: the dimension line of the timeline turned upright, at the left edge of the columns of a type with
+   program. A 2 px stroke with rounded end ticks; the cards of the first lane make room (--program-inset). */
+.timetable-column-body.has-program {
+  --program-inset: 0.625rem;
+}
+
+.timetable-program-line {
+  --line: oklch(var(--bc) / 0.65);
+  position: absolute;
+  left: 1px;
+  z-index: 2;
+  width: 0.625rem;
+  border-radius: 9999px;
+  cursor: pointer;
+}
+
+/* The stroke */
+.timetable-program-line::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: calc(50% - 1px);
+  width: 2px;
+  border-radius: 9999px;
+  background: var(--line);
+}
+
+/* The end ticks: two bars of one pseudo element */
+.timetable-program-line::after {
+  content: '';
+  position: absolute;
+  inset: 0 1px;
+  background:
+    linear-gradient(var(--line), var(--line)) top / 100% 2px no-repeat,
+    linear-gradient(var(--line), var(--line)) bottom / 100% 2px no-repeat;
+  border-radius: 1px;
+}
+
+/* The two parts of an item over the day boundary have no tick where they meet */
+.timetable-program-line.is-continuation::after {
+  background: linear-gradient(var(--line), var(--line)) bottom / 100% 2px no-repeat;
+}
+
+.timetable-program-line.is-continued::after {
+  background: linear-gradient(var(--line), var(--line)) top / 100% 2px no-repeat;
+}
+
+.timetable-program-line.is-continuation.is-continued::after {
+  background: none;
+}
+
+/* Up to a quarter hour the ticks would run together into "=": a short solid mark instead */
+.timetable-program-line.is-short::before {
+  left: calc(50% - 2px);
+  width: 4px;
+}
+
+.timetable-program-line.is-short::after {
+  display: none;
+}
+
+/* Pointed at, focused or open: the line takes the brand colour, like the card whose popover is open */
+@media (hover: hover) {
+  .timetable-program-line:hover {
+    --line: oklch(var(--p));
+    background: oklch(var(--p) / 0.12);
+  }
+}
+
+.timetable-program-line:focus-visible,
+.timetable-program-line[aria-expanded="true"] {
+  --line: oklch(var(--p));
+  background: oklch(var(--p) / 0.12);
+}
+
+.timetable-program-line:focus-visible {
+  outline: 2px solid oklch(var(--p));
+}
+
+.timetable-program-line.is-dimmed {
+  opacity: 0.35;
+}
+
+/* Phones: 10 px are no touch target; a tap falls through to the column. Narrower, the cards need the room;
+   in compact mode the time of an indented card would be cut off at the usual size. */
+@media (max-width: 767px) {
+  .timetable-column-body.has-program {
+    --program-inset: 0.5rem;
+  }
+
+  .timetable-program-line {
+    left: 0;
+    width: 0.5rem;
+    pointer-events: none;
+  }
+
+  .is-compact .has-program .timetable-shift-time {
+    font-size: 0.6875rem;
+  }
 }
 
 /* Handover (two shifts share a few minutes, see shift-overlap.js): the earlier box ends where the later one starts,

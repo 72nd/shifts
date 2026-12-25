@@ -2,18 +2,22 @@
 <!-- Timetable View Container -->
 <template x-if="isTimetableView">
     <div class="timetable-container">
-        <template x-if="!timetableModel.hasAnyShifts">
+        <template x-if="!timetableModel.days.length">
             <div class="card card-bordered border-base-content/10 shadow">
                 <div class="card-body p-4 text-sm text-base-content/70">
                     <div class="flex items-center gap-2">
                         {{ template "icon-info" "" }}
                         <span x-text="$t('shift_plans.view.timetable_empty')"></span>
                     </div>
+                    <!-- Without shifts the hidden program is all there is, and its switch is not drawn -->
+                    <button type="button" class="btn self-start" x-show="timetableProgramAvailable && !timetableProgramShown"
+                        @click="toggleTimetableProgram()"
+                        x-text="$t('shift_plans.view.program_show')"></button>
                 </div>
             </div>
         </template>
 
-        <template x-if="timetableModel.hasAnyShifts">
+        <template x-if="timetableModel.days.length">
             <div class="timetable-unified"
                  :class="{ 'is-compact': timetableDensity === 'compact', 'is-admin': isAdmin }"
                  :style="`--timetable-col-count: ${timetableModel.normalizedTypes.length}`"
@@ -36,16 +40,35 @@
                                 :checked="timetableClickAdd"
                                 @change="toggleTimetableClickAdd()">
                         </label>
+                        <div class="sr-only" aria-live="polite" x-text="timetableProgramNotice"></div>
+                        <!-- Program lines, off by default. Desktop: switch -->
+                        <label class="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-sm max-md:hidden" :class="{ 'ms-auto': !isAdmin }"
+                            x-show="timetableProgramAvailable">
+                            <span x-text="$t('shift_plans.view.program_toggle')"></span>
+                            <input type="checkbox" class="toggle toggle-sm toggle-primary" data-program-toggle
+                                :checked="timetableProgramShown"
+                                @change="toggleTimetableProgram()">
+                        </label>
                         <!-- Density, desktop: switch -->
-                        <label class="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-sm max-md:hidden" :class="{ 'ms-auto': !isAdmin }">
+                        <label class="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-sm max-md:hidden" :class="{ 'ms-auto': !isAdmin && !timetableProgramAvailable }">
                             <span x-text="$t('shift_plans.view.timetable_compact')"></span>
                             <input type="checkbox" class="toggle toggle-sm toggle-primary"
                                 :checked="timetableDensity === 'compact'"
                                 @change="toggleTimetableDensity()">
                         </label>
+                        <!-- Program lines, phones -->
+                        <button type="button" class="btn btn-ghost btn-square ms-auto h-full shrink-0 rounded-none border-0 border-s border-base-content/10 focus-visible:outline-offset-[-3px] md:hidden"
+                            x-show="timetableProgramAvailable" x-cloak data-program-toggle-phone
+                            :class="{ 'text-primary': timetableProgramShown }"
+                            :aria-pressed="timetableProgramShown ? 'true' : 'false'"
+                            :aria-label="$t('shift_plans.view.program_toggle')"
+                            :title="$t('shift_plans.view.program_toggle')"
+                            @click="toggleTimetableProgram()">
+                            {{ template "icon-program" "icon-lg" }}
+                        </button>
                         <!-- Phones: compact (shorter slots, more columns on the screen), same button as in the timeline -->
-                        <button type="button" class="btn btn-ghost btn-square -me-2 ms-auto h-full shrink-0 rounded-none border-0 border-s border-base-content/10 focus-visible:outline-offset-[-3px] md:hidden"
-                            :class="{ 'text-primary': timetableDensity === 'compact' }"
+                        <button type="button" class="btn btn-ghost btn-square -me-2 h-full shrink-0 rounded-none border-0 border-s border-base-content/10 focus-visible:outline-offset-[-3px] md:hidden"
+                            :class="{ 'text-primary': timetableDensity === 'compact', 'ms-auto': !timetableProgramAvailable }"
                             :aria-label="$t(timetableDensity === 'compact' ? 'shift_plans.view.timetable_compact_leave' : 'shift_plans.view.timetable_compact_enter')"
                             :title="$t(timetableDensity === 'compact' ? 'shift_plans.view.timetable_compact_leave' : 'shift_plans.view.timetable_compact_enter')"
                             :aria-pressed="timetableDensity === 'compact' ? 'true' : 'false'"
@@ -172,7 +195,7 @@
                                     <div class="timetable-column">
                                         <!-- Admin: a click into an empty spot creates a shift there (the type menu offers the same by keyboard) -->
                                         <div class="timetable-column-body"
-                                            :class="{ 'is-addable': clickAddActive }"
+                                            :class="{ 'is-addable': clickAddActive, 'has-program': timetableColumnHasProgram(column.typeId) }"
                                             :style="`--segment-slots: ${segment.slotCount}`"
                                             @click="addShiftAtClick($event, day, segment, column)"
                                             @pointermove="moveAddGhost($event, day, segment, column)"
@@ -195,6 +218,20 @@
 
                                             <template x-for="shift in column.shifts" :key="shift.id">
                                                 {{ template "timetable-shift" . }}
+                                            </template>
+                                            <!-- Program lines at the left edge; on phones display only, the shift popover names the items -->
+                                            <template x-for="part in timetableProgramParts(column.typeId, day, segment)" :key="part.key">
+                                                <button type="button" class="timetable-program-line"
+                                                    :class="{ 'is-continuation': part.isContinuation, 'is-continued': part.continues, 'is-short': part.end - part.start <= 15, 'is-dimmed': (filterManager.selectedTypes.length && !filterManager.selectedTypes.includes(column.typeId)) || (filterManager.selectedDays.length && !filterManager.selectedDays.includes(day.dateKey)) }"
+                                                    :style="timetableProgramStyle(part, segment)"
+                                                    :data-program-key="part.key"
+                                                    aria-haspopup="dialog"
+                                                    :aria-expanded="programPopoverKey === part.key ? 'true' : 'false'"
+                                                    :aria-hidden="programLinesStatic ? 'true' : null"
+                                                    :tabindex="programLinesStatic ? -1 : 0"
+                                                    :title="timelineProgramLabel(part)"
+                                                    :aria-label="timelineProgramLabel(part)"
+                                                    @click="openProgramPopover(column.typeId, part)"></button>
                                             </template>
                                             <!-- Handover marker on the seam; the words are in the labels of the cards and the popover -->
                                             <template x-for="shift in column.shifts.filter(s => s.handoverMinutes)" :key="`handover-${shift.cellKey}`">

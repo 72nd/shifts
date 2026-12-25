@@ -17,7 +17,7 @@
                     <!-- Without shifts the hidden program is all there is, and its switch is not drawn -->
                     <button type="button" class="btn" x-show="programItems.length && !timelineProgramShown"
                         @click="toggleTimelineProgram()"
-                        x-text="$t('shift_plans.view.timeline_program_show')"></button>
+                        x-text="$t('shift_plans.view.program_show')"></button>
                 </div>
             </div>
         </template>
@@ -37,7 +37,7 @@
                     </div>
                     <!-- Desktop only: lane height and time scale. The middle button shows the scale and resets it. -->
                     <label class="flex shrink-0 cursor-pointer items-center gap-2 text-sm max-md:hidden" x-show="programItems.length">
-                        <span x-text="$t('shift_plans.view.timeline_program')"></span>
+                        <span x-text="$t('shift_plans.view.program_toggle')"></span>
                         <input type="checkbox" class="toggle toggle-sm toggle-primary"
                             :checked="timelineProgramShown"
                             @change="toggleTimelineProgram()">
@@ -91,8 +91,8 @@
                         x-show="programItems.length" x-cloak
                         :class="{ 'text-primary': timelineProgramShown }"
                         :aria-pressed="timelineProgramShown ? 'true' : 'false'"
-                        :aria-label="$t('shift_plans.view.timeline_program')"
-                        :title="$t('shift_plans.view.timeline_program')"
+                        :aria-label="$t('shift_plans.view.program_toggle')"
+                        :title="$t('shift_plans.view.program_toggle')"
                         @click="toggleTimelineProgram()">
                         {{ template "icon-program" "icon-lg" }}
                     </button>
