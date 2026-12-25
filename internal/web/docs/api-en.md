@@ -104,6 +104,11 @@ The JSON export of the whole plan (without `day`, `status`, `type_ids` and `sear
 | `DELETE /plans/{token}/types/{typeId}` | admin | Delete a type and all its shifts. |
 | `PUT /plans/{token}/types/order` | admin | Set the display order of the types. |
 
+Types and shifts take `exp_needs`, the experienced people a shift needs: a list of `{"level", "count"}`, at most one entry per level. `level` is an option ID of the plan's experience field, `count` the number of people with that level or a higher one. Each person covers only one need, so `[{"level": HIGH, "count": 1}, {"level": MID, "count": 1}]` asks for two people.
+
+- Types: the list applies to all their shifts, entries with `count` 0 are dropped. On update an omitted `exp_needs` stays unchanged and `[]` removes all needs.
+- Shifts: the list overrides the type per level (`count` 0 = none of this level), levels that are not listed stay as the type. `null`, omitted or `[]` = as the type. The counts together must not exceed `required`.
+
 ## Shifts
 
 | Method and path | Auth | Description |
@@ -113,7 +118,7 @@ The JSON export of the whole plan (without `day`, `status`, `type_ids` and `sear
 | `DELETE /plans/{token}/shifts/{shiftId}` | admin | Delete a shift and its participants. |
 | `POST /plans/{token}/shifts/{shiftId}/lock` | admin | Lock a shift: only admins can then add or remove participants. |
 | `POST /plans/{token}/shifts/{shiftId}/unlock` | admin | Unlock a shift. |
-| `POST /plans/{token}/shifts/batch` | admin | Create up to 100 shifts in one transaction. Body `{"shifts": [...]}`. Items take the same fields as `POST /plans/{token}/shifts`, including the overrides `load_factor`, `popularity`, `exp_min_count` and `exp_min_level`. |
+| `POST /plans/{token}/shifts/batch` | admin | Create up to 100 shifts in one transaction. Body `{"shifts": [...]}`. Items take the same fields as `POST /plans/{token}/shifts`, including the overrides `load_factor`, `popularity` and `exp_needs`. |
 | `PUT /plans/{token}/shifts/batch` | admin | Update up to 100 shifts. Items carry the shift `id` and only the fields to change. |
 | `DELETE /plans/{token}/shifts/batch` | admin | Delete up to 100 shifts. Body `{"shift_ids": [...]}`. |
 

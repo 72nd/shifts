@@ -83,7 +83,9 @@
                             <span x-text="$t('coord.places', { occupied: selectedShift?.occupancy, required: selectedShift?.unlimited ? '∞' : selectedShift?.required })"></span>
                             <span class="inline-flex items-center gap-1" x-show="selectedShift?.expNeed.count > 0">
                                 <span x-show="!selectedShift?.expNeed.met">{{ template "coord-icon-warning" }}</span>
-                                <span x-text="$t('coord.exp_progress', { have: selectedShift?.expNeed.have, count: selectedShift?.expNeed.count, level: selectedShift ? levelLabel(selectedShift) : '' })"></span>
+                                <template x-for="n in selectedShift?.expNeed.needs || []" :key="n.levelId">
+                                    <span x-text="$t('coord.exp_progress', { have: n.have, count: n.count, level: levelName(n.level) })"></span>
+                                </template>
                             </span>
                             <span class="inline-flex items-center gap-1" x-show="selectedShift?.popular">{{ template "coord-icon-star" }}<span x-show="selectedShift?.tier === 2">{{ template "coord-icon-star-very" }}</span><span x-text="$t(selectedShift?.tier === 2 ? 'coord.very_popular' : 'coord.popular')"></span></span>
                             <span class="inline-flex items-center gap-1" x-show="selectedShift?.locked"><span class="text-info">{{ template "lock-icon" }}</span><span x-text="$t('coord.locked')"></span></span>

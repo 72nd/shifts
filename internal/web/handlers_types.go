@@ -74,7 +74,7 @@ func (s *Server) handleCreateShiftType(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if result := validateTypeCoordination(req.LoadFactor, req.Popularity, req.ExpMinCount, req.ExpMinLevel, plan); result.HasErrors() {
+	if result := validateTypeCoordination(req.LoadFactor, req.Popularity, req.ExpNeeds, plan); result.HasErrors() {
 		s.respondValidationError(w, result)
 		return
 	}
@@ -125,7 +125,7 @@ func (s *Server) handleUpdateShiftType(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if result := validateTypeCoordination(req.LoadFactor, req.Popularity, req.ExpMinCount, req.ExpMinLevel, plan); result.HasErrors() {
+	if result := validateTypeCoordination(req.LoadFactor, req.Popularity, req.ExpNeeds, plan); result.HasErrors() {
 		s.respondValidationError(w, result)
 		return
 	}
@@ -158,8 +158,7 @@ func (s *Server) handleUpdateShiftType(w http.ResponseWriter, r *http.Request) {
 		LocationEN:    req.LocationEN,
 		LoadFactor:    existing.LoadFactor,
 		Popularity:    existing.Popularity,
-		ExpMinCount:   existing.ExpMinCount,
-		ExpMinLevel:   existing.ExpMinLevel,
+		ExpNeeds:      existing.ExpNeeds,
 	}
 	if req.LoadFactor != nil {
 		shiftType.LoadFactor = *req.LoadFactor
@@ -167,15 +166,8 @@ func (s *Server) handleUpdateShiftType(w http.ResponseWriter, r *http.Request) {
 	if req.Popularity != nil {
 		shiftType.Popularity = *req.Popularity
 	}
-	if req.ExpMinCount != nil {
-		shiftType.ExpMinCount = *req.ExpMinCount
-	}
-	if req.ExpMinLevel != nil {
-		if *req.ExpMinLevel == "" {
-			shiftType.ExpMinLevel = nil
-		} else {
-			shiftType.ExpMinLevel = req.ExpMinLevel
-		}
+	if req.ExpNeeds != nil {
+		shiftType.ExpNeeds = req.ExpNeeds
 	}
 
 	// Update shift type
@@ -222,7 +214,7 @@ func (s *Server) handleDeleteShiftType(w http.ResponseWriter, r *http.Request) {
 
 // validateTypeCoordination validates the coordination settings of a shift type request.
 // A type has no place count, so the experience need is only bounded by a fixed maximum.
-func validateTypeCoordination(loadFactor *float64, popularity *string, count *int, level *string, plan *db.ShiftPlan) *validation.Result {
+func validateTypeCoordination(loadFactor *float64, popularity *string, needs model.ExpNeeds, plan *db.ShiftPlan) *validation.Result {
 	r := validation.NewResult()
 	if loadFactor != nil {
 		validation.ValidateLoadFactor(*loadFactor, "load_factor", r)
@@ -230,6 +222,6 @@ func validateTypeCoordination(loadFactor *float64, popularity *string, count *in
 	if popularity != nil && !validation.ValidPopularity(*popularity) {
 		r.AddInvalid("popularity", "Popularity must be auto, popular, very_popular or normal")
 	}
-	validation.ValidateExperienceNeed(count, level, 0, plan, r)
+	validation.ValidateExperienceNeeds(needs, 0, plan, r)
 	return r
 }

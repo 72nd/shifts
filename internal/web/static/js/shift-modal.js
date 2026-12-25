@@ -1,3 +1,4 @@
+import { needsFromMap, needsToMap } from './exp-needs.js';
 import { Modal } from './modal.js';
 import { ShiftMultiModal } from './shift-multi-modal.js';
 import {
@@ -46,8 +47,7 @@ export class ShiftModal extends Modal {
         // Coordination overrides; empty = as the shift type (only editable for an existing shift)
         this.load_factor = '';
         this.popularity = '';
-        this.exp_min_count = '';
-        this.exp_min_level = '';
+        this.needs = {}; // experience needs: {levelId: count}
     }
 
     openWith(shift = null, type = null, isDuplicating = false, presetStart = null) {
@@ -77,8 +77,7 @@ export class ShiftModal extends Modal {
             if (!isDuplicating) {
                 this.load_factor = shift.load_factor != null ? String(shift.load_factor) : '';
                 this.popularity = shift.popularity || '';
-                this.exp_min_count = shift.exp_min_count != null ? String(shift.exp_min_count) : '';
-                this.exp_min_level = shift.exp_min_level || '';
+                this.needs = needsToMap(shift.exp_needs);
             }
 
             // For duplication, move the start time on by the duration
@@ -189,15 +188,19 @@ export class ShiftModal extends Modal {
         return false;
     }
 
-    /** The four coordination overrides as the API wants them (null = as the type). */
+    /** The type's experience needs, shown as placeholders. */
+    get inheritedNeeds() {
+        return needsToMap(this.currentShiftType?.exp_needs);
+    }
+
+    /** The coordination overrides as the API wants them (null = as the type). */
     overridesPayload() {
         const factor = String(this.load_factor).trim().replace(',', '.');
-        const count = String(this.exp_min_count).trim();
+        const needs = needsFromMap(this.needs);
         return {
             load_factor: factor === '' ? null : Number(factor),
             popularity: this.popularity || null,
-            exp_min_count: count === '' ? null : parseInt(count),
-            exp_min_level: this.exp_min_level || null
+            exp_needs: needs.length ? needs : null
         };
     }
 
@@ -207,7 +210,7 @@ export class ShiftModal extends Modal {
         const parts = [];
         if (o.load_factor !== null) parts.push(`${AlpineI18n.t('coord.load_factor')} ${o.load_factor}`);
         if (o.popularity) parts.push(AlpineI18n.t(`coord.popularity_${o.popularity}`));
-        if (o.exp_min_count !== null) parts.push(AlpineI18n.t('coord.exp_need'));
+        if (o.exp_needs !== null) parts.push(AlpineI18n.t('coord.exp_need'));
         return parts.join(', ');
     }
 

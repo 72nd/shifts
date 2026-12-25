@@ -285,9 +285,9 @@ Die Liste ist nach Tagen gruppiert. Du kannst nach Titel suchen, nach Schichttyp
   |---|---|
   | Faktor | Belastungsfaktor: wie stark eine Stunde in diesem Bereich zählt (Standard 1). |
   | Beliebtheit | »Automatisch« (beliebt, sobald die Schicht überbucht ist; sehr beliebt ab doppelt so vielen Interessierten wie Plätzen), »Beliebt«, »Sehr beliebt« oder »Nicht beliebt«. |
-  | Erfahrene mindestens | Wie viele Personen mindestens mit der angegebenen Stufe eingeteilt sein müssen. Die Spalte erscheint nur, wenn ein Erfahrungsfeld gewählt ist. |
+  | Erfahrungsbedarf | Wie viele Personen mindestens ab einer Stufe eingeteilt sein müssen, je Stufe ein Feld. Jede Person zählt nur einmal: »1 ab Erfahren« und »1 ab Profi« verlangt zwei Personen, eine davon Profi. Die Spalte erscheint nur, wenn ein Erfahrungsfeld gewählt ist. |
 
-  Jede Zeile speichert, sobald Du das Feld verlässt. Die Werte gelten für alle Schichten des Bereichs; einzelne Schichten stellst Du im Schicht-Dialog abweichend ein.
+  Jede Zeile speichert, sobald Du das Feld verlässt. Die Werte gelten für alle Schichten des Bereichs; einzelne Schichten stellst Du im Schicht-Dialog abweichend ein. Beim Erfahrungsbedarf gilt für leere Felder dort der Wert des Schichttyps, 0 schaltet eine Stufe ab.
 - **Anwesenheit und Arbeitszeit:** Frage die Anwesenheit (von/bis) ab und setze die Arbeitszeitregeln: Soll-Stunden pro Person, Mindestpause und Höchststunden pro Tag. Diese Angaben speichert »Speichern«.
 
 Datenschutz: Angaben, die Teilnehmende selbst machen, kann jede Person lesen, die den Namen kennt, weil es keinen Login gibt. Das gilt auch für Felder, die »für Teilnehmende sichtbar« sind. Felder mit »Nur Koordination« sehen nur Admins.

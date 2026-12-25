@@ -145,21 +145,10 @@
                             <option value="normal" x-text="$t('coord.popularity_normal')"></option>
                         </select>
                     </div>
-                    <fieldset class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4" x-show="experienceOptions().length">
+                    <fieldset class="sm:col-span-2 space-y-1" x-show="experienceOptions().length">
                         <legend class="text-sm font-medium mb-1" x-text="$t('coord.exp_need')"></legend>
-                        <div class="flex flex-col gap-1">
-                            <label class="flex items-baseline gap-2" for="type-modal-exp-min-count"><span class="text-sm" x-text="$t('coord.exp_min_count')"></span></label>
-                            <input type="number" id="type-modal-exp-min-count" min="0" x-model.number="shiftTypeModal.exp_min_count" class="input input-bordered w-full" />
-                        </div>
-                        <div class="flex flex-col gap-1">
-                            <label class="flex items-baseline gap-2" for="type-modal-exp-min-level"><span class="text-sm" x-text="$t('coord.exp_min_level')"></span></label>
-                            <select id="type-modal-exp-min-level" x-model="shiftTypeModal.exp_min_level" class="select select-bordered w-full">
-                                <option value="" x-text="$t('coord.field_unset')"></option>
-                                <template x-for="o in experienceOptions()" :key="o.id">
-                                    <option :value="o.id" :selected="shiftTypeModal.exp_min_level === o.id" x-text="optionLabel(o)"></option>
-                                </template>
-                            </select>
-                        </div>
+                        {{ template "exp-need-fields" "shiftTypeModal" }}
+                        <p class="text-xs text-base-content/70" x-text="$t('coord.exp_need_hint')"></p>
                     </fieldset>
                 </div>
             </details>

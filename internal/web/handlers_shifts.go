@@ -31,7 +31,7 @@ func (s *Server) handleCreateShift(w http.ResponseWriter, r *http.Request) {
 	if !s.parseJSONTimes(w, r, &shift) {
 		return
 	}
-	shift.ExpMinLevel = emptyToNil(shift.ExpMinLevel)
+	shift.ExpNeeds = shift.ExpNeeds.OrNil()
 
 	// Get plan first (needed for validation)
 	plan, ok := s.getPlanByToken(w, r)
@@ -133,11 +133,10 @@ func (s *Server) handleUpdateShift(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if result := validateShiftOverrides(&db.NewShift{
-		Required:    req.Required,
-		LoadFactor:  req.LoadFactor,
-		Popularity:  req.Popularity,
-		ExpMinCount: req.ExpMinCount,
-		ExpMinLevel: req.ExpMinLevel,
+		Required:   req.Required,
+		LoadFactor: req.LoadFactor,
+		Popularity: req.Popularity,
+		ExpNeeds:   req.ExpNeeds,
 	}, plan); result.HasErrors() {
 		s.respondValidationError(w, result)
 		return
@@ -157,8 +156,7 @@ func (s *Server) handleUpdateShift(w http.ResponseWriter, r *http.Request) {
 		LinkLabelEN: req.LinkLabelEN,
 		LoadFactor:  req.LoadFactor,
 		Popularity:  req.Popularity,
-		ExpMinCount: req.ExpMinCount,
-		ExpMinLevel: emptyToNil(req.ExpMinLevel),
+		ExpNeeds:    req.ExpNeeds.OrNil(),
 	}
 
 	// Update the shift
@@ -436,17 +434,9 @@ func (s *Server) handleBatchDeleteShifts(w http.ResponseWriter, r *http.Request)
 	s.respondJSON(w, response)
 }
 
-// emptyToNil turns an empty string pointer into nil (no experience level).
-func emptyToNil(s *string) *string {
-	if s != nil && *s == "" {
-		return nil
-	}
-	return s
-}
-
 // validateShiftOverrides validates the coordination overrides of a shift.
 func validateShiftOverrides(shift *db.NewShift, plan *db.ShiftPlan) *validation.Result {
 	r := validation.NewResult()
-	validation.ValidateShiftOverrides(shift.LoadFactor, shift.Popularity, shift.ExpMinCount, shift.ExpMinLevel, shift.Required, plan, r)
+	validation.ValidateShiftOverrides(shift.LoadFactor, shift.Popularity, shift.ExpNeeds, shift.Required, plan, r)
 	return r
 }

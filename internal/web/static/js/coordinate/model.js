@@ -32,8 +32,9 @@
  * @property {number} interest     participations of any status that people made themselves (not added by the coordination)
  * @property {number|null} open    free places for new assignments (null if unlimited):
  *                                 required minus Einsätze
- * @property {{count:number, levelId:string|null, level:number, have:number, met:boolean}} expNeed
- *                                 count 0 = no need; level = index of levelId (−1 = none)
+ * @property {{count:number, have:number, met:boolean, level:number,
+ *             needs:Array<{levelId:string, level:number, count:number, have:number}>}} expNeed
+ *                                 see fillNeeds (exp-needs.js); count 0 = no need
  * @property {string[]} assigned   person keys with an Einsatz
  * @property {string[]} wishes     person keys with an open wish
  * @property {string[]} conflictWishes  subset of wishes that are wishes only because of a simultaneous entry (double wish)
@@ -73,6 +74,7 @@
  * @property {Map<string, Object>} partIndex  the same by "shiftId|key"
  * @property {Object} ctx      static input shared by rebuilt models
  */
+import { fillNeeds, mergeNeeds } from '../exp-needs.js';
 import { isDoubleBooking } from '../shift-overlap.js';
 import {
   parseDateTime, addMinutes, dateKey, logicalDay,
@@ -239,7 +241,7 @@ function buildFromParts(ctx, parts) {
       interest,
       overbooked: false,
       open: null,
-      expNeed: { count: 0, levelId: null, level: -1, have: 0, met: true },
+      expNeed: fillNeeds([], []),
       assigned: [],
       wishes: [],
       conflictWishes: [],
@@ -278,13 +280,12 @@ function buildFromParts(ctx, parts) {
     cs.overbooked = !unlimited && required > 0 && cs.occupancy > required;
     cs.open = unlimited ? null : Math.max(0, required - cs.assigned.length);
 
-    // Experience need: shift setting, else type setting; only if an experience field is set
-    const count = shift.exp_min_count ?? type.exp_min_count ?? 0;
-    const levelId = shift.exp_min_level ?? type.exp_min_level ?? null;
-    const level = experience.options.find(o => o.id === levelId)?.level ?? -1;
-    if (experience.field && count > 0 && level >= 0) {
-      const have = cs.assigned.filter(k => persons.get(k).level >= level).length;
-      cs.expNeed = { count, levelId, level, have, met: have >= count };
+    // Experience needs: the type's, overridden per level by the shift; only if an experience field is set
+    if (experience.field) {
+      const needs = mergeNeeds(type.exp_needs, shift.exp_needs)
+        .map(n => ({ levelId: n.level, count: n.count, level: experience.options.find(o => o.id === n.level)?.level ?? -1 }))
+        .filter(n => n.level >= 0);
+      cs.expNeed = fillNeeds(needs, cs.assigned.map(k => persons.get(k).level));
     }
     shifts.set(cs.id, cs);
   }

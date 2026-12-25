@@ -175,7 +175,7 @@ func (db *DB) CreatePlanField(planID int64, f NewPlanField) (*PlanField, error) 
 }
 
 // UpdatePlanField changes a field. The kind cannot be changed. Options that are
-// removed from the experience field are cleared from exp_min_level of types and shifts.
+// removed from the experience field are cleared from exp_needs of types and shifts.
 func (db *DB) UpdatePlanField(planID, fieldID int64, f NewPlanField) (*PlanField, error) {
 	var result PlanField
 	err := db.transaction(func(tx *sql.Tx) error {
@@ -251,21 +251,17 @@ func (db *DB) UpdatePlanField(planID, fieldID int64, f NewPlanField) (*PlanField
 	return &result, nil
 }
 
-// clearExperienceLevel removes the experience need (level and count) of all types
-// and shifts of the plan that refer to the given option. An empty optionID clears all.
+// clearExperienceLevel removes the needs for the given option from all types and shifts
+// of the plan. An empty optionID removes all needs.
 func clearExperienceLevel(tx *sql.Tx, planID int64, optionID string) error {
-	cond := ""
-	args := []any{planID}
-	if optionID != "" {
-		cond = " AND exp_min_level = ?"
-		args = append(args, optionID)
-	}
-	if _, err := tx.Exec(`UPDATE shift_types SET exp_min_level = NULL, exp_min_count = 0
-        WHERE plan_id = ?`+cond, args...); err != nil {
+	// An empty optionID matches no stored level, so "all" needs its own condition
+	const kept = `(SELECT json_group_array(json(value)) FROM json_each(exp_needs)
+        WHERE ?1 <> '' AND json_extract(value, '$.level') <> ?1)`
+	if _, err := tx.Exec(`UPDATE shift_types SET exp_needs = `+kept+` WHERE plan_id = ?2`, optionID, planID); err != nil {
 		return fmt.Errorf("failed to clear experience level of types: %w", err)
 	}
-	if _, err := tx.Exec(`UPDATE shifts SET exp_min_level = NULL, exp_min_count = NULL
-        WHERE type_id IN (SELECT id FROM shift_types WHERE plan_id = ?)`+cond, args...); err != nil {
+	if _, err := tx.Exec(`UPDATE shifts SET exp_needs = NULLIF(`+kept+`, '[]')
+        WHERE exp_needs IS NOT NULL AND type_id IN (SELECT id FROM shift_types WHERE plan_id = ?2)`, optionID, planID); err != nil {
 		return fmt.Errorf("failed to clear experience level of shifts: %w", err)
 	}
 	return nil

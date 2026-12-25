@@ -23,10 +23,9 @@ type ShiftCreateRequest struct {
 	LinkLabelDE string `json:"link_label_de"`
 	LinkLabelEN string `json:"link_label_en"`
 	// Overrides of the shift type's coordination settings (null/omitted = as the type)
-	LoadFactor  *float64 `json:"load_factor,omitempty"`
-	Popularity  *string  `json:"popularity,omitempty"`
-	ExpMinCount *int     `json:"exp_min_count,omitempty"`
-	ExpMinLevel *string  `json:"exp_min_level,omitempty"`
+	LoadFactor *float64 `json:"load_factor,omitempty"`
+	Popularity *string  `json:"popularity,omitempty"`
+	ExpNeeds   ExpNeeds `json:"exp_needs"`
 }
 
 // ShiftUpdateRequest represents the fields that can be updated on a shift
@@ -48,10 +47,9 @@ type ShiftUpdateRequest struct {
 	LinkLabelDE string `json:"link_label_de"`
 	LinkLabelEN string `json:"link_label_en"`
 	// Overrides of the shift type's coordination settings (null/omitted = as the type)
-	LoadFactor  *float64 `json:"load_factor,omitempty"`
-	Popularity  *string  `json:"popularity,omitempty"`
-	ExpMinCount *int     `json:"exp_min_count,omitempty"`
-	ExpMinLevel *string  `json:"exp_min_level,omitempty"`
+	LoadFactor *float64 `json:"load_factor,omitempty"`
+	Popularity *string  `json:"popularity,omitempty"`
+	ExpNeeds   ExpNeeds `json:"exp_needs"`
 }
 
 // =============================================================================
@@ -129,10 +127,9 @@ type ShiftResponse struct {
 	// Whether the shift is locked for participant changes
 	IsLocked bool `json:"is_locked"`
 	// Overrides of the shift type's coordination settings (null/omitted = as the type)
-	LoadFactor  *float64 `json:"load_factor,omitempty"`
-	Popularity  *string  `json:"popularity,omitempty"`
-	ExpMinCount *int     `json:"exp_min_count,omitempty"`
-	ExpMinLevel *string  `json:"exp_min_level,omitempty"`
+	LoadFactor *float64 `json:"load_factor,omitempty"`
+	Popularity *string  `json:"popularity,omitempty"`
+	ExpNeeds   ExpNeeds `json:"exp_needs"`
 	// List of participants (only present when requested)
 	Participants []ParticipantResponse `json:"participants,omitempty"`
 }

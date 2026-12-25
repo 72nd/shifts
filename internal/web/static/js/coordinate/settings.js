@@ -6,6 +6,8 @@
  * components get the page scope as `page` ($data) and do not use the parent through `this`.
  */
 
+import { needsFromMap, needsToMap } from '../exp-needs.js';
+
 /** "1:30" or "1,5" (hours) → minutes; null for empty; NaN for something else. */
 function parseHours(text) {
     const s = String(text ?? '').trim();
@@ -134,8 +136,7 @@ document.addEventListener('alpine:init', () => {
                 rows[t.id] = old && (old.dirty || old.saving) ? old : {
                     load: String(t.load_factor ?? 1).replace('.', ','),
                     popularity: t.popularity || 'auto',
-                    count: t.exp_min_count || 0,
-                    level: t.exp_min_level || '',
+                    needs: needsToMap(t.exp_needs),
                     dirty: false,
                     saving: false,
                     error: '',
@@ -165,8 +166,7 @@ document.addEventListener('alpine:init', () => {
                     location_en: type.location_en,
                     load_factor: load,
                     popularity: row.popularity,
-                    exp_min_count: Number(row.count) || 0,
-                    exp_min_level: row.level || '',
+                    exp_needs: needsFromMap(row.needs),
                 });
                 row.dirty = false;
                 await page.load(true);

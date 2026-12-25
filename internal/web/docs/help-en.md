@@ -286,9 +286,9 @@ The list is grouped by day. You can search by title, filter by shift type and us
   |---|---|
   | Load factor | How much one hour in this area counts (default 1). |
   | Popularity | "Automatic" (popular once overbooked; very popular from twice as many interested people as places), "Popular", "Very popular" or "Not popular". |
-  | Experienced at least | How many people must be assigned at least at the given level. The column appears only when an experience field is chosen. |
+  | Experience need | How many people must be assigned at least from a given level, one field per level. Each person counts only once: "1 from Experienced" and "1 from Pro" asks for two people, one of them a pro. The column appears only when an experience field is chosen. |
 
-  Each row saves as soon as you leave the field. The values apply to all shifts of the area; set single shifts differently in the shift dialog.
+  Each row saves as soon as you leave the field. The values apply to all shifts of the area; set single shifts differently in the shift dialog. For the experience need, empty fields there take the value of the shift type, 0 switches a level off.
 - **Attendance and working time:** Ask for attendance (from/until) and set the working time rules: target hours per person, minimum break and maximum hours per day. "Save" stores these.
 
 Privacy: details that participants enter themselves can be read by anyone who knows the person's name, because there is no login. This also applies to fields that are "visible to participants". "Coordination only" fields are visible to admins only.

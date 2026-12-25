@@ -738,12 +738,6 @@ document.addEventListener('alpine:init', () => {
             return this.$t(`coord.${key}${count === 1 ? '_one' : ''}`, { count, ...params });
         },
 
-        /** Name of the level an experience need refers to ("" without need). */
-        levelLabel(cs) {
-            const o = this.model?.experience.options[cs.expNeed.level];
-            return o ? this.t(o) : '';
-        },
-
         /** Name of an experience level (number, -1 = none) for badges and dots. */
         levelName(level) {
             const o = this.model?.experience.options[level];

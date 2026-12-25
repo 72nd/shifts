@@ -114,17 +114,21 @@ export function concurrentShifts(model, shiftId) {
 export function bottlenecks(model, cs) {
   const result = [];
   for (const other of concurrentShifts(model, cs.id)) {
-    if (other.unlimited || other.expNeed.count === 0 || other.expNeed.met) continue;
-    const missing = other.expNeed.count - other.expNeed.have;
-    const pool = new Set();
-    for (const person of model.persons.values()) {
-      if (person.level < other.expNeed.level) continue;
-      if (other.assigned.includes(person.key) || other.declined.includes(person.key)) continue;
-      if (hardRule(model, person, other)) continue;
-      pool.add(person.key);
-      if (pool.size > missing) break;
+    if (other.unlimited || other.expNeed.met) continue;
+    let missing = 0; // open places at this level and above
+    for (const need of other.expNeed.needs) {
+      if (need.have >= need.count) continue;
+      missing += need.count - need.have;
+      const pool = new Set();
+      for (const person of model.persons.values()) {
+        if (person.level < need.level) continue;
+        if (other.assigned.includes(person.key) || other.declined.includes(person.key)) continue;
+        if (hardRule(model, person, other)) continue;
+        pool.add(person.key);
+        if (pool.size > missing) break;
+      }
+      if (pool.size <= missing) result.push({ shiftId: other.id, pool });
     }
-    if (pool.size <= missing) result.push({ shiftId: other.id, pool });
   }
   return result;
 }
@@ -147,10 +151,11 @@ function adjoins(model, person, cs) {
 
 /** Sort keys of a candidate, in the order of the ranking rules (lower is better). */
 function sortKeys(model, cs, person, interested, adjacent) {
-  const needsExperience = cs.expNeed.count > 0 && !cs.expNeed.met;
-  const experienced = needsExperience && person.level >= cs.expNeed.level;
+  // Position of the highest open need the person covers (all equal if nothing is open)
+  const open = cs.expNeed.needs.filter(n => n.have < n.count);
+  const covers = open.findIndex(n => person.level >= n.level);
   return [
-    needsExperience ? (experienced ? 0 : 1) : 0,
+    covers < 0 ? open.length : covers,
     0, // concurrent bottleneck (impacts), filled in by the caller
     0, // soft violations, filled in by the caller
     cs.popular ? person.popularScore : 0,

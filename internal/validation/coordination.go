@@ -57,39 +57,48 @@ func hasOption(f *db.PlanField, id string) bool {
 	return false
 }
 
-// ValidateExperienceNeed checks exp_min_count and exp_min_level against the plan's
-// experience field. A count above 0 needs a level that is an option of that field.
-// required is the number of places of the shift (-1 or 0 = no upper bound check besides the maximum).
-func ValidateExperienceNeed(count *int, level *string, required int, plan *db.ShiftPlan, r *Result) {
-	if count != nil {
-		max := MaxExpMinCount
-		if required > 0 {
-			max = required
+// ValidateExperienceNeeds checks needs against the plan's experience field: every level is
+// an option of that field and appears once. required is the number of places of the shift,
+// which the counts together must not exceed (-1 or 0 = only the maximum applies).
+func ValidateExperienceNeeds(needs model.ExpNeeds, required int, plan *db.ShiftPlan, r *Result) {
+	var field *db.PlanField
+	if plan.ExperienceFieldID != nil {
+		field = FindField(plan.Fields, *plan.ExperienceFieldID)
+	}
+	maximum := MaxExpMinCount
+	if required > 0 {
+		maximum = required
+	}
+	seen := map[string]bool{}
+	total := 0
+	for i, need := range needs {
+		prefix := "exp_needs[" + itoa(i) + "]."
+		if field == nil || !hasOption(field, need.Level) {
+			r.AddInvalid(prefix+"level", "Experience level must be an option of the plan's experience field")
+		} else if seen[need.Level] {
+			r.AddInvalid(prefix+"level", "Each experience level may appear only once")
 		}
-		if *count < 0 || *count > max {
-			r.AddInvalid("exp_min_count", "Experience need must be between 0 and the number of required participants")
+		seen[need.Level] = true
+		if need.Count < 0 || need.Count > MaxExpMinCount {
+			r.AddInvalid(prefix+"count", "Experience need must be between 0 and "+strconv.Itoa(MaxExpMinCount))
+		} else {
+			total += need.Count
 		}
 	}
-	if level != nil && *level != "" {
-		var field *db.PlanField
-		if plan.ExperienceFieldID != nil {
-			field = FindField(plan.Fields, *plan.ExperienceFieldID)
-		}
-		if field == nil || !hasOption(field, *level) {
-			r.AddInvalid("exp_min_level", "Experience level must be an option of the plan's experience field")
-		}
+	if total > maximum {
+		r.AddInvalid("exp_needs", "Experience needs must not exceed the number of required participants")
 	}
 }
 
 // ValidateShiftOverrides checks the coordination overrides of a shift.
-func ValidateShiftOverrides(loadFactor *float64, popularity *string, count *int, level *string, required int, plan *db.ShiftPlan, r *Result) {
+func ValidateShiftOverrides(loadFactor *float64, popularity *string, needs model.ExpNeeds, required int, plan *db.ShiftPlan, r *Result) {
 	if loadFactor != nil {
 		ValidateLoadFactor(*loadFactor, "load_factor", r)
 	}
 	if popularity != nil && !ValidPopularity(*popularity) {
 		r.AddInvalid("popularity", "Popularity must be auto, popular, very_popular or normal")
 	}
-	ValidateExperienceNeed(count, level, required, plan, r)
+	ValidateExperienceNeeds(needs, required, plan, r)
 }
 
 // ValidateCoordinationSettings checks the coordination settings of a plan update.

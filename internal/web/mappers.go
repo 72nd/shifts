@@ -189,8 +189,7 @@ func ShiftTypeToResponse(shiftType *db.ShiftType) model.ShiftTypeResponse {
 		LocationEN:        shiftType.LocationEN,
 		LoadFactor:        shiftType.LoadFactor,
 		Popularity:        shiftType.Popularity,
-		ExpMinCount:       shiftType.ExpMinCount,
-		ExpMinLevel:       shiftType.ExpMinLevel,
+		ExpNeeds:          shiftType.ExpNeeds,
 	}
 
 	// Convert nested shifts if present
@@ -227,12 +226,7 @@ func CreateShiftTypeRequestToNew(req *model.CreateShiftTypeRequest, planID int64
 	if req.Popularity != nil {
 		st.Popularity = *req.Popularity
 	}
-	if req.ExpMinCount != nil {
-		st.ExpMinCount = *req.ExpMinCount
-	}
-	if req.ExpMinLevel != nil && *req.ExpMinLevel != "" {
-		st.ExpMinLevel = req.ExpMinLevel
-	}
+	st.ExpNeeds = req.ExpNeeds
 	return st
 }
 
@@ -258,8 +252,7 @@ func ShiftToResponse(shift *db.Shift) model.ShiftResponse {
 		IsLocked:      shift.IsLocked,
 		LoadFactor:    shift.LoadFactor,
 		Popularity:    shift.Popularity,
-		ExpMinCount:   shift.ExpMinCount,
-		ExpMinLevel:   shift.ExpMinLevel,
+		ExpNeeds:      shift.ExpNeeds,
 	}
 
 	// Convert nested participants if present
@@ -299,10 +292,9 @@ func BatchShiftCreateRequestToNewShifts(items []model.ShiftCreateRequest) []db.N
 			LinkLabelDE: item.LinkLabelDE,
 			LinkLabelEN: item.LinkLabelEN,
 
-			LoadFactor:  item.LoadFactor,
-			Popularity:  item.Popularity,
-			ExpMinCount: item.ExpMinCount,
-			ExpMinLevel: emptyToNil(item.ExpMinLevel),
+			LoadFactor: item.LoadFactor,
+			Popularity: item.Popularity,
+			ExpNeeds:   item.ExpNeeds.OrNil(),
 		}
 	}
 	return newShifts

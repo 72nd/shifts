@@ -22,10 +22,8 @@ type CreateShiftTypeRequest struct {
 	LoadFactor *float64 `json:"load_factor,omitempty"`
 	// Popularity: auto, popular, very_popular or normal
 	Popularity *string `json:"popularity,omitempty"`
-	// Number of people with at least exp_min_level needed per shift
-	ExpMinCount *int `json:"exp_min_count,omitempty"`
-	// Experience level (option ID of the experience field) required for exp_min_count people. Empty string clears.
-	ExpMinLevel *string `json:"exp_min_level,omitempty"`
+	// Experience needs per shift, at most one per level. Omitted = none (create) or unchanged (update), [] clears.
+	ExpNeeds ExpNeeds `json:"exp_needs,omitempty"`
 }
 
 // ShiftTypeUpdateRequest represents the fields that can be updated on a shift type
@@ -46,10 +44,8 @@ type ShiftTypeUpdateRequest struct {
 	LoadFactor *float64 `json:"load_factor,omitempty"`
 	// Popularity: auto, popular, very_popular or normal
 	Popularity *string `json:"popularity,omitempty"`
-	// Number of people with at least exp_min_level needed per shift
-	ExpMinCount *int `json:"exp_min_count,omitempty"`
-	// Experience level (option ID of the experience field) required for exp_min_count people. Empty string clears.
-	ExpMinLevel *string `json:"exp_min_level,omitempty"`
+	// Experience needs per shift, at most one per level. Omitted = none (create) or unchanged (update), [] clears.
+	ExpNeeds ExpNeeds `json:"exp_needs,omitempty"`
 	// Omitted coordination fields are left unchanged.
 }
 
@@ -85,10 +81,8 @@ type ShiftTypeResponse struct {
 	LoadFactor float64 `json:"load_factor"`
 	// Popularity: auto, popular, very_popular or normal
 	Popularity string `json:"popularity"`
-	// Number of people with at least exp_min_level needed per shift
-	ExpMinCount int `json:"exp_min_count"`
-	// Experience level (option ID of the experience field)
-	ExpMinLevel *string `json:"exp_min_level"`
+	// Experience needs per shift
+	ExpNeeds ExpNeeds `json:"exp_needs"`
 	// Array of shifts belonging to this type (only present when requested)
 	Shifts []ShiftResponse `json:"shifts,omitempty"`
 }

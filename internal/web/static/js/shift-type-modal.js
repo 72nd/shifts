@@ -1,4 +1,5 @@
 import { Modal } from './modal.js';
+import { needsFromMap, needsToMap } from './exp-needs.js';
 
 export class ShiftTypeModal extends Modal {
     constructor(isMultilingual, planToken, adminToken, onSuccess) {
@@ -21,8 +22,7 @@ export class ShiftTypeModal extends Modal {
         // Coordination settings (see the "Coordination" section of the dialog)
         this.load_factor = '1';
         this.popularity = 'auto';
-        this.exp_min_count = 0;
-        this.exp_min_level = '';
+        this.needs = {}; // experience needs: {levelId: count}
         this.clearError();
     }
 
@@ -40,8 +40,7 @@ export class ShiftTypeModal extends Modal {
             this.location_en = type.location_en || '';
             this.load_factor = String(type.load_factor ?? 1);
             this.popularity = type.popularity || 'auto';
-            this.exp_min_count = type.exp_min_count || 0;
-            this.exp_min_level = type.exp_min_level || '';
+            this.needs = needsToMap(type.exp_needs);
         }
 
         this.open();
@@ -93,7 +92,7 @@ export class ShiftTypeModal extends Modal {
         const factor = this.parsedLoadFactor();
         if (factor !== 1 && !Number.isNaN(factor)) parts.push(`${AlpineI18n.t('coord.load_factor')} ${factor}`);
         if (this.popularity !== 'auto') parts.push(AlpineI18n.t(`coord.popularity_${this.popularity}`));
-        if (Number(this.exp_min_count) > 0) parts.push(AlpineI18n.t('coord.exp_need'));
+        if (needsFromMap(this.needs).some(n => n.count > 0)) parts.push(AlpineI18n.t('coord.exp_need'));
         return parts.join(', ');
     }
 
@@ -120,8 +119,7 @@ export class ShiftTypeModal extends Modal {
                     location_en: this.location_en,
                     load_factor: this.parsedLoadFactor(),
                     popularity: this.popularity,
-                    exp_min_count: Number(this.exp_min_count) || 0,
-                    exp_min_level: this.exp_min_level || ''
+                    exp_needs: needsFromMap(this.needs)
                 })
             };
 
@@ -146,8 +144,7 @@ export class ShiftTypeModal extends Modal {
                 location_en: this.location_en,
                 load_factor: this.parsedLoadFactor(),
                 popularity: this.popularity,
-                exp_min_count: Number(this.exp_min_count) || 0,
-                exp_min_level: this.exp_min_level || null
+                exp_needs: needsFromMap(this.needs).filter(n => n.count > 0)
             } : data;
 
             this.close();

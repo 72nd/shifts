@@ -1,0 +1,13 @@
+{{/* One count field per experience level. Parameter: JS expression of the object that holds
+     `needs` ({levelId: count}) and optionally `inheritedNeeds` (shown as placeholders). */}}
+{{ define "exp-need-fields" }}
+<div class="flex flex-wrap gap-x-3 gap-y-2">
+    <template x-for="o in experienceOptions()" :key="o.id">
+        <label class="flex items-center gap-1.5 min-w-0 max-w-full">
+            <input type="number" min="0" class="input input-bordered w-14 shrink-0" x-model="{{ . }}.needs[o.id]"
+                :placeholder="{{ . }}?.inheritedNeeds?.[o.id] ?? 0">
+            <span class="text-sm truncate" :title="optionLabel(o)" x-text="$t('coord.exp_from_level', { level: optionLabel(o) })"></span>
+        </label>
+    </template>
+</div>
+{{ end }}

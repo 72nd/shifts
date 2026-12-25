@@ -83,11 +83,14 @@ export function autoDistribute(model, shiftIds, { source = 'interested', decline
       }
       const ratio = count / cs.open;
       if (!best || ratio < best.ratio) best = { id: sel.id, ratio };
-      if (cs.expNeed.count > 0 && !cs.expNeed.met) {
+      let missing = 0; // open places at this level and above
+      for (const need of cs.expNeed.needs) {
+        if (need.have >= need.count) continue;
+        missing += need.count - need.have;
         let qualified = 0;
-        for (const key of eligible.get(sel.id)) if (current.persons.get(key).level >= cs.expNeed.level) qualified++;
+        for (const key of eligible.get(sel.id)) if (current.persons.get(key).level >= need.level) qualified++;
         if (qualified > 0) {
-          const expRatio = qualified / (cs.expNeed.count - cs.expNeed.have);
+          const expRatio = qualified / missing;
           if (!bestExp || expRatio < bestExp.ratio) bestExp = { id: sel.id, ratio: expRatio };
         }
       }

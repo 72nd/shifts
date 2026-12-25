@@ -67,8 +67,8 @@ func (db *DB) CreateShiftsBatch(shifts []NewShift, planID int64) (*model.BatchRe
 				INSERT INTO shifts (
 					type_id, start_time, duration, required,
 					comment_de, comment_en, link_url, link_label_de, link_label_en,
-					load_factor, popularity, exp_min_count, exp_min_level
-				) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+					load_factor, popularity, exp_needs
+				) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 			`
 			res, err := tx.Exec(query,
 				shift.TypeID,
@@ -82,8 +82,7 @@ func (db *DB) CreateShiftsBatch(shifts []NewShift, planID int64) (*model.BatchRe
 				shift.LinkLabelEN,
 				shift.LoadFactor,
 				shift.Popularity,
-				shift.ExpMinCount,
-				shift.ExpMinLevel,
+				shift.ExpNeeds,
 			)
 			if err != nil {
 				// On DB error, add to failed and continue (partial success)
@@ -441,7 +440,7 @@ func (db *DB) getShiftByIDInTx(tx *sql.Tx, id int64) (Shift, error) {
 	query := `
 		SELECT id, type_id, start_time, duration, required,
 			   comment_de, comment_en, link_url, link_label_de, link_label_en, is_locked,
-			   load_factor, popularity, exp_min_count, exp_min_level
+			   load_factor, popularity, exp_needs
 		FROM shifts
 		WHERE id = ?
 	`
@@ -459,8 +458,7 @@ func (db *DB) getShiftByIDInTx(tx *sql.Tx, id int64) (Shift, error) {
 		&s.IsLocked,
 		&s.LoadFactor,
 		&s.Popularity,
-		&s.ExpMinCount,
-		&s.ExpMinLevel,
+		&s.ExpNeeds,
 	)
 	if err != nil {
 		return s, fmt.Errorf("failed to scan shift: %w", err)

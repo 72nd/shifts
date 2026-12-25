@@ -21,26 +21,24 @@ type ShiftType struct {
 	LocationDE        string  `json:"location_de"`
 	LocationEN        string  `json:"location_en"`
 	// Coordination settings. Shifts inherit them unless they override them.
-	LoadFactor  float64 `json:"load_factor"`      // 0.1 to 5.0, default 1.0
-	Popularity  string  `json:"popularity"`       // auto | popular | normal
-	ExpMinCount int     `json:"exp_min_count"`    // people with at least ExpMinLevel needed
-	ExpMinLevel *string `json:"exp_min_level"`    // option ID of the experience field
-	Shifts      []Shift `json:"shifts,omitempty"` // Added field for shifts
+	LoadFactor float64        `json:"load_factor"` // 0.1 to 5.0, default 1.0
+	Popularity string         `json:"popularity"`  // auto | popular | normal
+	ExpNeeds   model.ExpNeeds `json:"exp_needs"`
+	Shifts     []Shift        `json:"shifts,omitempty"` // Added field for shifts
 }
 
 // NewShiftType contains the data needed to create a new shift type
 type NewShiftType struct {
-	PlanID        int64   `json:"plan_id"`
-	TitleDE       string  `json:"title_de"`
-	TitleEN       string  `json:"title_en"`
-	DescriptionDE string  `json:"description_de"`
-	DescriptionEN string  `json:"description_en"`
-	LocationDE    string  `json:"location_de"`
-	LocationEN    string  `json:"location_en"`
-	LoadFactor    float64 `json:"load_factor"` // 0 = default 1.0
-	Popularity    string  `json:"popularity"`  // "" = auto
-	ExpMinCount   int     `json:"exp_min_count"`
-	ExpMinLevel   *string `json:"exp_min_level"`
+	PlanID        int64          `json:"plan_id"`
+	TitleDE       string         `json:"title_de"`
+	TitleEN       string         `json:"title_en"`
+	DescriptionDE string         `json:"description_de"`
+	DescriptionEN string         `json:"description_en"`
+	LocationDE    string         `json:"location_de"`
+	LocationEN    string         `json:"location_en"`
+	LoadFactor    float64        `json:"load_factor"` // 0 = default 1.0
+	Popularity    string         `json:"popularity"`  // "" = auto
+	ExpNeeds      model.ExpNeeds `json:"exp_needs"`
 }
 
 // CreateShiftType creates a new shift type
@@ -66,8 +64,8 @@ func (db *DB) CreateShiftType(st NewShiftType) (*ShiftType, error) {
                 title_de, title_en,
                 description_de, description_en,
                 location_de, location_en,
-                load_factor, popularity, exp_min_count, exp_min_level
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                load_factor, popularity, exp_needs
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `
 		if st.LoadFactor == 0 {
 			st.LoadFactor = 1.0
@@ -86,8 +84,7 @@ func (db *DB) CreateShiftType(st NewShiftType) (*ShiftType, error) {
 			st.LocationEN,
 			st.LoadFactor,
 			st.Popularity,
-			st.ExpMinCount,
-			st.ExpMinLevel,
+			st.ExpNeeds.Positive(),
 		)
 		if err != nil {
 			return fmt.Errorf("failed to insert shift type: %w", err)
@@ -124,10 +121,10 @@ func (db *DB) GetShiftTypesByPlan(planID int64) ([]ShiftType, error) {
             st.id, st.plan_id, st.sort_order,
             st.title_de, st.title_en, st.description_de, st.description_en,
             st.location_de, st.location_en,
-            st.load_factor, st.popularity, st.exp_min_count, st.exp_min_level,
+            st.load_factor, st.popularity, st.exp_needs,
             s.id, s.start_time, s.duration, s.required,
             s.comment_de, s.comment_en, s.link_url, s.link_label_de, s.link_label_en, s.is_locked,
-            s.load_factor, s.popularity, s.exp_min_count, s.exp_min_level,
+            s.load_factor, s.popularity, s.exp_needs,
             ` + participantJoinColumns + `
         FROM shift_types st
         LEFT JOIN shifts s ON s.type_id = st.id
@@ -161,8 +158,7 @@ func (db *DB) groupShiftTypesResult(rows *sql.Rows) ([]ShiftType, error) {
 		var typeLocDE, typeLocEN string
 		var typeLoadFactor float64
 		var typePopularity string
-		var typeExpMinCount int
-		var typeExpMinLevel *string
+		var typeExpNeeds model.ExpNeeds
 
 		// Shift fields (nullable due to LEFT JOIN)
 		var shiftID sql.NullInt64
@@ -182,10 +178,10 @@ func (db *DB) groupShiftTypesResult(rows *sql.Rows) ([]ShiftType, error) {
 			&typeID, &typePlanID, &typeSortOrder,
 			&typeTitleDE, &typeTitleEN, &typeDescDE, &typeDescEN,
 			&typeLocDE, &typeLocEN,
-			&typeLoadFactor, &typePopularity, &typeExpMinCount, &typeExpMinLevel,
+			&typeLoadFactor, &typePopularity, &typeExpNeeds,
 			&shiftID, &shiftStartTime, &shiftDuration, &shiftRequired,
 			&shiftCommentDE, &shiftCommentEN, &shiftLinkURL, &shiftLinkLabelDE, &shiftLinkLabelEN, &shiftIsLocked,
-			&overrides.loadFactor, &overrides.popularity, &overrides.expMinCount, &overrides.expMinLevel,
+			&overrides.loadFactor, &overrides.popularity, &overrides.expNeeds,
 		}
 		if err := rows.Scan(append(dest, np.scanDest()...)...); err != nil {
 			return nil, fmt.Errorf("failed to scan row: %w", err)
@@ -206,8 +202,7 @@ func (db *DB) groupShiftTypesResult(rows *sql.Rows) ([]ShiftType, error) {
 				LocationEN:    typeLocEN,
 				LoadFactor:    typeLoadFactor,
 				Popularity:    typePopularity,
-				ExpMinCount:   typeExpMinCount,
-				ExpMinLevel:   typeExpMinLevel,
+				ExpNeeds:      typeExpNeeds,
 				Shifts:        []Shift{},
 			}
 
@@ -301,7 +296,7 @@ func (db *DB) UpdateShiftType(id int64, st ShiftType) error {
             title_de = ?, title_en = ?,
             description_de = ?, description_en = ?,
             location_de = ?, location_en = ?,
-            load_factor = ?, popularity = ?, exp_min_count = ?, exp_min_level = ?
+            load_factor = ?, popularity = ?, exp_needs = ?
         WHERE id = ? AND plan_id = ?
     `
 	result, err := db.Exec(query,
@@ -313,8 +308,7 @@ func (db *DB) UpdateShiftType(id int64, st ShiftType) error {
 		st.LocationEN,
 		st.LoadFactor,
 		st.Popularity,
-		st.ExpMinCount,
-		st.ExpMinLevel,
+		st.ExpNeeds.Positive(),
 		id,
 		st.PlanID,
 	)
@@ -388,7 +382,7 @@ func (db *DB) getShiftTypeByID(tx *sql.Tx, id int64) (ShiftType, error) {
                title_de, title_en,
                description_de, description_en,
                location_de, location_en,
-               load_factor, popularity, exp_min_count, exp_min_level
+               load_factor, popularity, exp_needs
         FROM shift_types
         WHERE id = ?
     `
@@ -404,8 +398,7 @@ func (db *DB) getShiftTypeByID(tx *sql.Tx, id int64) (ShiftType, error) {
 		&st.LocationEN,
 		&st.LoadFactor,
 		&st.Popularity,
-		&st.ExpMinCount,
-		&st.ExpMinLevel,
+		&st.ExpNeeds,
 	)
 	if err != nil {
 		return st, fmt.Errorf("failed to scan shift type: %w", err)
@@ -431,13 +424,13 @@ func (db *DB) GetShiftTypeByID(planID, id int64) (*ShiftType, error) {
 	err := db.rdb.QueryRow(`
         SELECT id, plan_id, sort_order, title_de, title_en,
                description_de, description_en, location_de, location_en,
-               load_factor, popularity, exp_min_count, exp_min_level
+               load_factor, popularity, exp_needs
         FROM shift_types
         WHERE id = ? AND plan_id = ?
     `, id, planID).Scan(
 		&st.ID, &st.PlanID, &st.SortOrder, &st.TitleDE, &st.TitleEN,
 		&st.DescriptionDE, &st.DescriptionEN, &st.LocationDE, &st.LocationEN,
-		&st.LoadFactor, &st.Popularity, &st.ExpMinCount, &st.ExpMinLevel,
+		&st.LoadFactor, &st.Popularity, &st.ExpNeeds,
 	)
 	if err != nil {
 		if err == sql.ErrNoRows {

@@ -33,7 +33,7 @@
 //   cells, not in the label). The load factor is named only here (client decision).
 // - Requirements column (E10, no own layout) after the label, only deviations from the standard: popularity setting
 //   of the type (star shapes: two = very popular, one = popular; text; "automatic" = decided by interest; "normal" is
-//   hidden) and, with an experience field, "at least N experienced (level)". Values of the type, not of single
+//   hidden) and, with an experience field, "at least N from level" (one line per level). Values of the type, not of single
 //   shifts. A type without requirements prints nothing; if no type has any, the column is left out completely.
 // - Width: label and requirements columns are repeated in every block. Day columns have a fixed width of at least
 //   `DAY_MIN` (fonts never shrink; up to 8 types a block is never split across pages). If the days do not fit on one block they are split into blocks stacked under each other,
@@ -283,10 +283,12 @@ function requirementsCell(type, model, tr, lang) {
             columnGap: 0,
         });
     }
-    const level = model.experience.options.find((o) => o.id === type.exp_min_level);
-    if (model.experience.field && type.exp_min_count > 0 && level) {
+    // From the lowest level up, as the levels are listed
+    for (const level of model.experience.field ? model.experience.options : []) {
+        const need = (type.exp_needs || []).find((n) => n.level === level.id);
+        if (!need || !(need.count > 0)) continue;
         const label = pick({ l_de: level.de, l_en: level.en }, 'l', lang, true);
-        lines.push({ text: tr('export_pdf.matrix_exp_min', { count: type.exp_min_count, level: label }), ...small });
+        lines.push({ text: tr('export_pdf.matrix_exp_min', { count: need.count, level: label }), ...small });
     }
     return lines.length ? { stack: lines } : null;
 }

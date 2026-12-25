@@ -26,26 +26,24 @@ type Shift struct {
 	IsLocked      bool           `json:"is_locked"`
 	Participants  []Participant  `json:"participants,omitempty"`
 	// Overrides of the shift type's coordination settings (nil = as the type).
-	LoadFactor  *float64 `json:"load_factor,omitempty"`
-	Popularity  *string  `json:"popularity,omitempty"`
-	ExpMinCount *int     `json:"exp_min_count,omitempty"`
-	ExpMinLevel *string  `json:"exp_min_level,omitempty"`
+	LoadFactor *float64       `json:"load_factor,omitempty"`
+	Popularity *string        `json:"popularity,omitempty"`
+	ExpNeeds   model.ExpNeeds `json:"exp_needs,omitempty"`
 }
 
 // shiftColumns are the shifts columns in the order scanShift expects.
 const shiftColumns = `id, type_id, start_time, duration, required, comment_de, comment_en, link_url, link_label_de, link_label_en, is_locked,
-	load_factor, popularity, exp_min_count, exp_min_level`
+	load_factor, popularity, exp_needs`
 
 // shiftJoinColumns are the same columns qualified with the alias s, for JOIN queries.
 const shiftJoinColumns = `s.id, s.type_id, s.start_time, s.duration, s.required, s.comment_de, s.comment_en, s.link_url, s.link_label_de, s.link_label_en, s.is_locked,
-	s.load_factor, s.popularity, s.exp_min_count, s.exp_min_level`
+	s.load_factor, s.popularity, s.exp_needs`
 
 // nullableShiftOverrides scans the four override columns.
 type shiftOverrides struct {
-	loadFactor  sql.NullFloat64
-	popularity  sql.NullString
-	expMinCount sql.NullInt64
-	expMinLevel sql.NullString
+	loadFactor sql.NullFloat64
+	popularity sql.NullString
+	expNeeds   model.ExpNeeds
 }
 
 // apply copies the scanned overrides to the shift.
@@ -58,14 +56,7 @@ func (o shiftOverrides) apply(s *Shift) {
 		v := o.popularity.String
 		s.Popularity = &v
 	}
-	if o.expMinCount.Valid {
-		v := int(o.expMinCount.Int64)
-		s.ExpMinCount = &v
-	}
-	if o.expMinLevel.Valid {
-		v := o.expMinLevel.String
-		s.ExpMinLevel = &v
-	}
+	s.ExpNeeds = o.expNeeds
 }
 
 // scanShift reads a row selected with shiftColumns (without participants or rendered comments).
@@ -73,7 +64,7 @@ func scanShift(row rowScanner) (Shift, error) {
 	var s Shift
 	var o shiftOverrides
 	err := row.Scan(&s.ID, &s.TypeID, &s.StartTime, &s.Duration, &s.Required, &s.CommentDE, &s.CommentEN, &s.LinkURL, &s.LinkLabelDE, &s.LinkLabelEN, &s.IsLocked,
-		&o.loadFactor, &o.popularity, &o.expMinCount, &o.expMinLevel)
+		&o.loadFactor, &o.popularity, &o.expNeeds)
 	if err != nil {
 		return s, err
 	}
@@ -106,10 +97,9 @@ type NewShift struct {
 	LinkLabelDE string `json:"link_label_de"`
 	LinkLabelEN string `json:"link_label_en"`
 	// Overrides of the shift type's coordination settings (nil = as the type).
-	LoadFactor  *float64 `json:"load_factor,omitempty"`
-	Popularity  *string  `json:"popularity,omitempty"`
-	ExpMinCount *int     `json:"exp_min_count,omitempty"`
-	ExpMinLevel *string  `json:"exp_min_level,omitempty"`
+	LoadFactor *float64       `json:"load_factor,omitempty"`
+	Popularity *string        `json:"popularity,omitempty"`
+	ExpNeeds   model.ExpNeeds `json:"exp_needs,omitempty"`
 }
 
 // CreateShift creates a new shift
@@ -131,8 +121,8 @@ func (db *DB) CreateShift(shift NewShift) (*Shift, error) {
             INSERT INTO shifts (
                 type_id, start_time, duration, required,
                 comment_de, comment_en, link_url, link_label_de, link_label_en,
-                load_factor, popularity, exp_min_count, exp_min_level
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                load_factor, popularity, exp_needs
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `
 		res, err := tx.Exec(query,
 			shift.TypeID,
@@ -146,8 +136,7 @@ func (db *DB) CreateShift(shift NewShift) (*Shift, error) {
 			shift.LinkLabelEN,
 			shift.LoadFactor,
 			shift.Popularity,
-			shift.ExpMinCount,
-			shift.ExpMinLevel,
+			shift.ExpNeeds,
 		)
 		if err != nil {
 			return fmt.Errorf("failed to insert shift: %w", err)
@@ -242,7 +231,7 @@ func (db *DB) groupShiftsResult(rows *sql.Rows) ([]Shift, error) {
 		dest := []any{
 			&shiftID, &shiftTypeID, &shiftStartTime, &shiftDuration, &shiftRequired,
 			&shiftCommentDE, &shiftCommentEN, &shiftLinkURL, &shiftLinkLabelDE, &shiftLinkLabelEN, &shiftIsLocked,
-			&overrides.loadFactor, &overrides.popularity, &overrides.expMinCount, &overrides.expMinLevel,
+			&overrides.loadFactor, &overrides.popularity, &overrides.expNeeds,
 		}
 		if err := rows.Scan(append(dest, np.scanDest()...)...); err != nil {
 			return nil, fmt.Errorf("failed to scan row: %w", err)
@@ -338,8 +327,7 @@ func (db *DB) UpdateShift(id int64, shift Shift) (ShiftTimeChange, error) {
             link_label_en = ?,
             load_factor = ?,
             popularity = ?,
-            exp_min_count = ?,
-            exp_min_level = ?
+            exp_needs = ?
         WHERE id = ? AND type_id = ?
     `
 	err := db.transaction(func(tx *sql.Tx) error {
@@ -363,8 +351,7 @@ func (db *DB) UpdateShift(id int64, shift Shift) (ShiftTimeChange, error) {
 			shift.LinkLabelEN,
 			shift.LoadFactor,
 			shift.Popularity,
-			shift.ExpMinCount,
-			shift.ExpMinLevel,
+			shift.ExpNeeds,
 			id,
 			shift.TypeID,
 		)
