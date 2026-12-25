@@ -31,8 +31,7 @@
                 <label class="flex flex-col gap-1">
                     <span class="text-sm font-medium" x-text="$t('shift_plans.view.enter_name')"></span>
                     <input type="text" x-model="joinModal.name"
-                           @change="joinModal.lookup()"
-                           @keyup.enter="!joinNotice && joinModal.submit()"
+                           @input.debounce.300ms="joinModal.lookup()"
                            class="input input-bordered w-full"
                            :class="{ 'input-error': joinModal.errors.name }"
                            :aria-invalid="!!joinModal.errors.name"

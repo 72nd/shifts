@@ -22,8 +22,9 @@ export class JoinModal extends Modal {
             || localStorage.getItem('last_participant_name') || '';
         // Step 2 ("Your details"): only for plans that ask participants for person fields or attendance
         this.step = 1;
-        this.known = null; // answer of the people lookup for the entered name
-        this.knownName = '';
+        this.found = null; // answer of the people lookup for lookupName, read it through `known`
+        this.lookupName = '';
+        this.pending = null; // the lookup for lookupName
         // Attendance: a plan day ("YYYY-MM-DD", empty = no limit) and a time ("HH:MM")
         this.fromDay = '';
         this.fromTime = '';
@@ -146,23 +147,34 @@ export class JoinModal extends Modal {
         return this.participantFields.filter(f => f.required && (values[f.id] === undefined || values[f.id] === null || values[f.id] === ''));
     }
 
-    /** Looks up what the person entered earlier (only for plans that ask for details). */
-    async lookup() {
+    /** What is known about the entered name, null while another name is still the one looked up. */
+    get known() {
+        return this.name.trim() === this.lookupName ? this.found : null;
+    }
+
+    /**
+     * Looks up what the person entered earlier (only for plans that ask for details).
+     * Calls for the same name share one request, so that awaiting always means "answered".
+     */
+    lookup() {
         const name = this.name.trim();
-        if ((!this.asksDetails && !this.hasVisibleFields) || !name) {
-            this.known = null;
-            this.knownName = '';
-            return;
-        }
-        if (name === this.knownName) return;
-        this.knownName = name;
-        this.known = null;
+        if (name === this.lookupName && this.pending) return this.pending;
+        this.lookupName = name;
+        this.found = null;
+        this.pending = null;
+        if ((this.asksDetails || this.hasVisibleFields) && name) this.pending = this.fetchPerson(name);
+        return this.pending;
+    }
+
+    async fetchPerson(name) {
+        let person = null;
         try {
             const response = await fetch(`/api/plans/${this.planToken}/people/lookup?name=${encodeURIComponent(name)}`);
-            this.known = response.ok ? await response.json() : null;
-        } catch (e) {
-            this.known = null;
-        }
+            if (response.ok) person = await response.json();
+        } catch (e) { /* treated like a failed response */ }
+        if (name !== this.lookupName) return; // the name was changed in the meantime
+        this.found = person;
+        if (!person) this.pending = null; // try again next time
     }
 
     /** Opens step 2, filled with what is known about the person. */
