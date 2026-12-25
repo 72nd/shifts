@@ -37,6 +37,11 @@
                             </button>
                         </template>
                     </div>
+                    <!-- Language switch: the dimmed page hides the one in the menu, and first visits start in German -->
+                    <div class="mt-3 flex justify-end gap-1 border-t border-primary-content/30 pt-2" role="group" :aria-label="$t('nav.language')">
+                        <button type="button" class="btn btn-ghost btn-xs" lang="de" :class="{ 'underline underline-offset-4': $locale() === 'de' }" :aria-pressed="$locale() === 'de'" @click="$locale('de')">Deutsch</button>
+                        <button type="button" class="btn btn-ghost btn-xs" lang="en" :class="{ 'underline underline-offset-4': $locale() === 'en' }" :aria-pressed="$locale() === 'en'" @click="$locale('en')">English</button>
+                    </div>
                 </div>
             </div>
         </template>
