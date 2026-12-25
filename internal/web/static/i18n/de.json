@@ -511,6 +511,8 @@
             "my_plan_wish": "offen",
             "my_plan_pdf_hint": "Du bekommst ein A5-Blatt mit diesen Schichten, den Zeiten und Orten zum Ausdrucken oder fürs Handy.",
             "my_plan_download": "PDF herunterladen",
+            "my_plan_create": "PDF erstellen",
+            "my_plan_share": "PDF teilen oder sichern",
             "my_plan_empty": "Für „{name}“ ist noch keine Schicht eingetragen.",
             "my_plan_error": "Der Plan konnte nicht geladen werden ({detail}). Prüfe die Verbindung und versuche es noch einmal.",
             "export_modal": {

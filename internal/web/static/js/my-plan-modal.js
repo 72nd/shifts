@@ -1,5 +1,5 @@
 // "My shifts" dialog for participants (no admin login): shows which shifts a nickname has in the plan and
-// downloads the personal PDF sheet. The person is identified by nickname only; the name is chosen here.
+// downloads or shares the personal PDF sheet. The person is identified by nickname only; the name is chosen here.
 //
 // Who "I" am (also marks the own shifts in all views), first non-empty wins: the name from the authenticating
 // proxy (<meta name="auth-nickname">), the name last entered for this plan (`my_name_<token>`), the name last
@@ -10,7 +10,8 @@ import { buildModel } from './coordinate/model.js';
 import { personKey } from './stats/compute.js';
 import { Combobox } from './combobox.js';
 import { visibleFieldValues } from './field-values.js';
-import { downloadPersonalPlan } from './export/personal-download.js';
+import { buildPersonalPdf, canSharePdf, sharePdf } from './export/personal-download.js';
+import { downloadBlob } from './export/common.js';
 import { parseDateTime, addMinutes, formatTime, formatDate } from './datetime.js';
 
 function read(key) {
@@ -51,6 +52,8 @@ export class MyPlanModal extends Modal {
         });
         this.busy = false;
         this.error = '';
+        this.share = canSharePdf();
+        this.prepared = null; // { name, file } waiting for the tap that shares it
         this.lookupName = ''; // name the looked up values belong to
         this.known = null; // answer of the people lookup for that name
         this.lookupTimer = null;
@@ -65,6 +68,7 @@ export class MyPlanModal extends Modal {
         this.box.names = Object.freeze(this.names());
         this.box.set(resolveMyName(this.planToken));
         this.error = '';
+        this.prepared = null; // the shifts may have changed since
         this.lookupName = '';
         this.known = null;
         super.open();
@@ -162,16 +166,32 @@ export class MyPlanModal extends Modal {
         return !this.busy && this.rows().length > 0;
     }
 
-    async download() {
+    /** True once the PDF of the chosen name is built and only has to be shared. */
+    get ready() {
+        return !!this.prepared && this.prepared.name === this.name.trim();
+    }
+
+    /** Label of the main button: download, or on phones first create and then share. */
+    actionKey() {
+        if (!this.share) return 'my_plan_download';
+        return this.ready ? 'my_plan_share' : 'my_plan_create';
+    }
+
+    async submit() {
         if (!this.canDownload) return;
+        // Sharing is only allowed right after a tap, so it cannot follow the building of the PDF.
+        if (this.ready) {
+            await sharePdf(this.prepared.file);
+            return;
+        }
         const name = this.name.trim();
         this.busy = true;
         this.error = '';
         try {
             const locale = this.env.locale();
-            // Phones show the PDF in a new tab: a saved file is hard to find on iOS.
-            const newTab = window.matchMedia('(pointer: coarse)').matches;
-            await downloadPersonalPlan(this.planToken, name, locale === 'en' ? 'en' : 'de', { newTab });
+            const file = await buildPersonalPdf(this.planToken, name, locale === 'en' ? 'en' : 'de');
+            if (this.share) this.prepared = { name, file };
+            else downloadBlob(file, file.name);
             rememberMyName(this.planToken, name);
             this.env.onName(name);
         } catch (e) {

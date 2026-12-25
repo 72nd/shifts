@@ -76,7 +76,7 @@ If the shift has become full in the meantime, the dialog warns you. Choose anoth
 
 **Your shifts:** Shifts you are signed up for have a thick edge in the brand colour on the left in all four views, and your name is bold. Since there is no login, the name you last entered in this browser counts (capitalisation does not matter). So if you sign up someone else, their shifts are marked afterwards. If the instance runs behind a login proxy, your login name always counts.
 
-**My plan:** As soon as somebody is signed up in the plan, the bar above the shifts has the button "My shifts as PDF". It opens a small window: you choose your name (preset with the name that also decides which shifts are marked as yours), see your shifts and hours, and download them as an A5 sheet to take with you.
+**My plan:** As soon as somebody is signed up in the plan, the bar above the shifts has the button "My shifts as PDF". It opens a small window: you choose your name (preset with the name that also decides which shifts are marked as yours), see your shifts and hours, and download them as an A5 sheet to take with you. On a phone, tap "Create PDF" first and then "Share or save PDF": the phone's menu lets you save, print or send the sheet.
 
 ### Views
 
