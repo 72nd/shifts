@@ -25,7 +25,6 @@
       "location_en": "Main stage",
       "load_factor": 1,
       "popularity": "auto",
-      "exp_min_count": 0,
       "shifts": [
         {
           "day": 0,
@@ -138,7 +137,6 @@
       "location_en": "FOH tent",
       "load_factor": 1,
       "popularity": "auto",
-      "exp_min_count": 0,
       "shifts": [
         {
           "day": 0,
@@ -186,7 +184,6 @@
       "location_en": "",
       "load_factor": 1,
       "popularity": "auto",
-      "exp_min_count": 0,
       "shifts": [
         {
           "day": 0,
@@ -244,7 +241,6 @@
       "location_en": "Workshop tent",
       "load_factor": 1,
       "popularity": "auto",
-      "exp_min_count": 0,
       "shifts": [
         {
           "day": 0,
@@ -291,7 +287,6 @@
       "location_en": "North entrance",
       "load_factor": 1,
       "popularity": "auto",
-      "exp_min_count": 0,
       "shifts": [
         {
           "day": 0,
@@ -339,7 +334,6 @@
       "location_en": "",
       "load_factor": 1,
       "popularity": "auto",
-      "exp_min_count": 0,
       "shifts": [
         {
           "day": 1,

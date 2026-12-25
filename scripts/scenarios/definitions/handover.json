@@ -76,8 +76,7 @@
       "location_de": "",
       "location_en": "",
       "load_factor": 1,
-      "popularity": "auto",
-      "exp_min_count": 0
+      "popularity": "auto"
     },
     {
       "title_de": "Einlass",
@@ -137,8 +136,7 @@
       "location_de": "",
       "location_en": "",
       "load_factor": 1,
-      "popularity": "auto",
-      "exp_min_count": 0
+      "popularity": "auto"
     },
     {
       "title_de": "Aufbau",
@@ -174,8 +172,7 @@
       "location_de": "",
       "location_en": "",
       "load_factor": 1,
-      "popularity": "auto",
-      "exp_min_count": 0
+      "popularity": "auto"
     }
   ],
   "coordination": {

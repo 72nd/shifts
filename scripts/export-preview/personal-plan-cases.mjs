@@ -10,7 +10,7 @@ const sh = (day, h, hours, names, o = {}) => ({
 const type = (title, days, popularity = 'normal', place = 'Halle') => ({
   id: ['Küche', 'Bar', 'Kasse'].indexOf(title) + 1,
   title_de: title, title_en: title, location_de: place, location_en: place === 'Halle' ? 'Hall' : place,
-  load_factor: 1, popularity, exp_min_count: 0, exp_min_level: null,
+  load_factor: 1, popularity, exp_needs: [],
   shift_days: Object.entries(days).map(([d, shifts]) => ({ date: '2025-07-' + d, day_count: 1, shifts })),
 });
 const plan = { title_en: 'Summer fest', title_de: 'Sommerfest', is_multilingual: true, time_zone: 'Europe/Berlin', token: 'T', start_date: '2025-07-11', end_date: '2025-07-16', day_boundary_time: '04:00', fields: [] };

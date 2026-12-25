@@ -484,7 +484,6 @@
    "location_en": "Entrance",
    "load_factor": 1,
    "popularity": "auto",
-   "exp_min_count": 0,
    "shifts": [
     {
      "day": 0,
@@ -617,8 +616,7 @@
       "Zoe"
      ]
     }
-   ],
-   "exp_min_level": null
+   ]
   },
   {
    "title_de": "Gastronomie",
@@ -629,7 +627,6 @@
    "location_en": "Kitchen",
    "load_factor": 1,
    "popularity": "auto",
-   "exp_min_count": 0,
    "shifts": [
     {
      "day": 0,
@@ -729,8 +726,7 @@
       "Theo"
      ]
     }
-   ],
-   "exp_min_level": null
+   ]
   },
   {
    "title_de": "Bar",
@@ -741,7 +737,12 @@
    "location_en": "Main Bar",
    "load_factor": 1.5,
    "popularity": "auto",
-   "exp_min_count": 1,
+   "exp_needs": [
+    {
+     "level": 1,
+     "count": 1
+    }
+   ],
    "shifts": [
     {
      "day": 0,
@@ -763,8 +764,12 @@
       "Clara",
       "Ben"
      ],
-     "exp_min_count": 2,
-     "exp_min_level": 1
+     "exp_needs": [
+      {
+       "level": 1,
+       "count": 2
+      }
+     ]
     },
     {
      "day": 0,
@@ -828,8 +833,7 @@
       "Kira"
      ]
     }
-   ],
-   "exp_min_level": 1
+   ]
   },
   {
    "title_de": "Infotheke",
@@ -840,7 +844,6 @@
    "location_en": "Info-Point",
    "load_factor": 1,
    "popularity": "auto",
-   "exp_min_count": 0,
    "shifts": [
     {
      "day": 0,
@@ -858,8 +861,7 @@
       "Axel"
      ]
     }
-   ],
-   "exp_min_level": null
+   ]
   },
   {
    "title_de": "Bühnentechnik",
@@ -870,7 +872,6 @@
    "location_en": "Main Stage",
    "load_factor": 1,
    "popularity": "auto",
-   "exp_min_count": 0,
    "shifts": [
     {
      "day": 0,
@@ -1037,8 +1038,7 @@
       "Bea"
      ]
     }
-   ],
-   "exp_min_level": null
+   ]
   },
   {
    "title_de": "Putzen",
@@ -1049,7 +1049,6 @@
    "location_en": "Main Baar",
    "load_factor": 2,
    "popularity": "auto",
-   "exp_min_count": 0,
    "shifts": [
     {
      "day": 0,
@@ -1286,8 +1285,7 @@
       "Uwe"
      ]
     }
-   ],
-   "exp_min_level": null
+   ]
   },
   {
    "title_de": "Bühnentechnik",
@@ -1298,8 +1296,12 @@
    "location_en": "Main stage",
    "load_factor": 1.2,
    "popularity": "popular",
-   "exp_min_count": 1,
-   "exp_min_level": 1,
+   "exp_needs": [
+    {
+     "level": 1,
+     "count": 1
+    }
+   ],
    "shifts": [
     {
      "day": 0,
@@ -1389,7 +1391,6 @@
    "location_en": "Workshop tent",
    "load_factor": 1,
    "popularity": "auto",
-   "exp_min_count": 0,
    "shifts": [
     {
      "day": 0,

@@ -134,7 +134,7 @@ def build(api, sc, start):
         field_ids.append(created_field["id"])
         # (a dry run answers without options, so make some up)
         field_options.append(created_field.get("options") or [{**o, "id": f"opt{i}"} for i, o in enumerate(f["options"])])
-        if f.get("experience"):  # its options (lowest level first) are the levels of the exp_min_level settings
+        if f.get("experience"):  # its options (lowest level first) are the levels of the exp_needs settings
             experience_id, levels = created_field["id"], field_options[-1]
 
     # Coordination settings of the plan: switch on, experience field, attendance and limits
@@ -150,15 +150,15 @@ def build(api, sc, start):
                                  "max_day_minutes", "show_declined")},
     }, admin=True)
 
-    def level_id(index):
-        return None if index is None else levels[index]["id"]
+    def needs(obj):
+        return [{"level": levels[n["level"]]["id"], "count": n["count"]} for n in obj.get("exp_needs") or []]
 
     shifts = []  # (shift id, scenario shift)
     type_ids = {}  # English title -> id
     for t in sc["types"]:
         type_body = {k: t[k] for k in ("title_de", "title_en", "description_de", "description_en",
-                                       "location_de", "location_en", "load_factor", "popularity", "exp_min_count")}
-        type_body["exp_min_level"] = level_id(t.get("exp_min_level")) or ""
+                                       "location_de", "location_en", "load_factor", "popularity")}
+        type_body["exp_needs"] = needs(t)
         type_id = api.call("POST", f"{base}/types", type_body, admin=True)["id"]
         type_ids[t["title_en"]] = type_id
         for i in range(0, len(t["shifts"]), 100):  # the batch endpoint takes at most 100
@@ -166,8 +166,8 @@ def build(api, sc, start):
             result = api.call("POST", f"{base}/shifts/batch", {"shifts": [{
                 "type_id": type_id, "start_time": stamp(s["day"], s["time"]), "duration": s["duration"],
                 "required": s["required"], "comment_de": s["comment_de"], "comment_en": s["comment_en"],
-                **{k: s[k] for k in ("load_factor", "popularity", "exp_min_count") if k in s},
-                **({"exp_min_level": level_id(s["exp_min_level"])} if "exp_min_level" in s else {}),
+                **{k: s[k] for k in ("load_factor", "popularity") if k in s},
+                **({"exp_needs": needs(s)} if "exp_needs" in s else {}),
                 **{k: s[k] for k in ("link_url", "link_label_de", "link_label_en") if k in s},
             } for s in chunk]}, admin=True)
             if result.get("failed") or len(result["created"]) != len(chunk):

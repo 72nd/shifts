@@ -21,4 +21,4 @@ Plan texts and settings (day boundary, time zone, collaborative mode, attendance
 
 ## What is lost (not part of the export)
 
-Shift type passwords and coordination drafts. Exports made before the person data were added have no `fields` and `people`; importing them drops the experience level settings (`exp_min_level`), `exp_min_count` is kept.
+Shift type passwords and coordination drafts. Exports made before the person data were added have no `fields` and `people`; importing them drops the experience needs. Exports with the former single pair `exp_min_count`/`exp_min_level` are converted.

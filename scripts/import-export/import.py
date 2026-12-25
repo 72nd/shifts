@@ -17,7 +17,7 @@ records (attendance, target, field values), shift types (incl. coordination sett
 
 What is not in the export and therefore lost: shift type passwords and coordination drafts.
 An export made before person data was added has no "fields" and "people"; then the experience
-settings ("exp_min_level") are dropped, as there is no experience field to refer to.
+needs are dropped, as there is no experience field to refer to.
 """
 
 import argparse
@@ -115,6 +115,23 @@ def build(api, export, days):
         """Map an experience option ID of the old plan; unknown or empty stays empty."""
         return option_ids.get(value) if value else None
 
+    def needs(obj, shift_type=None):
+        """Experience needs of a type, or of a shift (then shift_type is its type), with new option IDs.
+        Older exports have one pair exp_min_count/exp_min_level instead of the list."""
+        old = obj.get("exp_needs")
+        if old is None:
+            count, option = obj.get("exp_min_count"), obj.get("exp_min_level")
+            if shift_type is not None and (count is not None or option):
+                type_count, type_option = shift_type.get("exp_min_count"), shift_type.get("exp_min_level")
+                count = type_count if count is None else count
+                option = option or type_option
+                old = [{"level": option, "count": count}]
+                if type_count and type_option != option:
+                    old.append({"level": type_option, "count": 0})
+            else:
+                old = [{"level": option, "count": count}] if count else []
+        return [{"level": level(n["level"]), "count": n["count"]} for n in old if level(n["level"])]
+
     # Coordination settings
     if plan.get("coordination_enabled"):
         api.call("PUT", base, {
@@ -136,8 +153,8 @@ def build(api, export, days):
     for t in sorted(export["shift_types"], key=lambda t: t["sort_order"]):
         type_id = api.call("POST", f"{base}/types", {
             **{k: t[k] for k in ("title_de", "title_en", "description_de", "description_en",
-                                 "location_de", "location_en", "load_factor", "popularity", "exp_min_count")},
-            "exp_min_level": level(t.get("exp_min_level")) or "",
+                                 "location_de", "location_en", "load_factor", "popularity")},
+            "exp_needs": needs(t),
         }, admin=True)["id"]
         type_map[t["id"]] = type_id
 
@@ -147,8 +164,8 @@ def build(api, export, days):
             result = api.call("POST", f"{base}/shifts/batch", {"shifts": [{
                 "type_id": type_id, "start_time": shift_date(s["start_time"], days), "duration": s["duration"],
                 "required": s["required"], "comment_de": s["comment_de"], "comment_en": s["comment_en"],
-                **{k: s[k] for k in ("load_factor", "popularity", "exp_min_count") if s.get(k) is not None},
-                **({"exp_min_level": level(s["exp_min_level"])} if level(s.get("exp_min_level")) else {}),
+                **{k: s[k] for k in ("load_factor", "popularity") if s.get(k) is not None},
+                **({"exp_needs": shift_needs} if (shift_needs := needs(s, t)) else {}),
                 **{k: s[k] for k in ("link_url", "link_label_de", "link_label_en") if s.get(k)},
             } for s in chunk]}, admin=True)
             if result.get("failed") or len(result["created"]) != len(chunk):

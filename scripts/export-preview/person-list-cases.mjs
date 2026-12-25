@@ -18,7 +18,7 @@ const shift = (day, h, hours, names, o = {}) => ({
   comment_de: '', comment_en: '', is_locked: false,
   participants: names.map(([name, status = 'assigned']) => ({ name, status, added_by_admin: false })), ...o,
 });
-const type = (title, shifts, factor = 1) => ({ title_de: title, title_en: title, location_de: '', location_en: '', load_factor: factor, popularity: 'normal', exp_min_count: 0, exp_min_level: null, shift_days: [{ date: '2025-07-12', day_count: 1, shifts }] });
+const type = (title, shifts, factor = 1) => ({ title_de: title, title_en: title, location_de: '', location_en: '', load_factor: factor, popularity: 'normal', exp_needs: [], shift_days: [{ date: '2025-07-12', day_count: 1, shifts }] });
 const data = (types, p = plan(), people = []) => ({ exported_at: '2025-07-01T10:00:00Z', plan: p, shift_types: types, people });
 const person = (name, v = {}, o = {}) => ({ name, available_from: null, available_until: null, target_minutes: null, prefers_long_days: false, values: v, ...o });
 
