@@ -120,12 +120,17 @@ export function programViewState() {
             return this.$locale() === 'de' ? de || en : en || de;
         },
 
-        programLinkUrl(item) {
-            return safeLinkUrl(item.link_url);
-        },
-
-        programLinkLabel(item) {
-            return this.programText(item, 'link_label') || this.$t('shift_plans.view.link_default');
+        /** The usable links of an item. Without own labels, two links are numbered to tell them apart. */
+        programLinks(item) {
+            const links = ['link', 'link2']
+                .map(key => ({ url: safeLinkUrl(item[`${key}_url`]), label: this.programText(item, `${key}_label`) }))
+                .filter(link => link.url);
+            return links.map((link, i) => ({
+                url: link.url,
+                label: link.label || (links.length > 1
+                    ? this.$t('shift_plans.view.link_numbered', { n: i + 1 })
+                    : this.$t('shift_plans.view.link_default')),
+            }));
         },
 
         /** "14:00–14:45"; from a day on the end names its weekday. */

@@ -63,17 +63,17 @@ export function copyOf(item) {
 }
 
 /** A label needs a link; in two languages one text fills the other. */
-function linkLabels(form, multilingual) {
-    const de = form.linkLabelDE.trim();
-    const en = form.linkLabelEN.trim();
-    if (!form.link.trim()) return { link_label_de: '', link_label_en: '' };
-    return multilingual ? { link_label_de: de || en, link_label_en: en || de } : { link_label_de: '', link_label_en: en };
+function linkLabels(url, labelDE, labelEN, multilingual) {
+    if (!url.trim()) return ['', ''];
+    const de = labelDE.trim();
+    const en = labelEN.trim();
+    return multilingual ? [de || en, en || de] : ['', en];
 }
 
 document.addEventListener('alpine:init', () => {
     Alpine.data('coordProgramModal', () => ({
         id: null, // null = new item
-        form: { titleDE: '', titleEN: '', start: '', duration: '', typeIds: [], link: '', descDE: '', descEN: '', linkLabelDE: '', linkLabelEN: '' },
+        form: { titleDE: '', titleEN: '', start: '', duration: '', typeIds: [], link: '', descDE: '', descEN: '', linkLabelDE: '', linkLabelEN: '', link2: '', link2LabelDE: '', link2LabelEN: '' },
         externalId: '',
         englishTouched: false,
         errors: {},
@@ -105,6 +105,9 @@ document.addEventListener('alpine:init', () => {
                 link: item?.link_url || '',
                 linkLabelDE: item?.link_label_de || '',
                 linkLabelEN: item?.link_label_en || '',
+                link2: item?.link2_url || '',
+                link2LabelDE: item?.link2_label_de || '',
+                link2LabelEN: item?.link2_label_en || '',
                 descDE: plain(item?.description_de),
                 descEN: plain(item?.description_en),
             };
@@ -172,8 +175,10 @@ document.addEventListener('alpine:init', () => {
             if (!Number.isInteger(duration) || duration < 1 || duration > 44640) {
                 errors.duration = page.$t('coord.program_error_duration');
             }
-            if (f.link.trim() && !/^https?:\/\/[^\s/]\S*$/i.test(f.link.trim())) {
-                errors.link = page.$t('coord.program_error_link');
+            for (const key of ['link', 'link2']) {
+                if (f[key].trim() && !/^https?:\/\/[^\s/]\S*$/i.test(f[key].trim())) {
+                    errors[key] = page.$t('coord.program_error_link');
+                }
             }
             this.errors = errors;
             return !Object.keys(errors).length;
@@ -182,6 +187,8 @@ document.addEventListener('alpine:init', () => {
         payload(page) {
             const f = this.form;
             const both = page.plan.is_multilingual;
+            const [labelDE, labelEN] = linkLabels(f.link, f.linkLabelDE, f.linkLabelEN, both);
+            const [label2DE, label2EN] = linkLabels(f.link2, f.link2LabelDE, f.link2LabelEN, both);
             return {
                 start_time: serializeDateTime(fromInputValue(f.start)),
                 duration: Number(f.duration),
@@ -191,7 +198,11 @@ document.addEventListener('alpine:init', () => {
                 description_de: both ? f.descDE.trim() : this.item(page)?.description_de || '',
                 description_en: f.descEN.trim(),
                 link_url: f.link.trim(),
-                ...linkLabels(f, both),
+                link_label_de: labelDE,
+                link_label_en: labelEN,
+                link2_url: f.link2.trim(),
+                link2_label_de: label2DE,
+                link2_label_en: label2EN,
                 type_ids: f.typeIds.map(Number),
             };
         },

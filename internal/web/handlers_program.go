@@ -71,6 +71,7 @@ func (s *Server) handleUpdateProgramItem(w http.ResponseWriter, r *http.Request)
 		ID: id, StartTime: &req.StartTime, Duration: &req.Duration, TitleDE: &req.TitleDE, TitleEN: &req.TitleEN,
 		DescriptionDE: &req.DescriptionDE, DescriptionEN: &req.DescriptionEN, LinkURL: &req.LinkURL,
 		LinkLabelDE: &req.LinkLabelDE, LinkLabelEN: &req.LinkLabelEN,
+		Link2URL: &req.Link2URL, Link2LabelDE: &req.Link2LabelDE, Link2LabelEN: &req.Link2LabelEN,
 		ExternalID: req.ExternalID,
 		TypeIDs:    req.TypeIDs,
 	}})

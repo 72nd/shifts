@@ -263,7 +263,8 @@ document.addEventListener('alpine:init', () => {
             const labels = {
                 start_time: 'program_start', duration: 'program_target_duration', title_de: 'program_col_title',
                 title_en: 'program_col_title', description_de: 'program_description', description_en: 'program_description',
-                link_url: 'program_link', link_label_de: 'program_link', link_label_en: 'program_link', external_id: 'program_target_external_id', type_ids: 'program_types',
+                link_url: 'program_link', link_label_de: 'program_link', link_label_en: 'program_link',
+                link2_url: 'program_link2', link2_label_de: 'program_link2', link2_label_en: 'program_link2', external_id: 'program_target_external_id', type_ids: 'program_types',
             };
             const fields = [...new Set(row.changes.map(c => page.$t(`coord.${labels[c]}`)))].join(', ');
             return page.$t('coord.program_import_changed', { fields });
@@ -300,7 +301,9 @@ document.addEventListener('alpine:init', () => {
         /** CSV with only the header row, readable by Excel. */
         downloadTemplate(page) {
             const languages = key => (page.plan.is_multilingual ? [`${key}_de`, `${key}_en`] : [key]);
-            const keys = ['external_id', 'day', 'start', 'end', ...languages('title'), 'types', 'link', ...(page.plan.is_multilingual ? languages('link_label') : ['link_label_en']), ...languages('description')];
+            const labels = key => (page.plan.is_multilingual ? languages(key) : [`${key}_en`]);
+            const links = ['link', ...labels('link_label'), 'link2', ...labels('link2_label')];
+            const keys = ['external_id', 'day', 'start', 'end', ...languages('title'), 'types', ...links, ...languages('description')];
             const header = keys.map(k => page.$t(`coord.program_target_${k}`)).join(';');
             const link = document.createElement('a');
             link.href = URL.createObjectURL(new Blob([`\uFEFF${header}\r\n`], { type: 'text/csv;charset=utf-8' }));

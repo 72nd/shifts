@@ -167,7 +167,8 @@ def build(api, export, days):
         api.call("POST", f"{base}/program/batch", {"items": [{
             **{k: item[k] for k in ("title_de", "title_en", "description_de", "description_en", "link_url", "external_id", "duration")},
             "start_time": shift_date(item["start_time"], days),
-            **{k: item[k] for k in ("link_label_de", "link_label_en") if item.get(k)},
+            **{k: item[k] for k in ("link_label_de", "link_label_en", "link2_url", "link2_label_de", "link2_label_en")
+               if item.get(k)},
             "type_ids": [type_map[x] for x in item["type_ids"] if x in type_map],
         } for item in program[i:i + 500]]}, admin=True)
 

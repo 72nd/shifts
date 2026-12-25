@@ -43,6 +43,9 @@ export const PROGRAM_TARGETS = [
     { key: 'link', names: ['Link', 'URL', 'link_url'] },
     { key: 'link_label_de', names: ['Linkbeschriftung (Deutsch)', 'Linkbeschriftung DE', 'Link label (German)', 'link_label_de'] },
     { key: 'link_label_en', names: ['Linkbeschriftung (Englisch)', 'Linkbeschriftung EN', 'Link label (English)', 'link_label_en'] },
+    { key: 'link2', names: ['Link 2', 'URL 2', 'link2_url'] },
+    { key: 'link2_label_de', names: ['Linkbeschriftung 2 (Deutsch)', 'Linkbeschriftung 2 DE', 'Link label 2 (German)', 'link2_label_de'] },
+    { key: 'link2_label_en', names: ['Linkbeschriftung 2 (Englisch)', 'Linkbeschriftung 2 EN', 'Link label 2 (English)', 'link2_label_en'] },
     { key: 'description', names: ['Beschreibung', 'Description', 'Abstract'] },
     { key: 'description_de', names: ['Beschreibung (Deutsch)', 'Beschreibung DE', 'Description (German)', 'description_de'] },
     { key: 'description_en', names: ['Beschreibung (Englisch)', 'Beschreibung EN', 'Description (English)', 'description_en'] },
@@ -213,17 +216,17 @@ function checkValues(data, fail) {
     for (const key of ['description', 'description_de', 'description_en']) {
         if (data[key] && [...data[key]].length > MAX_DESCRIPTION) fail('description_long');
     }
-    for (const key of ['link_label_de', 'link_label_en']) {
+    for (const key of ['link_label_de', 'link_label_en', 'link2_label_de', 'link2_label_en']) {
         if (data[key] && [...data[key]].length > MAX_LINK_LABEL) fail('link_label_long', data[key]);
     }
-    if (data.link_url) {
-        let ok = !/\s/.test(data.link_url) && [...data.link_url].length <= MAX_LINK && /^https?:\/\/[^/]/i.test(data.link_url);
+    for (const url of [data.link_url, data.link2_url].filter(Boolean)) {
+        let ok = !/\s/.test(url) && [...url].length <= MAX_LINK && /^https?:\/\/[^/]/i.test(url);
         try {
-            ok = ok && Boolean(new URL(data.link_url).host);
+            ok = ok && Boolean(new URL(url).host);
         } catch (e) {
             ok = false;
         }
-        if (!ok) fail('bad_link', data.link_url);
+        if (!ok) fail('bad_link', url);
     }
     if (data.external_id && [...data.external_id].length > MAX_EXTERNAL_ID) fail('external_id_long', data.external_id);
 }
@@ -235,10 +238,11 @@ function entry(line, raw, names, ctx) {
         errors.push({ key, value });
     };
     const data = {};
-    for (const key of ['external_id', 'title', 'title_de', 'title_en', 'description', 'description_de', 'description_en', 'link_label_de', 'link_label_en']) {
+    for (const key of ['external_id', 'title', 'title_de', 'title_en', 'description', 'description_de', 'description_en', 'link_label_de', 'link_label_en', 'link2_label_de', 'link2_label_en']) {
         if (raw[key]) data[key] = raw[key];
     }
     if (raw.link) data.link_url = raw.link;
+    if (raw.link2) data.link2_url = raw.link2;
     Object.assign(data, readTime(raw, ctx, fail));
     if (names?.length) data.type_ids = typeIds(names, ctx, fail);
     checkValues(data, fail);
@@ -308,6 +312,7 @@ function guessByContent(rows, width, ctx) {
     take('start', isTime);
     if (!take('end', isTime)) take('duration', c => Boolean(durationText(c)));
     take('link', c => /^https?:\/\//i.test(c));
+    take('link2', c => /^https?:\/\//i.test(c));
     take('types', c => typeNames(c, ctx).every(n => ctx.types.some(t => [t.title_de, t.title_en].some(x => x && norm(x) === norm(n)))));
     take('title', c => /\p{L}/u.test(c));
     return mapping;
@@ -399,12 +404,12 @@ function localised(data, field, old, multilingual) {
 const sameTypes = (a, b) => a.length === b.length && [...a].sort((x, y) => x - y).join() === [...b].sort((x, y) => x - y).join();
 
 /** Link labels are optional: an empty stored label must not count as a translation to keep. */
-function linkLabels(data, old, multilingual) {
+function linkLabels(data, field, old, multilingual) {
     const kept = old && {
-        link_label_de: old.link_label_de || undefined,
-        link_label_en: old.link_label_en || undefined,
+        [`${field}_de`]: old[`${field}_de`] || undefined,
+        [`${field}_en`]: old[`${field}_en`] || undefined,
     };
-    return localised(data, 'link_label', kept, multilingual);
+    return localised(data, field, kept, multilingual);
 }
 
 /** The item after the import and the changed fields of a stored one. */
@@ -415,7 +420,9 @@ function merge(data, old, ctx) {
         ...localised(data, 'title', old, ctx.multilingual),
         ...localised(data, 'description', old, ctx.multilingual),
         link_url: data.link_url ?? old?.link_url ?? '',
-        ...linkLabels(data, old, ctx.multilingual),
+        ...linkLabels(data, 'link_label', old, ctx.multilingual),
+        link2_url: data.link2_url ?? old?.link2_url ?? '',
+        ...linkLabels(data, 'link2_label', old, ctx.multilingual),
         external_id: data.external_id ?? old?.external_id ?? '',
         type_ids: data.type_ids ?? old?.type_ids ?? (ctx.defaultTypeId ? [ctx.defaultTypeId] : []),
     };
@@ -513,8 +520,9 @@ export function previewProgram(parsed, existing, ctx) {
         const complete = Boolean(e.data.start_time);
         const { item, patch } = complete ? merge(e.data, previous, ctx) : { item: null, patch: {} };
         const changes = Object.keys(patch);
-        if (item && !item.link_url && (item.link_label_de || item.link_label_en)) {
-            errors = [...errors, { key: 'label_without_link', value: item.link_label_en || item.link_label_de }];
+        for (const key of ['link', 'link2']) {
+            const label = item && (item[`${key}_label_en`] || item[`${key}_label_de`]);
+            if (label && !item[`${key}_url`]) errors = [...errors, { key: 'label_without_link', value: label }];
         }
         let status = 'new';
         if (errors.length) status = 'error';

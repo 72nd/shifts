@@ -75,7 +75,7 @@
                     </template>
                 </ul>
 
-                <details class="border-t border-base-content/20 pt-2" :open="!!(form.link || form.linkLabelDE || form.linkLabelEN || form.descDE || form.descEN || externalId || errors.link)">
+                <details class="border-t border-base-content/20 pt-2" :open="!!(form.link || form.linkLabelDE || form.linkLabelEN || form.link2 || form.descDE || form.descEN || externalId || errors.link || errors.link2)">
                     <summary class="cursor-pointer py-3 text-sm font-medium" x-text="$t('coord.program_details')"></summary>
                     <div class="flex flex-col gap-4 pt-2">
                         <label class="flex flex-col gap-1">
@@ -93,6 +93,24 @@
                             <label class="flex min-w-0 flex-col gap-1">
                                 <span class="text-sm font-medium" x-text="$t(plan.is_multilingual ? 'coord.program_link_label_en' : 'coord.program_link_label')"></span>
                                 <input type="text" maxlength="60" class="input input-bordered w-full" x-model="form.linkLabelEN"
+                                    :placeholder="$t('shift_plans.view.link_default')">
+                            </label>
+                        </div>
+                        <label class="flex flex-col gap-1">
+                            <span class="text-sm font-medium" x-text="$t('coord.program_link2')"></span>
+                            <input type="url" maxlength="2048" class="input input-bordered w-full" x-model="form.link2" placeholder="https://"
+                                :class="{ 'input-error': errors.link2 }" :aria-invalid="!!errors.link2">
+                            <span class="text-sm text-error" role="alert" x-show="errors.link2" x-text="errors.link2"></span>
+                        </label>
+                        <div class="grid grid-cols-1 gap-4" :class="{ 'sm:grid-cols-2': plan.is_multilingual }">
+                            <label class="flex min-w-0 flex-col gap-1" x-show="plan.is_multilingual">
+                                <span class="text-sm font-medium" x-text="$t('coord.program_link_label_de')"></span>
+                                <input type="text" maxlength="60" class="input input-bordered w-full" x-model="form.link2LabelDE"
+                                    :placeholder="$t('shift_plans.view.link_default')">
+                            </label>
+                            <label class="flex min-w-0 flex-col gap-1">
+                                <span class="text-sm font-medium" x-text="$t(plan.is_multilingual ? 'coord.program_link_label_en' : 'coord.program_link_label')"></span>
+                                <input type="text" maxlength="60" class="input input-bordered w-full" x-model="form.link2LabelEN"
                                     :placeholder="$t('shift_plans.view.link_default')">
                             </label>
                         </div>

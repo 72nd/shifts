@@ -115,13 +115,17 @@
     <button type="button" x-show="clamped" class="link link-primary text-sm min-h-[var(--ctl-h)]" :aria-expanded="open ? 'true' : 'false'"
         @click="open = !open" x-text="$t(open ? 'shift_plans.view.program_show_less' : 'shift_plans.view.program_show_more')"></button>
 </div>
-<div x-show="programLinkUrl(item) || isAdmin" class="pop-tools flex items-center gap-1 border-t border-base-content/10 pt-2">
-    <a x-show="programLinkUrl(item)" :href="programLinkUrl(item)" target="_blank" rel="noopener noreferrer nofollow"
-        class="btn btn-outline border-base-content/20 flex-nowrap min-w-0 gap-1" :title="programLinkUrl(item)"
-        :aria-label="programLinkLabel(item) + ', ' + $t('shift_plans.view.link_external')">
-        {{ template "icon-external-link" "shrink-0" }}
-        <span class="truncate" x-text="programLinkLabel(item)"></span>
-    </a>
+<div x-show="programLinks(item).length || isAdmin" class="pop-tools flex items-center gap-1 border-t border-base-content/10 pt-2">
+    <div class="flex min-w-0 flex-wrap items-center gap-1">
+        <template x-for="(link, i) in programLinks(item)" :key="i">
+            <a :href="link.url" target="_blank" rel="noopener noreferrer nofollow"
+                class="btn btn-outline border-base-content/20 flex-nowrap min-w-0 max-w-full gap-1" :title="link.url"
+                :aria-label="link.label + ', ' + $t('shift_plans.view.link_external')">
+                {{ template "icon-external-link" "shrink-0" }}
+                <span class="truncate" x-text="link.label"></span>
+            </a>
+        </template>
+    </div>
     <div x-show="isAdmin" class="ml-auto flex shrink-0 items-center gap-1">
         <button type="button" class="btn btn-ghost btn-square btn-sm"
             :aria-label="$t('shift_plans.view.program_edit')" :title="$t('shift_plans.view.program_edit')" @click="programEdit(item)">

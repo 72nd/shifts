@@ -116,8 +116,8 @@
                                     <span class="flex min-w-0 items-center gap-1">
                                         <button type="button" class="link link-hover min-w-0 truncate text-left font-medium" :title="itemTitle($data, item)"
                                             @click.stop="edit(item.id, $data)" x-text="itemTitle($data, item)"></button>
-                                        <template x-if="item.link_url">
-                                            <a class="inline-flex shrink-0 p-1" :href="item.link_url" target="_blank" rel="noopener noreferrer" @click.stop
+                                        <template x-for="(url, i) in [item.link_url, item.link2_url].filter(Boolean)" :key="i">
+                                            <a class="inline-flex shrink-0 p-1" :href="url" :title="url" target="_blank" rel="noopener noreferrer" @click.stop
                                                 :aria-label="itemTitle($data, item) + ': ' + $t('shift_plans.view.link_external')">
                                                 {{ template "icon-external-link" "" }}
                                             </a>

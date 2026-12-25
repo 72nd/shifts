@@ -185,6 +185,25 @@ describe('preview', () => {
   });
 });
 
+describe('second link', () => {
+  const head = 'Day;Start;End;Title;Link;Link 2;Link label 2 (German);Link label 2 (English)';
+  const url = 'https://example.org';
+
+  it('is read with its labels and checked like the first one', () => {
+    const [row] = preview(`${head}\n1;10:00;11:00;A;;${url}/b;;Map`).rows;
+    assert.deepEqual([row.item.link_url, row.item.link2_url, row.item.link2_label_de, row.item.link2_label_en],
+      ['', `${url}/b`, 'Map', 'Map']);
+    assert.deepEqual(keys(`${head}\n1;10:00;11:00;A;;ftp://x;;`), ['bad_link']);
+    const result = preview(`${head}\n1;10:00;11:00;A;${url};;Folien;Slides`);
+    assert.deepEqual(result.rows[0].errors.map((e) => e.key), ['label_without_link']);
+  });
+
+  it('stays without a column', () => {
+    const existing = [stored(1, 'A', '2026-05-22T10:00:00', { link2_url: url, link2_label_de: '', link2_label_en: '' })];
+    assert.equal(preview('1 10-11 A', existing).rows[0].status, 'unchanged');
+  });
+});
+
 describe('link labels', () => {
   const head = 'Day;Start;End;Title;Link;Link label (German);Link label (English)';
   const url = 'https://example.org';
@@ -249,7 +268,8 @@ describe('requests', () => {
     assert.deepEqual(requests.update, [{ items: [{ id: 1, duration: 30 }] }]);
     assert.deepEqual(requests.create, [{ items: [{
       start_time: '2026-05-22T13:00:00', duration: 60, title_de: 'B', title_en: 'B',
-      description_de: '', description_en: '', link_url: '', link_label_de: '', link_label_en: '', type_ids: [2],
+      description_de: '', description_en: '', link_url: '', link_label_de: '', link_label_en: '',
+      link2_url: '', link2_label_de: '', link2_label_en: '', type_ids: [2],
     }] }]);
   });
 
