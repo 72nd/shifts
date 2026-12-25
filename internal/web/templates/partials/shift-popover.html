@@ -6,7 +6,7 @@
     class="view-popover fixed m-0 inset-auto w-[min(22rem,calc(100vw-1rem))] max-h-[min(32rem,calc(100vh-1rem))] overflow-y-auto p-3 rounded-box border border-base-content/20 bg-base-100 text-base-content shadow-lg max-sm:inset-x-0 max-sm:bottom-0 max-sm:w-full max-sm:max-h-[80vh] max-sm:rounded-b-none max-sm:border-b-0 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     :class="{ 'invisible': !shiftPopoverPos }"
     :style="shiftPopoverPos?.left !== undefined ? `left: ${shiftPopoverPos.left}px; top: ${shiftPopoverPos.top}px` : ''"
-    x-effect="shiftPopoverId !== null && !shiftPopoverShift && closeShiftPopover(false); shiftProgramId !== null && !shiftProgramItem && (shiftProgramId = null)"
+    x-effect="shiftPopoverId !== null && !shiftPopoverShift && closeShiftPopover(false); shiftProgramId !== null && !shiftProgramItem && (shiftProgramId = null); shiftPersonId !== null && !canShowPerson && (shiftPersonId = null)"
     @toggle="onShiftPopoverToggle($event)"
     @keydown.escape.stop="closeShiftPopover()">
     <!-- Detail view of a program item, in place of the shift -->
@@ -31,7 +31,25 @@
             </template>
         </div>
     </template>
-    <template x-if="shiftPopoverShift && !shiftProgramItem">
+    <!-- Coordination data of a participant, in place of the shift (admins) -->
+    <template x-if="shiftPopoverShift && shiftPersonId !== null && personInfo">
+        <div class="flex flex-col gap-2">
+            <header class="flex items-start gap-2">
+                <button type="button" class="btn btn-ghost btn-circle btn-sm relative -ml-1 -mt-1 shrink-0 after:absolute after:-inset-1.5 after:content-['']"
+                    :aria-label="$t('shift_plans.view.program_back_shift')" :title="$t('shift_plans.view.program_back_shift')"
+                    @click="leaveShiftPerson()">
+                    {{ template "icon-chevron-left" "icon-lg" }}
+                </button>
+                <h2 class="min-w-0 text-base font-semibold leading-tight break-words outline-none" tabindex="-1" data-person-title x-text="personInfo.name"></h2>
+                <button type="button" class="btn btn-ghost btn-circle btn-sm relative -mr-1 -mt-1 ml-auto shrink-0 after:absolute after:-inset-1.5 after:content-['']"
+                    :aria-label="$t('common.close')" @click="closeShiftPopover()">
+                    {{ template "icon-close" "" }}
+                </button>
+            </header>
+            {{ template "person-info" . }}
+        </div>
+    </template>
+    <template x-if="shiftPopoverShift && !shiftProgramItem && shiftPersonId === null">
         <div class="flex flex-col gap-2">
             <!-- What, when, how full -->
             <header class="flex items-start justify-between gap-2">
@@ -100,7 +118,7 @@
                     <template x-for="participant in (shiftPopoverShift?.participants ?? [])" :key="participant.id">
                         <li class="min-w-0 max-w-full">
                             <!-- Removable (not locked, or admin): the whole chip is the button, as in the timetable -->
-                            <button type="button" x-show="!shiftPopoverShift?.isLocked || isAdmin"
+                            <button type="button" x-show="(!shiftPopoverShift?.isLocked || isAdmin) && !canShowPerson"
                                 class="timeline-chip"
                                 :class="{ 'has-collision': hasCollision(participant.name, shiftPopoverShift?.id), 'is-mine': isMyName(participant.name) }"
                                 :aria-label="$t('common.remove') + ': ' + participant.name"
@@ -111,6 +129,24 @@
                                 <span class="inline-flex text-warning shrink-0" x-show="hasCollision(participant.name, shiftPopoverShift?.id)" role="img" :aria-label="$t('shift_plans.view.participant_collision')">{{ template "icon-warning" "" }}</span>
                                 {{ template "icon-close" "ml-0.5 shrink-0 opacity-60" }}
                             </button>
+                            <!-- Admins with coordination: the name shows the person's data, the cross removes -->
+                            <template x-if="canShowPerson">
+                                <span class="timeline-chip !pr-0"
+                                    :class="{ 'has-collision': hasCollision(participant.name, shiftPopoverShift?.id), 'is-mine': isMyName(participant.name) }">
+                                    <button type="button" class="inline-flex min-w-0 items-center gap-1 self-stretch" :data-person-chip="participant.id"
+                                        :title="$t('shift_plans.view.person_show', { name: participant.name }) + addedByTitle(participant, ' – ')"
+                                        @click="showShiftPerson(participant)">
+                                        <span class="inline-flex text-success shrink-0" x-show="planHasStatuses && participant.status === 'assigned'" role="img" :aria-label="$t('shift_plans.view.status_assigned')">{{ template "icon-check" "" }}</span>
+                                        <span class="truncate" x-text="participant.name"></span>
+                                        <span class="inline-flex text-warning shrink-0" x-show="hasCollision(participant.name, shiftPopoverShift?.id)" role="img" :aria-label="$t('shift_plans.view.participant_collision')">{{ template "icon-warning" "" }}</span>
+                                    </button>
+                                    <button type="button" class="inline-flex w-7 shrink-0 items-center justify-center self-stretch"
+                                        :aria-label="$t('common.remove') + ': ' + participant.name" :title="$t('common.remove')"
+                                        @click="shiftPopoverAction(handleTimetableParticipantRemove, shiftPopoverShift, participant, $event)">
+                                        {{ template "icon-close" "opacity-60" }}
+                                    </button>
+                                </span>
+                            </template>
                             <!-- Locked and not admin: the name only -->
                             <span x-show="shiftPopoverShift?.isLocked && !isAdmin" class="timeline-chip"
                                 :class="{ 'has-collision': hasCollision(participant.name, shiftPopoverShift?.id), 'is-mine': isMyName(participant.name) }">
@@ -123,7 +159,10 @@
                         <template x-for="participant in (shiftPopoverShift?.declinedParticipants ?? [])" :key="participant.id">
                             <li class="min-w-0 max-w-full">
                                 <span class="timeline-chip opacity-60" :title="$t('shift_plans.view.status_declined')">
-                                    <span class="truncate line-through" x-text="participant.name"></span>
+                                    <span x-show="!canShowPerson" class="truncate line-through" x-text="participant.name"></span>
+                                    <button type="button" x-show="canShowPerson" class="truncate line-through self-stretch" :data-person-chip="participant.id"
+                                        :title="$t('shift_plans.view.person_show', { name: participant.name })"
+                                        @click="showShiftPerson(participant)" x-text="participant.name"></button>
                                     <span class="sr-only" x-text="$t('shift_plans.view.status_declined')"></span>
                                 </span>
                             </li>

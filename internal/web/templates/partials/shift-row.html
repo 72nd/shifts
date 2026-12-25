@@ -63,7 +63,10 @@
                                   :aria-label="$t('shift_plans.view.status_assigned')" :title="$t('shift_plans.view.status_assigned')">
                                 {{ template "icon-check" "" }}
                             </span>
-                            <span x-text="participant.name" :class="isMyName(participant.name) ? 'font-bold' : 'font-medium'"></span>
+                            <span x-show="!canShowPerson" x-text="participant.name" :class="isMyName(participant.name) ? 'font-bold' : 'font-medium'"></span>
+                            <button type="button" x-show="canShowPerson" class="relative text-left hover:underline after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-['']"
+                                    :class="isMyName(participant.name) ? 'font-bold' : 'font-medium'" :title="$t('shift_plans.view.person_show', { name: participant.name })" aria-haspopup="dialog"
+                                    @click.stop="openPersonPopover(participant, $el)" x-text="participant.name"></button>
                             <!-- Collision warning icon -->
                             <span class="inline-flex text-warning flex-shrink-0" x-show="hasCollision(participant.name, shift.id)" role="img" :aria-label="$t('shift_plans.view.participant_collision')" :title="$t('shift_plans.view.participant_collision')">{{ template "icon-warning" "" }}</span>
                             <button @click.stop="openRemoveModal(shift, participant)"
@@ -81,7 +84,10 @@
                                 <span role="img" class="inline-flex" :aria-label="$t('shift_plans.view.status_declined')" :title="$t('shift_plans.view.status_declined')">
                                     <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg>
                                 </span>
-                                <span x-text="participant.name" class="line-through"></span>
+                                <span x-show="!canShowPerson" x-text="participant.name" class="line-through"></span>
+                                <button type="button" x-show="canShowPerson" class="relative text-left line-through hover:underline after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-['']"
+                                    :title="$t('shift_plans.view.person_show', { name: participant.name })" aria-haspopup="dialog"
+                                    @click.stop="openPersonPopover(participant, $el)" x-text="participant.name"></button>
                                 <button @click.stop="openRemoveModal(shift, participant)"
                                         x-show="isAdmin"
                                         class="inline-flex items-center justify-center h-3.5 w-3.5 md:h-4 md:w-4 rounded-inner hover:bg-base-content/10 text-base-content/70 hover:text-error transition-colors"

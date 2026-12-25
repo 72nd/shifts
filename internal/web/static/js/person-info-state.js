@@ -1,0 +1,122 @@
+// Coordination data of a person, for admins: a click on a name shows it. In timetable and timeline it
+// takes the place of the shift in the shift popover, in the lists it has its own popover at the name.
+// Mixed into the `shiftPlanView` Alpine component (see composeView in shift-plan-view.js).
+//
+// Rendering lives in templates/partials/person-popover.html.
+
+import { personLines } from './field-values.js';
+import { personKey } from './stats/compute.js';
+import { popoverPosition } from './popover-position.js';
+
+const POPOVER_ID = 'person_popover';
+const REOPEN_GUARD_MS = 300;
+
+/** Returns a fresh object per component: state must not be shared between instances. */
+export function personInfoState() {
+    let anchor = null; // name the popover hangs at
+    let request = 0; // only the answer to the latest request counts
+    let closedAnchor = null;
+    let closedAt = 0;
+
+    return {
+        personInfo: null, // { name, loading, error, lines }; only one popover is open at a time
+        shiftPersonId: null, // participant shown in the shift popover instead of the shift
+        personPopoverOpen: false,
+        personPopoverPos: null,
+
+        initPersonPopover() {
+            const follow = () => this.personPopoverOpen && this.positionPersonPopover();
+            document.addEventListener('scroll', follow, { passive: true, capture: true });
+            window.addEventListener('resize', follow);
+        },
+
+        /** Without coordination there is nothing stored about a person. */
+        get canShowPerson() {
+            return this.isAdmin && !!this.plan?.coordination_enabled;
+        },
+
+        async loadPersonInfo(name) {
+            const current = ++request;
+            this.personInfo = { name, loading: true, error: false, lines: [] };
+            let result;
+            try {
+                const response = await fetch(`/api/plans/${this.planToken}/people`, { headers: { 'X-Admin-Token': this.adminToken } });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const key = personKey(name);
+                const person = (await response.json()).find(p => personKey(p.name) === key);
+                result = { error: false, person };
+            } catch (e) {
+                console.error('Error loading person:', e);
+                result = { error: true };
+            }
+            if (current !== request) return;
+            const lines = result.person
+                ? personLines(this.plan, result.person, this.$locale(), key => this.$t(`coord.${key}`))
+                : [];
+            this.personInfo = { name, loading: false, error: result.error, lines };
+        },
+
+        // --- Inside the shift popover (timetable, timeline) ---
+
+        async showShiftPerson(participant) {
+            this.shiftPersonId = participant.id;
+            this.afterPopoverFlip('shift_popover', '[data-person-title]');
+            await this.loadPersonInfo(participant.name);
+            this.$nextTick(() => this.positionShiftPopover());
+        },
+
+        leaveShiftPerson() {
+            const id = this.shiftPersonId;
+            this.shiftPersonId = null;
+            this.afterPopoverFlip('shift_popover', `[data-person-chip="${id}"]`);
+        },
+
+        // --- Own popover (grouped and chronological list) ---
+
+        async openPersonPopover(participant, element) {
+            // A click on the open name first dismisses the popover (light dismiss); do not reopen it
+            if (element === closedAnchor && Date.now() - closedAt < REOPEN_GUARD_MS) return;
+            const popover = document.getElementById(POPOVER_ID);
+            if (!popover) return;
+            anchor = element;
+            this.personPopoverOpen = true;
+            this.personPopoverPos = null; // hidden until measured
+            const loading = this.loadPersonInfo(participant.name);
+            if (!popover.matches(':popover-open')) popover.showPopover();
+            this.$nextTick(() => {
+                this.positionPersonPopover();
+                popover.focus({ preventScroll: true });
+            });
+            await loading;
+            this.$nextTick(() => this.positionPersonPopover());
+        },
+
+        positionPersonPopover() {
+            const popover = document.getElementById(POPOVER_ID);
+            if (!popover || !this.personPopoverOpen) return;
+            const box = anchor?.getBoundingClientRect();
+            // The name is gone (view changed, person removed) or scrolled away
+            if (!anchor?.isConnected || !box.height || box.bottom < (this.$refs.planToolbar?.offsetHeight || 0) || box.top > window.innerHeight) {
+                return this.closePersonPopover(false);
+            }
+            this.personPopoverPos = popoverPosition(popover, anchor, this.personPopoverPos?.side);
+        },
+
+        closePersonPopover(returnFocus = true) {
+            const element = anchor;
+            const popover = document.getElementById(POPOVER_ID);
+            if (popover?.matches(':popover-open')) popover.hidePopover();
+            this.personPopoverOpen = false;
+            this.personPopoverPos = null;
+            if (returnFocus && element?.isConnected) element.focus({ preventScroll: true });
+        },
+
+        onPersonPopoverToggle(event) {
+            if (event.newState !== 'closed') return;
+            closedAnchor = anchor;
+            closedAt = Date.now();
+            this.personPopoverOpen = false;
+            this.personPopoverPos = null;
+        },
+    };
+}

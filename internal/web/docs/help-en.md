@@ -122,6 +122,8 @@ The operators of the instance can switch live updates off. In that case, you onl
 
 Organisers manage the plan with the admin password, which is assigned when the plan is created. While you are not signed in, the toolbar shows a lock (on phones: "Sign in as organiser" in the "More" menu ⋮); click it to open the admin login. The browser remembers the login until you sign out with "Logout". Then "New shift" appears in the toolbar and the "Manage" menu holds the management functions: new shift types, sorting, settings, export, coordination (if switched on), statistics and logout. Admins can also change sign-ups in locked shifts.
 
+**A person's details:** With coordination switched on, admins click a name to see what is stored about that person (attendance, target hours, preference, person fields). In timeline and timetable, open the shift first; the arrow leads back, and the cross next to the name removes the sign-up.
+
 **Activity log (only behind a login proxy):** If the instance runs behind a login proxy, admins can see who signed up, removed or assigned a person, who locked a shift, who changed its time and who applied the coordination. Open it per shift with the clock button in the shift's window (in the list and the chronological view: "Activity log" in the ⋮ menu of the shift), or for the whole plan with "Activity log" in the "Manage" menu. There you can search for a name, filter by kind of change and hide everything people did for themselves. In the timetable and the list, hover a name with the mouse to see who signed that person up. Only admins see this. The user names are personal data and are deleted after the period the operators configured.
 
 ### Creating a New Plan

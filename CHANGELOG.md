@@ -469,3 +469,8 @@ Organisers can now add shifts by dragging on a free spot in the timeline edit mo
 - **Enhancement: "My shifts" PDF on phones in one tap** The two steps "Create PDF" and "Share or save PDF" are replaced by two buttons, "Download PDF" and "Share PDF". The PDF is prepared as soon as a name is chosen.
 - **Fix: Join dialog keeps details with the right name** After changing the pre-filled name, the dialog no longer shows the details of the previous name, and it no longer asks a known person for details that are already saved.
 - **Enhancement: Language switch in the first-visit hint** The hint about the views shown on a first visit now has buttons for German and English; the switch in the menu cannot be reached while the hint is open.
+
+
+## v0.31.0
+
+- **Feature: Planning data at a name** With coordination switched on, admins click a name in any view to see what is stored about that person (attendance, target hours, preference and person fields). In timetable and timeline it opens inside the shift popover, where removing now has its own cross next to the name.

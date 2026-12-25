@@ -64,6 +64,7 @@ A full list of features can be found [below](#features).
 - **Docker:** Images for linux/amd64 and linux/arm64 are published with every release, a `docker-compose.yml` is included, and the whole configuration works via environment variables (see [Docker](#docker)).
 - **Behind a login proxy:** The whole app can run behind oauth2-proxy (or a similar proxy). The user name is suggested as nickname, and the navigation offers a logout (see [Behind oauth2-proxy](#behind-oauth2-proxy)).
 - **Activity log (admins, behind a login proxy):** Admins see which proxy user signed up, removed or assigned whom, who locked a shift and who changed its time, per shift and for the whole plan. Hovering a name shows who signed that person up. Participants never see it.
+- **Planning data at a name (admins, with coordination):** A click on a name in any view shows what is stored about that person: attendance, target hours, preference and person fields.
 - **Single binary deployment:** Written in Go, with SQLite as the database backend. Deployment requires just a single binary.
 - **Unlimited shift plans per instance:** A single Shifts instance manages any number of independent shift schedules. No login is required to create them.
 

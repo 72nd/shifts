@@ -17,6 +17,7 @@ import { timelineViewState } from './timeline-view-state.js';
 import { timelineEditState } from './timeline-edit-state.js';
 import { shiftPopoverState } from './shift-popover-state.js';
 import { programViewState } from './program-view-state.js';
+import { personInfoState } from './person-info-state.js';
 import './program-modal.js';
 import {
     parseDateTime, serializeDateTime, addMinutes as addWallMinutes, dateKey as toDateKey, logicalDay,
@@ -365,6 +366,7 @@ document.addEventListener('alpine:init', () => {
             this.initTimelineModel();
             this.initShiftPopover();
             this.initProgramView();
+            this.initPersonPopover();
             // Computed once per change, not by a getter: it is read next to every participant name
             Alpine.effect(() => {
                 this.planHasStatuses = this.shiftTypes.some(t => t.shifts.some(s =>
@@ -1498,5 +1500,5 @@ document.addEventListener('alpine:init', () => {
                 alert(AlpineI18n.t('shift_plans.view.error_unlocking_shift'));
             }
         }
-    }, composeView(composeView(composeView(composeView(timetableViewState(), timelineViewState()), timelineEditState()), shiftPopoverState()), programViewState())));
+    }, composeView(composeView(composeView(composeView(composeView(timetableViewState(), timelineViewState()), timelineEditState()), shiftPopoverState()), programViewState()), personInfoState())));
 }); 

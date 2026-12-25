@@ -81,6 +81,7 @@ export function shiftPopoverState() {
             this.shiftPopoverId = shift.id;
             this.shiftPopoverAnchorKey = shift.cellKey;
             this.shiftProgramId = null;
+            this.shiftPersonId = null;
             this.programRowsAll = false;
             this.shiftPopoverPos = null; // hidden until measured
             if (!popover.matches(':popover-open')) popover.showPopover();
