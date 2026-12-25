@@ -50,7 +50,7 @@ export class ShiftModal extends Modal {
         this.needs = {}; // experience needs: {levelId: count}
     }
 
-    openWith(shift = null, type = null, isDuplicating = false, presetStart = null) {
+    openWith(shift = null, type = null, isDuplicating = false, presetStart = null, presetDuration = null) {
         this.reset();
         this.currentShift = isDuplicating ? null : shift;
         this.currentShiftType = type;
@@ -94,6 +94,7 @@ export class ShiftModal extends Modal {
             }
 
             this.type_id = type ? type.id : '';
+            if (presetDuration) this.duration = presetDuration;
             const start = presetStart || addMinutes(planStart, 10 * 60);
             this.start_time = toInputValue(start);
             this.relative_day = this.getRelativeDayFromDate(start);

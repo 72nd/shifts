@@ -85,7 +85,7 @@ A full list of features can be found [below](#features).
 - **Collaborative and controlled planning mode:** Designed for scenarios where a significantly larger number of people are interested in shifts, or where organisers wish to retain control over the final allocation. Participants *apply* for shifts; organisers then confirm selections and lock the shift against further changes by non-admins.
 - **Time zone per shift plan:** Each plan has its own time zone, chosen when the plan is created and fixed afterwards. Shift times are local times of the event and look the same on every device, regardless of the browser's time zone.
 - **Create several shifts at once:** Write shifts as text, one line for several days, times and shift types (`1-3 10-14, 14-18 2 @Bar`), including series with overlap. Syntax highlighting, completion of shift types and a live preview by day; all or nothing, up to 100 shifts.
-- **Change times in the timeline (admins, desktop):** An "Edit times" button lets organisers move shifts and change their start or end by dragging the bars (mouse or pen) or with the arrow keys. The changes stay a draft until "Save" (which lists them first if people are signed up) or "Cancel"; Ctrl/Cmd+Z undoes a step.
+- **Change times in the timeline (admins, desktop):** An "Edit times" button lets organisers move shifts and change their start or end by dragging the bars (mouse or pen) or with the arrow keys, and add shifts by dragging across a free spot. The changes stay a draft until "Save" (which lists them first if people are signed up) or "Cancel"; Ctrl/Cmd+Z undoes a step.
 - **Easy application for multiple shifts:** The interface is designed to make signing up for several shifts as effortless as possible.
 
 ### Organiser Tools

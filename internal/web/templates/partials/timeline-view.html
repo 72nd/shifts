@@ -212,7 +212,7 @@
                                     </button>
                                 </div>
                                 </div>
-                                <div class="timeline-track" :class="{ 'has-handover': row.hasHandover }" :style="`--lanes: ${row.lanes}`">
+                                <div class="timeline-track" :class="{ 'has-handover': row.hasHandover }" :data-type-id="row.id" :style="`--lanes: ${row.lanes}`">
                                     <template x-for="day in timetableModel.days" :key="`track-${row.id}-${day.dateKey}`">
                                         <div class="timeline-day" :style="timelineDayStyle(day)">
                                             <template x-for="segment in day.segments" :key="`seg-${day.dateKey}-${segment.key}`">

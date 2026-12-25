@@ -1,15 +1,16 @@
 // Edit mode of the timeline ("Zeiten ändern"), mixed into the `shiftPlanView` Alpine component (see composeView in
 // shift-plan-view.js): an admin drags or resizes shifts or moves them with the arrow keys. The changes are a draft
-// shown only by the timeline; "Save" writes them in one go, "Cancel" drops them, both end the mode. The maths is in
-// timeline-edit.js. It relies on the host for `plan`, `shiftTypes`, `isAdmin`, `adminToken`, `programItems`,
-// `handleShiftsUpdate`, `detectCollisions`, `setViewMode` and `handleRealtimeChange`.
+// shown only by the timeline; "Save" writes them in one go, "Cancel" drops them, both end the mode. A drag or click on
+// a free spot of a row opens the shift dialog for a new shift, which saves at once and is no part of the draft.
+// The maths is in timeline-edit.js. It relies on the host for `plan`, `shiftTypes`, `isAdmin`, `adminToken`, `programItems`,
+// `handleShiftsUpdate`, `detectCollisions`, `setViewMode`, `handleRealtimeChange` and `openShiftModal`.
 //
 // Nothing is added per bar: the scroller has delegated listeners, and the pointer is followed on the window only
 // while a button is held. During a drag only the small `timelineGhost` object changes; the model is rebuilt on release.
 import { Modal } from './modal.js';
 import { addMinutes, parseDateTime, serializeDateTime, formatTime, formatDate } from './datetime.js';
 import { parseBoundaryTime } from './timetable-view-layout.js';
-import { toAbs, fromAbs, minuteAt, computeEdit, isInPlan, applyDraft, setDraft, pruneDraft } from './timeline-edit.js';
+import { toAbs, fromAbs, minuteAt, computeEdit, computeNew, isInPlan, applyDraft, setDraft, pruneDraft } from './timeline-edit.js';
 
 const WIDE_SCREEN = '(min-width: 768px)'; // as the zoom: a desktop feature (Tailwind md)
 const DRAG_PX = 4; // below this a press stays a click and opens the popover
@@ -216,16 +217,20 @@ export function timelineEditState() {
         timelinePointerDown(event) {
             if (!this.timelineEditOn || press || event.button !== 0 || event.pointerType === 'touch') return;
             const bar = event.target.closest('.timeline-bar');
-            if (!bar) return;
+            const slot = !bar && event.target.closest('.timeline-track .timeline-seg');
+            if (!bar && !slot) return;
             this.flushTimelineKeys();
-            const subject = this.timelineEditSubject(Number(bar.dataset.shiftId));
+            const subject = bar ? this.timelineEditSubject(Number(bar.dataset.shiftId)) : this.timelineNewSubject(slot);
             if (!subject) return;
 
-            const rect = bar.getBoundingClientRect();
-            const handle = Math.min(HANDLE_PX, rect.width * HANDLE_SHARE);
-            let mode = 'move';
-            if (event.clientX - rect.left <= handle && !bar.classList.contains('is-continuation')) mode = 'start';
-            else if (rect.right - event.clientX <= handle && !bar.classList.contains('is-continued')) mode = 'end';
+            let mode = 'create';
+            if (bar) {
+                const rect = bar.getBoundingClientRect();
+                const handle = Math.min(HANDLE_PX, rect.width * HANDLE_SHARE);
+                mode = 'move';
+                if (event.clientX - rect.left <= handle && !bar.classList.contains('is-continuation')) mode = 'start';
+                else if (rect.right - event.clientX <= handle && !bar.classList.contains('is-continued')) mode = 'end';
+            }
 
             const scroller = this.$refs.timelineScroll;
             const listeners = {
@@ -235,7 +240,9 @@ export function timelineEditState() {
                 lostpointercapture: e => { if (e.pointerId === press?.pointerId && press.active) this.cancelTimelineDrag(); }
             };
             press = {
-                ...subject, mode, bar, scroller, listeners,
+                ...subject, mode, anchor: bar || slot.closest('.timeline-track'), scroller, listeners,
+                // A click that closes a popover must not open the dialog as well
+                popoverWasOpen: this.shiftPopoverId !== null || this.programPopoverKey !== null,
                 pointerId: event.pointerId,
                 downX: event.clientX, downY: event.clientY, clientX: event.clientX, free: event.altKey,
                 active: false, result: null
@@ -252,15 +259,21 @@ export function timelineEditState() {
             } catch (e) { /* pointer already gone; pointerup or pointercancel follows */ }
             if (this.shiftPopoverId !== null) this.closeShiftPopover(false);
             this.timelineMarkId = null;
-            press.spans = this.timelineSpans(press.bar.closest('.timeline-track'));
-            const downContent = press.downX - scroller.getBoundingClientRect().left + scroller.scrollLeft;
-            press.from = minuteAt(press.spans, downContent);
+            this.measureTimelinePress();
+            const cursor = { move: 'is-moving', create: 'is-creating' }[press.mode] || 'is-resizing';
+            scroller.classList.add('is-dragging', cursor);
+            press.parts = press.mode === 'create' ? [] : scroller.querySelectorAll(`.timeline-bar[data-shift-id="${press.id}"]`);
+            press.parts.forEach(part => part.classList.add('is-drag-source'));
+        },
+
+        /** Time scale, pointer time and magnets of the pressed row. */
+        measureTimelinePress() {
+            const { scroller } = press;
+            press.spans = this.timelineSpans(press.anchor.closest('.timeline-track'));
+            press.from = minuteAt(press.spans, press.downX - scroller.getBoundingClientRect().left + scroller.scrollLeft);
             const scale = press.spans.find(span => !span.gap);
             press.tolerance = scale ? MAGNET_PX * (scale.end - scale.start) / (scale.right - scale.left) : 0;
             press.targets = this.timelineEditTargets(press);
-            scroller.classList.add('is-dragging', press.mode === 'move' ? 'is-moving' : 'is-resizing');
-            press.parts = scroller.querySelectorAll(`.timeline-bar[data-shift-id="${press.id}"]`);
-            press.parts.forEach(part => part.classList.add('is-drag-source'));
         },
 
         timelinePointerMove(event) {
@@ -287,28 +300,33 @@ export function timelineEditState() {
                 if (scroller.scrollLeft !== before) frame = requestAnimationFrame(() => this.updateTimelineDrag());
             }
             const at = minuteAt(press.spans, press.clientX - box.left + scroller.scrollLeft);
-            press.result = computeEdit({
-                mode: press.mode, start: press.start, duration: press.duration, delta: at - press.from,
-                targets: press.targets, tolerance: press.tolerance, free: press.free
-            });
-            this.showTimelineGhost(press.spans, press.bar, press.result);
+            const { mode, targets, tolerance, free } = press;
+            press.result = mode === 'create'
+                ? computeNew({ from: press.from, to: at, targets, tolerance, free })
+                : computeEdit({ mode, start: press.start, duration: press.duration, delta: at - press.from, targets, tolerance, free });
+            this.showTimelineGhost(press.spans, press.anchor, press.result);
         },
 
         timelinePointerUp(event) {
             if (!press || event.pointerId !== press.pointerId) return;
-            if (!press.active) return this.cancelTimelineDrag(); // a click: the bar handles it
+            if (!press.active) {
+                // A click: a bar handles it itself, a free spot gets a new shift
+                if (press.mode === 'create' && !press.popoverWasOpen) this.addTimelineShift();
+                return this.cancelTimelineDrag();
+            }
             if (frame) cancelAnimationFrame(frame);
             frame = 0;
             press.clientX = event.clientX;
             press.free = event.altKey;
             this.updateTimelineDrag();
-            const { id, start, duration, result } = press;
+            const { mode, type, id, start, duration, result } = press;
             const anchorX = this.timelineGhost?.left ?? null;
             const outside = this.timelineGhost?.outside;
             const unchanged = result.start === start && result.duration === duration;
             this.stopTimelineDrag(false);
-            if (!outside && !unchanged) this.commitTimelineEdit(id, result, anchorX);
-            else if (outside) this.timelineEditAnnounce = this.$t('shift_plans.view.timeline_edit_outside');
+            if (outside) this.timelineEditAnnounce = this.$t('shift_plans.view.timeline_edit_outside');
+            else if (mode === 'create') this.openTimelineShift(type, result);
+            else if (!unchanged) this.commitTimelineEdit(id, result, anchorX);
             this.releaseTimelineReload();
         },
 
@@ -345,6 +363,34 @@ export function timelineEditState() {
             event.preventDefault();
         },
 
+        // --- New shift ---
+
+        /** The row of a free spot, in the shape of an edit subject without a shift. */
+        timelineNewSubject(slot) {
+            const id = Number(slot.closest('.timeline-track').dataset.typeId);
+            const type = this.timelineDraftTypes(this.shiftTypes).find(t => t.id === id);
+            return type && { id: null, type };
+        },
+
+        /** Click without a drag on a free spot. */
+        addTimelineShift() {
+            this.measureTimelinePress();
+            const { type, from, targets, tolerance, free } = press;
+            const range = computeNew({ from, targets, tolerance, free });
+            if (this.isTimelineStartInPlan(range.start)) this.openTimelineShift(type, range);
+            else this.timelineEditAnnounce = this.$t('shift_plans.view.timeline_edit_outside');
+        },
+
+        openTimelineShift(type, { start, duration }) {
+            const saved = this.shiftTypes.find(t => t.id === type.id);
+            this.openShiftModal(null, saved, false, fromAbs(start), duration);
+        },
+
+        isTimelineStartInPlan(start) {
+            return isInPlan(start, parseBoundaryTime(this.plan.day_boundary_time || '00:00'),
+                String(this.plan.start_date).slice(0, 10), String(this.plan.end_date).slice(0, 10));
+        },
+
         // --- Ghost ---
 
         timelineEditTime(start, duration) {
@@ -361,8 +407,7 @@ export function timelineEditState() {
             const box = scroller.getBoundingClientRect();
             const rect = bar.getBoundingClientRect();
             const left = xAt(spans, start);
-            const outside = !isInPlan(start, parseBoundaryTime(this.plan.day_boundary_time || '00:00'),
-                String(this.plan.start_date).slice(0, 10), String(this.plan.end_date).slice(0, 10));
+            const outside = !this.isTimelineStartInPlan(start);
             const { date, time } = this.timelineEditTime(start, duration);
             this.timelineGhost = {
                 left: box.left - scroller.scrollLeft + left,
@@ -400,8 +445,7 @@ export function timelineEditState() {
                 mode: event.shiftKey ? 'end' : 'move', start: pending.result.start, duration: pending.result.duration,
                 delta: event.key === 'ArrowLeft' ? -KEY_STEP : KEY_STEP
             });
-            const boundary = parseBoundaryTime(this.plan.day_boundary_time || '00:00');
-            if (!isInPlan(next.start, boundary, String(this.plan.start_date).slice(0, 10), String(this.plan.end_date).slice(0, 10))) {
+            if (!this.isTimelineStartInPlan(next.start)) {
                 this.timelineEditAnnounce = this.$t('shift_plans.view.timeline_edit_outside');
                 return;
             }

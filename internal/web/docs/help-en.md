@@ -160,6 +160,8 @@ Errors are underlined in the text and explained below. As long as a line is wron
 
 **Changing times in the timeline:** On desktop (with a mouse or pen), click "Edit times" above the days of the timeline. Then move a shift by dragging its bar. Drag one of its two ends to change the start or the end. Times snap in steps of 15 minutes, and also to the edges of other shifts in the same row and to program items; hold Alt for steps of 5 minutes without this snapping to edges. Esc cancels a drag. A click without dragging opens the shift's window as usual.
 
+**New shift:** While editing is on, drag across a free spot of a row to set the period; a click gives one hour. The window for a new shift opens with shift type, start and duration filled in. The shift is created as soon as you save in that window; "Cancel" above the timeline does not take it back.
+
 The new times are only a draft at first, which you alone see in the timeline. "Save" applies them all at once and ends editing; if people are signed up, Shifts shows the changes first, and they stay signed up. "Cancel" discards the draft. Ctrl/Cmd + Z undoes the last step. If someone else changes or deletes one of these shifts in the meantime, your change to it is dropped and Shifts names it.
 
 With the keyboard: the left and right arrow keys move the focused bar by 15 minutes, with Shift they change the end. It is saved shortly after the last key press; Esc drops what is not saved yet.

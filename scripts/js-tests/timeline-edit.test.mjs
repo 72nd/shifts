@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseDateTime, serializeDateTime } from '../../internal/web/static/js/datetime.js';
 import {
-    toAbs, fromAbs, minuteAt, computeEdit, isInPlan, applyDraft, setDraft, pruneDraft, MAX_DURATION
+    toAbs, fromAbs, minuteAt, computeEdit, computeNew, isInPlan, applyDraft, setDraft, pruneDraft, MAX_DURATION
 } from '../../internal/web/static/js/timeline-edit.js';
 
 const at = (str) => toAbs(parseDateTime(str));
@@ -140,4 +140,18 @@ test('entries of shifts changed or deleted by someone else are dropped', () => {
     assert.deepEqual(Object.keys(pruned.draft), ['1']);
     assert.deepEqual(pruned.dropped, [2, 3]);
     assert.equal(pruneDraft(pruned.draft, current).draft, pruned.draft);
+});
+
+test('computeNew: a drag works in both directions, on the grid and on magnets', () => {
+    assert.deepEqual(computeNew({ from: 602, to: 718 }), { start: 600, duration: 120 });
+    assert.deepEqual(computeNew({ from: 718, to: 602 }), { start: 600, duration: 120 });
+    assert.deepEqual(computeNew({ from: 602, to: 603 }), { start: 600, duration: 15 });
+    assert.deepEqual(computeNew({ from: 608, to: 718, targets: [610], tolerance: 5 }), { start: 610, duration: 110 });
+    assert.deepEqual(computeNew({ from: 608, to: 718, targets: [610], tolerance: 5, free: true }), { start: 610, duration: 110 });
+    assert.deepEqual(computeNew({ from: 612, to: 718, targets: [610], tolerance: 5, free: true }), { start: 610, duration: 110 });
+});
+
+test('computeNew: a click starts at the slot under the pointer and lasts an hour', () => {
+    assert.deepEqual(computeNew({ from: 614 }), { start: 600, duration: 60 });
+    assert.deepEqual(computeNew({ from: 614, targets: [620], tolerance: 8 }), { start: 620, duration: 60 });
 });

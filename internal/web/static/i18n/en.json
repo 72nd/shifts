@@ -641,7 +641,7 @@
             "program_shown": "Program shown",
             "program_hidden": "Program hidden",
             "timeline_edit": "Edit times",
-            "timeline_edit_title": "Move or resize shifts by dragging",
+            "timeline_edit_title": "Move, resize or add shifts by dragging",
             "timeline_edit_save": "Save",
             "timeline_edit_cancel": "Cancel",
             "timeline_edit_save_title": "Save the new times?",

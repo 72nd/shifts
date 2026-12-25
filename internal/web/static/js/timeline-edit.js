@@ -6,6 +6,7 @@ const MS_MINUTE = 60 * 1000;
 export const GRID_MINUTES = 15; // step of a drag
 export const FREE_GRID_MINUTES = 5; // step with Alt, without magnets
 export const MIN_DURATION = 15;
+export const CLICK_DURATION = 60; // new shift from a click without a drag
 export const MAX_DURATION = 31 * 24 * 60; // like MaxShiftDuration in internal/validation
 
 /** @param {Date} date floating date of datetime.js @returns {number} abs minutes */
@@ -90,6 +91,40 @@ export function computeEdit({ mode, start, duration, delta, targets = [], tolera
     if (mode === 'move') return { start: start + by, duration };
     const length = Math.min(Math.max(durationFor(by), min), MAX_DURATION);
     return { start: mode === 'start' ? start + duration - length : start, duration: length };
+}
+
+/** Nearest target within the tolerance, else the grid; `free`: fine grid and no magnets. */
+function snap(abs, { targets, tolerance, free }, round = Math.round) {
+    if (!free) {
+        let best = null;
+        for (const target of targets) {
+            const distance = Math.abs(abs - target);
+            if (distance <= tolerance && (best === null || distance < Math.abs(abs - best))) best = target;
+        }
+        if (best !== null) return best;
+    }
+    const step = free ? FREE_GRID_MINUTES : GRID_MINUTES;
+    return round(abs / step) * step;
+}
+
+/**
+ * Start and duration of a new shift. A drag works in both directions; without `to` it was a click,
+ * which starts at the slot under the pointer and lasts CLICK_DURATION.
+ * @param {object} range
+ * @param {number} range.from abs minutes where the button went down
+ * @param {number|null} [range.to] abs minutes of the pointer
+ * @param {number[]} [range.targets] magnet times in abs minutes
+ * @param {number} [range.tolerance] magnet reach in minutes
+ * @param {boolean} [range.free] fine grid and no magnets
+ * @returns {{start:number, duration:number}}
+ */
+export function computeNew({ from, to = null, targets = [], tolerance = 0, free = false }) {
+    const options = { targets, tolerance, free };
+    if (to === null) return { start: snap(from, options, Math.floor), duration: CLICK_DURATION };
+    const a = snap(from, options);
+    const b = snap(to, options);
+    const duration = Math.min(Math.max(Math.abs(b - a), MIN_DURATION), MAX_DURATION);
+    return { start: b < a ? a - duration : a, duration };
 }
 
 /**

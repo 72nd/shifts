@@ -641,7 +641,7 @@
             "program_shown": "Programm eingeblendet",
             "program_hidden": "Programm ausgeblendet",
             "timeline_edit": "Zeiten ändern",
-            "timeline_edit_title": "Schichten durch Ziehen verschieben oder verlängern",
+            "timeline_edit_title": "Schichten durch Ziehen verschieben, verlängern oder neu anlegen",
             "timeline_edit_save": "Speichern",
             "timeline_edit_cancel": "Abbrechen",
             "timeline_edit_save_title": "Neue Zeiten speichern?",

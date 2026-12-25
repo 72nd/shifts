@@ -160,6 +160,8 @@ Fehler werden im Text unterstrichen und darunter erklärt. Solange eine Zeile fe
 
 **Zeiten im Zeitstrahl ändern:** Am Desktop (mit Maus oder Stift) klickst Du über den Tagen des Zeitstrahls auf »Zeiten ändern«. Dann verschiebst Du eine Schicht, indem Du ihren Balken ziehst. Ziehst Du an einem der beiden Enden, änderst Du Beginn oder Ende. Die Zeiten rasten in Schritten von 15 Minuten ein, außerdem an den Kanten anderer Schichten derselben Zeile und an Programmpunkten; mit gedrückter Alt-Taste in Schritten von 5 Minuten ohne dieses Einrasten. Esc bricht das Ziehen ab. Ein Klick ohne Ziehen öffnet wie gewohnt das Fenster der Schicht.
 
+**Neue Schicht:** Solange der Modus an ist, ziehst Du auf einer freien Stelle einer Zeile den Zeitraum auf; ein Klick ergibt eine Stunde. Es öffnet sich das Fenster für eine neue Schicht, in dem Bereich, Beginn und Dauer schon eingetragen sind. Die neue Schicht wird beim Speichern in diesem Fenster sofort angelegt; »Abbrechen« über dem Zeitstrahl nimmt sie nicht zurück.
+
 Die neuen Zeiten sind zunächst nur ein Entwurf, den Du allein im Zeitstrahl siehst. »Speichern« übernimmt alle auf einmal und beendet das Bearbeiten; sind Personen eingetragen, zeigt Shifts vorher die Änderungen, und die Eingetragenen bleiben eingetragen. »Abbrechen« verwirft den Entwurf. Strg/Cmd + Z nimmt den letzten Schritt zurück. Ändert oder löscht inzwischen jemand anderes eine dieser Schichten, verfällt Deine Änderung daran und Shifts nennt sie.
 
 Mit der Tastatur: Pfeil links und rechts verschieben den ausgewählten Balken um 15 Minuten, mit Umschalttaste ändern sie das Ende. Gespeichert wird kurz nach dem letzten Tastendruck; Esc verwirft, was noch nicht gespeichert ist.

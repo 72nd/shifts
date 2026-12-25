@@ -1243,9 +1243,9 @@ document.addEventListener('alpine:init', () => {
         },
 
         // Shift Modal functions
-        // presetStart: floating Date for a new shift (a click into an empty spot of the timetable)
-        openShiftModal(shift = null, type = null, isDuplicating = false, presetStart = null) {
-            this.shiftModal.openWith(shift, type, isDuplicating, presetStart);
+        // presetStart (floating Date) and presetDuration (minutes) for a new shift from an empty spot of a view
+        openShiftModal(shift = null, type = null, isDuplicating = false, presetStart = null, presetDuration = null) {
+            this.shiftModal.openWith(shift, type, isDuplicating, presetStart, presetDuration);
         },
 
         // Delete Type Modal functions

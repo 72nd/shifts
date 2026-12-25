@@ -462,3 +462,5 @@ Shifts and shift types can require several experience levels at once, the timeta
 
 
 ## v0.30.0
+
+- **Enhancement: Add shifts by dragging in the timeline** While "Edit times" is on, drag across a free spot of a row (or click it for one hour) to open the dialog for a new shift with shift type, start and duration filled in.
