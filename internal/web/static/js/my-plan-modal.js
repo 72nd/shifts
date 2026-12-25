@@ -53,7 +53,11 @@ export class MyPlanModal extends Modal {
         this.busy = false;
         this.error = '';
         this.share = canSharePdf();
-        this.prepared = null; // { name, file } waiting for the tap that shares it
+        this.prepared = null; // { key, file } built ahead, so that one tap can share it
+        this.wantedKey = ''; // key() of the PDF that is being or was last prepared
+        this.prepareTimer = null;
+        this.builds = 0; // only the newest build may end the busy state
+        this.opened = 0;
         this.lookupName = ''; // name the looked up values belong to
         this.known = null; // answer of the people lookup for that name
         this.lookupTimer = null;
@@ -69,6 +73,7 @@ export class MyPlanModal extends Modal {
         this.box.set(resolveMyName(this.planToken));
         this.error = '';
         this.prepared = null; // the shifts may have changed since
+        this.opened++;
         this.lookupName = '';
         this.known = null;
         super.open();
@@ -166,39 +171,69 @@ export class MyPlanModal extends Modal {
         return !this.busy && this.rows().length > 0;
     }
 
-    /** True once the PDF of the chosen name is built and only has to be shared. */
+    /** Identifies what the PDF would contain; empty if there is nothing to print. */
+    key() {
+        const rows = this.rows();
+        if (rows.length === 0) return '';
+        return JSON.stringify([this.opened, this.name.trim(), this.env.locale(), rows]);
+    }
+
+    /** True once the PDF for the current choice is built. */
     get ready() {
-        return !!this.prepared && this.prepared.name === this.name.trim();
+        return !!this.prepared && this.prepared.key === this.key();
     }
 
-    /** Label of the main button: download, or on phones first create and then share. */
-    actionKey() {
-        if (!this.share) return 'my_plan_download';
-        return this.ready ? 'my_plan_share' : 'my_plan_create';
+    /**
+     * Touch devices: builds the PDF as soon as a name is chosen. Sharing is only allowed right after a tap, so the
+     * file has to exist before the tap.
+     */
+    prepare(key) {
+        if (!this.share || !key || key === this.wantedKey || !document.getElementById(this.modalId)?.open) return;
+        this.wantedKey = key;
+        clearTimeout(this.prepareTimer);
+        this.prepareTimer = setTimeout(() => this.build(key), 300);
     }
 
-    async submit() {
-        if (!this.canDownload) return;
-        // Sharing is only allowed right after a tap, so it cannot follow the building of the PDF.
-        if (this.ready) {
-            await sharePdf(this.prepared.file);
-            return;
-        }
+    /** Builds the PDF of the chosen name into `prepared`; on failure `error` says why. */
+    async build(key) {
         const name = this.name.trim();
+        const build = ++this.builds;
         this.busy = true;
         this.error = '';
         try {
             const locale = this.env.locale();
             const file = await buildPersonalPdf(this.planToken, name, locale === 'en' ? 'en' : 'de');
-            if (this.share) this.prepared = { name, file };
-            else downloadBlob(file, file.name);
-            rememberMyName(this.planToken, name);
-            this.env.onName(name);
+            if (build === this.builds) this.prepared = { key, file };
         } catch (e) {
-            const key = e.code === 'empty' ? 'my_plan_empty' : 'my_plan_error';
-            this.error = AlpineI18n.t('shift_plans.view.' + key, { name, detail: e.message });
+            if (build !== this.builds) return;
+            const messageKey = e.code === 'empty' ? 'my_plan_empty' : 'my_plan_error';
+            this.error = AlpineI18n.t('shift_plans.view.' + messageKey, { name, detail: e.message });
         } finally {
-            this.busy = false;
+            if (build === this.builds) this.busy = false;
         }
+    }
+
+    /** The name was used for a PDF: remember it and mark its shifts. */
+    useName() {
+        const name = this.name.trim();
+        rememberMyName(this.planToken, name);
+        this.env.onName(name);
+    }
+
+    async download() {
+        if (!this.canDownload) return;
+        // also retries after a failed preparation
+        if (!this.ready) await this.build(this.key());
+        if (!this.ready) return;
+        downloadBlob(this.prepared.file, this.prepared.file.name);
+        this.useName();
+    }
+
+    /** Must reach navigator.share without waiting for anything else. */
+    async sharePdf() {
+        if (!this.ready) return;
+        const shared = sharePdf(this.prepared.file);
+        this.useName();
+        await shared;
     }
 }

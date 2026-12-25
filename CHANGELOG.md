@@ -464,3 +464,4 @@ Shifts and shift types can require several experience levels at once, the timeta
 ## v0.30.0
 
 - **Enhancement: Add shifts by dragging in the timeline** While "Edit times" is on, drag across a free spot of a row (or click it for one hour) to open the dialog for a new shift with shift type, start and duration filled in.
+- **Enhancement: "My shifts" PDF on phones in one tap** The two steps "Create PDF" and "Share or save PDF" are replaced by two buttons, "Download PDF" and "Share PDF". The PDF is prepared as soon as a name is chosen.

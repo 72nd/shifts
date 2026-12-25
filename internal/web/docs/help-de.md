@@ -76,7 +76,7 @@ Ist die Schicht inzwischen voll, warnt Dich der Dialog. Wähle dann eine andere 
 
 **Deine Schichten:** Schichten, in die Du eingetragen bist, haben in allen vier Ansichten links einen dicken Rand in der Hauptfarbe, Dein Name ist fett. Weil es keinen Login gibt, gilt der Name, den Du zuletzt in diesem Browser eingetragen hast (Groß- und Kleinschreibung zählt nicht). Trägst Du also jemand anderen ein, sind danach dessen Schichten markiert. Läuft die Instanz hinter einem Login-Proxy, gilt immer Dein Anmeldename.
 
-**Mein Plan:** Sobald jemand im Plan eingetragen ist, gibt es in der Leiste über den Schichten den Knopf »Meine Schichten als PDF«. Er öffnet ein kleines Fenster: Dort wählst Du Deinen Namen (vorbelegt mit dem Namen, nach dem sich auch die Markierung Deiner Schichten richtet), siehst Deine Schichten und die Stundenzahl und lädst Deine Schichten als A5-Blatt zum Mitnehmen herunter. Auf dem Handy tippst Du zuerst auf »PDF erstellen« und dann auf »PDF teilen oder sichern«: Im Menü des Handys kannst Du das Blatt speichern, drucken oder verschicken.
+**Mein Plan:** Sobald jemand im Plan eingetragen ist, gibt es in der Leiste über den Schichten den Knopf »Meine Schichten als PDF«. Er öffnet ein kleines Fenster: Dort wählst Du Deinen Namen (vorbelegt mit dem Namen, nach dem sich auch die Markierung Deiner Schichten richtet), siehst Deine Schichten und die Stundenzahl und lädst Deine Schichten als A5-Blatt zum Mitnehmen herunter. Auf dem Handy gibt es zusätzlich »PDF teilen«: Im Menü des Handys kannst Du das Blatt speichern, drucken oder verschicken.
 
 ### Ansichten
 

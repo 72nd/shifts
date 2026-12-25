@@ -1,5 +1,5 @@
 {{/* "My shifts as PDF" for participants: choose the name, see the shifts the sheet contains, download it
-     (touch devices: create it, then share it).
+     (touch devices: share it as well; the PDF is built as soon as a name is chosen).
      Alpine scope: shiftPlanView (myPlanModal). */}}
 {{ define "my-plan-modal" }}
 <dialog id="my_plan_modal" class="modal" aria-labelledby="my_plan_modal-title">
@@ -48,13 +48,18 @@
             <span x-text="myPlanModal.error"></span>
         </p>
 
-        <div class="modal-action mt-4 flex flex-col-reverse gap-2 border-t border-base-content/20 pt-4 sm:flex-row sm:justify-end">
+        <div class="modal-action mt-4 flex flex-col-reverse gap-2 border-t border-base-content/20 pt-4 sm:flex-row sm:justify-end"
+             x-effect="myPlanModal.prepare(myPlanModal.key())">
             <button type="button" class="btn" @click="myPlanModal.close()" x-text="$t('common.close')"></button>
-            <button type="button" class="btn btn-primary gap-1.5" :disabled="!myPlanModal.canDownload" @click="myPlanModal.submit()">
+            <button type="button" class="btn gap-1.5" :class="myPlanModal.share ? '' : 'btn-primary'" :disabled="!myPlanModal.canDownload" @click="myPlanModal.download()">
+                <span x-show="!myPlanModal.share && myPlanModal.busy" class="loading loading-spinner loading-xs" aria-hidden="true"></span>
+                <span class="inline-flex" x-show="myPlanModal.share || !myPlanModal.busy">{{ template "icon-download" "" }}</span>
+                <span x-text="$t('shift_plans.view.my_plan_download')"></span>
+            </button>
+            <button type="button" x-show="myPlanModal.share" x-cloak class="btn btn-primary gap-1.5" :disabled="!myPlanModal.ready" @click="myPlanModal.sharePdf()">
                 <span x-show="myPlanModal.busy" class="loading loading-spinner loading-xs" aria-hidden="true"></span>
-                <span class="inline-flex" x-show="!myPlanModal.busy && !myPlanModal.ready">{{ template "icon-download" "" }}</span>
-                <span class="inline-flex" x-show="!myPlanModal.busy && myPlanModal.ready">{{ template "icon-share" "" }}</span>
-                <span aria-live="polite" x-text="$t('shift_plans.view.' + myPlanModal.actionKey())"></span>
+                <span class="inline-flex" x-show="!myPlanModal.busy">{{ template "icon-share" "" }}</span>
+                <span x-text="$t('shift_plans.view.my_plan_share')"></span>
             </button>
         </div>
     </div>

@@ -511,8 +511,7 @@
             "my_plan_wish": "open",
             "my_plan_pdf_hint": "You get an A5 sheet with these shifts, times and places to print or keep on your phone.",
             "my_plan_download": "Download PDF",
-            "my_plan_create": "Create PDF",
-            "my_plan_share": "Share or save PDF",
+            "my_plan_share": "Share PDF",
             "my_plan_empty": "No shifts are signed up for {name} yet.",
             "my_plan_error": "The plan could not be loaded ({detail}). Check your connection and try again.",
             "export_modal": {
