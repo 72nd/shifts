@@ -448,7 +448,9 @@ Organisers can enter or import the event program, which appears in the timeline,
 - **Fix: Own name listed twice** After signing up, the name could briefly appear twice in the shift.
 
 
-## v0.29.0
+## v0.29.0 – Experience levels and program in the timetable
+
+Shifts and shift types can require several experience levels at once, the timetable can show the event program, and a program item can have a second link. On iPhone, the "My shifts" PDF can now be saved or shared properly and the empty space below the footer is gone. Operators need no configuration changes: the database is updated on start after an automatic backup, but API clients and scripts must switch from `exp_min_count` and `exp_min_level` to `exp_needs`.
 
 - **Feature: Second link for program items** A program item can have a second link with its own button text, in the item dialog, the import columns and the API (`link2_url`, `link2_label_de`, `link2_label_en`). The database is backed up automatically before the update.
 - **Fix: Empty space below the footer on iPhone** When a page was only slightly longer than the screen, for example the timeline with few shift types, Safari on iOS showed a blank area under the footer.
