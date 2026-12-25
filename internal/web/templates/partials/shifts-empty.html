@@ -1,0 +1,23 @@
+{{ define "shifts-empty" }}
+<!-- Shared by the chrono, timetable and timeline view: a plan without shifts and filters without a match read
+     differently. The dot is the view that offers to show the hidden program, or empty. -->
+<div class="card card-bordered border-base-content/10 shadow">
+    <div class="card-body p-4 flex-row flex-wrap items-center gap-3 text-sm text-base-content/70">
+        <span x-text="$t(planHasShifts ? 'shift_plans.view.filter_empty' : 'shift_plans.view.plan_empty')"></span>
+        <button type="button" class="btn"
+            x-show="planHasShifts && filterManager.hasActiveFilters()"
+            @click="filterManager.clearFilters()"
+            x-text="$t('shift_plans.view.filter.clear')"></button>
+        <!-- Without shifts the hidden program is all there is, and its switch is not drawn -->
+        {{ if eq . "timeline" }}
+        <button type="button" class="btn" x-show="programItems.length && !timelineProgramShown"
+            @click="toggleTimelineProgram()"
+            x-text="$t('shift_plans.view.program_show')"></button>
+        {{ else if eq . "timetable" }}
+        <button type="button" class="btn" x-show="timetableProgramAvailable && !timetableProgramShown"
+            @click="toggleTimetableProgram()"
+            x-text="$t('shift_plans.view.program_show')"></button>
+        {{ end }}
+    </div>
+</div>
+{{ end }}

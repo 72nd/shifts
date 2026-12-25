@@ -4,15 +4,7 @@
 <template x-if="isChronoView">
     <div>
         <template x-if="chronoDays.length === 0">
-            <div class="card card-bordered border-base-content/10 shadow">
-                <div class="card-body p-4 flex-row flex-wrap items-center gap-3 text-sm text-base-content/70">
-                    <span x-text="$t('shift_plans.view.chrono_empty')"></span>
-                    <button type="button" class="btn"
-                        x-show="filterManager.hasActiveFilters()"
-                        @click="filterManager.clearFilters()"
-                        x-text="$t('shift_plans.view.filter.clear')"></button>
-                </div>
-            </div>
+            {{ template "shifts-empty" "" }}
         </template>
 
         <template x-for="dateGroup in chronoDays" :key="dateGroup.date">

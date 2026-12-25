@@ -1,27 +1,15 @@
 {{ define "timeline-view" }}
 <!-- Timeline view: one continuous time axis over all days, one row per shift type.
      Built from the timetable model (days, segments, lanes). Shifts open the shift popover. -->
+<template x-if="isTimelineView && !timetableModel.days.length">
+    {{ template "shifts-empty" "timeline" }}
+</template>
+<!-- Separate from the empty card: daisyUI's .timeline is a flex row, and the breakout is wider than the page column -->
 <template x-if="isTimelineView">
     <!-- timetable-container: same full-width breakout as the timetable; only .timeline-scroll scrolls horizontally -->
     <div class="timeline timetable-container" x-init="initTimeline()"
         :style="timelineZoomStyle()" :data-zoom="timelineScale" :class="{ 'is-compact': timetableDensity === 'compact', 'is-editing': timelineEditOn }"
         @keydown="handleTimelineKey($event)" @keydown.window="timelineEditKeydown($event)">
-        <template x-if="!timetableModel.days.length">
-            <div class="card card-bordered border-base-content/10 shadow">
-                <div class="card-body p-4 flex-row flex-wrap items-center gap-3 text-sm text-base-content/70">
-                    <span x-text="$t('shift_plans.view.chrono_empty')"></span>
-                    <button type="button" class="btn"
-                        x-show="filterManager.hasActiveFilters()"
-                        @click="filterManager.clearFilters()"
-                        x-text="$t('shift_plans.view.filter.clear')"></button>
-                    <!-- Without shifts the hidden program is all there is, and its switch is not drawn -->
-                    <button type="button" class="btn" x-show="programItems.length && !timelineProgramShown"
-                        @click="toggleTimelineProgram()"
-                        x-text="$t('shift_plans.view.program_show')"></button>
-                </div>
-            </div>
-        </template>
-
         <template x-if="timetableModel.days.length">
             <div class="timeline-frame">
                 <!-- The PAGE scrolls vertically, only the rows scroll sideways. The stack (day tabs + hour ruler) sticks below the

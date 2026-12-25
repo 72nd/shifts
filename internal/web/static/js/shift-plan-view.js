@@ -244,6 +244,11 @@ document.addEventListener('alpine:init', () => {
          * Same shape as type.shiftsByDate ({ date, shifts }), so shift-row can render it unchanged.
          * Equal start times keep the order of the shift types.
          */
+        /** Whether the plan has any shift, filtered out or not. */
+        get planHasShifts() {
+            return (this.shiftTypes || []).some(type => type.shifts?.length);
+        },
+
         get chronoDays() {
             const boundaryMinutes = parseBoundaryTime(this.plan?.day_boundary_time || '00:00');
             const entries = [];

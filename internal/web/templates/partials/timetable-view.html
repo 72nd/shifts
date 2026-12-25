@@ -1,22 +1,10 @@
 {{ define "timetable-view" }}
 <!-- Timetable View Container -->
+<template x-if="isTimetableView && !timetableModel.days.length">
+    {{ template "shifts-empty" "timetable" }}
+</template>
 <template x-if="isTimetableView">
     <div class="timetable-container">
-        <template x-if="!timetableModel.days.length">
-            <div class="card card-bordered border-base-content/10 shadow">
-                <div class="card-body p-4 text-sm text-base-content/70">
-                    <div class="flex items-center gap-2">
-                        {{ template "icon-info" "" }}
-                        <span x-text="$t('shift_plans.view.timetable_empty')"></span>
-                    </div>
-                    <!-- Without shifts the hidden program is all there is, and its switch is not drawn -->
-                    <button type="button" class="btn self-start" x-show="timetableProgramAvailable && !timetableProgramShown"
-                        @click="toggleTimetableProgram()"
-                        x-text="$t('shift_plans.view.program_show')"></button>
-                </div>
-            </div>
-        </template>
-
         <template x-if="timetableModel.days.length">
             <div class="timetable-unified"
                  :class="{ 'is-compact': timetableDensity === 'compact', 'is-admin': isAdmin }"
