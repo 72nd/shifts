@@ -475,3 +475,4 @@ Organisers can now add shifts by dragging on a free spot in the timeline edit mo
 
 - **Feature: Planning data at a name** With coordination switched on, admins click a name in any view to see what is stored about that person (attendance, target hours, preference and person fields). In timetable and timeline it opens inside the shift popover, where removing now has its own cross next to the name.
 - **Fix: No focus frame on the menu's close button** On phones the three-dot menu no longer opens with a border around its close button.
+- **Enhancement: Easier to read popover subtitle** In the shift and program popovers of timetable and timeline, the date names the month ("27 Dec" instead of "27/12"), and time and duration stand closer together than the other details.
