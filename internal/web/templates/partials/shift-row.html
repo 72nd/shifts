@@ -1,6 +1,6 @@
 {{/* Pass true to add the shift type column (chronological view); the grouped list passes nothing. */}}
 {{ define "shift-row" }}
-<tbody x-data="{ isExpanded: false }" class="group" :class="{ 'is-mine': isMyShift(shift) }" :data-shift-id="shift.id">
+<tbody x-data="{ isExpanded: false{{ if . }}, get type() { return this.typeOfShift(this.shift); }{{ end }} }" class="group" :class="{ 'is-mine': isMyShift(shift) }" :data-shift-id="shift.id">
     <!-- Main shift row -->
     <tr class="hover:bg-base-300/50 border-b border-base-content/20" 
         :class="{ 'border-b-0': isExpanded || index === dateGroup.shifts.length - 1, 'cursor-pointer': shiftHasDetails(shift), 'shift-changed': isRecentlyChanged(shift.id), 'bg-warning/10': shiftHasCollision(shift.id) }"

@@ -480,3 +480,4 @@ Organisers can now add shifts by dragging on a free spot in the timeline edit mo
 - **Fix: Empty bars at 0 %** In the statistics and on the shift type cards, a bar at 0 % is now empty instead of showing a moving "loading" segment.
 - **Enhancement: Syntax help for several shifts** "Create several shifts" shows the syntax with examples next to the empty text field, and names likely typos such as "1, 3", "Uhr" or "10h-14h". The help has its own section for it.
 - **Feature: Program in the list views** In the grouped and the chronological list, a shift with program items shows their number next to a ticket icon. Tapping it expands the shift and lists the items; tapping an item opens its details.
+- **Fix: order in the chronological view** After a change to the list (a filter, a live update) shifts could stay in their old place and appear out of time order.

@@ -24,11 +24,10 @@
                             <th class="w-10 md:w-12 px-1 md:px-2"><span class="sr-only" x-text="$t('a11y.col_actions')"></span></th>
                         </tr>
                     </thead>
-                    <!-- Each shift gets its own tbody. The one-element loop provides `type` for the shared row. -->
+                    <!-- Each shift gets its own tbody. It has to be the root of the loop: Alpine moves only that
+                         element when the order changes. -->
                     <template x-for="(shift, index) in dateGroup.shifts" :key="shift.id">
-                        <template x-for="type in [typeOfShift(shift)]" :key="type.id">
-                            {{ template "shift-row" true }}
-                        </template>
+                        {{ template "shift-row" true }}
                     </template>
                 </table>
             </section>
