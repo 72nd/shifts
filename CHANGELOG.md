@@ -471,7 +471,9 @@ Organisers can now add shifts by dragging on a free spot in the timeline edit mo
 - **Enhancement: Language switch in the first-visit hint** The hint about the views shown on a first visit now has buttons for German and English; the switch in the menu cannot be reached while the hint is open.
 
 
-## v0.31.0
+## v0.31.0 – Planning data at a name and program in the lists
+
+With coordination switched on, admins can now click a name in any view to see what is stored about that person, and the grouped and chronological lists show the program of each shift. The statistics show filled spots and shift hours of the total, and "Create several shifts" explains its syntax and names likely typos. Fixes cover shifts appearing out of time order in the chronological view and empty progress bars at 0 %. Operators have nothing to do.
 
 - **Feature: Planning data at a name** With coordination switched on, admins click a name in any view to see what is stored about that person (attendance, target hours, preference and person fields), with a link that opens the person for editing in the coordination. In timetable and timeline it opens inside the shift popover, where removing now has its own cross next to the name.
 - **Fix: No focus frame on the menu's close button** On phones the three-dot menu no longer opens with a border around its close button.
@@ -480,4 +482,4 @@ Organisers can now add shifts by dragging on a free spot in the timeline edit mo
 - **Fix: Empty bars at 0 %** In the statistics and on the shift type cards, a bar at 0 % is now empty instead of showing a moving "loading" segment.
 - **Enhancement: Syntax help for several shifts** "Create several shifts" shows the syntax with examples next to the empty text field, and names likely typos such as "1, 3", "Uhr" or "10h-14h". The help has its own section for it.
 - **Feature: Program in the list views** In the grouped and the chronological list, a shift with program items shows their number next to a ticket icon. Tapping it expands the shift and lists the items; tapping an item opens its details.
-- **Fix: order in the chronological view** After a change to the list (a filter, a live update) shifts could stay in their old place and appear out of time order.
+- **Fix: Order in the chronological view** After a change to the list (a filter, a live update) shifts could stay in their old place and appear out of time order.
