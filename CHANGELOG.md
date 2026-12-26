@@ -485,6 +485,8 @@ With coordination switched on, admins can now click a name in any view to see wh
 - **Fix: Order in the chronological view** After a change to the list (a filter, a live update) shifts could stay in their old place and appear out of time order.
 
 
-## v0.32.0
+## v0.32.0 – Handover display can be switched off
+
+The plan settings have a new option to switch off the handover display, so that timetable and timeline show shifts with a short overlap side by side again. It is on by default, and overlap warnings behave as before. One database migration (`0017`) runs on first start; no other action is needed when updating.
 
 - **Enhancement: Handovers can be switched off** The plan settings have a new option "Show handovers one after the other" (on by default). Switched off, timetable and timeline show shifts with a short overlap side by side again. One database migration (`0017`) runs on first start.
