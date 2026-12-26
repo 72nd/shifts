@@ -11,7 +11,7 @@
         <span class="truncate" x-text="row.label"></span>
     </span>
     <progress class="progress w-full" :class="row.low ? 'progress-error' : 'progress-primary'"
-        :value="row.percent ?? 0" max="100" aria-hidden="true"></progress>
+        value="0" :value="row.percent ?? 0" max="100" aria-hidden="true"></progress>
     <span class="flex items-center justify-end gap-1 tabular-nums text-sm">
         <span x-show="row.low" :title="$t('stats.legend_low')" aria-hidden="true">⚠</span>
         <span x-show="row.full" aria-hidden="true">✓</span>

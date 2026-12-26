@@ -28,7 +28,7 @@
                     <div class="w-48" x-show="type.shifts && type.shifts.length > 0">
                         <progress class="progress w-full h-1.5 transition-all duration-300"
                             :class="getShiftTypeProgress(type).background"
-                            :value="getShiftTypeProgress(type).percentage" max="100"
+                            value="0" :value="getShiftTypeProgress(type).percentage" max="100"
                             :aria-label="$t('a11y.staffing_progress')"></progress>
                         </progress>
                     </div>

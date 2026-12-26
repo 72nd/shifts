@@ -18,7 +18,7 @@
                     <span x-show="model.totals.required > 0" x-text="$t('stats.kpi_spots_of', {
                         filled: number(model.totals.filledCapped), required: number(model.totals.required) })"></span>
                 </dd>
-                <dd><progress class="progress progress-primary w-full max-w-xs" :value="model.totals.percent ?? 0" max="100" aria-hidden="true"></progress></dd>
+                <dd><progress class="progress progress-primary w-full max-w-xs" value="0" :value="model.totals.percent ?? 0" max="100" aria-hidden="true"></progress></dd>
             </div>
             <div class="min-w-0">
                 <dt class="text-sm text-base-content/70" x-text="$t('stats.kpi_open_slots')"></dt>

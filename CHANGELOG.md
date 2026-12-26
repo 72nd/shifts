@@ -477,3 +477,4 @@ Organisers can now add shifts by dragging on a free spot in the timeline edit mo
 - **Fix: No focus frame on the menu's close button** On phones the three-dot menu no longer opens with a border around its close button.
 - **Enhancement: Easier to read popover subtitle** In the shift and program popovers of timetable and timeline, the date names the month ("27 Dec" instead of "27/12"), and time and duration stand closer together than the other details.
 - **Enhancement: Totals in the statistics** The overview tab of the statistics shows filled of all spots and planned of all required shift hours. "Hours planned" now includes hours already done; overbooking and unlimited shifts do not count.
+- **Fix: Empty bars at 0 %** In the statistics and on the shift type cards, a bar at 0 % is now empty instead of showing a moving "loading" segment.
