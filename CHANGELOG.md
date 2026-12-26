@@ -483,3 +483,6 @@ With coordination switched on, admins can now click a name in any view to see wh
 - **Enhancement: Syntax help for several shifts** "Create several shifts" shows the syntax with examples next to the empty text field, and names likely typos such as "1, 3", "Uhr" or "10h-14h". The help has its own section for it.
 - **Feature: Program in the list views** In the grouped and the chronological list, a shift with program items shows their number next to a ticket icon. Tapping it expands the shift and lists the items; tapping an item opens its details.
 - **Fix: Order in the chronological view** After a change to the list (a filter, a live update) shifts could stay in their old place and appear out of time order.
+
+
+## v0.32.0
