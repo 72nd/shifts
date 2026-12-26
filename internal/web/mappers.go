@@ -38,6 +38,7 @@ func ShiftPlanToResponse(plan *db.ShiftPlan) model.ShiftPlanResponse {
 		ShowDeclined:         plan.ShowDeclined,
 		CoordinationEnabled:  plan.CoordinationEnabled,
 		ShowEventDay:         plan.ShowEventDay,
+		ShowHandovers:        plan.ShowHandovers,
 		Fields:               PlanFieldsToResponse(plan.Fields),
 		Links:                planLinksToResponse(plan.Links),
 	}
@@ -155,6 +156,7 @@ func UpdateShiftPlanRequestToNew(req *model.ShiftPlanUpdateRequest) db.NewShiftP
 		ShowDeclined:        req.ShowDeclined,
 		CoordinationEnabled: req.CoordinationEnabled,
 		ShowEventDay:        req.ShowEventDay,
+		ShowHandovers:       req.ShowHandovers,
 		TitleDE:             req.TitleDE,
 		TitleEN:             req.TitleEN,
 		DescriptionDE:       req.DescriptionDE,

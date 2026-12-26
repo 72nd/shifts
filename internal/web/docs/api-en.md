@@ -45,6 +45,8 @@ curl -X POST https://example.org/api/plans -H 'Content-Type: application/json' -
 }'
 ```
 
+`PUT /plans/{token}` also takes `show_handovers` (boolean, default `true`, missing or `null` leaves it unchanged): whether the web UI draws short handovers (at most 20 minutes) one after the other in timetable and timeline. Plan responses always contain it.
+
 ### Event links
 
 `POST /plans` and `PUT /plans/{token}` take an optional `links` array, and plan responses and the JSON export (`plan.links`) always contain it. In `PUT`, a missing or `null` field leaves the links unchanged, an array replaces the whole list, `[]` removes all links. Rules:

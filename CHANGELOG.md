@@ -486,3 +486,5 @@ With coordination switched on, admins can now click a name in any view to see wh
 
 
 ## v0.32.0
+
+- **Enhancement: Handovers can be switched off** The plan settings have a new option "Show handovers one after the other" (on by default). Switched off, timetable and timeline show shifts with a short overlap side by side again. One database migration (`0017`) runs on first start.

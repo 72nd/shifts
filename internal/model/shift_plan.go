@@ -78,6 +78,8 @@ type ShiftPlanUpdateRequest struct {
 	CoordinationEnabled *bool `json:"coordination_enabled,omitempty"`
 	// Show the event day number next to dates in the plan views (omitted or null = unchanged)
 	ShowEventDay *bool `json:"show_event_day,omitempty"`
+	// Show short handovers one after the other in timetable and timeline (omitted or null = unchanged)
+	ShowHandovers *bool `json:"show_handovers,omitempty"`
 	// Event links (omitted or null = unchanged, [] = remove all)
 	Links *[]PlanLink `json:"links,omitempty"`
 }
@@ -140,6 +142,8 @@ type ShiftPlanResponse struct {
 	CoordinationEnabled bool `json:"coordination_enabled"`
 	// Whether the plan views show the event day number next to dates
 	ShowEventDay bool `json:"show_event_day"`
+	// Whether timetable and timeline show short handovers one after the other
+	ShowHandovers bool `json:"show_handovers"`
 	// Person fields of the plan (definitions only, no values)
 	Fields []PlanFieldResponse `json:"fields"`
 	// Event links in display order (always an array)

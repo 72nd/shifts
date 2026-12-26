@@ -235,6 +235,7 @@ export function buildTimetableModel({
     const boundaryMinutes = parseBoundaryTime(plan.day_boundary_time || '00:00');
     const isMultilingual = Boolean(plan.is_multilingual);
     const collaborativeMode = Boolean(plan.collaborative_mode);
+    const showHandovers = plan.show_handovers !== false;
     const normalizedTypes = shiftTypes.map((type, index) => {
         const title = getLocalizedValue({
             de: type.title_de,
@@ -321,7 +322,7 @@ export function buildTimetableModel({
                 column.shifts.forEach(shift => {
                     if (shift.isContinuation) shift.fixedLane = continuedLanes.get(shift.id);
                 });
-                markHandovers(column.shifts);
+                if (showHandovers) markHandovers(column.shifts);
                 assignOverlapLanes(column.shifts);
                 column.shifts.forEach(shift => {
                     if (shift.overflowMinutes > 0) continuedLanes.set(shift.id, shift.laneIndex);

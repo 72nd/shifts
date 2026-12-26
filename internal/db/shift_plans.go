@@ -46,6 +46,9 @@ type ShiftPlan struct {
 	// ShowEventDay shows the event day number ("Day 3") next to the dates in the plan views.
 	ShowEventDay bool `json:"show_event_day"`
 
+	// ShowHandovers draws short overlaps of two shifts of a type one after the other in timetable and timeline.
+	ShowHandovers bool `json:"show_handovers"`
+
 	// Fields are the person fields of the plan (loaded by GetShiftPlanByToken only).
 	Fields []PlanField `json:"-"`
 
@@ -99,7 +102,7 @@ func replacePlanLinks(tx *sql.Tx, planID int64, links []PlanLink, multilingual b
 const planColumns = `id, token, admin_password, start_date, end_date, created_at,
 	is_multilingual, title_de, title_en, description_de, description_en,
 	day_boundary_time, collaborative_mode, time_zone,
-	experience_field_id, attendance_mode, default_target_minutes, min_rest_minutes, max_day_minutes, show_declined, coordination_enabled, show_event_day`
+	experience_field_id, attendance_mode, default_target_minutes, min_rest_minutes, max_day_minutes, show_declined, coordination_enabled, show_event_day, show_handovers`
 
 // scanPlan reads a row selected with planColumns.
 func scanPlan(row rowScanner) (ShiftPlan, error) {
@@ -129,6 +132,7 @@ func scanPlan(row rowScanner) (ShiftPlan, error) {
 		&plan.ShowDeclined,
 		&plan.CoordinationEnabled,
 		&plan.ShowEventDay,
+		&plan.ShowHandovers,
 	)
 	if err != nil {
 		return plan, err
@@ -193,6 +197,8 @@ type NewShiftPlan struct {
 	CoordinationEnabled *bool `json:"-"`
 	// ShowEventDay is the event day switch on update; nil leaves it unchanged.
 	ShowEventDay *bool `json:"-"`
+	// ShowHandovers is the handover switch on update; nil leaves it unchanged.
+	ShowHandovers *bool `json:"-"`
 	// KeepCoordination leaves the coordination settings unchanged on update.
 	KeepCoordination bool `json:"-"`
 	// Links are the event links; nil leaves them unchanged on update, an empty list removes them.
@@ -655,6 +661,13 @@ func (db *DB) UpdateShiftPlan(token string, plan NewShiftPlan) (*ShiftPlan, erro
 			if _, err := tx.Exec(`UPDATE shift_plans SET show_event_day = ? WHERE token = ?`,
 				*plan.ShowEventDay, token); err != nil {
 				return fmt.Errorf("failed to update event day switch: %w", err)
+			}
+		}
+
+		if plan.ShowHandovers != nil {
+			if _, err := tx.Exec(`UPDATE shift_plans SET show_handovers = ? WHERE token = ?`,
+				*plan.ShowHandovers, token); err != nil {
+				return fmt.Errorf("failed to update handover switch: %w", err)
 			}
 		}
 

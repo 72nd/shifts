@@ -291,6 +291,8 @@
             "hide_declined_help": "Teilnehmende sehen dann nur, wer eingeteilt oder angemeldet ist.",
             "show_event_day": "Veranstaltungstag bei Datumsangaben anzeigen",
             "show_event_day_help": "In den Planansichten steht vor jedem Datum der Tag der Veranstaltung, z. B. „Tag 3 · Samstag, 20. Dezember“.",
+            "show_handovers": "Übergaben hintereinander darstellen",
+            "show_handovers_help": "Überlappen sich zwei Schichten eines Typs nur kurz (höchstens 20 Minuten), stehen sie in Zeittafel und Zeitstrahl hintereinander statt nebeneinander.",
             "coordination": "Koordination verwenden",
             "coordination_help": "Personenfelder, Erfahrung, Arbeitszeitregeln und Vorschläge zum Einteilen. Ausschalten blendet alles aus; gespeicherte Angaben bleiben erhalten."
         },

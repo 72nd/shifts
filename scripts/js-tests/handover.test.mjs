@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isHandover, isDoubleBooking } from '../../internal/web/static/js/shift-overlap.js';
 import { assignOverlapLanes, markHandovers } from '../../internal/web/static/js/timetable-view-layout.js';
+import { buildTimetableModel } from '../../internal/web/static/js/timetable-view-model.js';
 import { findShiftWarnings } from '../../internal/web/static/js/stats/compute.js';
 
 const box = (startMinutes, length, extra = {}) => ({
@@ -69,4 +70,24 @@ test('no overlap warning for a handover, the break still counts as none', () => 
     assert.deepEqual(findShiftWarnings([at(1, 0, 120), at(2, 105, 240)], 60, null),
         [{ kind: 'rest', shiftIds: [1, 2], minutes: 0 }]);
     assert.equal(findShiftWarnings([at(1, 0, 120), at(2, 60, 240)], null, null)[0].kind, 'overlap');
+});
+
+globalThis.window ??= {}; // the view model looks up names through window
+
+test('with handovers switched off, the shifts stand side by side', () => {
+    const shift = (id, start, duration) => ({ id, start_time: start, duration, participants: [] });
+    const shiftTypes = [{
+        id: 1, title_en: 'Bar',
+        shifts: [shift(1, '2026-07-03T10:00:00', 120), shift(2, '2026-07-03T11:45:00', 120)]
+    }];
+    const boxes = plan => buildTimetableModel({ shiftTypes, plan }).days[0].columns[0].shifts;
+
+    const on = boxes({});
+    assert.equal(on[1].handoverMinutes, 15);
+    assert.equal(on[1].laneIndex, on[0].laneIndex);
+
+    const off = boxes({ show_handovers: false });
+    assert.equal(off[1].handoverMinutes, undefined);
+    assert.equal(off[0].durationMinutes, 120);
+    assert.notEqual(off[1].laneIndex, off[0].laneIndex);
 });
