@@ -1,6 +1,6 @@
 import { Modal } from './modal.js';
-import { serializeDate, serializeDateTime, parseDate, fromInputValue, addMinutes, addDays, daysBetween, formatTime, formatDate } from './datetime.js';
-import { parseShiftText, suggestTypes, typeWord, MAX_SHIFTS } from './shift-text-parse.js';
+import { serializeDateTime, fromInputValue, addMinutes, formatTime, formatDate } from './datetime.js';
+import { parseShiftText, suggestTypes, syntaxExamples, typeWord, MAX_SHIFTS } from './shift-text-parse.js';
 
 const MAX_PREVIEW = 200; // rows; more than can be created anyway
 
@@ -138,27 +138,23 @@ export class ShiftMultiModal extends Modal {
         }
     }
 
-    /** Lines for the syntax help, with the days and the first shift type of this plan. */
-    examples() {
-        if (!this.plan) return [];
-        const start = parseDate(this.plan.start_date);
-        const days = daysBetween(start, parseDate(this.plan.end_date)) + 1;
-        const date = (offset) => {
-            const [, month, day] = serializeDate(addDays(start, offset)).split('-');
-            return `${+day}.${+month}.`;
-        };
-        const type = typeWord(this.types()[0]?.label);
-        return [
-            { key: 'days', code: days > 1 ? `1-${Math.min(days, 3)} 10-14, 14-18` : '1 10-14, 14-18' },
-            { key: 'dates', code: days > 1 ? `${date(0)}-${date(1)} 10-12` : `${date(0)} 10-12` },
-            { key: 'people', code: '1 10-12 3' },
-            { key: 'duration', code: '1 10:30+3:25' },
-            { key: 'series', code: '1 10:00 +4h x3 overlap 15m' },
-            { key: 'until', code: '1 16:00 +2h until 21:00' },
-            { key: 'type', code: `1 10-14 @${type}` },
-            { key: 'default', code: `[2 @${type}]` },
-            { key: 'comment', code: '1 10-14 | Foyer' }
-        ];
+    /** Examples of the syntax help, with the days and the first shift type of this plan. */
+    syntax() {
+        if (!this.plan) return { groups: [], complete: '' };
+        const word = (key) => AlpineI18n.t(`shift_plans.view.text_example_${key}`);
+        return syntaxExamples({
+            startDate: this.plan.start_date,
+            endDate: this.plan.end_date,
+            type: typeWord(this.types()[0]?.label),
+            comments: { setup: word('setup'), series: word('series'), note: word('note') }
+        });
+    }
+
+    /** The day boundary as "HH:MM", or '' for midnight, where no time counts to the day before. */
+    nightUntil() {
+        const minutes = this.parent.planDayBoundary;
+        const pad = (n) => String(n).padStart(2, '0');
+        return minutes ? `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}` : '';
     }
 
     insertLine(line, textarea) {

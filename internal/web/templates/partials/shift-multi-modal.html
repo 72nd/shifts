@@ -76,9 +76,16 @@
                     </ul>
                 </div>
 
-                <!-- Preview -->
+                <!-- Syntax help while nothing is written, then the preview -->
                 <div class="flex flex-col min-w-0">
-                    <p class="text-sm text-base-content/70" x-show="!shiftModal.multi.preview.length"
+                    <template x-if="!shiftModal.multi.text.trim()">
+                        <section class="lg:max-h-[60vh] lg:overflow-y-auto">
+                            <h3 class="text-sm font-semibold mb-1" x-text="$t('shift_plans.view.text_syntax')"></h3>
+                            {{ template "shift-multi-syntax" . }}
+                        </section>
+                    </template>
+                    <p class="text-sm text-base-content/70"
+                       x-show="shiftModal.multi.text.trim() && !shiftModal.multi.preview.length"
                        x-text="$t('shift_plans.view.text_empty')"></p>
                     <div class="lg:max-h-[60vh] lg:overflow-y-auto">
                         <template x-for="group in shiftModal.multi.preview" :key="group.day">
@@ -108,20 +115,12 @@
                 </div>
             </div>
 
-            <!-- Syntax -->
-            <details>
+            <!-- Syntax, below once there is a preview -->
+            <details x-show="shiftModal.multi.text.trim()">
                 <summary class="cursor-pointer text-sm font-medium py-1" x-text="$t('shift_plans.view.text_syntax')"></summary>
-                <p class="text-sm py-2" x-text="$t('shift_plans.view.text_syntax_intro')"></p>
-                <ul class="grid gap-x-4 lg:grid-cols-2">
-                    <template x-for="example in shiftModal.multi.examples()" :key="example.key">
-                        <li class="flex flex-wrap items-center gap-x-2 py-1 border-t border-base-content/10">
-                            <button type="button" class="btn font-mono max-w-full" @click="shiftModal.multi.insertLine(example.code, $refs.shiftText)">
-                                <span class="truncate" x-text="example.code"></span>
-                            </button>
-                            <span class="text-sm text-base-content/70 min-w-0" x-text="$t('shift_plans.view.text_help_' + example.key)"></span>
-                        </li>
-                    </template>
-                </ul>
+                <div class="pt-2">
+                    {{ template "shift-multi-syntax" . }}
+                </div>
             </details>
 
             <p class="text-sm text-error" role="alert" x-show="shiftModal.multi.result.shifts.length > shiftModal.multi.maxShifts"
@@ -143,4 +142,32 @@
         <button x-text="$t('a11y.close_dialog')"></button>
     </form>
 </dialog>
+{{ end }}
+
+{{ define "shift-multi-syntax" }}
+<div class="flex flex-col gap-2 text-sm">
+    <p x-text="$t('shift_plans.view.text_syntax_intro')"></p>
+    <button type="button" class="btn self-start"
+            @click="shiftModal.multi.insertLine(shiftModal.multi.syntax().complete, $refs.shiftText)"
+            x-text="$t('shift_plans.view.text_insert_complete')"></button>
+    <dl>
+        <template x-for="group in shiftModal.multi.syntax().groups" :key="group.key">
+            <div class="grid gap-x-3 gap-y-1 py-2 border-t border-base-content/10 sm:grid-cols-[7rem_minmax(0,1fr)]">
+                <dt class="font-medium" x-text="$t('shift_plans.view.text_part_' + group.key)"></dt>
+                <dd class="flex flex-col gap-1 min-w-0">
+                    <span class="text-base-content/70" x-text="$t('shift_plans.view.text_help_' + group.key)"></span>
+                    <span class="text-base-content/70" x-show="group.key === 'days' && shiftModal.multi.nightUntil()"
+                          x-text="$t('shift_plans.view.text_help_night', { time: shiftModal.multi.nightUntil() })"></span>
+                    <div class="flex flex-wrap gap-2">
+                        <template x-for="example in group.items" :key="example.key">
+                            <button type="button" class="btn h-auto max-w-full py-1 font-mono text-left whitespace-pre-wrap"
+                                    @click="shiftModal.multi.insertLine(example.code, $refs.shiftText)"
+                                    x-text="example.code"></button>
+                        </template>
+                    </div>
+                </dd>
+            </div>
+        </template>
+    </dl>
+</div>
 {{ end }}

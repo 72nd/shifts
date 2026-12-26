@@ -21,6 +21,10 @@ const MAX_SERIES = MAX_SHIFTS;
 const DAY = 1440;
 
 const DAY_ITEM = String.raw`\d{4}-\d{2}-\d{2}|\d{1,2}\.\d{1,2}(?:\.(?:\d{4}|\d{2})?)?|\d{1,3}`;
+// Days written with spaces ("1, 3", "1 - 3"), followed by a time
+const SPACED_DAYS = new RegExp(String.raw`^\s*((?:${DAY_ITEM})(?:\s*[,\-–—]\s*(?:${DAY_ITEM}))+)(?=\s+\d)`);
+const UHR = /^(\d{1,2}(:\d{2})?)?uhr$/i;
+const CLOCK_H = /^(\d{1,2}(?::\d{2})?)h$/i;
 const DAY_PART = new RegExp(`^(${DAY_ITEM})(?:[-–—](${DAY_ITEM}))?$`);
 const LEX = /\s*(?:(@[^\s,|@]*)|(,)|(\+)|([-–—])|(until|overlap|bis|to)(?![\p{L}\p{N}])|([x×])(?=\s*\d)|(\d+(?:[:.]\d+)?(?:h(?:\d+m?)?|m(?:in)?)?)(?![\p{L}\p{N}])|([^\s,@+\-–—]+))/iuy;
 const KINDS = ['type', 'comma', 'plus', 'dash', 'kw', 'kw', 'val', 'junk'];
@@ -122,6 +126,13 @@ const fail = (line, token, code, params = {}) => {
     line.errors.push({ start: token.start, end: token.end, code, params: { n: line.no, word: token.raw, ...params } });
 };
 
+/** A word that is no time of day; "10h" gets its own hint. */
+function failTime(line, token) {
+    const m = CLOCK_H.exec(token.raw);
+    if (m) fail(line, token, 'time_h', { fix: m[1] });
+    else fail(line, token, 'time');
+}
+
 /** The type of an "@word" token, or null (with an error on the line). */
 function findType(line, token, ctx) {
     line.marks.push({ start: token.start, end: token.end, type: 'type' });
@@ -159,7 +170,7 @@ function readTimes(line, tokens) {
     const word = (k, ...words) => is(k, 'kw') && words.includes(tokens[k].text);
     const time = (token) => {
         const v = clock(token.text);
-        if (v === null) fail(line, token, 'time');
+        if (v === null) failTime(line, token);
         return v;
     };
     const length = (token) => {
@@ -167,6 +178,12 @@ function readTimes(line, tokens) {
         if (v === null) fail(line, token, 'duration');
         return v;
     };
+
+    const uhr = tokens.filter((t) => UHR.test(t.text));
+    if (uhr.length) {
+        uhr.forEach((t) => fail(line, t, 'uhr'));
+        return { items, required };
+    }
 
     while (i < tokens.length) {
         const t = tokens[i];
@@ -232,7 +249,8 @@ function readTimes(line, tokens) {
             i += 2;
             continue;
         }
-        fail(line, t, 'unexpected');
+        if (CLOCK_H.test(t.text)) failTime(line, t);
+        else fail(line, t, 'unexpected');
         break;
     }
     return { items, required };
@@ -267,6 +285,15 @@ function readDefault(line, raw, state, ctx) {
 function readEntry(line, raw, state, ctx) {
     const first = /\S+/.exec(raw);
     const dayToken = { raw: first[0], start: first.index, end: first.index + first[0].length };
+    const spaced = SPACED_DAYS.exec(raw);
+    if (spaced && /\s/.test(spaced[1])) {
+        const fix = spaced[1].replace(/\s+/g, '');
+        if (parseDays(fix, ctx)) {
+            const start = spaced[0].length - spaced[1].length;
+            fail(line, { start, end: spaced[0].length, raw: spaced[1] }, 'days_spaces', { fix });
+            return;
+        }
+    }
     const days = parseDays(first[0], ctx);
     if (!days) {
         fail(line, dayToken, 'days');
@@ -382,4 +409,41 @@ export function suggestTypes(before, types) {
         .filter((t) => typeWord(t.label) && t.names.some((n) => n && norm(n).startsWith(prefix)) && !t.names.some((n) => norm(n) === prefix))
         .map((t) => ({ id: t.id, label: t.label, word: typeWord(t.label) }));
     return items.length ? { prefix: m[1], items } : null;
+}
+
+/**
+ * Examples of the syntax help, using days of the plan. "type" is a shift type as written after "@",
+ * "comments" the translated words {setup, series, note} of the examples.
+ * @returns {{groups: {key: string, items: {key: string, code: string}[]}[], complete: string}}
+ */
+export function syntaxExamples({ startDate, endDate, type, comments }) {
+    const start = parseDate(startDate);
+    const days = daysBetween(start, parseDate(endDate)) + 1;
+    const date = (offset) => {
+        const [, month, day] = serializeDate(addDays(start, offset)).split('-');
+        return `${+day}.${+month}.`;
+    };
+    const range = days > 1 ? `1-${Math.min(days, 3)}` : '1';
+    const group = (key, items) => ({ key, items: Object.entries(items).map(([k, code]) => ({ key: k, code })) });
+    return {
+        groups: [
+            group('days', { days: `${range} 10-14`, dates: days > 1 ? `${date(0)}-${date(1)} 10-14` : `${date(0)} 10-14` }),
+            group('times', {
+                range: '1 10-14, 22:00-02:00',
+                duration: '1 10:30+3:25',
+                series: '1 10:00 +4h x3 overlap 15m',
+                until: '1 16:00 +2h until 21:00'
+            }),
+            group('people', { people: '1 10-14 3', unlimited: '1 10-14 -1' }),
+            group('type', { type: `1 10-14 @${type}` }),
+            group('comment', { comment: `1 10-14 | ${comments.note}` }),
+            group('default', { default: `[2 @${type}]\n1 10-14` })
+        ],
+        complete: [
+            `# ${comments.setup}`,
+            '1 10-14 4',
+            `# ${comments.series}`,
+            `${range} 16:00 +3h x3 overlap 15m 2 | ${comments.note}`
+        ].join('\n')
+    };
 }

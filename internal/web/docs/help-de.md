@@ -149,14 +149,7 @@ Alle Zeiten sind Ortszeit der Veranstaltung und werden auf allen Geräten gleich
 - Kommentar (optional, Markdown), zum Beispiel für Acts oder Hinweise.
 - Link (optional): eine Adresse, die mit http:// oder https:// beginnt, und eine Beschriftung. Die Beschriftung braucht einen Link, und in zweisprachigen Plänen füllst Du sie auf Deutsch und Englisch aus oder lässt beide Felder leer.
 
-Mit »Mehrere Schichten anlegen« (Button im Dialog für eine neue Schicht) schreibst Du Schichten als Text. Eine Vorschau zeigt sofort, was daraus entsteht, nach Tagen sortiert. Eine Zeile ist so aufgebaut: `Tage Zeiten Helfende @Schichttyp | Kommentar`, nötig sind nur Tage und Zeiten. Beispiel: `1-3 10-14, 14-18 2 @Bar | Hintereingang`.
-
-- **Tage:** Tagnummern ab Planbeginn (`1`, `1-3`, `1,3`) oder Datumsangaben (`23.5.`, `23.5.-25.5.`, `2026-05-23`). Bei Tagnummern gehört eine Zeit vor der Tagesgrenze zur Nacht nach diesem Tag, ein Datum ist immer der Kalendertag.
-- **Zeiten:** Bereich (`10-14`, `22:00-02:00`), Beginn plus Dauer (`10:30+3:25`, `14+4h`), Serie (`10:00 +4h x3 overlap 15m` oder `16:00 +2h until 21:00`). Mehrere Zeiten trennst Du mit Komma.
-- **Helfende und Schichttyp:** stehen in den Feldern über dem Text. Eine Zahl hinter den Zeiten (`-1` = unbegrenzt) oder `@Name` ändert sie für eine Zeile; der Name wird ohne Leerzeichen geschrieben (`@InfoDesk`), beim Tippen schlägt Shifts Typen vor (Tab oder antippen). Mehrere `@` legen je eine Schicht pro Typ an.
-- **Vorgabe:** `[2 @Bar]` gilt für alle folgenden Zeilen, `[]` hebt sie auf. Zeilen mit `#` am Anfang werden ignoriert.
-
-Fehler werden im Text unterstrichen und darunter erklärt. Solange eine Zeile fehlerhaft ist, wird nichts angelegt. Schichten, die es schon gibt, sind mit »vorhanden« markiert, Du kannst sie trotzdem anlegen. Der Text bleibt in diesem Browser gespeichert, bis die Schichten angelegt sind. Bis zu 100 Schichten auf einmal.
+Viele Schichten legst Du schneller als Text an, siehe [Mehrere Schichten auf einmal anlegen](#mehrere-schichten-auf-einmal-anlegen).
 
 **Bearbeiten, Duplizieren, Löschen:** Diese Aktionen stehen bei jeder Schicht: in der Liste und der chronologischen Ansicht als »Bearbeiten« und im Menü der Schicht. Beim Duplizieren übernimmt der Dialog die Werte der Schicht und setzt die Startzeit um die Dauer weiter. Das Löschen einer Schicht entfernt auch ihre Eintragungen.
 
@@ -169,6 +162,52 @@ Die neuen Zeiten sind zunächst nur ein Entwurf, den Du allein im Zeitstrahl sie
 Mit der Tastatur: Pfeil links und rechts verschieben den ausgewählten Balken um 15 Minuten, mit Umschalttaste ändern sie das Ende. Gespeichert wird kurz nach dem letzten Tastendruck; Esc verwirft, was noch nicht gespeichert ist.
 
 Im kollaborativen Planungsmodus kannst Du Schichten außerdem fixieren und wieder entsperren. Sperren und Entsperren findest Du im Menü der Schicht.
+
+### Mehrere Schichten auf einmal anlegen
+
+Im Dialog für eine neue Schicht öffnet der Button »Mehrere Schichten anlegen« ein Textfeld: Du schreibst eine Zeile pro Regel, eine Vorschau zeigt sofort die Schichten, die daraus entstehen. Eine Zeile ist so aufgebaut, nötig sind nur Tage und Zeiten:
+
+```
+Tage  Zeiten  Helfende  @Schichttyp | Kommentar
+
+1-3 10-14, 14-18 2 @Bar | Hintereingang
+```
+
+Das Beispiel legt an den ersten drei Tagen je eine Schicht von 10 bis 14 und von 14 bis 18 Uhr an, für zwei Helfende an der Bar.
+
+| Du schreibst | Ergebnis |
+|---|---|
+| `1`, `1-3`, `1,3` | Tage, gezählt ab Planbeginn |
+| `23.5.`, `23.5.-25.5.`, `2026-05-23` | Datumsangaben |
+| `10-14`, `10:30-12`, `10 bis 14` | von, bis |
+| `22:00-02:00` | über Mitternacht |
+| `10:30+3:25`, `14+4h`, `9+90m`, `9+1h30` | Beginn plus Dauer |
+| `10:00 +4h x3` | drei Schichten nacheinander: 10, 14 und 18 Uhr |
+| `10:00 +4h x3 overlap 15m` | dasselbe mit 15 Minuten Übergabe: 10:00, 13:45 und 17:30 Uhr |
+| `16:00 +2h until 21:00` | Schichten bis 21 Uhr, die letzte nur eine Stunde |
+| `10-12, 14-16` | mehrere Zeiten mit Komma |
+| `10-14 3` | drei Helfende |
+| `10-14 -1` | unbegrenzt viele Helfende |
+| `10-14 @Bar @Einlass` | je eine Schicht für beide Schichttypen |
+
+**Tage ohne Leerzeichen:** Die Tage sind das erste Wort der Zeile, also `1,3` und nicht `1, 3`.
+
+**Nachtschichten:** Bei Tagnummern gehört eine Zeit vor der Tagesgrenze zur Nacht nach diesem Tag. Liegt die Tagesgrenze bei 04:00, ist `1 02:00-04:00` die Nacht vom ersten auf den zweiten Tag. Ein Datum ist immer der Kalendertag.
+
+**Helfende und Schichttyp** wählst Du in den Feldern über dem Text. Eine Zahl oder `@Name` in der Zeile ändert sie für diese Zeile. Den Namen schreibst Du ohne Leerzeichen (`@InfoDesk`), Gross- und Kleinschreibung ist egal, in zweisprachigen Plänen gehen beide Sprachen. Beim Tippen schlägt Shifts Typen vor (Tab oder antippen).
+
+**Vorgaben und Notizen:** Eine Zeile in eckigen Klammern gilt für alle folgenden Zeilen, `[]` hebt sie auf. Zeilen mit `#` am Anfang werden ignoriert. Alles nach `|` ist der Kommentar der Schicht.
+
+```
+# Bar, immer zu zweit
+[2 @Bar]
+1-3 16:00 +3h x3 overlap 15m
+# Abbau, alle helfen mit
+[]
+3 14-18 -1 | Treffpunkt Bühne
+```
+
+Fehler werden im Text unterstrichen und darunter erklärt. Solange eine Zeile fehlerhaft ist, wird nichts angelegt. Schichten, die es schon gibt, sind mit »vorhanden« markiert, Du kannst sie trotzdem anlegen. Der Text bleibt in diesem Browser gespeichert, bis die Schichten angelegt sind. Bis zu 100 Schichten auf einmal.
 
 ### Einstellungen
 Die Einstellungen öffnest Du über »Verwaltung« → »Einstellungen«. Der Dialog hat drei Tabs: **Plan**, **Links** und **Optionen**. »Speichern« übernimmt die Änderungen aller Tabs auf einmal. Hat ein Feld einen Fehler, springt der Dialog zum ersten Tab mit Fehler und markiert ihn mit einem Warnzeichen.

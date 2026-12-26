@@ -3,7 +3,7 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseShiftText, suggestTypes } from '../../internal/web/static/js/shift-text-parse.js';
+import { parseShiftText, suggestTypes, syntaxExamples } from '../../internal/web/static/js/shift-text-parse.js';
 
 const types = [
   { id: 1, label: 'Bar', names: ['Bar', 'Bar'] },
@@ -144,4 +144,41 @@ describe('suggestTypes', () => {
     assert.equal(suggestTypes('1 10-11 @bar', types), null);
     assert.equal(suggestTypes('1 10-11 | mail@', types), null);
   });
+});
+
+describe('hints for likely typos', () => {
+  const hint = (text, c) => parse(text, c).errors.map((e) => [e.code, e.params.fix]);
+
+  it('spaces inside the days', () => {
+    assert.deepEqual(hint('1, 3 10-14'), [['days_spaces', '1,3']]);
+    assert.deepEqual(hint('1 - 3 10-14 2'), [['days_spaces', '1-3']]);
+    assert.deepEqual(hint('22.5. - 23.5. 10-14'), [['days_spaces', '22.5.-23.5.']]);
+    assert.deepEqual(codes('1 10 - 14, 16 - 18'), []);
+  });
+
+  it('"Uhr" after a time', () => {
+    assert.deepEqual(codes('1 10-14 Uhr'), ['uhr']);
+    assert.deepEqual(codes('1 10-14Uhr'), ['uhr']);
+    assert.deepEqual(codes('1 10Uhr-14Uhr'), ['uhr', 'uhr']);
+  });
+
+  it('"h" on a time of day', () => {
+    assert.deepEqual(hint('1 10h-14h'), [['time_h', '10'], ['time_h', '14']]);
+    assert.deepEqual(hint('1 10:30h'), [['time_h', '10:30']]);
+  });
+});
+
+describe('syntaxExamples', () => {
+  const comments = { setup: 'Setup', series: 'Evening', note: 'Back door' };
+  for (const [name, endDate] of [['one day', '2026-05-22'], ['three days', '2026-05-24']]) {
+    it(`all parse without errors (plan of ${name})`, () => {
+      const { groups, complete } = syntaxExamples({ startDate: '2026-05-22', endDate, type: 'Einlass', comments });
+      const codesList = [...groups.flatMap((g) => g.items.map((i) => i.code)), complete];
+      for (const code of codesList) {
+        const r = parse(code, { endDate });
+        assert.deepEqual(r.errors, [], code);
+        assert.ok(r.shifts.length, code);
+      }
+    });
+  }
 });
