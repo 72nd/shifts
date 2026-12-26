@@ -32,7 +32,8 @@ const MS_DAY = 24 * 60 * MS_MINUTE;
  * @typedef {Object} StatsModel
  * @property {Object} options  unfiltered choices for the filters: { days: string[], types: [{typeId, title}] }
  * @property {Object} totals   shifts, openShifts, unlimitedShifts, required, filledCapped, open,
- *   percent (0–100 or null), requiredMinutes, filledMinutes, doneMinutes, plannedMinutes,
+ *   percent (0–100 or null), requiredMinutes, filledCappedMinutes, filledMinutes,
+ *   doneMinutes, plannedMinutes,
  *   people, avgMinutesPerPerson, medianMinutesPerPerson
  * @property {Array}  days     [{ day, shifts, required, filledCapped, open, percent, filledMinutes }] ascending
  * @property {Array}  types    [{ typeId, title:{de,en}, shifts, required, filledCapped, open, percent, filledMinutes }] plan order
@@ -652,9 +653,12 @@ export function computeStats(plan, types, filter, now) {
 
   const sum = aggregate(shifts);
   const people = buildPeople(shifts, boundary, thresholds(plan));
-  let requiredMinutes = 0, filledMinutes = 0, doneMinutes = 0;
+  let requiredMinutes = 0, filledCappedMinutes = 0, filledMinutes = 0, doneMinutes = 0;
   for (const s of shifts) {
-    if (s.required !== null) requiredMinutes += s.required * s.minutes;
+    if (s.required !== null) {
+      requiredMinutes += s.required * s.minutes;
+      filledCappedMinutes += s.filledCapped * s.minutes;
+    }
     filledMinutes += s.filled * s.minutes;
     if (s.status === 'past') doneMinutes += s.filled * s.minutes;
   }
@@ -668,6 +672,7 @@ export function computeStats(plan, types, filter, now) {
     open: sum.open,
     percent: sum.percent,
     requiredMinutes,
+    filledCappedMinutes,
     filledMinutes,
     doneMinutes,
     plannedMinutes: filledMinutes - doneMinutes,

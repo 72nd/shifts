@@ -12,8 +12,12 @@
         <dl class="grid grid-cols-2 lg:grid-cols-5 gap-x-4 gap-y-4 border-y border-base-300 py-4">
             <div class="min-w-0 col-span-2 lg:col-span-1">
                 <dt class="text-sm text-base-content/70" x-text="$t('stats.kpi_filled')"></dt>
-                <dd class="text-3xl font-bold tabular-nums"
-                    x-text="model.totals.percent === null ? '∞' : model.totals.percent + ' %'"></dd>
+                <dd class="flex flex-wrap items-baseline gap-x-2 tabular-nums">
+                    <span class="text-3xl font-bold"
+                        x-text="model.totals.percent === null ? '∞' : model.totals.percent + ' %'"></span>
+                    <span x-show="model.totals.required > 0" x-text="$t('stats.kpi_spots_of', {
+                        filled: number(model.totals.filledCapped), required: number(model.totals.required) })"></span>
+                </dd>
                 <dd><progress class="progress progress-primary w-full max-w-xs" :value="model.totals.percent ?? 0" max="100" aria-hidden="true"></progress></dd>
             </div>
             <div class="min-w-0">
@@ -30,7 +34,15 @@
             </div>
             <div class="min-w-0">
                 <dt class="text-sm text-base-content/70" x-text="$t('stats.kpi_hours_planned')"></dt>
-                <dd class="text-3xl font-bold tabular-nums" x-text="hours(model.totals.plannedMinutes)"></dd>
+                <dd class="tabular-nums">
+                    <!-- Only unlimited shifts: there is no total to compare with -->
+                    <span class="text-3xl font-bold"
+                        x-text="hours(model.totals.required > 0 ? model.totals.filledCappedMinutes : model.totals.filledMinutes)"></span>
+                    <span x-show="model.totals.required > 0"
+                        x-text="$t('stats.kpi_hours_of', { total: hours(model.totals.requiredMinutes) })"></span>
+                    <span x-show="model.totals.required > 0 && model.totals.unlimitedShifts > 0" role="img"
+                        :title="$t('stats.unlimited')" :aria-label="$t('stats.unlimited')">+ ∞</span>
+                </dd>
             </div>
             <div class="min-w-0" x-show="model.totals.doneMinutes > 0">
                 <dt class="text-sm text-base-content/70" x-text="$t('stats.kpi_hours_done')"></dt>

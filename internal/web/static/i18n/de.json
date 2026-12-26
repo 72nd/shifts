@@ -113,6 +113,8 @@
         "filter_all": "Alle",
         "filter_reset": "Filter zurücksetzen",
         "kpi_filled": "besetzt",
+        "kpi_spots_of": "{filled} von {required} Plätzen",
+        "kpi_hours_of": "von {total}",
         "kpi_open_slots": "offene Plätze",
         "kpi_people": "Personen",
         "kpi_hours_planned": "Stunden geplant",
