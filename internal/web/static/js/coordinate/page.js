@@ -48,6 +48,7 @@ document.addEventListener('alpine:init', () => {
         },
         tabPrefix: 'coord',
         tab: 'distribute',
+        requestedPerson: '', // see openRequestedPerson
 
         // Distribute tab (shared with its nested components)
         filter: { typeIds: [], days: [], status: '' },
@@ -106,14 +107,14 @@ document.addEventListener('alpine:init', () => {
                 this.denied = true;
                 return;
             }
-            this.load();
+            this.load().then(() => this.openRequestedPerson());
         },
 
         get isAdmin() {
             return !!this.adminToken && !this.denied;
         },
 
-        // --- URL state (?tab=&type=&day=&status=&shift=&view=&tday=&lday=) ---
+        // --- URL state (?tab=&type=&day=&status=&shift=&view=&tday=&lday=, once ?person=) ---
 
         readUrl() {
             const sp = new URLSearchParams(window.location.search);
@@ -131,6 +132,16 @@ document.addEventListener('alpine:init', () => {
             this.timelineDay = /^\d{4}-\d{2}-\d{2}$/.test(tday) ? tday : '';
             const lday = sp.get('lday') || '';
             this.labDay = /^\d{4}-\d{2}-\d{2}$/.test(lday) ? lday : '';
+            this.requestedPerson = sp.get('person') || '';
+        },
+
+        /** Opens the dialog of the person the plan page linked to (?person=<person key>), once. */
+        openRequestedPerson() {
+            const key = this.requestedPerson;
+            this.requestedPerson = '';
+            if (!key || this.coordinationOff || !this.model?.persons.has(key)) return;
+            this.writeUrl(); // drops ?person=, so a reload does not open the dialog again
+            this.$nextTick(() => this.$dispatch('coord-person', { key, keys: [key] }));
         },
 
         writeUrl() {

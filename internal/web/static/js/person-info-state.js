@@ -35,6 +35,11 @@ export function personInfoState() {
             return this.isAdmin && !!this.plan?.coordination_enabled;
         },
 
+        /** The dialog of the person on the coordination page. */
+        personEditUrl(name) {
+            return `/plans/${this.planToken}/coordinate?tab=people&person=${encodeURIComponent(personKey(name))}`;
+        },
+
         async loadPersonInfo(name) {
             const current = ++request;
             this.personInfo = { name, loading: true, error: false, lines: [] };

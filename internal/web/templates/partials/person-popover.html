@@ -31,4 +31,10 @@
         x-text="$t('shift_plans.view.person_empty')"></p>
     {{ template "field-values" "(personInfo?.lines || [])" }}
 </div>
+<div class="pop-tools flex border-t border-base-content/10 pt-2">
+    <a class="btn btn-outline border-base-content/20 flex-nowrap gap-1" :href="personInfo && personEditUrl(personInfo.name)">
+        {{ template "icon-pencil-square" "shrink-0" }}
+        <span x-text="$t('shift_plans.view.person_edit')"></span>
+    </a>
+</div>
 {{ end }}

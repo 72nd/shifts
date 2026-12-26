@@ -662,6 +662,7 @@
             "program_line_label": "Program: {time} {title}",
             "program_group_label": "{count} program items: {titles}",
             "person_show": "Show planning data of {name}",
+            "person_edit": "Edit person",
             "person_loading": "Loading …",
             "person_error": "The data could not be loaded. Check your connection and admin access, then open the name again.",
             "person_empty": "No planning data stored.",

@@ -662,6 +662,7 @@
             "program_line_label": "Programm: {time} {title}",
             "program_group_label": "{count} Programmpunkte: {titles}",
             "person_show": "Planungsdaten von {name} anzeigen",
+            "person_edit": "Person bearbeiten",
             "person_loading": "Lädt …",
             "person_error": "Die Daten konnten nicht geladen werden. Prüfe Verbindung und Admin-Zugang und öffne den Namen erneut.",
             "person_empty": "Keine Planungsdaten hinterlegt.",
