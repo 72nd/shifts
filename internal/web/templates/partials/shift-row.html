@@ -48,8 +48,13 @@
         </td>
         <td class="align-middle text-center px-1 md:px-2 py-1 md:py-2">
             {{ template "fill-pill" "shift" }}
+            <!-- Program counter, phone: under the pill, both together are lower than the row's buttons -->
+            <div class="flex justify-center -my-0.5 md:hidden" x-show="shiftProgramOf(shift).length">
+                {{ template "shift-program-counter" "" }}
+            </div>
         </td>
-        <td class="py-1 md:py-2 px-2 md:px-4 align-middle">
+        <!-- With a program in the plan every row keeps room behind the names, so that the counter never wraps them -->
+        <td class="py-1 md:py-2 px-2 md:px-4 align-middle" :class="{ 'md:pr-10': programByShift.size }">
             <div class="space-y-1 md:space-y-2">
                 {{ if . }}
                 <div class="md:hidden text-xs text-base-content/70 truncate flex items-center gap-1.5" :title="typeTitle(type)" ><span class="type-swatch shrink-0" :data-tone="typeTone(type)" aria-hidden="true"></span><span class="truncate" x-text="typeTitle(type)"></span></div>
@@ -97,6 +102,11 @@
                             </div>
                         </template>
                     </template>
+                    <!-- Program counter, desktop: behind the names. The box takes no width (the margin makes up
+                         for the gap), so it never starts a new line -->
+                    <div class="relative hidden w-0 -ml-1.5 self-stretch md:block" x-show="shiftProgramOf(shift).length">
+                        {{ template "shift-program-counter" "absolute left-1.5 top-1/2 -translate-y-1/2" }}
+                    </div>
                 </div>
             </div>
         </td>
@@ -142,14 +152,38 @@
             </div>
         </td>
     </tr>
-    <!-- Comment row -->
+    <!-- Detail row: program, comment, lock explanation, link -->
     <tr x-show="isExpanded && shiftHasDetails(shift)"
         class="border-base-content/20 border-b border-base-content/20"
-        :class="{ 'border-b-0': index === dateGroup.shifts.length - 1, 'lg:hidden': !(shiftCommentText(shift) || shift.is_locked) }">
-        <td colspan="{{ if . }}6{{ else }}5{{ end }}" class="px-2 md:px-4 py-2 text-xs md:text-sm text-base-content/80">
-            <div class="flex flex-wrap items-start gap-x-2 gap-y-2">
+        :class="{ 'border-b-0': index === dateGroup.shifts.length - 1, 'lg:hidden': !(shiftProgramOf(shift).length || shiftCommentText(shift) || shift.is_locked) }">
+        <td colspan="{{ if . }}6{{ else }}5{{ end }}" class="px-2 md:px-4 text-xs text-base-content/80"
+            :class="shiftProgramOf(shift).length ? 'pt-0 pb-3' : 'py-2 md:text-sm'">
+            <!-- w-0 min-w-full: long titles must not widen the table columns -->
+            <div class="flex w-0 min-w-full flex-col gap-2">
+            <template x-if="isExpanded && shiftProgramOf(shift).length">
+                <div class="shift-program-block">
+                    <h3 class="sr-only" x-text="$t('shift_plans.view.program_during')"></h3>
+                    <ul class="shift-program">
+                        <template x-for="item in shiftProgramOf(shift)" :key="item.id">
+                            <li class="min-w-0">
+                                <button type="button" class="shift-program-row" aria-haspopup="dialog"
+                                    :data-program-key="listProgramKey(shift, item)"
+                                    :aria-expanded="programPopoverKey === listProgramKey(shift, item)"
+                                    :aria-label="programRowLabel(item)" :title="programTime(item) + ' ' + programTitle(item)"
+                                    @click="openListProgramPopover(shift, item)">
+                                    <span class="shift-program-time" x-text="programTime(item)"></span>
+                                    <span class="shift-program-title" x-text="programTitle(item)"></span>
+                                </button>
+                            </li>
+                        </template>
+                    </ul>
+                </div>
+            </template>
+            <div class="flex flex-wrap items-start gap-x-2 gap-y-2" :class="{ 'pl-4': shiftProgramOf(shift).length }"
+                x-show="shiftCommentText(shift) || shift.is_locked || shiftLinkUrl(shift)">
                 <div x-show="shiftCommentText(shift) || shift.is_locked" class="flex flex-[1_1_14rem] min-w-0 items-start gap-2">
-                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mt-0.5 flex-shrink-0 text-base-content/70" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <!-- No icon below a program: the text lines up with its times -->
+                    <svg x-show="!shiftProgramOf(shift).length" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mt-0.5 flex-shrink-0 text-base-content/70" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
                     </svg>
                     <div class="min-w-0">
@@ -170,7 +204,16 @@
                     <span class="truncate" x-text="shiftLinkLabel(shift)"></span>
                 </a>
             </div>
+            </div>
         </td>
     </tr>
 </tbody>
 {{ end }} 
+{{ define "shift-program-counter" }}
+{{/* Number of program items of a shift; unfolds the row like the chevron. Scope: shift-row. Parameter: extra classes. */}}
+<button type="button" class="inline-flex items-center gap-1 whitespace-nowrap text-xs tabular-nums text-base-content/70 after:absolute after:inset-x-0 after:-inset-y-2 after:content-[''] {{ if . }}{{ . }}{{ else }}relative{{ end }}"
+    @click.stop="isExpanded = !isExpanded" :aria-expanded="isExpanded"
+    :title="programCountLabel(shiftProgramOf(shift).length)" :aria-label="programCountLabel(shiftProgramOf(shift).length)">
+    {{ template "icon-program" "" }}<span x-text="shiftProgramOf(shift).length"></span>
+</button>
+{{ end }}

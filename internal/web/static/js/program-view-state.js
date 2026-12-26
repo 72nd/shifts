@@ -1,13 +1,14 @@
 // Program items in the plan view, mixed into the `shiftPlanView` Alpine component (see composeView in
-// shift-plan-view.js): loading, the program lines of the timeline and timetable with their popover, the program rows
-// and detail view of the shift popover, and the admin actions. It relies on the host for `plan`,
+// shift-plan-view.js): loading, the program at the shift rows of the lists, the program lines of the timeline and
+// timetable with their popover, the program rows and detail view of the shift popover, and the admin actions. It relies on the host for `plan`,
 // `shiftTypes`, `planToken`, `isAdmin`, `adminToken`, `shiftModal`, the timeline and the shift popover.
 //
-// Rendering lives in templates/partials/program-popover.html, timeline-view.html and timetable-view.html.
+// Rendering lives in templates/partials/program-popover.html, shift-row.html, timeline-view.html and
+// timetable-view.html.
 import { parseDateTime, addMinutes, logicalDay, daysBetween, formatDate, formatTime } from './datetime.js';
 import { parseBoundaryTime } from './timetable-view-layout.js';
 import { safeLinkUrl } from './timetable-view-model.js';
-import { itemsForShift, timelineProgram, formatDuration } from './program.js';
+import { itemsForShift, itemsByShift, timelineProgram, formatDuration } from './program.js';
 import { itemTitle, itemIssues, addShiftFor } from './program-modal.js';
 import { popoverPosition, anchorOutOfView } from './popover-position.js';
 
@@ -17,6 +18,8 @@ const TIMETABLE_KEY = 'timetable_program'; // '1' while the program is shown: of
 const PHONE_QUERY = '(max-width: 767px)'; // Tailwind md; phones only show the lines of the timetable
 const ROWS_MAX = 5; // more than this: one row less and a "+n more" button
 const REOPEN_GUARD_MS = 300;
+const LIST_KEY_PREFIX = 'shift:'; // popover keys of the list views
+const NO_ITEMS = Object.freeze([]);
 
 function loadShown() {
     try {
@@ -40,6 +43,7 @@ export function programViewState() {
         programItems: [],
         programLoaded: false,
         programLines: new Map(), // see timelineProgram
+        programByShift: new Map(), // see itemsByShift
         timelineProgramShown: loadShown(),
         timelineProgramMark: null, // part under the pointer or focus, marked in the ruler
         timetableProgramShown: loadTimetableShown(),
@@ -66,24 +70,64 @@ export function programViewState() {
                 const boundary = parseBoundaryTime(this.plan?.day_boundary_time || '00:00');
                 this.programLines = timelineProgram(this.programItems, boundary);
             });
+            // Computed once per change: every list row asks for its items
+            Alpine.effect(() => {
+                this.programByShift = itemsByShift(this.shiftTypes || [], this.programItems);
+                // A live update may have taken the row away from under an open popover
+                this.$nextTick(() => this.programPopoverKey?.startsWith(LIST_KEY_PREFIX) && this.positionProgramPopover());
+            });
             const follow = () => this.programPopoverKey !== null && this.positionProgramPopover();
             document.addEventListener('scroll', follow, { passive: true, capture: true });
             window.addEventListener('resize', follow);
         },
 
         /** The program is extra information: the plan stays usable without it, so a failure is only logged. */
-        async loadProgram() {
+        async fetchProgram() {
             try {
                 const response = await fetch(`/api/plans/${this.planToken}/program`);
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                this.programItems = await response.json();
-                // The first load can add days in front of the shifts: find today and the active day again
-                if (!this.programLoaded && this.isTimelineView) this.$nextTick(() => this.initTimeline());
-                else if (!this.programLoaded && this.timetableProgramVisible) this.$nextTick(() => this.initTimetableActiveDay());
-                this.programLoaded = true;
+                return await response.json();
             } catch (e) {
                 console.error('Error loading the program:', e);
+                return null;
             }
+        },
+
+        /** Takes over the answer of fetchProgram; a failed request keeps what is shown. */
+        applyProgram(items) {
+            if (!items) return;
+            this.programItems = items;
+            this.programLoaded = true;
+        },
+
+        async loadProgram() {
+            const first = !this.programLoaded;
+            this.applyProgram(await this.fetchProgram());
+            // A program that arrives after the views are drawn can add days in front of the shifts: find
+            // today and the active day again
+            if (!first || !this.programLoaded) return;
+            if (this.isTimelineView) this.$nextTick(() => this.initTimeline());
+            else if (this.timetableProgramVisible) this.$nextTick(() => this.initTimetableActiveDay());
+        },
+
+        // --- Program at the shift rows of the lists ---
+
+        shiftProgramOf(shift) {
+            return this.programByShift.get(shift.id) || NO_ITEMS;
+        },
+
+        programCountLabel(count) {
+            return count === 1
+                ? this.$t('shift_plans.view.program_count_one')
+                : this.$t('shift_plans.view.program_count', { count });
+        },
+
+        listProgramKey(shift, item) {
+            return `${LIST_KEY_PREFIX}${shift.id}:${item.id}`;
+        },
+
+        openListProgramPopover(shift, item) {
+            this.openProgramPopover(null, { key: this.listProgramKey(shift, item), ids: [item.id] });
         },
 
         get timelineProgramVisible() {
@@ -298,9 +342,10 @@ export function programViewState() {
             return this.programPopoverIds.length === 1 ? items[0] || null : null;
         },
 
-        /** The sideways scroller of the current view, which holds the lines. */
+        /** What holds the anchors: the sideways scroller of timeline and timetable, the page in the lists. */
         programScroller() {
-            return this.isTimelineView ? this.$refs.timelineScroll : this.$refs.timetableBody;
+            if (this.isTimelineView) return this.$refs.timelineScroll;
+            return this.isTimetableView ? this.$refs.timetableBody : document.documentElement;
         },
 
         programPopoverAnchor() {
@@ -330,7 +375,8 @@ export function programViewState() {
             const scroller = this.programScroller();
             if (!popover || !scroller || this.programPopoverKey === null) return;
             const anchor = this.programPopoverAnchor();
-            if (!anchor || anchorOutOfView(anchor, scroller, this.isTimelineView ? this.$refs.planToolbar?.offsetHeight || 0 : this.timetableStickyTop())) {
+            const top = this.isTimetableView ? this.timetableStickyTop() : this.$refs.planToolbar?.offsetHeight || 0;
+            if (!anchor || anchorOutOfView(anchor, scroller, top)) {
                 return this.closeProgramPopover(false);
             }
             this.programPopoverPos = popoverPosition(popover, anchor, this.programPopoverPos?.side);

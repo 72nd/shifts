@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { coverage, groupByDay, itemProblems, shiftForGap, movePatches, typePatches } from '../../internal/web/static/js/program.js';
+import { coverage, groupByDay, itemProblems, shiftForGap, movePatches, typePatches, itemsByShift } from '../../internal/web/static/js/program.js';
 import { serializeDateTime } from '../../internal/web/static/js/datetime.js';
 
 const shift = (start_time, duration) => ({ start_time, duration });
@@ -65,4 +65,23 @@ test('moving and retyping items for a batch', () => {
     assert.deepEqual(typePatches(items, 'add', [1]), [{ id: 8, type_ids: [1] }]);
     assert.deepEqual(typePatches(items, 'remove', [1]), [{ id: 7, type_ids: [2] }]);
     assert.deepEqual(typePatches(items, 'replace', [2, 1]), [{ id: 8, type_ids: [1, 2] }]);
+});
+
+test('itemsByShift: items per shift id by linked type and overlap, shifts without any are left out', () => {
+    const planTypes = [
+        { id: 1, shifts: [{ id: 10, ...shift('2026-07-18T14:00:00', 240) }, { id: 11, ...shift('2026-07-18T18:00:00', 60) }] },
+        { id: 2, shifts: [{ id: 20, ...shift('2026-07-18T14:00:00', 240) }] },
+        { id: 3 },
+    ];
+    const items = [
+        { id: 2, ...item('2026-07-18T15:00:00', 30, [1]) },
+        { id: 1, ...item('2026-07-18T13:30:00', 60, [1, 2]) },
+        { id: 3, ...item('2026-07-18T17:30:00', 60, [1]) }, // across the handover: in both shifts
+        { id: 4, ...item('2026-07-18T19:00:00', 60, [1]) }, // starts when the last shift ends
+        { id: 5, ...item('2026-07-18T15:00:00', 60, []) },
+    ];
+    const result = itemsByShift(planTypes, items);
+    assert.deepEqual([...result].map(([id, list]) => [id, list.map(i => i.id)]),
+        [[10, [1, 2, 3]], [11, [3]], [20, [1]]]);
+    assert.deepEqual(itemsByShift(planTypes, []), new Map());
 });

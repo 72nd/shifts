@@ -1276,6 +1276,58 @@
   }
 }
 
+/* Program under a shift row of the lists. Own classes on purpose: .program-row of the popovers is 14 px and
+   44 px high on touch, i.e. larger than the 12 px shift row these rows hang under. */
+.shift-program-block {
+  margin-left: 0.25rem;
+  border-left: 1px solid oklch(var(--bc) / 0.25); /* guide line: the items belong to the row above */
+  padding-left: 0.5rem;
+}
+
+.shift-program li {
+  break-inside: avoid;
+}
+
+.shift-program-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 1.75rem;
+  padding: 0 0.25rem;
+  text-align: left;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  border-radius: var(--radius-inner);
+}
+
+.shift-program-row:hover {
+  background: oklch(var(--bc) / 0.08);
+}
+
+.shift-program-time {
+  flex: none;
+  min-width: 4.5rem;
+  color: oklch(var(--bc) / 0.6);
+  font-variant-numeric: tabular-nums;
+}
+
+.shift-program-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: oklch(var(--bc) / 0.8);
+}
+
+/* Column grid: filled top-down, at most 3 columns of at least 20rem */
+@media (min-width: 768px) {
+  .shift-program {
+    columns: 20rem 3;
+    column-gap: 2rem;
+  }
+}
+
 /* Program of the timeline: in the caption line, behind the sticky caption */
 .timeline-captionline {
   display: grid;

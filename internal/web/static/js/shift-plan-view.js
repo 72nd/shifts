@@ -722,6 +722,9 @@ document.addEventListener('alpine:init', () => {
             this.isLoading = true;
 
             try {
+                // Alongside the plan, so that the list rows are drawn once, with their program
+                const programRequest = this.fetchProgram();
+
                 // Load plan data
                 const headers = {};
                 if (this.isAdmin && this.adminToken) {
@@ -742,8 +745,10 @@ document.addEventListener('alpine:init', () => {
                 const typesResponse = await fetch(`/api/plans/${token}/types`, { headers });
                 if (!typesResponse.ok) throw new Error('Failed to load shift types');
                 const types = await typesResponse.json();
+                const program = await programRequest; // null if it failed: the plan shows without it
 
                 // Update shift types with their shifts
+                this.applyProgram(program);
                 this.shiftTypes = this.prepareTypes(types);
 
                 // First load only: drop URL type ids that do not exist in this plan
@@ -811,7 +816,6 @@ document.addEventListener('alpine:init', () => {
                     this.handleSettingsSuccess.bind(this)
                 );
 
-                this.loadProgram(); // not awaited: the plan is usable without it
                 this.startRealtime(token);
 
             } catch (error) {
@@ -1066,9 +1070,9 @@ document.addEventListener('alpine:init', () => {
             return label || this.$t('shift_plans.view.link_default');
         },
 
-        // Something to unfold in a list row: comment, lock explanation or link
+        // Something to unfold in a list row: program, comment, lock explanation or link
         shiftHasDetails(shift) {
-            return Boolean(this.shiftCommentText(shift) || shift.is_locked || this.shiftLinkUrl(shift));
+            return Boolean(this.programByShift.has(shift.id) || this.shiftCommentText(shift) || shift.is_locked || this.shiftLinkUrl(shift));
         },
 
         getCollidingShifts(participantName) {

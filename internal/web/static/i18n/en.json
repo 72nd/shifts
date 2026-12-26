@@ -670,6 +670,7 @@
             "program_during": "Program during the shift",
             "program_more": "+{count} more",
             "program_count": "{count} program items",
+            "program_count_one": "1 program item",
             "program_line_label": "Program: {time} {title}",
             "program_group_label": "{count} program items: {titles}",
             "person_show": "Show planning data of {name}",

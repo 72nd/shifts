@@ -670,6 +670,7 @@
             "program_during": "Programm während der Schicht",
             "program_more": "+{count} weitere",
             "program_count": "{count} Programmpunkte",
+            "program_count_one": "1 Programmpunkt",
             "program_line_label": "Programm: {time} {title}",
             "program_group_label": "{count} Programmpunkte: {titles}",
             "person_show": "Planungsdaten von {name} anzeigen",

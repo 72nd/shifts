@@ -135,6 +135,25 @@ export function itemsForShift(shift, items) {
 }
 
 /**
+ * itemsForShift for all shifts of a plan at once, for the list views.
+ *
+ * @param {{id: number, shifts?: {id: number, start_time: string, duration: number}[]}[]} types
+ * @returns {Map<number, object[]>} shift id -> items in time order; shifts without items are left out
+ */
+export function itemsByShift(types, items) {
+    const result = new Map();
+    for (const type of types) {
+        const ofType = items.filter(item => item.type_ids.includes(type.id));
+        if (!ofType.length) continue;
+        for (const shift of type.shifts || []) {
+            const found = itemsForShift({ typeId: type.id, startTime: shift.start_time, lengthMinutes: shift.duration }, ofType);
+            if (found.length) result.set(shift.id, found);
+        }
+    }
+    return result;
+}
+
+/**
  * The program lines of the timeline: per shift type and logical day, in minutes after the day boundary.
  * Overlapping items of a type share one line; a line over the day boundary is split, and its longest part
  * carries the title (`isMain`).
