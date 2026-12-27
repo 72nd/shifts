@@ -93,7 +93,7 @@ function cleanName(name) {
 
 /** True if one person cannot do both shifts (a handover is fine). */
 function overlapsInTime(a, b) {
-  return isDoubleBooking(a.start / 60000, a.end / 60000, b.start / 60000, b.end / 60000);
+  return isDoubleBooking(a.start / 60000, a.end / 60000, b.start / 60000, b.end / 60000, a.type.id === b.type.id);
 }
 
 /**

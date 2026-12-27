@@ -198,10 +198,14 @@ describe('warnings', () => {
     assert.ok(warnings({ 1: 'Ende +1d' }).get(1).some((w) => w.code === 'long'));
   });
 
-  it('only new double bookings, on all drafts together; handovers do not count', () => {
-    assert.equal(warnings({ 1: 'Ende +15m' }).size, 0);
+  it('only new double bookings, on all drafts together', () => {
+    assert.equal(warnings({ 1: 'Ende +15m' }).get(1)[0].code, 'double', 'no handover between two types');
     assert.equal(warnings({ 1: '+1h' }).get(1)[0].code, 'double');
     assert.equal(warnings({ 1: '+1h', 2: '+1h' }).size, 0);
     assert.equal(warnings({ 1: '+1h' }, [2]).size, 0);
+  });
+
+  it('handovers within one type do not count', () => {
+    assert.equal(warnings({ 1: 'Ende +15m @Einlass' }).get(1).some((w) => w.code === 'double'), false);
   });
 });

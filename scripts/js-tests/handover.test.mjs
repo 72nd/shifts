@@ -22,9 +22,9 @@ test('a handover is a short partial overlap', () => {
 });
 
 test('a double booking is every other overlap', () => {
-    assert.equal(isDoubleBooking(0, 120, 105, 240), false);
-    assert.equal(isDoubleBooking(0, 120, 60, 240), true);
-    assert.equal(isDoubleBooking(0, 120, 120, 240), false);
+    assert.equal(isDoubleBooking(0, 120, 105, 240, true), false);
+    assert.equal(isDoubleBooking(0, 120, 60, 240, true), true);
+    assert.equal(isDoubleBooking(0, 120, 120, 240, true), false);
 });
 
 test('markHandovers cuts the earlier box and keeps one lane', () => {
@@ -90,4 +90,15 @@ test('with handovers switched off, the shifts stand side by side', () => {
     assert.equal(off[1].handoverMinutes, undefined);
     assert.equal(off[0].durationMinutes, 120);
     assert.notEqual(off[1].laneIndex, off[0].laneIndex);
+});
+
+test('a short overlap between two types is a double booking', () => {
+    assert.equal(isDoubleBooking(0, 120, 105, 240, false), true);
+    assert.equal(isDoubleBooking(0, 120, 120, 240, false), false, 'back to back');
+    const at = (id, typeId, from, to) => ({
+        id, typeId, start: new Date(Date.UTC(2026, 0, 1, 0, from)), end: new Date(Date.UTC(2026, 0, 1, 0, to)),
+        minutes: to - from, day: '2026-01-01'
+    });
+    assert.deepEqual(findShiftWarnings([at(1, 1, 0, 120), at(2, 2, 105, 240)], null, null),
+        [{ kind: 'overlap', shiftIds: [1, 2], minutes: 15 }]);
 });

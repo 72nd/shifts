@@ -17,7 +17,10 @@ export function isHandover(startA, endA, startB, endB) {
         && shared * 2 < Math.min(firstEnd - firstStart, secondEnd - secondStart);
 }
 
-/** Two shifts one person cannot do both: they overlap by more than a handover. */
-export function isDoubleBooking(startA, endA, startB, endB) {
-    return startA < endB && startB < endA && !isHandover(startA, endA, startB, endB);
+/**
+ * Two shifts one person cannot do both: they overlap, and it is not a handover. Only shifts of one
+ * type hand over to each other; between two types every overlap counts.
+ */
+export function isDoubleBooking(startA, endA, startB, endB, sameType) {
+    return startA < endB && startB < endA && !(sameType && isHandover(startA, endA, startB, endB));
 }

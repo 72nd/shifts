@@ -990,7 +990,8 @@ document.addEventListener('alpine:init', () => {
             const end2 = start2 + (shift2.duration || 0) * 60000;
 
             // A short overlap is a handover, not a double booking (times in minutes)
-            return isDoubleBooking(start1 / 60000, end1 / 60000, start2 / 60000, end2 / 60000);
+            return isDoubleBooking(start1 / 60000, end1 / 60000, start2 / 60000, end2 / 60000,
+                shift1.type_id === shift2.type_id);
         },
 
         detectCollisions() {

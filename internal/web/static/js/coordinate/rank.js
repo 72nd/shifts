@@ -41,7 +41,7 @@ export function overlaps(a, b) {
 
 /** Whether one person cannot do both shifts: they overlap by more than a handover. */
 function clashes(a, b) {
-  return isDoubleBooking(a.start / 60000, a.end / 60000, b.start / 60000, b.end / 60000);
+  return isDoubleBooking(a.start / 60000, a.end / 60000, b.start / 60000, b.end / 60000, a.type.id === b.type.id);
 }
 
 /** Soft rule violations if the person took the shift in addition to their Einsätze. */

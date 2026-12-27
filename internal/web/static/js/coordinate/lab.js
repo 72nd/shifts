@@ -117,7 +117,8 @@ export function buildLabGrid(liveModel, labModel, day, changedPairs = new Set())
     const chip = (key, kind) => {
       const person = labModel.persons.get(key);
       const overlapIds = kind !== 'einsatz' ? [] : (person?.items || [])
-        .filter(o => o.id !== cs.id && isDoubleBooking(o.start / 60000, o.end / 60000, cs.start / 60000, cs.end / 60000))
+        .filter(o => o.id !== cs.id && isDoubleBooking(o.start / 60000, o.end / 60000, cs.start / 60000, cs.end / 60000,
+          o.type.id === cs.type.id))
         .map(o => o.id);
       return {
         key, name: person?.name || key, kind, level: person?.level ?? -1,

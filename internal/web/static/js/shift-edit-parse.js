@@ -336,7 +336,9 @@ export function shiftEditWarnings(shiftTypes, afterById, deletedIds) {
         for (const name of new Set(participants.map((p) => p.name))) {
             for (const other of byName.get(name)) {
                 if (other.shift.id === shift.id) continue;
-                if (isDoubleBooking(...is, ...other.is) && !isDoubleBooking(...was, ...other.was)) {
+                const isSame = after.type_id === (other.after || other.shift).type_id;
+                const wasSame = shift.type_id === other.shift.type_id;
+                if (isDoubleBooking(...is, ...other.is, isSame) && !isDoubleBooking(...was, ...other.was, wasSame)) {
                     warn('double', { name, otherId: other.shift.id });
                 }
             }

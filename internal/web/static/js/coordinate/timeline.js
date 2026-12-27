@@ -95,7 +95,8 @@ export function buildTimeline(model, shiftIds, day) {
 function layoutPersonLanes(bars) {
   const einsaetze = bars.filter(b => b.kind === 'einsatz');
   for (const b of einsaetze) {
-    const other = einsaetze.find(o => o !== b && isDoubleBooking(b.startMin, b.endMin, o.startMin, o.endMin));
+    const other = einsaetze.find(o => o !== b && isDoubleBooking(b.startMin, b.endMin, o.startMin, o.endMin,
+      b.cs.type.id === o.cs.type.id));
     b.conflict = !!other;
     b.conflictWith = other ? other.cs : null;
   }

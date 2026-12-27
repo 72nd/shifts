@@ -162,7 +162,8 @@ export function findShiftWarnings(items, restMin, dayMin) {
   let prev = null; // shift with latest end so far
   for (const s of items) {
     if (prev) {
-      if (isDoubleBooking(prev.start / MS_MINUTE, prev.end / MS_MINUTE, s.start / MS_MINUTE, s.end / MS_MINUTE)) {
+      if (isDoubleBooking(prev.start / MS_MINUTE, prev.end / MS_MINUTE, s.start / MS_MINUTE, s.end / MS_MINUTE,
+        prev.typeId === s.typeId)) {
         const overlap = (Math.min(prev.end, s.end) - s.start) / MS_MINUTE;
         warnings.push({ kind: 'overlap', shiftIds: [prev.id, s.id], minutes: Math.round(overlap) });
       } else if (restMin !== null) {
