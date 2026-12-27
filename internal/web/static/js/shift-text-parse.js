@@ -38,7 +38,7 @@ const norm = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 export const typeWord = (name) => String(name || '').replace(/[^\p{L}\p{N}]/gu, '');
 
 /** "10" or "10:30" -> minutes after midnight ("24:00" = 1440), or null. */
-function clock(text) {
+export function clock(text) {
     const m = /^(\d{1,2})(?::(\d{2}))?$/.exec(text);
     if (!m) return null;
     const h = +m[1];
@@ -47,7 +47,7 @@ function clock(text) {
 }
 
 /** "3:25", "4h", "3h50", "90m" -> minutes (>= 1), or null. */
-function duration(text) {
+export function duration(text) {
     let m;
     let total = null;
     if ((m = /^(\d+):([0-5]\d)$/.exec(text))) total = +m[1] * 60 + +m[2];
@@ -122,19 +122,19 @@ function distance(a, b) {
     return row[b.length];
 }
 
-const fail = (line, token, code, params = {}) => {
+export const fail = (line, token, code, params = {}) => {
     line.errors.push({ start: token.start, end: token.end, code, params: { n: line.no, word: token.raw, ...params } });
 };
 
 /** A word that is no time of day; "10h" gets its own hint. */
-function failTime(line, token) {
+export function failTime(line, token) {
     const m = CLOCK_H.exec(token.raw);
     if (m) fail(line, token, 'time_h', { fix: m[1] });
     else fail(line, token, 'time');
 }
 
 /** The type of an "@word" token, or null (with an error on the line). */
-function findType(line, token, ctx) {
+export function findType(line, token, ctx) {
     line.marks.push({ start: token.start, end: token.end, type: 'type' });
     const word = norm(token.raw);
     const hits = ctx.types.filter((t) => t.names.some((n) => n && norm(n) === word));

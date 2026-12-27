@@ -150,7 +150,7 @@ All times are local times of the event and are shown the same on every device.
 - A comment (optional, Markdown), for example for acts or notes.
 - A link (optional): an address that starts with http:// or https://, and a label. The label needs a link, and in bilingual plans you fill in the label in German and English or leave both fields empty.
 
-Many shifts are quicker to create as text, see [Creating Several Shifts at Once](#creating-several-shifts-at-once).
+Many shifts are quicker to create as text, see [Creating Several Shifts at Once](#creating-several-shifts-at-once). To adjust several existing shifts, use [Change Shifts](#change-shifts).
 
 **Editing, duplicating, deleting:** These actions are available on every shift: in the list and the chronological view as "Edit" and in the shift's menu. When duplicating, the dialog takes over the shift's values and moves the start time on by the duration. Deleting a shift also removes its sign-ups.
 
@@ -210,6 +210,42 @@ The example creates a shift from 10 to 14 and one from 14 to 18 on each of the f
 ```
 
 Errors are underlined in the text and explained below. As long as a line is wrong, nothing is created. Shifts that exist already are marked "exists", you can still create them. The text stays in this browser until the shifts are created. Up to 100 shifts at once.
+
+### Change Shifts
+
+With "Change shifts" you adjust several shifts in different ways and save everything at once. You find it in the "Manage" menu. The plan view then switches to the chronological list, and every shift gets its own change field. Write there what should change about *this* shift. What you do not write stays, and an empty field changes nothing. Below the field you see the result at once, or why it does not work.
+
+| You write | Result |
+|---|---|
+| `+30m`, `-1h`, `+1h30`, `+1d` | move the shift |
+| `end +15m`, `start -30m` | move only the end or the start |
+| `start 9:30`, `end 14` | set the start or end to a time |
+| `10-14`, `10 to 14`, `22:00-02:00` | new time from, to |
+| `4h`, `90m`, `3h30` | new duration |
+| `3` | three participants |
+| `-1` | unlimited participants |
+| `0` | placeholder without sign-ups, only if nobody is signed up |
+| `+1p`, `-1p` | one person more or less |
+| `@Bar` | change the shift type |
+| `\| Entrance gate 3` | replace the comment |
+| `\|+ Entrance gate 3` | add a paragraph to the comment |
+| `\|` | remove the comment |
+
+You can combine several parts, for example `+30m 3 @Bar | Back door`. The comment goes last. In bilingual plans the text applies to both languages. Times and numbers need a unit as soon as they have a sign: `+1p` for people, `+1h` for one hour. `+1p` and `-1p` only change shifts with a fixed number of at least 1.
+
+**Choosing shifts:** The normal filters of the plan (shift type, day, status, name) and the day tabs apply. Changes to shifts that a filter currently hides are kept, and the bar at the bottom counts them. "Changed only" shows just the rows with a change before you save. While the event is on, the list opens at the first shift that is not over yet.
+
+**Keyboard:** Enter or the down arrow moves to the field of the next shift, the up arrow back. Tab accepts a suggested shift type. Ctrl/Cmd + Enter saves. Esc empties the field, a second Esc ends changing (it asks first if there are changes).
+
+**Quick buttons:** While a field is selected, buttons such as `+15m`, `+30m`, `-15m`, `+1h`, `+1p`, `-1p` and `|+` insert that part into the field. On phones this saves switching the keyboard.
+
+**Deleting:** The trash button of a row marks the shift for deletion. It is only deleted when you save, together with its sign-ups.
+
+**Saving:** As long as a change does not work, you cannot save; the rows are marked. If signed-up people are affected or shifts are deleted, Shifts first shows a summary with the warnings, for example about overbooking or double booking. People stay signed up, except in deleted shifts. At most 100 shifts per save. The changes are applied all together or not at all; deletions follow in a second step.
+
+**Undo:** After saving, the mode stays open. "Undo" restores the old values until you type the next change. Shifts that someone else has changed in the meantime are left as they are and named. Deleted shifts cannot be restored. "Done" takes you back to the previous view.
+
+Unsaved input stays in this browser, even if you reload the page. If someone else changes a shift whose field has text, the row says so, and your change applies to the new state.
 
 ### Settings
 

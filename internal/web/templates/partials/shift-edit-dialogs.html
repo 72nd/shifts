@@ -1,0 +1,65 @@
+{{ define "shift-edit-dialogs" }}
+<!-- Dialogs of the mode "Change shifts" (shift-edit-state.js) -->
+<template x-if="isAdmin">
+<div>
+    <dialog id="shift_edit_save_modal" class="modal" aria-labelledby="shift_edit_save_modal-title">
+        <div class="modal-box max-w-lg">
+            <h2 id="shift_edit_save_modal-title" class="text-lg font-semibold mb-4" x-text="$t('shift_plans.view.edit_save_title')"></h2>
+            {{ template "error-display" "shiftEditSaveError" }}
+            <ul class="divide-y divide-base-content/10">
+                <!-- Built only in the mode: the lines read the shifts of the plan -->
+                <template x-for="row in (shiftEditOn ? shiftEditSummary : [])" :key="row.id">
+                    <li class="py-2 text-sm">
+                        <div class="flex justify-between gap-2">
+                            <span class="min-w-0 truncate text-base font-medium" :title="row.title" x-text="row.title"></span>
+                            <span class="shrink-0" x-show="row.count" x-text="$t('shift_plans.view.edit_signed_up', { count: row.count })"></span>
+                        </div>
+                        <div class="tabular-nums text-base-content/70" :class="{ 'line-through': row.delete }" x-text="row.from"></div>
+                        <p class="font-medium text-error" x-show="row.delete" x-text="$t('shift_plans.view.edit_deleted')"></p>
+                        <ul class="flex flex-wrap items-baseline gap-x-3" x-show="row.parts.length">
+                            <li class="sr-only" x-text="$t('shift_plans.view.edit_new')"></li>
+                            <template x-for="part in row.parts" :key="part.key">
+                                <li class="max-w-full break-words font-bold tabular-nums" x-text="part.text"></li>
+                            </template>
+                        </ul>
+                        <template x-for="(warning, i) in row.warnings" :key="i">
+                            <p class="flex items-start gap-1">
+                                {{ template "icon-warning" "mt-0.5 shrink-0 text-warning" }}
+                                <span class="min-w-0 break-words" x-text="shiftEditWarningText(warning)"></span>
+                            </p>
+                        </template>
+                    </li>
+                </template>
+            </ul>
+            <p class="mt-2 font-medium" x-show="shiftEditDeleteCount"
+               x-text="`${shiftEditCountText('edit_delete_shifts', shiftEditDeleteCount)}, ${shiftEditCountText('edit_delete_signups', shiftEditLostSignups)}`"></p>
+            <form method="dialog" @submit.prevent="writeShiftEdit(shiftEditSaveError)">
+                <div class="modal-action border-t border-base-content/20 pt-4 mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                    <button type="button" class="btn" @click="$el.closest('dialog').close()" x-text="$t('common.cancel')"></button>
+                    <button type="submit" class="btn" :class="shiftEditDeleteCount ? 'btn-error' : 'btn-primary'" :disabled="!shiftEditCanSave"
+                            x-text="shiftEditDeleteCount ? $t('shift_plans.view.edit_save_delete', { count: shiftEditDeleteCount }) : $t('shift_plans.view.edit_save')"></button>
+                </div>
+            </form>
+        </div>
+        <form method="dialog" class="modal-backdrop">
+            <button x-text="$t('a11y.close_dialog')"></button>
+        </form>
+    </dialog>
+
+    <dialog id="shift_edit_discard_modal" class="modal" aria-labelledby="shift_edit_discard_modal-title">
+        <div class="modal-box max-w-lg">
+            <h2 id="shift_edit_discard_modal-title" class="text-lg font-semibold mb-4" x-text="shiftEditCountText('edit_discard_title', shiftEditChangeCount)"></h2>
+            <form method="dialog" @submit.prevent="discardShiftEdit()">
+                <div class="modal-action border-t border-base-content/20 pt-4 mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                    <button type="button" class="btn" @click="$el.closest('dialog').close()" x-text="$t('shift_plans.view.edit_keep')"></button>
+                    <button type="submit" class="btn btn-error" x-text="$t('shift_plans.view.edit_discard')"></button>
+                </div>
+            </form>
+        </div>
+        <form method="dialog" class="modal-backdrop">
+            <button x-text="$t('a11y.close_dialog')"></button>
+        </form>
+    </dialog>
+</div>
+</template>
+{{ end }}

@@ -1,0 +1,48 @@
+{{ define "shift-edit-bar" }}
+<!-- Bottom bar of the mode "Change shifts": quick buttons while a field has the focus, change count, cancel and save.
+     --keyboard-h keeps it above the on-screen keyboard (shift-edit-state.js). -->
+<div class="fixed inset-x-0 bottom-[var(--keyboard-h,0px)] z-30 border-t border-base-content/20 bg-base-100" x-init="trackShiftEditBar($el)">
+    <div class="mx-auto flex max-w-7xl flex-col gap-2 px-3 py-2">
+        <div class="flex gap-1 md:justify-start" data-edit-helper x-show="shiftEditFocusId !== null"
+             role="group" :aria-label="$t('shift_plans.view.edit_quick')">
+            <template x-for="token in ['+15m', '+30m', '-15m', '+1h', '+1p', '-1p', '|+']" :key="token">
+                <button type="button" class="btn min-w-0 flex-1 px-1 font-mono md:flex-none md:px-4" @mousedown.prevent
+                        @click="insertShiftEditToken(token)" x-text="token"></button>
+            </template>
+        </div>
+
+        <div class="max-h-[30dvh] overflow-y-auto" x-show="shiftEditError.hasError">
+            {{ template "error-display" "shiftEditError" }}
+        </div>
+        <p class="text-sm" role="status" x-show="shiftEditNotice" x-text="shiftEditNotice"></p>
+        <p class="flex items-start gap-1 text-sm text-error" x-show="shiftEditErrorCount">
+            {{ template "icon-x-circle" "mt-0.5 shrink-0" }}
+            <button type="button" class="min-w-0 text-left underline" @click="jumpToShiftEditError()"
+                    x-text="shiftEditCountText('edit_blocked', shiftEditErrorCount)"></button>
+        </p>
+        <p class="text-sm text-error" x-show="shiftEditTooMany" x-text="$t('shift_plans.view.edit_too_many')"></p>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="min-w-0 text-sm tabular-nums" role="status"
+               x-text="shiftEditDone && !shiftEditChangeCount ? shiftEditDoneText() : shiftEditBarText()"></p>
+            <div class="ml-auto flex gap-2">
+                <template x-if="shiftEditDone && !shiftEditChangeCount">
+                    <div class="flex gap-2">
+                        <button type="button" class="btn" x-show="shiftEditDone.undo.length" :disabled="shiftEditSaving"
+                                @click="undoShiftEdit()" x-text="$t('shift_plans.view.edit_undo')"></button>
+                        <button type="button" class="btn btn-primary" :disabled="shiftEditSaving" @click="endShiftEdit()"
+                                x-text="$t('shift_plans.view.edit_finish')"></button>
+                    </div>
+                </template>
+                <template x-if="!shiftEditDone || shiftEditChangeCount">
+                    <div class="flex gap-2">
+                        <button type="button" class="btn" :disabled="shiftEditSaving" @click="cancelShiftEdit()" x-text="$t('common.cancel')"></button>
+                        <button type="button" class="btn btn-primary" :disabled="!shiftEditCanSave" @click="saveShiftEdit()"
+                                x-text="$t('shift_plans.view.edit_save')"></button>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </div>
+</div>
+{{ end }}

@@ -81,7 +81,7 @@
 
         <div class="ml-auto flex shrink-0 items-center gap-2">
             <!-- The one primary action -->
-            <button type="button" class="btn btn-primary gap-1.5 max-lg:w-[var(--ctl-h)] max-lg:px-0" x-show="isAdmin" x-cloak @click="openShiftModal(null)"
+            <button type="button" class="btn btn-primary gap-1.5 max-lg:w-[var(--ctl-h)] max-lg:px-0" x-show="isAdmin && !shiftEditOn" x-cloak @click="openShiftModal(null)"
                     :aria-label="$t('shift_plans.view.add_shift')" :title="$t('shift_plans.view.add_shift')">
                 {{ template "icon-plus" "" }}
                 <span class="hidden lg:inline" x-text="$t('shift_plans.view.add_shift')"></span>

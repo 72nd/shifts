@@ -1,7 +1,7 @@
 {{ define "chrono-view" }}
 <!-- Chronological view: all shifts of all types in one sequence, one table per day.
      Rows are the shared shift-row partial with the type column switched on. -->
-<template x-if="isChronoView">
+<template x-if="isChronoView && !shiftEditOn">
     <div>
         <template x-if="chronoDays.length === 0">
             {{ template "shifts-empty" "" }}
@@ -34,4 +34,5 @@
         </template>
     </div>
 </template>
+{{ template "shift-edit-view" . }}
 {{ end }}

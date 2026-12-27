@@ -9,6 +9,7 @@
     <ul tabindex="0" role="menu" class="dropdown-content z-[40] menu mt-1 w-64 rounded-box bg-base-100 p-2 shadow"
         @click="document.activeElement?.blur()">
         <li class="lg:hidden"><button type="button" role="menuitem" @click="openShiftModal(null)">{{ template "icon-plus" "" }}<span x-text="$t('shift_plans.view.add_shift')"></span></button></li>
+        <li x-show="planHasShifts && !shiftEditOn"><button type="button" role="menuitem" @click="startShiftEdit()">{{ template "icon-pencil" "" }}<span x-text="$t('shift_plans.view.edit_menu')"></span></button></li>
         <li><button type="button" role="menuitem" @click="openShiftTypeModal()">{{ template "icon-folder-plus" "" }}<span x-text="$t('shift_plans.view.add_shift_type')"></span></button></li>
         <li><button type="button" role="menuitem" @click="openSortTypesModal()">{{ template "icon-sort" "" }}<span x-text="$t('shift_plans.view.sort_types')"></span></button></li>
         <li><button type="button" role="menuitem" @click="openSettingsModal()">{{ template "icon-settings" "" }}<span x-text="$t('shift_plans.view.settings')"></span></button></li>

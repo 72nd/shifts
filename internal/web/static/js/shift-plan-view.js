@@ -15,6 +15,7 @@ import { ExportModal } from './export-modal.js';
 import { timetableViewState } from './timetable-view-state.js';
 import { timelineViewState } from './timeline-view-state.js';
 import { timelineEditState } from './timeline-edit-state.js';
+import { shiftEditState } from './shift-edit-state.js';
 import { shiftPopoverState } from './shift-popover-state.js';
 import { programViewState } from './program-view-state.js';
 import { personInfoState } from './person-info-state.js';
@@ -367,6 +368,7 @@ document.addEventListener('alpine:init', () => {
             this.initShiftPopover();
             this.initProgramView();
             this.initPersonPopover();
+            this.initShiftEdit();
             // Computed once per change, not by a getter: it is read next to every participant name
             Alpine.effect(() => {
                 this.planHasStatuses = this.shiftTypes.some(t => t.shifts.some(s =>
@@ -490,12 +492,21 @@ document.addEventListener('alpine:init', () => {
                 if (this.timelineChangeCount) return this.cancelTimelineEdit(mode);
                 this.endTimelineEdit();
             }
-            this.viewMode = mode;
+            if (this.shiftEditOn) {
+                if (this.shiftEditChangeCount) return this.cancelShiftEdit(mode);
+                this.endShiftEdit(false);
+            }
             if (this.viewHintOpen) this.dismissViewHint();
             if (this.planToken) {
                 localStorage.setItem(`shift_view_mode_${this.planToken}`, mode);
             }
             this.syncViewModeQuery(mode);
+            this.showViewMode(mode);
+        },
+
+        /** Shows a view without remembering it as the preference (the shift edit mode borrows the chronological one). */
+        showViewMode(mode) {
+            this.viewMode = mode;
             this.$nextTick(() => {
                 this.$dispatch('shift-view-mode-changed', { mode });
                 // Initialize active day when switching to timetable view
@@ -559,6 +570,7 @@ document.addEventListener('alpine:init', () => {
             this.activityModal?.refresh();
             // Not under a running drag or save; one reload follows (see timeline-edit-state.js)
             if (this.timelineEditBusy) return this.deferTimelineReload(scope);
+            if (this.shiftEditSaving) return this.deferShiftEditReload(scope);
             return this.refreshData(scope);
         },
 
@@ -587,7 +599,10 @@ document.addEventListener('alpine:init', () => {
             // A drag or save started while loading: this answer may be older than what is shown
             if (this.timelineEditBusy) return this.deferTimelineReload(scope);
 
+            if (this.shiftEditSaving) return this.deferShiftEditReload(scope);
+
             const before = this.participantSignatures();
+            this.keepShiftEditFocus();
 
             if (plan) {
                 this.plan = { ...plan, day_boundary_time: plan.day_boundary_time || '00:00' };
@@ -601,6 +616,7 @@ document.addEventListener('alpine:init', () => {
             this.markChangedShifts(before);
             this.rebindShiftDialogs();
             this.pruneTimelineDraft();
+            if (this.shiftEditOn) this.pruneShiftEditDraft();
             this.detectCollisions();
             // Sign-ups leave the program as it is
             if (scope !== 'participants') await this.loadProgram();
@@ -763,6 +779,7 @@ document.addEventListener('alpine:init', () => {
 
                 // Detect collisions after loading shifts
                 this.detectCollisions();
+                if (this.shiftEditOn) this.pruneShiftEditDraft();
 
                 // Don't reinitialize filter manager - it's already created in init()
                 // The templates bind directly to filterManager properties
@@ -1218,6 +1235,7 @@ document.addEventListener('alpine:init', () => {
             }
 
             this.endTimelineEdit();
+            this.endShiftEdit();
 
             this.isAdmin = false;
             this.adminToken = '';
@@ -1508,5 +1526,5 @@ document.addEventListener('alpine:init', () => {
                 alert(AlpineI18n.t('shift_plans.view.error_unlocking_shift'));
             }
         }
-    }, composeView(composeView(composeView(composeView(composeView(timetableViewState(), timelineViewState()), timelineEditState()), shiftPopoverState()), programViewState()), personInfoState())));
+    }, composeView(composeView(composeView(composeView(composeView(timetableViewState(), timelineViewState()), timelineEditState()), composeView(shiftEditState(), shiftPopoverState())), programViewState()), personInfoState())));
 }); 

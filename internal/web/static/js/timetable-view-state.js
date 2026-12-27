@@ -65,10 +65,10 @@ export function timetableViewState() {
          */
         initTimetableModel() {
             Alpine.effect(() => {
-                if (!this.isTimetableView && !this.isTimelineView) return;
+                if (!this.isTimetableView && !this.isTimelineView && !this.shiftEditOn) return; // the edit mode has day tabs
                 // The timeline shows the unsaved times of its edit mode, the timetable the saved ones
                 const types = this.isTimelineView ? this.timelineDraftTypes(this.shiftTypes || []) : this.shiftTypes || [];
-                const withProgram = this.isTimelineView ? this.timelineProgramVisible : this.timetableProgramVisible;
+                const withProgram = this.isTimelineView ? this.timelineProgramVisible : !this.shiftEditOn && this.timetableProgramVisible;
                 this.timetableModel = buildTimetableModel({
                     // Shown program times add days and open collapsed empty stretches
                     extraIntervals: withProgram ? this.programIntervals(types.map(t => t.id)) : {},
@@ -209,13 +209,15 @@ export function timetableViewState() {
         // because both states are merged into one Alpine object and a second definition would overwrite this one.
         /** True for the day the current view (timetable or timeline) shows as active. */
         isActiveDay(dateKey) {
-            const active = this.isTimelineView ? this.timelineActiveDayKey : this.activeDayKey;
+            const active = this.shiftEditOn ? this.shiftEditDayKey : this.isTimelineView ? this.timelineActiveDayKey : this.activeDayKey;
             return active === dateKey;
         },
 
         /** Scrolls the current view (timetable or timeline) to a day. */
         goToDay(dateKey) {
-            if (this.isTimelineView) {
+            if (this.shiftEditOn) {
+                this.goToShiftEditDay(dateKey);
+            } else if (this.isTimelineView) {
                 this.scrollToTimelineDay(dateKey);
             } else {
                 this.scrollToDay(dateKey);
@@ -271,7 +273,7 @@ export function timetableViewState() {
          * buttons: reading the active day below makes it run again whenever the active day changes, and on load.
          */
         revealActiveDay() {
-            const active = this.isTimelineView ? this.timelineActiveDayKey : this.activeDayKey;
+            const active = this.shiftEditOn ? this.shiftEditDayKey : this.isTimelineView ? this.timelineActiveDayKey : this.activeDayKey;
             const days = this.timetableModel.days.length;
             this.$nextTick(() => {
                 const nav = this.$refs.dayTabs;

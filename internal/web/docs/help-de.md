@@ -150,7 +150,7 @@ Alle Zeiten sind Ortszeit der Veranstaltung und werden auf allen Geräten gleich
 - Kommentar (optional, Markdown), zum Beispiel für Acts oder Hinweise.
 - Link (optional): eine Adresse, die mit http:// oder https:// beginnt, und eine Beschriftung. Die Beschriftung braucht einen Link, und in zweisprachigen Plänen füllst Du sie auf Deutsch und Englisch aus oder lässt beide Felder leer.
 
-Viele Schichten legst Du schneller als Text an, siehe [Mehrere Schichten auf einmal anlegen](#mehrere-schichten-auf-einmal-anlegen).
+Viele Schichten legst Du schneller als Text an, siehe [Mehrere Schichten auf einmal anlegen](#mehrere-schichten-auf-einmal-anlegen). Bestehende Schichten passt Du gesammelt mit [Schichten ändern](#schichten-ändern) an.
 
 **Bearbeiten, Duplizieren, Löschen:** Diese Aktionen stehen bei jeder Schicht: in der Liste und der chronologischen Ansicht als »Bearbeiten« und im Menü der Schicht. Beim Duplizieren übernimmt der Dialog die Werte der Schicht und setzt die Startzeit um die Dauer weiter. Das Löschen einer Schicht entfernt auch ihre Eintragungen.
 
@@ -210,6 +210,42 @@ Das Beispiel legt an den ersten drei Tagen je eine Schicht von 10 bis 14 und von
 ```
 
 Fehler werden im Text unterstrichen und darunter erklärt. Solange eine Zeile fehlerhaft ist, wird nichts angelegt. Schichten, die es schon gibt, sind mit »vorhanden« markiert, Du kannst sie trotzdem anlegen. Der Text bleibt in diesem Browser gespeichert, bis die Schichten angelegt sind. Bis zu 100 Schichten auf einmal.
+
+### Schichten ändern
+
+Mit »Schichten ändern« passt Du mehrere Schichten unterschiedlich an und speicherst alles auf einmal. Du findest es im Menü »Verwaltung«. Die Planansicht wechselt dann in die chronologische Liste, und jede Schicht bekommt ein eigenes Änderungsfeld. Darin steht, was sich an *dieser* Schicht ändern soll. Was Du nicht schreibst, bleibt, ein leeres Feld ändert nichts. Unter dem Feld siehst Du sofort das Ergebnis oder was nicht geht.
+
+| Du schreibst | Ergebnis |
+|---|---|
+| `+30m`, `-1h`, `+1h30`, `+1d` | Schicht verschieben |
+| `Ende +15m`, `Beginn -30m` | nur Ende oder Beginn verschieben |
+| `Beginn 9:30`, `Ende 14` | Beginn oder Ende auf eine Uhrzeit setzen |
+| `10-14`, `10 bis 14`, `22:00-02:00` | neue Zeit von, bis |
+| `4h`, `90m`, `3h30` | neue Dauer |
+| `3` | drei Helfende |
+| `-1` | unbegrenzt viele Helfende |
+| `0` | Platzhalter ohne Anmeldung, nur wenn niemand eingetragen ist |
+| `+1p`, `-1p` | eine Person mehr oder weniger |
+| `@Bar` | Schichttyp wechseln |
+| `\| Eingang Tor 3` | Kommentar ersetzen |
+| `\|+ Eingang Tor 3` | Absatz an den Kommentar anhängen |
+| `\|` | Kommentar entfernen |
+
+Du kannst mehrere Angaben kombinieren, zum Beispiel `+30m 3 @Bar | Hintereingang`. Der Kommentar steht am Ende. In zweisprachigen Plänen gilt der Text für beide Sprachen. Zeiten und Zahlen brauchen eine Einheit, sobald ein Vorzeichen davorsteht: `+1p` für Personen, `+1h` für eine Stunde. `+1p` und `-1p` ändern nur Schichten mit fester Zahl ab 1.
+
+**Auswählen:** Es gelten die normalen Filter des Plans (Schichttyp, Tag, Status, Name) und die Tagesreiter. Änderungen an Schichten, die ein Filter gerade ausblendet, bleiben erhalten. Die Leiste unten zählt sie mit. Läuft die Veranstaltung, öffnet sich die Liste bei der ersten noch nicht beendeten Schicht. Mit »Nur geänderte« siehst Du vor dem Speichern nur die Zeilen mit Änderung.
+
+**Tastatur:** Enter oder Pfeil nach unten springt ins Feld der nächsten Schicht, Pfeil nach oben zurück. Tab übernimmt einen vorgeschlagenen Schichttyp. Strg/Cmd + Enter speichert. Esc leert das Feld, ein zweites Esc beendet das Ändern (mit Rückfrage, wenn es Änderungen gibt).
+
+**Schnellknöpfe:** Solange ein Feld ausgewählt ist, fügen Knöpfe wie `+15m`, `+30m`, `-15m`, `+1h`, `+1p`, `-1p` und `|+` den Baustein ins Feld ein. Auf dem Handy musst Du so seltener die Tastatur umschalten.
+
+**Löschen:** Der Mülleimer an einer Zeile markiert die Schicht zum Löschen. Gelöscht wird erst beim Speichern, zusammen mit ihren Eintragungen.
+
+**Speichern:** Solange eine Änderung nicht geht, kannst Du nicht speichern. Die Zeilen sind markiert. Sind eingetragene Personen betroffen oder wird gelöscht, zeigt Shifts vorher eine Zusammenfassung mit den Warnungen, zum Beispiel bei Überbuchung oder Doppelbuchung. Eingetragene bleiben eingetragen, außer bei gelöschten Schichten. Pro Speichern sind höchstens 100 Schichten möglich. Die Änderungen werden alle zusammen übernommen oder gar nicht; Löschungen folgen danach in einem zweiten Schritt.
+
+**Rückgängig:** Nach dem Speichern bleibt der Modus offen. »Rückgängig« stellt die alten Werte wieder her, bis Du die nächste Änderung eintippst. Schichten, die inzwischen jemand anderes geändert hat, bleiben unangetastet und werden genannt. Gelöschte Schichten lassen sich nicht wiederherstellen. Mit »Fertig« kehrst Du zur vorherigen Ansicht zurück.
+
+Nicht gespeicherte Eingaben bleiben in diesem Browser erhalten, auch wenn Du die Seite neu lädst. Ändert jemand anderes inzwischen eine Schicht, in deren Feld etwas steht, zeigt die Zeile einen Hinweis, und Deine Änderung gilt für den neuen Stand.
 
 ### Einstellungen
 Die Einstellungen öffnest Du über »Verwaltung« → »Einstellungen«. Der Dialog hat drei Tabs: **Plan**, **Links** und **Optionen**. »Speichern« übernimmt die Änderungen aller Tabs auf einmal. Hat ein Feld einen Fehler, springt der Dialog zum ersten Tab mit Fehler und markiert ihn mit einem Warnzeichen.

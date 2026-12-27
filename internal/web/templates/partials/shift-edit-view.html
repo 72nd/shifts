@@ -1,0 +1,101 @@
+{{ define "shift-edit-view" }}
+<!-- Mode "Change shifts" of the chronological view (shift-edit-state.js): one line per shift with the saved state,
+     a field for its change and the result. Phones: the field and the result get lines of their own. -->
+<template x-if="isChronoView && shiftEditOn">
+    <div @keydown.window="shiftEditShortcut($event)">
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <h2 class="text-base font-semibold" x-text="$t('shift_plans.view.edit_title')"></h2>
+            <label class="flex min-h-[var(--ctl-h)] cursor-pointer items-center gap-2 text-sm">
+                <span x-text="$t('shift_plans.view.edit_changed_only')"></span>
+                <input type="checkbox" class="toggle toggle-sm toggle-primary" x-model="shiftEditChangedOnly">
+            </label>
+        </div>
+
+        <div x-ref="shiftEditDayBar" class="sticky top-[var(--toolbar-h,0px)] z-20 flex min-w-0 bg-base-100" x-show="timetableModel.days.length > 1">
+            {{ template "day-tabs" . }}
+        </div>
+
+        <template x-if="chronoDays.length === 0">
+            {{ template "shifts-empty" "" }}
+        </template>
+        <p class="py-4 text-sm text-base-content/70" x-show="chronoDays.length && !shiftEditDays.length"
+           x-text="$t('shift_plans.view.edit_nothing_changed')"></p>
+
+        <template x-for="day in shiftEditDays" :key="day.date">
+            <section class="mb-4" :data-edit-day="day.date">
+                <h3 class="flex items-center gap-2 py-1 text-base font-medium">
+                    <span x-text="formatDate(day.date)"></span>
+                    <span class="flex-1 border-t-2 border-base-content/30"></span>
+                </h3>
+                <ul>
+                    <template x-for="shift in day.shifts" :key="shift.id">
+                        <li class="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-1 border-b border-base-content/20 py-1.5 md:grid-cols-[7rem_10rem_3.5rem_minmax(12rem,20rem)_minmax(0,1fr)_auto] md:gap-x-3"
+                            :data-edit-row="shift.id" :class="{ 'bg-warning/10': shiftEditWarningList(shift.id).length, 'shift-changed': isRecentlyChanged(shift.id) }">
+                            <span class="whitespace-nowrap text-sm font-medium tabular-nums" :class="{ 'line-through': isShiftEditDeleted(shift.id) }"
+                                  x-text="shiftEditTime(shift)"></span>
+                            <span class="flex min-w-0 items-center gap-1.5 text-sm" :title="typeTitle(typeOfShift(shift))">
+                                <span class="type-swatch shrink-0" :data-tone="typeTone(typeOfShift(shift))" aria-hidden="true"></span>
+                                <span class="truncate" :class="{ 'line-through': isShiftEditDeleted(shift.id) }" x-text="typeTitle(typeOfShift(shift))"></span>
+                                <span class="inline-flex shrink-0 text-info" x-show="shift.is_locked" role="img" :aria-label="$t('shift_plans.view.shift_locked')">{{ template "icon-lock" "" }}</span>
+                            </span>
+                            <span class="text-center">{{ template "fill-pill" "shift" }}</span>
+                            <div class="order-1 col-span-full min-w-0 md:order-none md:col-span-1">
+                                <input type="text" class="input input-bordered w-full scroll-mb-40" :data-edit-input="shift.id"
+                                       :class="{ 'input-error': shiftEditErrors(shift.id).length }"
+                                       :value="shiftEditText(shift.id)" :disabled="isShiftEditDeleted(shift.id)" :readonly="shiftEditSaving"
+                                       :placeholder="$t('shift_plans.view.edit_placeholder')"
+                                       :aria-label="$t('shift_plans.view.edit_field_label', { type: typeTitle(typeOfShift(shift)), time: shiftEditTime(shift) })"
+                                       :aria-invalid="shiftEditErrors(shift.id).length > 0" :aria-describedby="`shift-edit-result-${shift.id}`"
+                                       autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next"
+                                       @input="shiftEditInput(shift, $el)" @focus="shiftEditFocus(shift, $el)" @blur="shiftEditBlur($event)"
+                                       @click="updateShiftEditSuggestion(shift.id, $el)" @keydown="shiftEditKeydown(shift, $event)">
+                                <!-- Shift types matching what is typed after "@" -->
+                                <div class="mt-1 flex flex-wrap gap-1" data-edit-helper x-show="shiftEditSuggestion?.id === shift.id">
+                                    <template x-for="item in (shiftEditSuggestion?.id === shift.id ? shiftEditSuggestion.items : [])" :key="item.id">
+                                        <button type="button" class="btn max-w-full" @mousedown.prevent @click="acceptShiftEditType(shift, item)">
+                                            <span class="truncate" x-text="'@' + item.word"></span>
+                                        </button>
+                                    </template>
+                                </div>
+                            </div>
+                            <div class="order-2 col-span-full min-w-0 text-sm md:order-none md:col-span-1"
+                                 :id="`shift-edit-result-${shift.id}`" :class="{ 'max-md:hidden': !shiftEditDraft[shift.id] }">
+                                <p x-show="isShiftEditDeleted(shift.id)" class="font-medium text-error"
+                                   x-text="$t('shift_plans.view.edit_will_delete', { count: shift.participants?.length || 0 })"></p>
+                                <p x-show="shiftEditRow(shift.id) && !shiftEditRow(shift.id).changed" class="text-base-content/70"
+                                   x-text="$t('shift_plans.view.edit_no_change')"></p>
+                                <ul class="flex flex-wrap gap-x-3" x-show="shiftEditParts(shift.id).length">
+                                    <template x-for="part in shiftEditParts(shift.id)" :key="part.key">
+                                        <li class="max-w-full truncate font-bold tabular-nums" :title="part.text" x-text="part.text"></li>
+                                    </template>
+                                </ul>
+                                <template x-for="(error, i) in shiftEditErrors(shift.id)" :key="i">
+                                    <p class="flex items-start gap-1 text-error">
+                                        {{ template "icon-x-circle" "mt-0.5 shrink-0" }}
+                                        <span class="min-w-0 break-words" x-text="shiftEditErrorText(error)"></span>
+                                    </p>
+                                </template>
+                                <template x-for="(warning, i) in shiftEditWarningList(shift.id)" :key="i">
+                                    <p class="flex items-start gap-1">
+                                        {{ template "icon-warning" "mt-0.5 shrink-0 text-warning" }}
+                                        <span class="min-w-0 break-words" x-text="shiftEditWarningText(warning)"></span>
+                                    </p>
+                                </template>
+                                <p x-show="isShiftEditStale(shift)" class="text-base-content/70" x-text="$t('shift_plans.view.edit_stale')"></p>
+                            </div>
+                            <button type="button" class="btn btn-square justify-self-end" :disabled="shiftEditSaving"
+                                    :class="isShiftEditDeleted(shift.id) ? 'btn-error' : 'btn-ghost'"
+                                    :aria-pressed="isShiftEditDeleted(shift.id)" @click="toggleShiftEditDelete(shift)"
+                                    :aria-label="$t('shift_plans.view.edit_delete_mark')" :title="$t('shift_plans.view.edit_delete_mark')">
+                                {{ template "icon-trash" "" }}
+                            </button>
+                        </li>
+                    </template>
+                </ul>
+            </section>
+        </template>
+
+        {{ template "shift-edit-bar" . }}
+    </div>
+</template>
+{{ end }}

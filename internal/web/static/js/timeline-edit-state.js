@@ -97,7 +97,7 @@ export function timelineEditState() {
         // --- Mode ---
 
         startTimelineEdit() {
-            if (this.timelineEditOn || !this.isAdmin || !window.matchMedia(WIDE_SCREEN).matches) return;
+            if (this.timelineEditOn || this.shiftEditOn || !this.isAdmin || !window.matchMedia(WIDE_SCREEN).matches) return;
             warnUnload = event => { if (this.timelineChangeCount) event.preventDefault(); };
             window.addEventListener('beforeunload', warnUnload);
             this.timelineEditOn = true;
@@ -133,7 +133,8 @@ export function timelineEditState() {
             const view = this.timelinePendingView;
             this.timelinePendingView = null;
             this.endTimelineEdit();
-            if (view) this.setViewMode(view);
+            if (view === 'shift-edit') this.startShiftEdit(); // asked for from the admin menu, see shift-edit-state.js
+            else if (view) this.setViewMode(view);
         },
 
         /** Called after the saved shifts changed: a change someone else made wins over the draft. */
