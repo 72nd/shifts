@@ -492,7 +492,9 @@ The plan settings have a new option to switch off the handover display, so that 
 - **Enhancement: Handovers can be switched off** The plan settings have a new option "Show handovers one after the other" (on by default). Switched off, timetable and timeline show shifts with a short overlap side by side again. One database migration (`0017`) runs on first start.
 
 
-## v0.33.0
+## v0.33.0 – Changing several shifts at once
+
+Admins can now change several shifts in different ways and save them together via "Manage" → "Change shifts". A shift with 0 participants serves as a placeholder, the shift dialog accepts an end time instead of a duration, and admins see each participant's experience level next to the name. Batch API requests are now all or nothing and a batch update rejects more invalid changes; operators do not need to do anything when updating.
 
 - **Feature: Placeholder shifts** A shift can now have 0 participants. It is shown greyed out in all views and PDF exports, nobody can sign up or be assigned to it, and it does not count in statistics or occupancy filters. Use it for deliveries, changeovers and other information around the shift plan.
 
