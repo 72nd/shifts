@@ -10,6 +10,7 @@
 // Rendering lives in templates/partials/shift-popover.html.
 
 import { popoverPosition, anchorOutOfView } from './popover-position.js';
+import { formatDuration } from './program.js';
 
 const POPOVER_ID = 'shift_popover';
 const REOPEN_GUARD_MS = 300;
@@ -29,6 +30,11 @@ export function shiftPopoverState() {
             // Capture: scroll events of the inner scrollers (timetable, timeline) do not bubble
             document.addEventListener('scroll', follow, { passive: true, capture: true });
             window.addEventListener('resize', follow);
+        },
+
+        /** Length of a shift box, e.g. "1 h 30′", over midnight too. */
+        shiftDurationText(shift) {
+            return shift ? formatDuration(shift.lengthMinutes) : '';
         },
 
         /** More people than required (never for unlimited shifts). */

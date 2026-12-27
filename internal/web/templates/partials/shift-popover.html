@@ -56,7 +56,8 @@
                 <div class="min-w-0">
                     <h2 class="text-base font-semibold leading-tight truncate" :title="shiftPopoverShift?.typeTitle" x-text="shiftPopoverShift?.typeTitle"></h2>
                     <p class="text-sm leading-5 text-base-content/70 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span class="tabular-nums" x-text="shiftPopoverShift?.displayTime"></span>
+                        <span class="tabular-nums"><span x-text="shiftPopoverShift?.displayTime"></span>
+                            <span x-text="'(' + shiftDurationText(shiftPopoverShift) + ')'"></span></span>
                         <span class="badge badge-sm h-5"
                             :class="{ 'badge-error': shiftPopoverShift?.fillStatus === 'empty', 'badge-warning': shiftPopoverShift?.fillStatus === 'partial', 'badge-over': shiftPopoverShift && isShiftOverbooked(shiftPopoverShift), 'badge-success': shiftPopoverShift?.fillStatus === 'full' && !(shiftPopoverShift && isShiftOverbooked(shiftPopoverShift)), 'badge-info': shiftPopoverShift?.fillStatus === 'unlimited' }"
                             :title="(shiftPopoverShift && isShiftOverbooked(shiftPopoverShift)) ? $t('shift_plans.view.filter.status_overbooked') : null"

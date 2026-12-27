@@ -505,3 +505,8 @@ Admins can now change several shifts in different ways and save them together vi
 - **Fix: Creating, saving or deleting several shifts is all or nothing** If one shift in a batch request (`POST` / `PUT` / `DELETE /api/plans/{token}/shifts/batch`) failed in the database, the others could still be created, saved or deleted. Now nothing is changed in that case. A batch update also rejects fewer places than the experience needs of a shift, and a placeholder for a shift with sign-ups; deletions of several shifts now show up in the activity log.
 
 - **Feature: Change several shifts at once** "Manage" → "Change shifts" gives every shift in the chronological list its own text field, for example `+30m`, `10-14`, `3`, `+1p`, `@Bar` or `|+ note`, so that different shifts can be changed differently and saved together. The result and warnings show under each field, shifts can be marked for deletion, and changed values can be undone; up to 100 shifts per save.
+
+
+## v0.34.0
+
+- **Enhancement: Duration in the shift popover** The popover of a shift in timetable and timeline shows its length next to the time.
