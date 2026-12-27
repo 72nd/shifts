@@ -325,7 +325,7 @@ The list is grouped by day. You can search by title, filter by shift type and us
 **Setup.** Here you define the rules of the plan. The sections appear in this order: person fields, experience, areas, attendance, working time.
 
 - **Person fields** (choice, number, yes/no, text) that participants or the coordination fill in. For coordination fields you choose whether participants see the value: "Coordination, visible to participants" or "Coordination only". Visible values appear under "My shifts as PDF" and when signing up; they cannot be changed there. Fields are saved immediately.
-- **Experience:** Choose the choice field that counts as experience. The order of its options is the level, the lowest first (for example "New < Experienced < Pro"). The level applies globally to each person, not per area: a person who is a pro at technology is not automatically a pro at the bar. Set it once per person, in the "People" tab or in the person's dialog.
+- **Experience:** Choose the choice field that counts as experience. The order of its options is the level, the lowest first (for example "New < Experienced < Pro"). The level applies globally to each person, not per area: a person who is a pro at technology is not automatically a pro at the bar. Set it once per person, in the "People" tab or in the person's dialog. In the shift plan, admins see the level as a small circle in front of each name (lists and shift popover): an empty ring is the lowest level, a full circle the highest.
 - **Areas:** A table of all shift types with the values that apply to their shifts:
 
   | Column | Meaning |

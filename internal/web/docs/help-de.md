@@ -324,7 +324,7 @@ Die Liste ist nach Tagen gruppiert. Du kannst nach Titel suchen, nach Schichttyp
 **Einrichtung.** Hier legst Du die Regeln des Plans fest. Die Abschnitte stehen in dieser Reihenfolge: Personenfelder, Erfahrung, Bereiche, Anwesenheit, Arbeitszeit.
 
 - **Personenfelder** (Auswahl, Zahl, Ja/Nein, Text), die Teilnehmende oder die Koordination ausfüllen. Bei Feldern der Koordination wählst Du, ob Teilnehmende den Wert sehen: »Koordination, für Teilnehmende sichtbar« oder »Nur Koordination«. Sichtbare Werte stehen unter »Meine Schichten als PDF« und beim Eintragen, ändern lassen sie sich dort nicht. Sie werden sofort gespeichert.
-- **Erfahrung:** Wähle das Auswahlfeld, das als Erfahrung gilt. Die Reihenfolge der Optionen ist die Stufe, die niedrigste zuerst (z. B. »Neu < Erfahren < Profi«). Die Stufe gilt global für jede Person, nicht pro Bereich: Wer an der Technik Profi ist, ist an der Bar nicht automatisch Profi. Du setzt sie deshalb einmal pro Person, im Tab »Personen« oder im Dialogfenster der Person.
+- **Erfahrung:** Wähle das Auswahlfeld, das als Erfahrung gilt. Die Reihenfolge der Optionen ist die Stufe, die niedrigste zuerst (z. B. »Neu < Erfahren < Profi«). Die Stufe gilt global für jede Person, nicht pro Bereich: Wer an der Technik Profi ist, ist an der Bar nicht automatisch Profi. Du setzt sie deshalb einmal pro Person, im Tab »Personen« oder im Dialogfenster der Person. Im Schichtplan sehen Admins vor jedem Namen (Listen und Schicht-Popover) die Stufe als kleinen Kreis: leerer Ring = niedrigste, voll = höchste Stufe.
 - **Bereiche:** Eine Tabelle mit allen Schichttypen und den Werten, die für ihre Schichten gelten:
 
   | Spalte | Bedeutung |

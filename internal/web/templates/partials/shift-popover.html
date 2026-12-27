@@ -137,6 +137,7 @@
                                         :title="$t('shift_plans.view.person_show', { name: participant.name }) + addedByTitle(participant, ' – ')"
                                         @click="showShiftPerson(participant)">
                                         <span class="inline-flex text-success shrink-0" x-show="planHasStatuses && participant.status === 'assigned'" role="img" :aria-label="$t('shift_plans.view.status_assigned')">{{ template "icon-check" "" }}</span>
+                                        {{ template "level-mark" "participant.name" }}
                                         <span class="truncate" x-text="participant.name"></span>
                                         <span class="inline-flex text-warning shrink-0" x-show="hasCollision(participant.name, shiftPopoverShift?.id)" role="img" :aria-label="$t('shift_plans.view.participant_collision')">{{ template "icon-warning" "" }}</span>
                                     </button>

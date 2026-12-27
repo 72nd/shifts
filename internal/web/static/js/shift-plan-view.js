@@ -597,6 +597,7 @@ document.addEventListener('alpine:init', () => {
             // Modals read shiftTypes when they are used; point the shift modal at the new array
             if (this.shiftModal) this.shiftModal.shiftTypes = this.shiftTypes;
 
+            this.loadPersonLevels();
             this.markChangedShifts(before);
             this.rebindShiftDialogs();
             this.pruneTimelineDraft();
@@ -757,6 +758,8 @@ document.addEventListener('alpine:init', () => {
                     this.filterManager.selectedTypes = this.filterManager.selectedTypes.filter(id => knownTypeIds.includes(id));
                     this.urlFiltersPending = false;
                 }
+
+                this.loadPersonLevels(); // not awaited: the marks may follow the names
 
                 // Detect collisions after loading shifts
                 this.detectCollisions();

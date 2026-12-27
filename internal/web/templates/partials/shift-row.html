@@ -68,6 +68,7 @@
                                   :aria-label="$t('shift_plans.view.status_assigned')" :title="$t('shift_plans.view.status_assigned')">
                                 {{ template "icon-check" "" }}
                             </span>
+                            {{ template "level-mark" "participant.name" }}
                             <span x-show="!canShowPerson" x-text="participant.name" :class="isMyName(participant.name) ? 'font-bold' : 'font-medium'"></span>
                             <button type="button" x-show="canShowPerson" class="relative text-left hover:underline after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-['']"
                                     :class="isMyName(participant.name) ? 'font-bold' : 'font-medium'" :title="$t('shift_plans.view.person_show', { name: participant.name })" aria-haspopup="dialog"

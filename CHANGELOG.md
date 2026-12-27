@@ -497,3 +497,5 @@ The plan settings have a new option to switch off the handover display, so that 
 - **Feature: Placeholder shifts** A shift can now have 0 participants. It is shown greyed out in all views and PDF exports, nobody can sign up or be assigned to it, and it does not count in statistics or occupancy filters. Use it for deliveries, changeovers and other information around the shift plan.
 
 - **Enhancement: Shift length by end time** The shift dialog has an end time next to the duration. Enter either one, the other follows.
+
+- **Enhancement: Experience level at a glance** With coordination and an experience field, admins see a small pie in front of each participant name in the lists and the shift popover: an empty ring is the lowest level, a full circle the highest.

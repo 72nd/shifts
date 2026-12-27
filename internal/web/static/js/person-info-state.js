@@ -23,6 +23,7 @@ export function personInfoState() {
         shiftPersonId: null, // participant shown in the shift popover instead of the shift
         personPopoverOpen: false,
         personPopoverPos: null,
+        personLevels: new Map(), // person key -> index of the experience level (admins only)
 
         initPersonPopover() {
             const follow = () => this.personPopoverOpen && this.positionPersonPopover();
@@ -33,6 +34,41 @@ export function personInfoState() {
         /** Without coordination there is nothing stored about a person. */
         get canShowPerson() {
             return this.isAdmin && !!this.plan?.coordination_enabled;
+        },
+
+        /** Loads who has which experience level, for the marks at the names. */
+        async loadPersonLevels() {
+            const fieldId = this.plan?.experience_field_id;
+            const options = this.experienceOptions();
+            if (!this.canShowPerson || !options.length) {
+                this.personLevels = new Map();
+                return;
+            }
+            try {
+                const response = await fetch(`/api/plans/${this.planToken}/people`, { headers: { 'X-Admin-Token': this.adminToken } });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const levels = new Map();
+                for (const person of await response.json()) {
+                    const level = options.findIndex(o => o.id === person.values?.[fieldId]);
+                    if (level >= 0) levels.set(personKey(person.name), level);
+                }
+                this.personLevels = levels;
+            } catch (e) {
+                console.error('Error loading experience levels:', e);
+            }
+        },
+
+        /** { share: filled part of the mark (0..1), label } or null if no level is known. */
+        levelMark(name) {
+            if (!this.canShowPerson || !this.personLevels.size) return null;
+            const options = this.experienceOptions();
+            const level = this.personLevels.get(personKey(name));
+            if (level === undefined || !options[level]) return null;
+            const field = this.plan.fields.find(f => f.id === this.plan.experience_field_id);
+            return {
+                share: options.length > 1 ? level / (options.length - 1) : 1,
+                label: `${this.fieldLabel(field)}: ${this.optionLabel(options[level])}`,
+            };
         },
 
         /** The dialog of the person on the coordination page. */
