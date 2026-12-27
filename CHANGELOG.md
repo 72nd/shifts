@@ -499,3 +499,5 @@ The plan settings have a new option to switch off the handover display, so that 
 - **Enhancement: Shift length by end time** The shift dialog has an end time next to the duration. Enter either one, the other follows.
 
 - **Enhancement: Experience level at a glance** With coordination and an experience field, admins see a small pie in front of each participant name in the lists and the shift popover: an empty ring is the lowest level, a full circle the highest.
+
+- **Fix: Creating, saving or deleting several shifts is all or nothing** If one shift in a batch request (`POST` / `PUT` / `DELETE /api/plans/{token}/shifts/batch`) failed in the database, the others could still be created, saved or deleted. Now nothing is changed in that case. A batch update also rejects fewer places than the experience needs of a shift, and a placeholder for a shift with sign-ups; deletions of several shifts now show up in the activity log.

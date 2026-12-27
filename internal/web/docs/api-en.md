@@ -124,7 +124,7 @@ Types and shifts take `exp_needs`, the experienced people a shift needs: a list 
 | `PUT /plans/{token}/shifts/batch` | admin | Update up to 100 shifts. Items carry the shift `id` and only the fields to change. |
 | `DELETE /plans/{token}/shifts/batch` | admin | Delete up to 100 shifts. Body `{"shift_ids": [...]}`. |
 
-Batch requests are validated completely first and applied all or nothing. The exception is the batch sign-up (see Participants), whose items are independent.
+Batch requests are validated completely first and applied all or nothing. If an item of a batch update or delete fails (for example an unknown shift or one of another plan), nothing is changed, `updated` or `deleted` is empty and `failed` lists the items. The exception is the batch sign-up (see Participants), whose items are independent.
 
 Example, create a shift:
 
@@ -171,11 +171,13 @@ curl -X PUT https://example.org/api/plans/TOKEN/shifts/batch \
 }'
 ```
 
-The response lists the updated IDs and, if something failed, the failed items:
+A new `required` is checked against the stored shift like in the single update: it must not be lower than the sum of the shift's own `exp_needs`, and it cannot be `0` while the shift has participants (declined participations do not count). Such a request is rejected as a whole with status 400 and the message of the first error.
+
+The response lists the updated IDs. If something failed, nothing was saved and it lists the failed items:
 
 ```json
 {
-  "updated": [1, 2],
+  "updated": [],
   "failed": [{"index": 2, "error": "shift not found in this plan", "code": "not_found"}]
 }
 ```

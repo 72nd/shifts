@@ -85,34 +85,18 @@ func (db *DB) CreateShiftsBatch(shifts []NewShift, planID int64) (*model.BatchRe
 				shift.ExpNeeds,
 			)
 			if err != nil {
-				// On DB error, add to failed and continue (partial success)
-				result.Failed = append(result.Failed, model.BatchItemError{
-					Index: i,
-					Error: fmt.Sprintf("failed to insert shift: %v", err),
-					Code:  "db_error",
-				})
-				continue
+				return fmt.Errorf("failed to insert shift %d: %w", i, err)
 			}
 
 			id, err := res.LastInsertId()
 			if err != nil {
-				result.Failed = append(result.Failed, model.BatchItemError{
-					Index: i,
-					Error: fmt.Sprintf("failed to get insert ID: %v", err),
-					Code:  "db_error",
-				})
-				continue
+				return fmt.Errorf("failed to get insert ID %d: %w", i, err)
 			}
 
 			// Load the created shift
 			created, err := db.getShiftByIDInTx(tx, id)
 			if err != nil {
-				result.Failed = append(result.Failed, model.BatchItemError{
-					Index: i,
-					Error: fmt.Sprintf("failed to load created shift: %v", err),
-					Code:  "db_error",
-				})
-				continue
+				return fmt.Errorf("failed to load created shift %d: %w", i, err)
 			}
 
 			result.Success = append(result.Success, created)
@@ -145,10 +129,33 @@ type ShiftBatchUpdate struct {
 	LinkLabelEN *string `json:"link_label_en,omitempty"`
 }
 
-// UpdateShiftsBatch updates multiple shifts in a single transaction.
-// It validates all updates first, then applies them. The second result holds the time changes of
+// errBatchRollback aborts the transaction of a batch whose failures are listed in the result.
+var errBatchRollback = errors.New("batch rolled back")
+
+// ErrBatchRejected is returned by UpdateShiftsBatch if its check refused an item.
+var ErrBatchRejected = errors.New("batch rejected")
+
+// BatchCheck validates an update against the stored shift inside the transaction. expNeeds are
+// the shift's own needs, active counts the participations that occupy a place. false rejects.
+type BatchCheck func(index int, expNeeds model.ExpNeeds, active int) bool
+
+// batchShiftInPlan reads what BatchCheck needs; sql.ErrNoRows if the plan has no such shift.
+func batchShiftInPlan(tx *sql.Tx, shiftID, planID int64) (expNeeds model.ExpNeeds, active int, err error) {
+	err = tx.QueryRow(`
+		SELECT s.exp_needs,
+			(SELECT COUNT(*) FROM participants WHERE shift_id = s.id AND status <> ?)
+		FROM shifts s
+		JOIN shift_types t ON s.type_id = t.id
+		WHERE s.id = ? AND t.plan_id = ?
+	`, StatusDeclined, shiftID, planID).Scan(&expNeeds, &active)
+	return expNeeds, active, err
+}
+
+// UpdateShiftsBatch updates multiple shifts, all or nothing: if any item fails, nothing is saved
+// and Success is empty. check may be nil; if it refuses an item, ErrBatchRejected is returned.
+// The second result holds the time changes of
 // the updated shifts that touched start or duration and really changed one of them.
-func (db *DB) UpdateShiftsBatch(updates []ShiftBatchUpdate, planID int64) (*model.BatchResult[int64], []ShiftTimeChange, error) {
+func (db *DB) UpdateShiftsBatch(updates []ShiftBatchUpdate, planID int64, check BatchCheck) (*model.BatchResult[int64], []ShiftTimeChange, error) {
 	var changes []ShiftTimeChange
 	result := &model.BatchResult[int64]{
 		Success: []int64{},
@@ -169,59 +176,34 @@ func (db *DB) UpdateShiftsBatch(updates []ShiftBatchUpdate, planID int64) (*mode
 		validTypeIDs[t.ID] = true
 	}
 
-	// Pre-validate all updates
-	for i, update := range updates {
-		// Validate required field if provided
-		if update.Required != nil {
-			if *update.Required < -1 {
-				result.Failed = append(result.Failed, model.BatchItemError{
-					Index: i,
-					Error: ErrInvalidRequired.Error(),
-					Code:  "invalid_required",
-				})
-				continue
-			}
-		}
-
-		// Validate type belongs to plan if provided
-		if update.TypeID != nil {
-			if !validTypeIDs[*update.TypeID] {
-				result.Failed = append(result.Failed, model.BatchItemError{
-					Index: i,
-					Error: "shift type not found in this plan",
-					Code:  "invalid_type_id",
-				})
-				continue
-			}
-		}
-
-		// Validate shift belongs to plan
-		belongs, err := db.VerifyShiftBelongsToPlan(update.ID, planID)
-		if err != nil {
-			result.Failed = append(result.Failed, model.BatchItemError{
-				Index: i,
-				Error: fmt.Sprintf("failed to verify shift ownership: %v", err),
-				Code:  "db_error",
-			})
-			continue
-		}
-		if !belongs {
-			result.Failed = append(result.Failed, model.BatchItemError{
-				Index: i,
-				Error: "shift not found in this plan",
-				Code:  "not_found",
-			})
-		}
+	fail := func(i int, code, msg string) {
+		result.Failed = append(result.Failed, model.BatchItemError{Index: i, Error: msg, Code: code})
 	}
 
-	// If any validation failed, return early without updating anything
-	if len(result.Failed) > 0 {
-		return result, nil, nil
-	}
-
-	// All validations passed, update shifts in a transaction
 	err = db.transaction(func(tx *sql.Tx) error {
+		rejected := false
 		for i, update := range updates {
+			if update.Required != nil && *update.Required < -1 {
+				fail(i, "invalid_required", ErrInvalidRequired.Error())
+				continue
+			}
+			if update.TypeID != nil && !validTypeIDs[*update.TypeID] {
+				fail(i, "invalid_type_id", "shift type not found in this plan")
+				continue
+			}
+			expNeeds, active, err := batchShiftInPlan(tx, update.ID, planID)
+			if errors.Is(err, sql.ErrNoRows) {
+				fail(i, "not_found", "shift not found in this plan")
+				continue
+			}
+			if err != nil {
+				return fmt.Errorf("failed to read shift: %w", err)
+			}
+			if check != nil && !check(i, expNeeds, active) {
+				rejected = true
+				continue
+			}
+
 			// Build dynamic UPDATE query based on provided fields
 			setClauses := []string{}
 			args := []interface{}{}
@@ -265,11 +247,7 @@ func (db *DB) UpdateShiftsBatch(updates []ShiftBatchUpdate, planID int64) (*mode
 
 			// Skip if no fields to update
 			if len(setClauses) == 0 {
-				result.Failed = append(result.Failed, model.BatchItemError{
-					Index: i,
-					Error: "no fields to update",
-					Code:  "invalid_input",
-				})
+				fail(i, "invalid_input", "no fields to update")
 				continue
 			}
 
@@ -283,53 +261,20 @@ func (db *DB) UpdateShiftsBatch(updates []ShiftBatchUpdate, planID int64) (*mode
 			var change *ShiftTimeChange
 			if update.StartTime != nil || update.Duration != nil {
 				c, err := shiftTimeInTx(tx, update.ID)
-				switch {
-				case errors.Is(err, sql.ErrNoRows): // the update below reports not_found
-				case err != nil:
-					result.Failed = append(result.Failed, model.BatchItemError{
-						Index: i,
-						Error: fmt.Sprintf("failed to read shift: %v", err),
-						Code:  "db_error",
-					})
-					continue
-				default:
-					if update.StartTime != nil {
-						c.NewStart = *update.StartTime
-					}
-					if update.Duration != nil {
-						c.NewDuration = *update.Duration
-					}
-					change = &c
+				if err != nil {
+					return fmt.Errorf("failed to read shift: %w", err)
 				}
+				if update.StartTime != nil {
+					c.NewStart = *update.StartTime
+				}
+				if update.Duration != nil {
+					c.NewDuration = *update.Duration
+				}
+				change = &c
 			}
 
-			res, err := tx.Exec(query, args...)
-			if err != nil {
-				result.Failed = append(result.Failed, model.BatchItemError{
-					Index: i,
-					Error: fmt.Sprintf("failed to update shift: %v", err),
-					Code:  "db_error",
-				})
-				continue
-			}
-
-			rows, err := res.RowsAffected()
-			if err != nil {
-				result.Failed = append(result.Failed, model.BatchItemError{
-					Index: i,
-					Error: fmt.Sprintf("failed to get rows affected: %v", err),
-					Code:  "db_error",
-				})
-				continue
-			}
-
-			if rows == 0 {
-				result.Failed = append(result.Failed, model.BatchItemError{
-					Index: i,
-					Error: "shift not found",
-					Code:  "not_found",
-				})
-				continue
+			if _, err := tx.Exec(query, args...); err != nil {
+				return fmt.Errorf("failed to update shift %d: %w", update.ID, err)
 			}
 
 			result.Success = append(result.Success, update.ID)
@@ -337,10 +282,22 @@ func (db *DB) UpdateShiftsBatch(updates []ShiftBatchUpdate, planID int64) (*mode
 				changes = append(changes, *change)
 			}
 		}
-
+		if rejected {
+			return ErrBatchRejected
+		}
+		if len(result.Failed) > 0 {
+			return errBatchRollback
+		}
 		return nil
 	})
 
+	if errors.Is(err, errBatchRollback) {
+		result.Success = []int64{}
+		return result, nil, nil
+	}
+	if errors.Is(err, ErrBatchRejected) {
+		return nil, nil, err
+	}
 	if err != nil {
 		db.logError("UpdateShiftsBatch", err, len(updates))
 		return nil, nil, err
@@ -349,8 +306,8 @@ func (db *DB) UpdateShiftsBatch(updates []ShiftBatchUpdate, planID int64) (*mode
 	return result, changes, nil
 }
 
-// DeleteShiftsBatch deletes multiple shifts in a single transaction.
-// It validates all IDs first, then deletes them.
+// DeleteShiftsBatch deletes multiple shifts, all or nothing: if any item fails, nothing is
+// deleted and Success is empty.
 func (db *DB) DeleteShiftsBatch(shiftIDs []int64, planID int64) (*model.BatchResult[int64], error) {
 	result := &model.BatchResult[int64]{
 		Success: []int64{},
@@ -361,70 +318,39 @@ func (db *DB) DeleteShiftsBatch(shiftIDs []int64, planID int64) (*model.BatchRes
 		return result, nil
 	}
 
-	// Pre-validate all shift IDs belong to the plan
-	for i, shiftID := range shiftIDs {
-		belongs, err := db.VerifyShiftBelongsToPlan(shiftID, planID)
-		if err != nil {
-			result.Failed = append(result.Failed, model.BatchItemError{
-				Index: i,
-				Error: fmt.Sprintf("failed to verify shift ownership: %v", err),
-				Code:  "db_error",
-			})
-			continue
-		}
-		if !belongs {
-			result.Failed = append(result.Failed, model.BatchItemError{
-				Index: i,
-				Error: "shift not found in this plan",
-				Code:  "not_found",
-			})
-		}
-	}
-
-	// If any validation failed, return early without deleting anything
-	if len(result.Failed) > 0 {
-		return result, nil
-	}
-
-	// All validations passed, delete shifts in a transaction
 	err := db.transaction(func(tx *sql.Tx) error {
 		for i, shiftID := range shiftIDs {
 			// Participants are deleted automatically via CASCADE
-			res, err := tx.Exec("DELETE FROM shifts WHERE id = ?", shiftID)
+			res, err := tx.Exec(
+				"DELETE FROM shifts WHERE id = ? AND type_id IN (SELECT id FROM shift_types WHERE plan_id = ?)",
+				shiftID, planID)
 			if err != nil {
-				result.Failed = append(result.Failed, model.BatchItemError{
-					Index: i,
-					Error: fmt.Sprintf("failed to delete shift: %v", err),
-					Code:  "db_error",
-				})
-				continue
+				return fmt.Errorf("failed to delete shift %d: %w", shiftID, err)
 			}
-
 			rows, err := res.RowsAffected()
 			if err != nil {
-				result.Failed = append(result.Failed, model.BatchItemError{
-					Index: i,
-					Error: fmt.Sprintf("failed to get rows affected: %v", err),
-					Code:  "db_error",
-				})
-				continue
+				return fmt.Errorf("failed to get rows affected: %w", err)
 			}
-
 			if rows == 0 {
 				result.Failed = append(result.Failed, model.BatchItemError{
 					Index: i,
-					Error: "shift not found",
+					Error: "shift not found in this plan",
 					Code:  "not_found",
 				})
 				continue
 			}
-
 			result.Success = append(result.Success, shiftID)
 		}
-
+		if len(result.Failed) > 0 {
+			return errBatchRollback
+		}
 		return nil
 	})
 
+	if errors.Is(err, errBatchRollback) {
+		result.Success = []int64{}
+		return result, nil
+	}
 	if err != nil {
 		db.logError("DeleteShiftsBatch", err, len(shiftIDs))
 		return nil, err

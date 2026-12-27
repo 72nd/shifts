@@ -1,6 +1,7 @@
 package web
 
 import (
+	"errors"
 	"net/http"
 	"strconv"
 	"strings"
@@ -373,8 +374,28 @@ func (s *Server) handleBatchUpdateShifts(w http.ResponseWriter, r *http.Request)
 	// Map to DB models
 	updates := BatchShiftUpdateRequestToBatchUpdates(req.Shifts)
 
+	// Checks against the stored shifts, with the same field errors as a single edit
+	rejected := validation.NewResult()
+	check := func(i int, expNeeds model.ExpNeeds, active int) bool {
+		required := updates[i].Required
+		if required == nil {
+			return true
+		}
+		item := validation.NewResult()
+		validation.ValidateExperienceNeeds(expNeeds, *required, plan, item)
+		if *required == 0 && active > 0 {
+			item.AddInvalid("required", "A shift with participants cannot become a placeholder")
+		}
+		rejected.MergeWithPrefix(item, "shifts["+strconv.Itoa(i)+"].")
+		return !item.HasErrors()
+	}
+
 	// Call DB layer
-	result, changes, err := s.db.UpdateShiftsBatch(updates, plan.ID)
+	result, changes, err := s.db.UpdateShiftsBatch(updates, plan.ID, check)
+	if errors.Is(err, db.ErrBatchRejected) {
+		s.respondValidationError(w, rejected)
+		return
+	}
 	if err != nil {
 		s.RespondWithError(w, NewAppError(
 			ErrDatabaseError,
@@ -413,6 +434,14 @@ func (s *Server) handleBatchDeleteShifts(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
+	// Describe the shifts for the activity log while they still exist
+	snaps := map[int64]activityShift{}
+	if s.auth.Enabled {
+		for _, id := range req.ShiftIDs {
+			snaps[id] = s.shiftSnapshot(plan.ID, id)
+		}
+	}
+
 	// Call DB layer
 	result, err := s.db.DeleteShiftsBatch(req.ShiftIDs, plan.ID)
 	if err != nil {
@@ -428,6 +457,14 @@ func (s *Server) handleBatchDeleteShifts(w http.ResponseWriter, r *http.Request)
 	// Track metrics for successful deletions
 	shiftsDeletedTotal.WithLabelValues(planLabel(plan)).Add(float64(len(result.Success)))
 	s.notifyPlanChanged(plan.ID, scopeShifts)
+	if s.auth.Enabled {
+		entries := make([]db.ActivityEntry, 0, len(result.Success))
+		for _, id := range result.Success {
+			snap := snaps[id]
+			entries = append(entries, s.activityEntry(r, db.ActivityShiftDeleted, &snap, "", true))
+		}
+		s.recordActivity(plan.ID, entries...)
+	}
 
 	// Map response
 	response := BatchDeleteResultToResponse(result)
