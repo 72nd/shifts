@@ -514,7 +514,9 @@ The popover of a shift in timetable and timeline now shows how long the shift la
 - **Enhancement: Duration in the shift popover** The popover of a shift in timetable and timeline shows its length next to the time.
 
 
-## v0.35.0
+## v0.35.0 – Clearer type filter and overlap warnings
+
+Shift types that are not selected in the filter now disappear from timetable and timeline too, and overlaps of 20 minutes or less between shifts of different types raise the overlap warning again. With coordination switched on, admins see the fixed and total signed-up hours of a person in the person details and in "Distribute". Operators do not need to do anything when updating.
 
 - **Fix: Missing overlap warning between shift types** A person signed up for two shifts of different types that overlap by 20 minutes or less now gets the overlap warning. Only shifts of one type count as a handover.
 - **Enhancement: Type filter hides shift types** With shift types selected in the filter, timetable and timeline no longer draw the other types as dimmed columns and rows but leave them out, as the list views already did.
