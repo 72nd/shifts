@@ -50,6 +50,7 @@
  * @property {number|null} targetMin   own target, else plan default
  * @property {boolean} prefersLongDays
  * @property {number} hours            hours of all Einsätze
+ * @property {number} signedHours      hours of all entries that are not declined (Einsätze and open wishes)
  * @property {number} load             hours × load factor
  * @property {number} popularReceived  Einsätze in popular shifts
  * @property {number} veryPopularReceived  Einsätze in very popular shifts
@@ -194,6 +195,7 @@ function buildFromParts(ctx, parts) {
         targetMin,
         prefersLongDays: !!row?.prefers_long_days,
         hours: 0,
+        signedHours: 0,
         load: 0,
         popularReceived: 0,
         veryPopularReceived: 0,
@@ -261,6 +263,7 @@ function buildFromParts(ctx, parts) {
         continue;
       }
       cs.occupancy++;
+      person.signedHours += cs.minutes / 60;
       const conflict = doubleWishes.has(`${p.shiftId}|${p.key}`);
       if (isEinsatz(p.status, popular, locked) && !conflict) {
         cs.assigned.push(p.key);

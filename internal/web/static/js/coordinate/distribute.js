@@ -135,11 +135,15 @@ document.addEventListener('alpine:init', () => {
             return { shown: all.slice(0, REASONS_SHOWN), rest: all.slice(REASONS_SHOWN) };
         },
 
-        /** "3 / 8 h" or "3 h"; fmt formats a number in the UI language. */
+        /** Fixed of signed up, "3 / 8 h"; fmt formats a number in the UI language. */
         hoursText(person, fmt) {
-            return person.targetMin
-                ? this.$t('coord.hours_of_target', { hours: fmt(person.hours), target: fmt(person.targetMin / 60) })
-                : this.$t('coord.hours_only', { hours: fmt(person.hours) });
+            return this.$t('coord.hours_fixed_signed', { fixed: fmt(person.hours), signed: fmt(person.signedHours) });
+        },
+
+        /** What the two numbers mean, plus the person's target if there is one. */
+        hoursTitle(person, fmt) {
+            const label = this.$t('coord.hours_fixed_signed_label');
+            return person.targetMin ? `${label} · ${this.$t('coord.target_hours')}: ${fmt(person.targetMin / 60)}` : label;
         },
 
         /** Overbooked shifts get a "+" in front so the meaning does not rest on the colour. */

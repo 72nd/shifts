@@ -517,3 +517,4 @@ The popover of a shift in timetable and timeline now shows how long the shift la
 ## v0.35.0
 
 - **Fix: Missing overlap warning between shift types** A person signed up for two shifts of different types that overlap by 20 minutes or less now gets the overlap warning. Only shifts of one type count as a handover.
+- **Enhancement: Fixed and signed-up hours** With coordination switched on, admins see the fixed and the total signed-up hours of a person in the person details and next to assigned people and candidates in "Distribute".

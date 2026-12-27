@@ -5,6 +5,7 @@
 // Rendering lives in templates/partials/person-popover.html.
 
 import { personLines } from './field-values.js';
+import { buildModel } from './coordinate/model.js';
 import { personKey } from './stats/compute.js';
 import { popoverPosition } from './popover-position.js';
 
@@ -91,10 +92,24 @@ export function personInfoState() {
                 result = { error: true };
             }
             if (current !== request) return;
-            const lines = result.person
+            const stored = result.person
                 ? personLines(this.plan, result.person, this.$locale(), key => this.$t(`coord.${key}`))
                 : [];
+            const hours = result.error ? [] : this.personHoursLines(name);
+            const lines = [...hours, ...stored];
             this.personInfo = { name, loading: false, error: result.error, lines };
+        },
+
+        /** Fixed / signed up hours, by the rules of the coordination; nothing for a person without entries. */
+        personHoursLines(name) {
+            const person = buildModel(this.plan, this.shiftTypes, []).persons.get(personKey(name));
+            if (!person) return [];
+            const fmt = new Intl.NumberFormat(this.$locale(), { maximumFractionDigits: 1 });
+            return [{
+                id: 'hours',
+                label: this.$t('coord.hours_fixed_signed_label'),
+                value: this.$t('coord.hours_fixed_signed', { fixed: fmt.format(person.hours), signed: fmt.format(person.signedHours) }),
+            }];
         },
 
         // --- Inside the shift popover (timetable, timeline) ---

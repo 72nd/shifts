@@ -157,7 +157,8 @@
                                 {{ template "coord-jump" "model.persons.get(key)" }}
                                 <span class="contents" x-show="model.experience.field && model.persons.get(key).level >= 0">{{ template "coord-level-badge" "model.persons.get(key).level" }}</span>
                                 <span class="badge badge-ghost badge-xs shrink-0" x-show="part(selectedShift?.id, key)?.addedByAdmin" x-text="$t('coord.added_by_coordination')"></span>
-                                <span class="ml-auto flex gap-1 shrink-0">
+                                {{ template "coord-person-hours" "model.persons.get(key)" }}
+                                <span class="flex gap-1 shrink-0">
                                     <button type="button" class="btn btn-xs min-h-11 lg:min-h-7" :class="{ 'loading': pendingKey === key }" :disabled="busy"
                                         x-show="part(selectedShift?.id, key)?.status === 'assigned'"
                                         @click="apply(resetOps(selectedShift, model.persons.get(key).name, part(selectedShift.id, key)), { pending: key })"
@@ -221,7 +222,7 @@
                                             <span aria-hidden="true">⇄</span><span aria-hidden="true" x-text="r.c.alsoInterested.length"></span>
                                             <span class="sr-only" x-text="$t('coord.also_interested_short', { shifts: r.c.alsoInterested.map(id => shiftLabel(model.shifts.get(id))).join(', ') })"></span>
                                         </span>
-                                        <span class="ml-auto shrink-0 text-xs text-base-content/70 tabular-nums whitespace-nowrap" x-text="hoursText(model.persons.get(r.c.key), n => number(n))"></span>
+                                        {{ template "coord-person-hours" "model.persons.get(r.c.key)" }}
                                         <span class="inline-flex items-center gap-0.5 text-warning shrink-0" tabindex="0" x-show="r.c.warnings.length || r.c.impacts.length"
                                             :title="candidateNotes(r.c)"
                                             @mouseenter="hoverShiftId = r.c.impacts[0]?.params.shiftId ?? null" @mouseleave="hoverShiftId = null"
@@ -286,4 +287,12 @@
 
     </div>
 </div>
+{{ end }}
+
+{{ define "coord-person-hours" }}
+{{/* Fixed / signed up hours at the right end of a person's row. Parameter: JS expression of the model person. */}}
+<span class="ml-auto shrink-0 text-xs text-base-content/70 tabular-nums whitespace-nowrap" :title="hoursTitle({{ . }}, n => number(n))">
+    <span class="sr-only" x-text="$t('coord.hours_fixed_signed_label')"></span>
+    <span x-text="hoursText({{ . }}, n => number(n))"></span>
+</span>
 {{ end }}
