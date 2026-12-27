@@ -240,6 +240,7 @@ document.addEventListener('alpine:init', () => {
 
             /** Header of a box: "3/4", with "+1" when over the need. */
             boxCount(b) {
+                if (b.required === 0) return ''; // placeholder
                 const need = b.required < 0 ? '∞' : b.required;
                 const diff = b.required < 0 ? 0 : b.einsaetze - b.required;
                 return `${b.einsaetze}/${need}${diff > 0 ? ` +${diff}` : diff < 0 ? ` −${-diff}` : ''}`;
@@ -533,6 +534,7 @@ document.addEventListener('alpine:init', () => {
                 this.dragging = null;
                 this.dragOver = null;
                 if (!who) return;
+                if (this.labModel.shifts.get(shiftId)?.placeholder) return;
                 this.commit(moveOps(Alpine.raw(this.live), this.labModel, who.key, who.name, who.from, shiftId));
                 if (this.picked) {
                     this.announce = this.$t('coord.lab_dropped', { name: who.name, shift: this.labShiftLabel(shiftId) });

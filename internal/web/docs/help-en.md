@@ -25,6 +25,7 @@ The programme was developed because previous shift planning tools did not meet t
 - Shifts
     - Have a defined start time and duration.
     - The number of required helpers can be specified. In addition, it is possible to create shifts with unlimited participant numbers. This can be helpful for "All Hands on Deck" situations such as breakdown.
+    - With 0 helpers a shift is a placeholder: it is shown greyed out in the plan, for example for a delivery or a changeover. Nobody can sign up or be assigned, and it counts neither in the statistics nor in the occupancy filters.
     - Like shift types, individual shifts can also be provided with a description text (optionally in Markdown). This allows, for example, the acts or bands appearing during this time to be communicated.
 - Filters: The shift plan can be extensively filtered. Specific shift types can be selectively shown and hidden, or filtered according to the occupancy status of the shifts. Filtering by the names of individual helpers is also possible.
 - Internationalisation: The application is currently available in German and English.
@@ -188,6 +189,7 @@ The example creates a shift from 10 to 14 and one from 14 to 18 on each of the f
 | `10-12, 14-16` | several times with commas |
 | `10-14 3` | three participants |
 | `10-14 -1` | unlimited participants |
+| `10-14 0` | placeholder without sign-ups |
 | `10-14 @Bar @Entrance` | one shift for each of the two shift types |
 
 **Days without spaces:** The days are the first word of the line, so `1,3` and not `1, 3`.
@@ -394,7 +396,7 @@ An overview of where it gets tight: shift types as rows, days as columns. Each c
 
 ### Coordination: Occupancy Heatmap (PDF)
 
-When is how much covered where? One overview per day: shift types as rows, times as columns (hourly, or half or quarter hours when shifts start then). Each cell shows signed up and needed places of all shifts of the type running at that time: nobody (red frame), partial (blue steps with a gauge at the left edge), full (dark), overbooked (orange with double frame, the number stays "signed up/needed"), unlimited (∞) and locked shifts (padlock). If one shift in a cell is overbooked while another is not full, the cell shows as partly covered, the number counts only places taken, and a small orange square at the bottom right marks the overbooking. A shift with 0 places is a normal shift (every sign-up is an overbooking); only "any number" is unlimited. Shifts after midnight belong to the previous day until the plan's day boundary. No names; only available when the coordination is switched on; paper A4 or A3 landscape. Filters do not apply.
+When is how much covered where? One overview per day: shift types as rows, times as columns (hourly, or half or quarter hours when shifts start then). Each cell shows signed up and needed places of all shifts of the type running at that time: nobody (red frame), partial (blue steps with a gauge at the left edge), full (dark), overbooked (orange with double frame, the number stays "signed up/needed"), unlimited (∞) and locked shifts (padlock). If one shift in a cell is overbooked while another is not full, the cell shows as partly covered, the number counts only places taken, and a small orange square at the bottom right marks the overbooking. Placeholders (0 places) are not counted; where only a placeholder runs, the cell is grey and has no number. Shifts after midnight belong to the previous day until the plan's day boundary. No names; only available when the coordination is switched on; paper A4 or A3 landscape. Filters do not apply.
 
 [![Example heatmap: shift types as rows, times of day as columns, cells with staffing and demand](/images/export-heatmap-en.png)](/images/export-heatmap-en.png)
 

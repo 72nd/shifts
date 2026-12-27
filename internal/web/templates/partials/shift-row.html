@@ -3,7 +3,7 @@
 <tbody x-data="{ isExpanded: false{{ if . }}, get type() { return this.typeOfShift(this.shift); }{{ end }} }" class="group" :class="{ 'is-mine': isMyShift(shift) }" :data-shift-id="shift.id">
     <!-- Main shift row -->
     <tr class="hover:bg-base-300/50 border-b border-base-content/20" 
-        :class="{ 'border-b-0': isExpanded || index === dateGroup.shifts.length - 1, 'cursor-pointer': shiftHasDetails(shift), 'shift-changed': isRecentlyChanged(shift.id), 'bg-warning/10': shiftHasCollision(shift.id) }"
+        :class="{ 'border-b-0': isExpanded || index === dateGroup.shifts.length - 1, 'cursor-pointer': shiftHasDetails(shift), 'shift-changed': isRecentlyChanged(shift.id), 'bg-warning/10': shiftHasCollision(shift.id), 'shift-placeholder': shift.required === 0 }"
         @click="shiftHasDetails(shift) && (isExpanded = !isExpanded)">
         <td class="align-middle px-2 md:px-4 py-1 md:py-2">
             <span class="sr-only" x-show="isMyShift(shift)" x-text="$t('shift_plans.view.shift_mine')"></span>
@@ -123,9 +123,9 @@
                     </a>
                     <!-- Join: the row's main action -->
                     <button @click.stop="openJoinModal(shift)"
+                        :class="{ 'invisible': shift.required === 0, 'btn-disabled': (shift.is_locked && !isAdmin) || (!plan.collaborative_mode && shift.required !== -1 && shift.participants?.length >= shift.required) }"
                         :disabled="(shift.is_locked && !isAdmin) || (!plan.collaborative_mode && shift.required !== -1 && shift.participants?.length >= shift.required)"
                         class="btn btn-outline btn-success btn-square"
-                        :class="{ 'btn-disabled': (shift.is_locked && !isAdmin) || (!plan.collaborative_mode && shift.required !== -1 && shift.participants?.length >= shift.required) }"
                         :aria-label="$t('shift_plans.view.join')" :title="$t('shift_plans.view.join')">
                         {{ template "icon-plus" "" }}
                     </button>

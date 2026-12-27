@@ -11,6 +11,9 @@ var (
 	// ErrShiftFull is returned when trying to add a participant to a full shift
 	ErrShiftFull = errors.New("shift is already full")
 
+	// ErrShiftPlaceholder is returned when someone is to be assigned to a shift with 0 places
+	ErrShiftPlaceholder = errors.New("shift is a placeholder without places")
+
 	// ErrParticipantExists is returned when a participant with the same name already exists in a shift
 	ErrParticipantExists = errors.New("participant already exists in this shift")
 
@@ -30,7 +33,7 @@ var (
 	ErrSchemaTooNew = errors.New("database schema is newer than this version of the software")
 
 	// ErrInvalidRequired is returned when the required field has an invalid value
-	ErrInvalidRequired = errors.New("required participants must be either -1 for unlimited or a positive number")
+	ErrInvalidRequired = errors.New("required participants must be -1 (unlimited), 0 (placeholder) or a positive number")
 
 	// ErrShiftLocked is returned when a sign-up or removal hits a shift that was locked in the meantime
 	ErrShiftLocked = errors.New("shift is locked")

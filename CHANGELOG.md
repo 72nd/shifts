@@ -493,3 +493,5 @@ The plan settings have a new option to switch off the handover display, so that 
 
 
 ## v0.33.0
+
+- **Feature: Placeholder shifts** A shift can now have 0 participants. It is shown greyed out in all views and PDF exports, nobody can sign up or be assigned to it, and it does not count in statistics or occupancy filters. Use it for deliveries, changeovers and other information around the shift plan.

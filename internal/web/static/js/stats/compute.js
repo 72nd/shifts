@@ -211,7 +211,7 @@ function normaliseShifts(plan, types, now, boundary) {
     const typeTitle = { de: type.title_de || type.title_en || '', en: type.title_en || type.title_de || '' };
     for (const s of type.shifts || []) {
       const start = parseDateTime(s.start_time);
-      if (!start) continue;
+      if (!start || s.required === 0) continue; // placeholders are no shifts
       const minutes = s.duration || 0;
       const end = addMinutes(start, minutes);
       const unlimited = s.required === -1;

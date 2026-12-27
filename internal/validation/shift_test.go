@@ -112,8 +112,8 @@ var shiftCases = []shiftCase{
 	}(),
 	func() shiftCase {
 		c := validShiftCase()
-		c.name = "required zero"
-		c.required = 0
+		c.name = "required missing"
+		c.required = model.RequiredMissing
 		c.want = []string{"required"}
 		return c
 	}(),
@@ -390,12 +390,12 @@ func TestBatchShiftUpdate(t *testing.T) {
 		{"duration zero", model.BatchShiftUpdateItem{ID: 5, Duration: ptrInt(0)}, []string{"shifts[0].duration"}},
 		{"duration max", model.BatchShiftUpdateItem{ID: 5, Duration: ptrInt(MaxShiftDuration)}, nil},
 		{"duration over max", model.BatchShiftUpdateItem{ID: 5, Duration: ptrInt(MaxShiftDuration + 1)}, []string{"shifts[0].duration"}},
-		{"required zero", model.BatchShiftUpdateItem{ID: 5, Required: ptrInt(0)}, []string{"shifts[0].required"}},
+		{"required zero is a placeholder", model.BatchShiftUpdateItem{ID: 5, Required: ptrInt(0)}, nil},
 		{"required unlimited", model.BatchShiftUpdateItem{ID: 5, Required: ptrInt(-1)}, nil},
 		{"required below -1", model.BatchShiftUpdateItem{ID: 5, Required: ptrInt(-3)}, []string{"shifts[0].required"}},
 		{"comment de too long", model.BatchShiftUpdateItem{ID: 5, CommentDE: ptrStr(strings.Repeat("a", MaxCommentLength+1))}, []string{"shifts[0].comment_de"}},
 		{"comment en at limit", model.BatchShiftUpdateItem{ID: 5, CommentEN: ptrStr(strings.Repeat("a", MaxCommentLength))}, nil},
-		{"several errors", model.BatchShiftUpdateItem{ID: 0, Duration: ptrInt(0), Required: ptrInt(0)},
+		{"several errors", model.BatchShiftUpdateItem{ID: 0, Duration: ptrInt(0), Required: ptrInt(-2)},
 			[]string{"shifts[0].id", "shifts[0].duration", "shifts[0].required"}},
 	}
 	for _, tt := range tests {

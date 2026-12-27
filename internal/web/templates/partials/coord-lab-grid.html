@@ -33,7 +33,7 @@
                                 <template x-for="b in lane" :key="b.cs.id">
                                     <section class="row-start-1 min-w-0 mx-0.5 rounded-inner border bg-base-100 p-1 space-y-1"
                                         :aria-label="shiftLabel(b.cs)"
-                                        :class="[dragOver === b.cs.id ? 'ring-2 ring-primary' : '', b.required >= 0 && b.einsaetze > b.required ? 'border-warning' : 'border-base-content/20']"
+                                        :class="[b.cs.placeholder ? '!bg-base-300 text-base-content/50' : '', dragOver === b.cs.id ? 'ring-2 ring-primary' : '', b.required >= 0 && b.einsaetze > b.required ? 'border-warning' : 'border-base-content/20']"
                                         :style="{ gridColumn: (b.gridStart + 1) + ' / span ' + b.gridSpan }"
                                         @dragover="overBox($event, b.cs.id)" @dragleave="leaveBox($event, b.cs.id)" @drop.prevent="dropOn(b.cs.id)">
                                         <div class="flex flex-wrap items-center gap-x-1.5 text-xs">

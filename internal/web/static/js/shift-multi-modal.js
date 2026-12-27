@@ -63,7 +63,7 @@ export class ShiftMultiModal extends Modal {
             boundary: this.parent.planDayBoundary,
             types: this.types(),
             typeId: this.type_id ? parseInt(this.type_id, 10) : null,
-            required: required >= 1 || required === -1 ? required : null
+            required: required >= -1 ? required : null
         };
     }
 

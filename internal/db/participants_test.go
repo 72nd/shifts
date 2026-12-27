@@ -89,7 +89,7 @@ func TestLockedShift(t *testing.T) {
 	}
 }
 
-// TestCreateShiftRejectsInvalidRequired checks the required field: -1 (unlimited) or at least 1.
+// TestCreateShiftRejectsInvalidRequired checks the required field: -1 (unlimited), 0 (placeholder) or more.
 func TestCreateShiftRejectsInvalidRequired(t *testing.T) {
 	d := newTestDB(t)
 	plan := newTestPlan(t, d)
@@ -97,7 +97,7 @@ func TestCreateShiftRejectsInvalidRequired(t *testing.T) {
 	if err := d.QueryRow("SELECT id FROM shift_types WHERE plan_id = ? LIMIT 1", plan.ID).Scan(&typeID); err != nil {
 		t.Fatalf("find shift type: %v", err)
 	}
-	for _, required := range []int{0, -2} {
+	for _, required := range []int{-2, -3} {
 		_, err := d.CreateShift(NewShift{TypeID: typeID, StartTime: mustDateTime(t, "2026-07-01T09:00:00"), Duration: 60, Required: required})
 		if !errors.Is(err, ErrInvalidRequired) {
 			t.Errorf("required %d: err = %v, want ErrInvalidRequired", required, err)

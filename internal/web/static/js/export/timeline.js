@@ -31,8 +31,8 @@
 //   when too narrow two lines (time, number); when still too narrow only the number; when even that does not fit the
 //   number is printed to the right of the bar if the lane is free there, else omitted (the bar and its position on
 //   the axis still say when). A locked shift reserves room for the padlock.
-// - Unlimited means required < 0 only; required = 0 is a normal shift with 0 places (0/0 draws as full, any sign-up as
-//   overbooked). Border widths come from `BORDER` in tokens.js.
+// - Unlimited means required < 0 only; required = 0 is a placeholder: grey bar with its time, no count.
+//   Border widths come from `BORDER` in tokens.js.
 // - Inner padding: text in an overbooked bar starts 5 pt from the edge (clear of the double frame), the padlock moves
 //   with it. The fill edge line of a partial bar is left out where it would cross the text. Names are never cut
 //   mid-word below 4 letters: such a name is left out and the last line ends in "…".
@@ -243,12 +243,13 @@ function header({ planTitle, period, logoSvg, messages }) {
 
 // ---- bars ----
 
-/** State of a shift: unlimited (required < 0), empty (nobody), partial, full or over (more sign-ups than places). */
+/** State of a shift: unlimited (required < 0), placeholder (required = 0), empty (nobody), partial, full or over (more sign-ups than places). */
 function classify(item) {
     const required = item.shift.required;
-    if (required < 0) return { kind: 'unlimited', count: item.filled }; // required = 0 is a normal shift with 0 places
-    const kind = required > 0 && item.filled === 0 ? 'empty' : item.filled < required ? 'partial' : item.filled > required ? 'over' : 'full';
-    return { kind, ratio: required > 0 ? Math.min(1, item.filled / required) : 1, filled: item.filled, need: required };
+    if (required < 0) return { kind: 'unlimited', count: item.filled };
+    if (required === 0) return { kind: 'placeholder' };
+    const kind = item.filled === 0 ? 'empty' : item.filled < required ? 'partial' : item.filled > required ? 'over' : 'full';
+    return { kind, ratio: Math.min(1, item.filled / required), filled: item.filled, need: required };
 }
 
 /** Vertical edge line of the fill at `ex` (bar top `y`, height `h`), left out where it would run through text (`cuts` = y bands). */
@@ -283,6 +284,9 @@ function barShapes(c, x, y, w, h, tint, cuts = []) {
                 rect(x + BORDER.mid / 2, y + BORDER.mid / 2, w - BORDER.mid, h - BORDER.mid, { color: null, lineWidth: BORDER.mid, lineColor: INK }),
                 ...(w > 8 && h > 8 ? [rect(x + 3, y + 3, w - 6, h - 6, { color: null, lineWidth: LINE, lineColor: INK })] : []));
             break;
+        case 'placeholder':
+            items.push(rect(x, y, w, h, { color: GRAY.fill, lineWidth: LINE, lineColor: GRAY.line }));
+            break;
         default: // full
             items.push(rect(x, y, w, h, { color: tint }), rect(x, y, w, h, { color: null, lineWidth: LINE, lineColor: INK }));
     }
@@ -291,6 +295,7 @@ function barShapes(c, x, y, w, h, tint, cuts = []) {
 
 /** Segments of the occupancy text: the number, for unlimited shifts the infinity sign and the number of sign-ups. */
 function occupancy(c) {
+    if (c.kind === 'placeholder') return []; // no places, no count: the grey bar says it
     if (c.kind === 'unlimited') return [{ sym: 'inf', w: INF_W }, { s: String(c.count), bold: true }];
     return [{ s: c.filled + '/' + c.need + (c.kind === 'over' ? '+' : ''), bold: true }];
 }
@@ -338,7 +343,10 @@ function barText(item, c, w, timeText, withNames, pad) {
     const tw = segsW(time);
     const ow = segsW(occ);
     let lines;
-    if (avail >= tw + GAP + ow) lines = [[...time, { sym: 'gap', w: GAP }, ...occ]];
+    if (!occ.length) {
+        if (avail < tw) return [];
+        lines = [time];
+    } else if (avail >= tw + GAP + ow) lines = [[...time, { sym: 'gap', w: GAP }, ...occ]];
     else if (avail >= Math.max(tw, ow)) lines = [time, occ];
     else if (avail >= ow) lines = [occ];
     else return [];
@@ -372,6 +380,7 @@ function legend(messages, withNames, withProgram, axisNote) {
         [{ kind: 'full' }, 'timeline_full'],
         [{ kind: 'over' }, 'timeline_over'],
         [{ kind: 'unlimited' }, 'unlimited'],
+        [{ kind: 'placeholder' }, 'placeholder'],
     ];
     const columns = [];
     for (const [c, key] of samples) {
@@ -477,7 +486,7 @@ function dayBlock(date, rows, { plan, lang, multi, messages, boundary, paper, co
                 // number to the right of the bar, if the lane is free there
                 const segs = occupancy(b.c);
                 const next = bars.filter((o) => o !== b && o.item.laneIndex === b.item.laneIndex && o.x >= b.x + b.w).reduce((m, o) => Math.min(m, o.x), gridW);
-                if (b.x + b.w + 2 + segsW(segs) <= next - 2) emitLine(segs, b.x + b.w + 2, top, shapes, texts);
+                if (segs.length && b.x + b.w + 2 + segsW(segs) <= next - 2) emitLine(segs, b.x + b.w + 2, top, shapes, texts);
             }
         }
         const place = pick(type, 'location', lang, multi);

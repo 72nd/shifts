@@ -15,6 +15,7 @@
 //   longer than one line, or a name longer than two lines at 9 pt, ends with an ellipsis.
 // - Fixed shifts: note "Fixed", free places grey and hatched. Places beyond the required number
 //   are hatched too.
+// - Placeholders (0 places): note "placeholder" under the time, every field hatched.
 // - Unlimited shifts: note with infinity sign, no hatching, free fields across the whole row. The names fill rows
 //   from the left; one full reserve row is always left free (at least two rows).
 // - Experience requirements are not printed.
@@ -91,7 +92,8 @@ export function buildPoster(data, opts, messages, logoSvg) {
 /** Number of places printed for a shift (unlimited shifts get free lines for new entries). */
 function slotCount(shift, names) {
     if (shift.required === -1) return Math.max(names.length + 2, 4);
-    return Math.max(shift.required, names.length);
+    // A placeholder (0 places) still gets one hatched row
+    return Math.max(shift.required, names.length, 1);
 }
 
 const cut = (text, max) => (text.length > max ? text.slice(0, max - 1) + '…' : text);
@@ -194,7 +196,8 @@ function buildSheet(c) {
         // Small note under the time: fixed shifts take no more entries, unlimited ones take any number.
         const note = shift.is_locked
             ? t(messages, 'shift_plans.view.shift_locked')
-            : unlimited ? t(messages, 'export_pdf.unlimited') : '';
+            : unlimited ? t(messages, 'export_pdf.unlimited')
+            : shift.required === 0 ? t(messages, 'export_pdf.placeholder') : '';
         const comment = shortenComment(pickPlain(shift, 'comment', lang, multi), timeWidth);
 
         // The time column stacks time, note and comment. If that is taller than the rows of the
@@ -221,7 +224,7 @@ function buildSheet(c) {
             for (let k = 0; k < nCols; k++) {
                 const slot = sub * nCols + k;
                 // Places beyond the required number, and free places of a fixed shift, are not available.
-                if (slot >= slots || (shift.is_locked && !names[slot])) {
+                if (slot >= slots || ((shift.is_locked || shift.required === 0) && !names[slot])) {
                     row.push(hatchedCell(personWidth, rowHeight - ROW_OVERHEAD));
                 } else {
                     row.push(nameCell(names[slot], personWidth));

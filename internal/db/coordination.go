@@ -35,24 +35,27 @@ type CoordinationResult struct {
 // ApplyCoordinationOps applies all operations and locks in one transaction (all or nothing).
 // For each operation the participation is looked up by normalised name; an existing one gets
 // the new status (or is removed), otherwise one is created with added_by_admin set. There is
-// no capacity check. All shifts must belong to the plan, otherwise ErrNotFound is returned.
+// no capacity check, but nobody can be signed up or assigned to a placeholder. All shifts must belong to the plan, otherwise ErrNotFound is returned.
 // Names must be validated by the caller.
 func (db *DB) ApplyCoordinationOps(planID int64, ops []CoordinationOp, lock []int64) (*CoordinationResult, error) {
 	result := &CoordinationResult{Created: []CreatedParticipation{}}
 	err := db.transaction(func(tx *sql.Tx) error {
 		// Shifts of the plan, and the existing participations per shift
-		rows, err := tx.Query(`SELECT s.id FROM shifts s JOIN shift_types st ON s.type_id = st.id WHERE st.plan_id = ?`, planID)
+		rows, err := tx.Query(`SELECT s.id, s.required FROM shifts s JOIN shift_types st ON s.type_id = st.id WHERE st.plan_id = ?`, planID)
 		if err != nil {
 			return fmt.Errorf("failed to query shifts: %w", err)
 		}
 		inPlan := map[int64]bool{}
+		placeholder := map[int64]bool{}
 		for rows.Next() {
 			var id int64
-			if err := rows.Scan(&id); err != nil {
+			var required int
+			if err := rows.Scan(&id, &required); err != nil {
 				rows.Close()
 				return fmt.Errorf("failed to scan shift: %w", err)
 			}
 			inPlan[id] = true
+			placeholder[id] = required == 0
 		}
 		rows.Close()
 		if err := rows.Err(); err != nil {
@@ -61,6 +64,10 @@ func (db *DB) ApplyCoordinationOps(planID int64, ops []CoordinationOp, lock []in
 		for _, op := range ops {
 			if !inPlan[op.ShiftID] {
 				return fmt.Errorf("%w: shift %d", ErrNotFound, op.ShiftID)
+			}
+			// Entries left over on a placeholder can still be declined or removed
+			if placeholder[op.ShiftID] && (op.Status == StatusSignedUp || op.Status == StatusAssigned) {
+				return fmt.Errorf("%w: shift %d", ErrShiftPlaceholder, op.ShiftID)
 			}
 		}
 		for _, id := range lock {

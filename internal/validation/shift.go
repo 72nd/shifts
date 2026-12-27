@@ -31,9 +31,9 @@ func ValidateNewShift(s *db.NewShift) *Result {
 		r.AddInvalid("duration", "Duration must be a positive number of minutes, at most 31 days")
 	}
 
-	// Required must be -1 (unlimited) or positive
-	if s.Required != -1 && (s.Required < 1 || s.Required > MaxRequired) {
-		r.AddInvalid("required", "Required participants must be either -1 for unlimited or a positive number, at most 10000")
+	// Required must be -1 (unlimited), 0 (placeholder) or positive
+	if s.Required < -1 || s.Required > MaxRequired {
+		r.AddInvalid("required", "Required participants must be -1 (unlimited), 0 (placeholder) or a positive number up to 10000")
 	}
 
 	// Comments are optional, just sanitize them
@@ -72,9 +72,9 @@ func ValidateShiftUpdate(s *model.ShiftUpdateRequest) *Result {
 		r.AddInvalid("duration", "Duration must be a positive number of minutes, at most 31 days")
 	}
 
-	// Required must be -1 (unlimited) or positive
-	if s.Required != -1 && (s.Required < 1 || s.Required > MaxRequired) {
-		r.AddInvalid("required", "Required participants must be either -1 for unlimited or a positive number, at most 10000")
+	// Required must be -1 (unlimited), 0 (placeholder) or positive
+	if s.Required < -1 || s.Required > MaxRequired {
+		r.AddInvalid("required", "Required participants must be -1 (unlimited), 0 (placeholder) or a positive number up to 10000")
 	}
 
 	// Comments are optional, just sanitize them
@@ -285,8 +285,8 @@ func ValidateBatchShiftUpdateRequest(req *model.BatchShiftUpdateRequest) *Result
 		}
 
 		// Validate Required is -1 or positive (if provided)
-		if item.Required != nil && *item.Required != -1 && (*item.Required < 1 || *item.Required > MaxRequired) {
-			r.Add(prefix+"required", CodeInvalidValue, "Required participants must be either -1 for unlimited or a positive number, at most 10000")
+		if item.Required != nil && (*item.Required < -1 || *item.Required > MaxRequired) {
+			r.Add(prefix+"required", CodeInvalidValue, "Required participants must be -1 (unlimited), 0 (placeholder) or a positive number up to 10000")
 		}
 
 		// Sanitize comments if provided

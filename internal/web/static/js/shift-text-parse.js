@@ -10,7 +10,7 @@
 //   A date is the calendar date.
 // - TIMES, separated by commas: "10-14", "10:00-13:50", "10:30+3:25" (start plus length: 3:25, 4h, 3h50,
 //   90m), series "10:00 +4h x3 overlap 15m" and "10:00 +4h until 02:00".
-// - PEOPLE: a number >= 1, or -1 for unlimited.
+// - PEOPLE: a number >= 0 (0 = placeholder), or -1 for unlimited.
 // Every time makes one shift per day and shift type.
 
 import { parseDate, serializeDate, toInputValue, addDays, addMinutes, logicalDay, daysBetween } from './datetime.js';
@@ -151,7 +151,7 @@ function findType(line, token, ctx) {
 
 function people(line, token, value) {
     const n = +value;
-    if (!/^-?\d+$/.test(value) || (n !== -1 && n < 1)) {
+    if (!/^-?\d+$/.test(value) || n < -1) {
         fail(line, token, 'people', { word: value });
         return null;
     }

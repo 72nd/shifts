@@ -1,6 +1,7 @@
 package db
 
 import (
+	"encoding/json"
 	"database/sql"
 	"errors"
 	"fmt"
@@ -102,6 +103,17 @@ type NewShift struct {
 	ExpNeeds   model.ExpNeeds `json:"exp_needs,omitempty"`
 }
 
+// UnmarshalJSON marks a left out "required" as model.RequiredMissing.
+func (s *NewShift) UnmarshalJSON(data []byte) error {
+	type plain NewShift
+	v := plain{Required: model.RequiredMissing}
+	if err := json.Unmarshal(data, &v); err != nil {
+		return err
+	}
+	*s = NewShift(v)
+	return nil
+}
+
 // CreateShift creates a new shift
 func (db *DB) CreateShift(shift NewShift) (*Shift, error) {
 	start := time.Now()
@@ -110,7 +122,7 @@ func (db *DB) CreateShift(shift NewShift) (*Shift, error) {
 	}()
 
 	// Validate required field
-	if shift.Required != -1 && shift.Required < 1 {
+	if shift.Required < -1 {
 		return nil, ErrInvalidRequired
 	}
 
@@ -311,7 +323,7 @@ func shiftTimeInTx(tx *sql.Tx, id int64) (ShiftTimeChange, error) {
 func (db *DB) UpdateShift(id int64, shift Shift) (ShiftTimeChange, error) {
 	var change ShiftTimeChange
 	// Validate required field
-	if shift.Required != -1 && shift.Required < 1 {
+	if shift.Required < -1 {
 		return change, ErrInvalidRequired
 	}
 

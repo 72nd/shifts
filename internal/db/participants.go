@@ -151,7 +151,7 @@ func (db *DB) AddParticipant(shiftID int64, name string, person *PersonInput, al
 		// This prevents TOCTOU race conditions by making the check and insert atomic.
 		// The INSERT only succeeds if:
 		// 1. No participant with same name exists for this shift
-		// 2. Either collaborative_mode is enabled, OR required is -1 (unlimited), OR current count < required
+		// 2. The shift is no placeholder (required = 0), and either collaborative_mode is enabled, OR required is -1 (unlimited), OR current count < required
 		//    (declined participations do not count)
 		// 3. The shift is not locked, unless the caller may sign up for locked shifts
 		query := `
@@ -162,6 +162,7 @@ func (db *DB) AddParticipant(shiftID int64, name string, person *PersonInput, al
             )
             AND (
                 SELECT CASE 
+                    WHEN s.required = 0 THEN 0
                     WHEN sp.collaborative_mode = 1 THEN 1
                     WHEN s.required = -1 THEN 1
                     WHEN (SELECT COUNT(*) FROM participants WHERE shift_id = ? AND status <> 'declined') < s.required THEN 1

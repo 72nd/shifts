@@ -2,8 +2,7 @@
 // Coordination printout for organisers (admin only, only offered for plans with coordination enabled; the modal
 // shows a hint otherwise). No names, no confidentiality note, no QR code.
 //
-// Unlimited means required < 0 only; required = 0 is a normal shift with 0 places (0/0 counts as full, any sign-up as
-// overbooked).
+// Unlimited means required < 0 only; required = 0 is a placeholder (grey cell, no number, counts nowhere).
 //
 // Geometry (day offsets, grid span, slots, overlap) comes from `timegrid.js`, shared with the later timeline (E9).
 //
@@ -132,17 +131,19 @@ function header({ planTitle, period, logoSvg, messages }) {
 /** State of a slot from the shifts of one type running in it: `running` = items { shift, filled }. */
 function classify(running) {
     if (!running.length) return { kind: 'none' };
+    // Placeholders (0 places) count nowhere; alone in a slot they show as a grey cell
+    running = running.filter((r) => r.shift.required !== 0);
+    if (!running.length) return { kind: 'placeholder' };
     const locked = running.some((r) => r.shift.is_locked);
-    // Unlimited = required < 0. A shift with required = 0 is a normal shift with 0 places (every sign-up is an overbooking).
     const limited = running.filter((r) => r.shift.required >= 0);
     if (!limited.length) return { kind: 'unlimited', count: running.reduce((sum, r) => sum + r.filled, 0), locked };
     const need = limited.reduce((sum, r) => sum + r.shift.required, 0);
     const filled = limited.reduce((sum, r) => sum + r.filled, 0);
     const covered = limited.reduce((sum, r) => sum + Math.min(r.filled, r.shift.required), 0);
     const over = limited.some((r) => r.filled > r.shift.required);
-    const kind = need > 0 && covered === 0 ? 'empty' : covered < need ? 'partial' : over ? 'over' : 'full';
+    const kind = covered === 0 ? 'empty' : covered < need ? 'partial' : over ? 'over' : 'full';
     // Number: plain filled/need; in a mixed cell (gaps and an overbooked shift) covered/need, so the gaps stay visible
-    return { kind, ratio: need > 0 ? covered / need : 1, filled: kind === 'partial' ? covered : filled, need, over, locked };
+    return { kind, ratio: covered / need, filled: kind === 'partial' ? covered : filled, need, over, locked };
 }
 
 const isDark = (c) => c.kind === 'full' || (c.kind === 'partial' && c.ratio > DARK_FROM);
@@ -156,6 +157,9 @@ function cellShapes(c, w, h) {
     switch (c.kind) {
         case 'none':
             items.push(rect(0, 0, w, h, { color: GRAY.zebra, lineWidth: LINE, lineColor: GRAY.line }));
+            break;
+        case 'placeholder':
+            items.push(rect(0, 0, w, h, { color: GRAY.fill, lineWidth: LINE, lineColor: GRAY.line }));
             break;
         case 'empty':
             items.push(rect(0, 0, w, h, { color: PAPER }), rect(0, 0, w, h, frame),
@@ -211,7 +215,7 @@ function cell(c, w, { midnight = false } = {}) {
         const mark = unlimitedMark(c, w, ROW_H);
         shapes.push(...mark.shapes);
         if (w >= MIN_NUMBER_WIDTH + 8) { text = String(c.count); textX = mark.textX; textWidth = w - mark.textX; align = 'left'; }
-    } else if (c.kind !== 'none' && w >= MIN_NUMBER_WIDTH) {
+    } else if (c.kind !== 'none' && c.kind !== 'placeholder' && w >= MIN_NUMBER_WIDTH) {
         text = c.filled + '/' + c.need;
         if (c.kind === 'partial') { textX = 5; textWidth = w - 5; }
     }
@@ -240,6 +244,7 @@ function legend(messages) {
         [[{ kind: 'over' }], 'heatmap_over'],
         [[{ kind: 'partial', ratio: 0.5, over: true }], 'heatmap_mixed'],
         [[{ kind: 'unlimited' }], 'unlimited'],
+        [[{ kind: 'placeholder' }], 'placeholder'],
     ];
     const columns = [];
     for (const [cells, key] of items) {

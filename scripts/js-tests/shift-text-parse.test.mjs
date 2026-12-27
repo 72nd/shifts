@@ -90,7 +90,8 @@ describe('people and types', () => {
   it('a number after the times is the number of people', () => {
     assert.deepEqual(parse('1 10-11, 11-12 3').shifts.map((s) => s.required), [3, 3]);
     assert.equal(parse('1 10-11 -1').shifts[0].required, -1);
-    assert.deepEqual(codes('1 10-11 0'), ['people']);
+    assert.equal(parse('1 10-11 0').shifts[0].required, 0); // placeholder
+    assert.deepEqual(codes('1 10-11 -2'), ['people']);
     assert.deepEqual(codes('1 10-11', { required: null }), ['people_missing']);
   });
 

@@ -352,7 +352,7 @@ document.addEventListener('alpine:init', () => {
             switch (status) {
                 case 'overbooked': return cs.overbooked || (cs.popular && cs.wishes.length > 0);
                 case 'open': return !cs.unlimited && cs.open > 0;
-                case 'full': return !cs.unlimited && cs.open === 0;
+                case 'full': return !cs.unlimited && !cs.placeholder && cs.open === 0;
                 case 'experience': return cs.expNeed.count > 0 && !cs.expNeed.met;
                 default: return true;
             }
@@ -733,6 +733,7 @@ document.addEventListener('alpine:init', () => {
 
         /** "3/4" or "3/∞" for a model shift. */
         occupancy(cs) {
+            if (cs.placeholder && !cs.occupancy) return '–';
             return `${cs.occupancy}/${cs.unlimited ? '∞' : cs.required}`;
         },
 

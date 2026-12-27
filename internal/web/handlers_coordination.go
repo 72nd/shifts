@@ -63,6 +63,10 @@ func (s *Server) handleApplyCoordination(w http.ResponseWriter, r *http.Request)
 			s.RespondWithError(w, NewAppError(ErrResourceNotFound, "Shift not found", http.StatusNotFound, err))
 			return
 		}
+		if errors.Is(err, db.ErrShiftPlaceholder) {
+			s.RespondWithError(w, NewAppError(ErrShiftFull, "Shift is a placeholder without places", http.StatusConflict, err))
+			return
+		}
 		s.RespondWithError(w, NewAppError(ErrDatabaseError, "Failed to apply operations", http.StatusInternalServerError, err))
 		return
 	}

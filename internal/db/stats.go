@@ -123,6 +123,11 @@ func (db *DB) GetShiftPlanStats(planID int64) (*Stats, error) {
 		}
 
 		for _, shift := range t.Shifts {
+			// Placeholders are no shifts: they count nowhere
+			if shift.Required == 0 {
+				continue
+			}
+
 			startTime := shift.StartTime.Time
 			endTime := startTime.Add(time.Duration(shift.Duration) * time.Minute)
 			shiftHours := float64(shift.Duration) / 60

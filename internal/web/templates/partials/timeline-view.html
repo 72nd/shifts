@@ -271,7 +271,7 @@
     <!-- A shift over midnight is one shift: only its longest part shows count, time and names -->
     <span class="timeline-bar-main" x-show="shift.isMain">
         <!-- Narrow bars: count over need, stacked -->
-        <span class="timeline-frac" x-show="timelineBarIsNarrow(shift)" aria-hidden="true">
+        <span class="timeline-frac" x-show="timelineBarIsNarrow(shift) && shift.required !== 0" aria-hidden="true">
             <span x-text="shift.participantsCount"></span>
             <span x-text="shift.unlimited ? '∞' : shift.required"></span>
         </span>

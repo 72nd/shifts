@@ -15,10 +15,14 @@ import { parseDateTime, parseDate, formatTime, addMinutes, addDays, dateKey as t
 const TYPE_TONES = 8;
 
 /**
- * Fill state of a shift for the fill pill: status `empty`, `partial`, `full` or `unlimited` and the
+ * Fill state of a shift for the fill pill: status `empty`, `partial`, `full`, `unlimited` or `placeholder` (0 places) and the
  * text "n/m" ("n/∞" without limit). The single source for all views.
  */
 export function fillState(count, required) {
+    if (required === 0) {
+        // Placeholder: no places. Entries from before it became one stay visible as "n/0"
+        return { status: 'placeholder', text: count ? `${count}/0` : '–' };
+    }
     if (required === -1) {
         return { status: 'unlimited', text: `${count}/∞` };
     }
@@ -143,7 +147,7 @@ function normalizeShift({
     // Determine if user can register for this shift
     // In collaborative mode, users can register even if the shift is full
     const isLocked = Boolean(shift.is_locked);
-    const canRegister = !isLocked && (collaborativeMode || required === -1 || participants.length < required);
+    const canRegister = !isLocked && required !== 0 && (collaborativeMode || required === -1 || participants.length < required);
 
     return {
         id: shift.id,

@@ -175,6 +175,8 @@ export class FilterManager {
     // Whether a shift has the given status filter value
     matchesStatus(status, shift) {
         const participantCount = shift.participants?.length || 0;
+        // Placeholders have no occupancy status
+        if (shift.required === 0) return false;
         const percentage = (participantCount / shift.required) * 100;
         switch (status) {
             case 'empty':

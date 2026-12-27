@@ -32,7 +32,7 @@
             <!-- Time Related Fields -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <!-- Start Time with Day Helper -->
-                <div class="flex flex-col gap-1 w-full">
+                <div class="flex flex-col gap-1 min-w-0 col-span-2 md:col-span-1">
                     <label for="shift-modal-start-time" class="flex items-baseline gap-2">
                         <span class="text-sm font-medium" x-text="$t('shift_plans.view.start_time')"></span>
                     </label>
@@ -56,7 +56,7 @@
                 </div>
 
                 <!-- Duration -->
-                <div class="flex flex-col gap-1 w-full">
+                <div class="flex flex-col gap-1 min-w-0">
                     <label for="shift-modal-duration" class="flex items-baseline gap-2">
                         <span class="text-sm font-medium" x-text="$t('shift_plans.view.duration')"></span>
                         <span class="text-xs text-base-content/60" x-text="$t('shift_plans.view.duration_unit')"></span>
@@ -82,7 +82,7 @@
                 <div class="flex flex-col gap-2">
                     <input type="number" 
                            id="shift-modal-required" x-model="shiftModal.required"
-                           min="1"
+                           min="0"
                            class="input input-bordered w-full"
                            :class="{ 'input-error': shiftModal.errors.required }"
                            :disabled="shiftModal.isUnlimited"
@@ -111,6 +111,7 @@
                         <label for="shift-modal-comment-de" class="flex items-baseline gap-2">
                             <span class="text-sm font-medium" x-text="$t('shift_plans.view.comment_de')"></span>
                             <span class="text-xs text-base-content/60" x-text="$t('common.optional')"></span>
+                    <p class="text-xs text-base-content/70" x-show="!shiftModal.isUnlimited" x-text="$t('shift_plans.view.required_participants_help')"></p>
                         </label>
                         <textarea id="shift-modal-comment-de" x-model="shiftModal.comment_de"
                                   class="textarea textarea-bordered w-full h-20"

@@ -576,6 +576,14 @@
   cursor: pointer;
 }
 
+/* Placeholder (0 places): grey card or bar without a fill pill */
+.timetable-shift[data-fill-status="placeholder"],
+.timeline-bar[data-fill-status="placeholder"] {
+  color: oklch(var(--bc) / 0.6);
+  background: oklch(var(--b3));
+  border-color: oklch(var(--bc) / 0.2);
+}
+
 .timetable-shift.is-locked {
   border-color: oklch(var(--in));
 }

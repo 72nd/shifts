@@ -25,6 +25,7 @@ Das Programm wurde entwickelt, weil bisherige Schichtplanungstools den Anforderu
 - Schichten
     - Verfügen über eine definierte Startzeit und Dauer.
     - Die Anzahl der benötigten Helfenden kann festgelegt werden. Daneben ist es möglich, Schichten mit unbegrenzter Teilnehmendenzahl zu erstellen. Dies kann für »All Hands on Deck«-Situationen wie den Abbau hilfreich sein.
+    - Mit 0 Helfenden wird die Schicht zum Platzhalter: Sie steht ausgegraut im Plan, zum Beispiel für eine Anlieferung oder eine Umbaupause. Niemand kann sich eintragen oder eingeteilt werden, und sie zählt weder in Statistik noch Belegungsfilter.
     - Wie Schichttypen können auch einzelne Schichten mit einem Beschreibungstext (optional in Markdown) versehen werden. So lassen sich etwa die in dieser Zeit auftretenden Acts oder Bands kommunizieren.
 - Filter: Der Schichtplan kann umfangreich gefiltert werden. Gezielt können bestimmte Schichttypen ein- und ausgeblendet oder nach dem Belegungsstatus der Schichten gefiltert werden. Auch eine Filterung nach Namen einzelner Helfer:innen ist möglich.
 - Internationalisierung: Die Applikation ist aktuell auf Deutsch und Englisch verfügbar.
@@ -188,6 +189,7 @@ Das Beispiel legt an den ersten drei Tagen je eine Schicht von 10 bis 14 und von
 | `10-12, 14-16` | mehrere Zeiten mit Komma |
 | `10-14 3` | drei Helfende |
 | `10-14 -1` | unbegrenzt viele Helfende |
+| `10-14 0` | Platzhalter ohne Anmeldung |
 | `10-14 @Bar @Einlass` | je eine Schicht für beide Schichttypen |
 
 **Tage ohne Leerzeichen:** Die Tage sind das erste Wort der Zeile, also `1,3` und nicht `1, 3`.
@@ -393,7 +395,7 @@ Eine Übersicht, wo es klemmt: Schichttypen als Zeilen, Tage als Spalten. Jede Z
 
 ### Koordination: Besetzungs-Heatmap (PDF)
 
-Wann ist wo wie viel besetzt? Je Tag eine Übersicht: Schichttypen als Zeilen, Uhrzeiten als Spalten (Stunden-, bei halben oder Viertelstunden feineres Raster). Jede Zelle zeigt Eingetragene und Bedarf aller Schichten des Typs, die dann laufen: leer (roter Rahmen), teilweise (Blautöne mit Anzeige am linken Rand), voll (dunkel), überbucht (orange mit Doppelrahmen, die Zahl bleibt „Eingetragene/Bedarf“), beliebig viele (∞) und gesperrte Schichten (Schloss). Ist in einer Zelle eine Schicht überbucht, eine andere aber nicht voll, siehst Du die Zelle als teilweise besetzt, die Zahl zählt nur besetzte Plätze, und ein kleines orangenes Quadrat unten rechts zeigt die Überbuchung. Eine Schicht mit 0 Plätzen gilt als normale Schicht (jede Eintragung ist eine Überbuchung), nur „beliebig viele“ ist unbegrenzt. Schichten nach Mitternacht zählen bis zur Tagesgrenze des Plans zum Vortag. Ohne Namen, nur bei eingeschalteter Koordination; Papier A4 oder A3 quer. Filter gelten hier nicht.
+Wann ist wo wie viel besetzt? Je Tag eine Übersicht: Schichttypen als Zeilen, Uhrzeiten als Spalten (Stunden-, bei halben oder Viertelstunden feineres Raster). Jede Zelle zeigt Eingetragene und Bedarf aller Schichten des Typs, die dann laufen: leer (roter Rahmen), teilweise (Blautöne mit Anzeige am linken Rand), voll (dunkel), überbucht (orange mit Doppelrahmen, die Zahl bleibt „Eingetragene/Bedarf“), beliebig viele (∞) und gesperrte Schichten (Schloss). Ist in einer Zelle eine Schicht überbucht, eine andere aber nicht voll, siehst Du die Zelle als teilweise besetzt, die Zahl zählt nur besetzte Plätze, und ein kleines orangenes Quadrat unten rechts zeigt die Überbuchung. Platzhalter (0 Plätze) zählen nicht mit; läuft nur ein Platzhalter, ist die Zelle grau und ohne Zahl. Schichten nach Mitternacht zählen bis zur Tagesgrenze des Plans zum Vortag. Ohne Namen, nur bei eingeschalteter Koordination; Papier A4 oder A3 quer. Filter gelten hier nicht.
 
 [![Beispiel-Heatmap: Schichttypen als Zeilen, Uhrzeiten als Spalten, Zellen mit Besetzung und Bedarf](/images/export-heatmap-de.png)](/images/export-heatmap-de.png)
 

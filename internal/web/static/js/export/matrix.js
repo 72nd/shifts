@@ -95,6 +95,7 @@ export function buildMatrix(data, opts, messages, logoSvg) {
     const cells = new Map(); // "typeIndex|day" -> sums
     const dayKeys = new Set();
     for (const cs of model.shifts.values()) {
+        if (cs.placeholder) continue;
         dayKeys.add(cs.day);
         const key = typeIndex.get(cs.type) + '|' + cs.day;
         const cell = cells.get(key) || { shifts: 0, required: 0, filled: 0, open: 0, expOpen: 0, popular: 0, unlimited: 0, assignedUnlimited: 0 };

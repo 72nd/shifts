@@ -138,7 +138,7 @@ curl -X POST https://example.org/api/plans/TOKEN/shifts \
 }'
 ```
 
-`duration` is in minutes, `required` is the number of places (`-1` = unlimited).
+`duration` is in minutes, `required` is the number of places (`-1` = unlimited, `0` = placeholder). A placeholder accepts no sign-ups (409), also not in collaborative mode or from the admin, and is left out of the statistics. `required` must be given when creating or replacing a shift.
 
 Optional link fields (create and update, default `""`): `link_url` is an `http` or `https` URL (at most 2048 characters); `link_label_de` and `link_label_en` are the button labels (at most 60 characters each). A label needs a `link_url`, and the two labels are a pair: both are filled or both are empty. A monolingual plan uses only `link_label_en`. Without a label the button reads "Link öffnen" (German) or "Open link" (English). Participants see the button, which opens the URL in a new tab. Responses carry the three fields as well.
 
@@ -244,7 +244,7 @@ Used by the coordination page. All endpoints need the admin token. While the pla
 | `PUT /plans/{token}/coordination/drafts/{id}` | Replace name and operations. With `applied: true` the variant is only marked as applied. Last write wins. |
 | `DELETE /plans/{token}/coordination/drafts/{id}` | Delete a variant. |
 
-An operation sets the status of one person in one shift: `status` is `signed_up`, `assigned`, `declined` or `remove`. A missing participation is created (except for `remove`). There is no capacity check.
+An operation sets the status of one person in one shift: `status` is `signed_up`, `assigned`, `declined` or `remove`. A missing participation is created (except for `remove`). There is no capacity check, but `signed_up` or `assigned` on a placeholder (`required` = 0) answers 409 and nothing is applied.
 
 ```json
 {

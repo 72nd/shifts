@@ -124,6 +124,11 @@
         background: oklch(var(--su));
         color: oklch(var(--suc));
     }
+    /* Placeholder (0 places): a grey list row */
+    tr.shift-placeholder {
+        background: oklch(var(--b3) / 0.6);
+        color: oklch(var(--bc) / 0.6);
+    }
     /* Overbooked: light green, clearly apart from the dark green of "full". oklab, because oklch would interpolate the
        hue through orange. The "+" next to the count (timeline) and the title carry the meaning too. */
     .fill-pill[data-over],

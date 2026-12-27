@@ -79,7 +79,7 @@ A full list of features can be found [below](#features).
 
 ### Shift Planning
 
-- **Flexible shift configuration with Markdown support:** Each shift schedule comprises a description (Markdown supported), shift types, and individual shifts. The number of required participants is configurable per shift; an unlimited headcount is also supported.
+- **Flexible shift configuration with Markdown support:** Each shift schedule comprises a description (Markdown supported), shift types, and individual shifts. The number of required participants is configurable per shift; an unlimited headcount is also supported. A shift with 0 participants is a placeholder: greyed out, without sign-ups, for information that matters for the planning.
 - **Event links and info button:** Up to eight labelled links per plan (German and English labels; `http`, `https`, `mailto` or `tel`), for example to a site map or the volunteer chat. An info button next to the plan title opens a window with the full title and dates, the links, the description, the collaborative-mode note and the viewer count; on desktop the links are also shown as a row next to the dates. Admins edit them in the settings dialog (tab "Links") or with `links` in the plan API.
 - **Compact phone layout:** On phones a slim top bar (owl, title, short dates, info button) and a "More" sheet (language, light/dark, help, organiser sign-in) replace navbar and header lines.
 - **Shift links:** Admins can add a link to a shift with an optional button label (German and English). Participants see a button that opens the link in a new tab. Without a label the button reads "Open link" / "Link öffnen". Available in the shift form and in the API (`link_url`, `link_label_de`, `link_label_en`).

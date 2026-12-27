@@ -45,7 +45,7 @@
                                 <li>
                                     <button type="button" :data-shift="cs.id"
                                         class="w-full min-h-11 lg:min-h-8 px-2 py-1 lg:py-0 flex items-center gap-2 text-left hover:bg-base-200"
-                                        :class="{ 'bg-base-200 font-semibold': cs.id === selectedShiftId }"
+                                        :class="{ 'bg-base-200 font-semibold': cs.id === selectedShiftId, 'text-base-content/50': cs.placeholder }"
                                         :aria-current="cs.id === selectedShiftId ? 'true' : null"
                                         @click="selectShift(cs.id)">
                                         <span class="min-w-0 flex-1 flex items-baseline gap-2">
@@ -58,7 +58,7 @@
                                             <span x-show="cs.expNeed.count > 0 && !cs.expNeed.met">{{ template "coord-icon-warning" }}</span>
                                             <span x-show="cs.locked" class="text-info">{{ template "lock-icon" }}</span>
                                             <span class="text-xs tabular-nums text-base-content/70" :title="$t('coord.load_factor')" x-text="factorLabel(cs)"></span>
-                                            <span class="badge badge-sm" :class="{ 'badge-warning': cs.overbooked }" x-text="occupancyBadge(cs, occupancy(cs))"></span>
+                                            <span class="badge badge-sm" x-show="!cs.placeholder" :class="{ 'badge-warning': cs.overbooked }" x-text="occupancyBadge(cs, occupancy(cs))"></span>
                                         </span>
                                     </button>
                                 </li>
@@ -80,7 +80,7 @@
                     <header class="sticky top-0 z-10 bg-base-100 pb-2 space-y-1.5 min-w-0 border-b border-base-300">
                         <h2 class="text-lg font-semibold break-words" x-text="shiftLabel(selectedShift)"></h2>
                         <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-base-content/70">
-                            <span x-text="$t('coord.places', { occupied: selectedShift?.occupancy, required: selectedShift?.unlimited ? '∞' : selectedShift?.required })"></span>
+                            <span x-show="!selectedShift?.placeholder" x-text="$t('coord.places', { occupied: selectedShift?.occupancy, required: selectedShift?.unlimited ? '∞' : selectedShift?.required })"></span>
                             <span class="inline-flex items-center gap-1" x-show="selectedShift?.expNeed.count > 0">
                                 <span x-show="!selectedShift?.expNeed.met">{{ template "coord-icon-warning" }}</span>
                                 <template x-for="n in selectedShift?.expNeed.needs || []" :key="n.levelId">
@@ -129,7 +129,7 @@
                                     <span class="tabular-nums" x-text="time(o.start)"></span>
                                     <span class="truncate" x-text="typeTitle(o.type)"></span>
                                     <span class="tabular-nums text-base-content/70" x-text="factorLabel(o)"></span>
-                                    <span class="badge badge-xs" :class="{ 'badge-warning': o.overbooked }" x-text="occupancyBadge(o, occupancy(o))"></span>
+                                    <span class="badge badge-xs" x-show="!o.placeholder" :class="{ 'badge-warning': o.overbooked }" x-text="occupancyBadge(o, occupancy(o))"></span>
                                     <span class="inline-flex" x-show="o.popular">{{ template "coord-icon-star" }}<span x-show="o.tier === 2">{{ template "coord-icon-star-very" }}</span></span>
                                     <span class="inline-flex items-center gap-1 text-warning" x-show="o.expNeed.count > 0 && !o.expNeed.met">
                                         <span aria-hidden="true">⚠</span>
@@ -242,11 +242,12 @@
                         </template>
                     </ol>
                 </div>
-                <p class="text-base-content/70" x-show="!selectedShift?.unlimited && selectedShift?.open === 0" x-text="$t('coord.shift_full')"></p>
+                <p class="text-base-content/70" x-show="!selectedShift?.unlimited && !selectedShift?.placeholder && selectedShift?.open === 0" x-text="$t('coord.shift_full')"></p>
+                <p class="text-base-content/70" x-show="selectedShift?.placeholder" x-text="$t('coord.placeholder_shift')"></p>
                 <p class="text-base-content/70" x-show="selectedShift?.unlimited" x-text="$t('coord.unlimited_shift')"></p>
 
                 <!-- Not available -->
-                <details x-show="candidates.unavailable.length" class="border-t border-base-300 pt-2">
+                <details x-show="!selectedShift?.placeholder && candidates.unavailable.length" class="border-t border-base-300 pt-2">
                     <summary class="min-h-11 flex items-center cursor-pointer font-medium" x-text="$t('coord.section_unavailable', { count: candidates.unavailable.length })"></summary>
                     <ul class="divide-y divide-base-300">
                         <template x-for="u in candidates.unavailable" :key="u.key">

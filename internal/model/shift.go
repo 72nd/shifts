@@ -1,5 +1,11 @@
 package model
 
+import "encoding/json"
+
+// RequiredMissing is what a shift request holds if "required" was left out. It is not a
+// valid value, so that a forgotten field never creates a placeholder (required = 0).
+const RequiredMissing = -2
+
 // =============================================================================
 // Shift Request DTOs
 // =============================================================================
@@ -12,7 +18,7 @@ type ShiftCreateRequest struct {
 	StartTime DateTime `json:"start_time" validate:"required"`
 	// Duration of the shift in minutes
 	Duration int `json:"duration" validate:"required,min=1"`
-	// Number of required participants (-1 for unlimited)
+	// Number of required participants (-1 for unlimited, 0 for a placeholder without sign-ups)
 	Required int `json:"required" validate:"required,min=-1"`
 	// Optional comment in German (supports Markdown)
 	CommentDE string `json:"comment_de"`
@@ -36,7 +42,7 @@ type ShiftUpdateRequest struct {
 	StartTime DateTime `json:"start_time" validate:"required"`
 	// Duration of the shift in minutes
 	Duration int `json:"duration" validate:"required,min=1"`
-	// Number of required participants (-1 for unlimited)
+	// Number of required participants (-1 for unlimited, 0 for a placeholder without sign-ups)
 	Required int `json:"required" validate:"required,min=-1"`
 	// Optional comment in German (supports Markdown)
 	CommentDE string `json:"comment_de"`
@@ -50,6 +56,28 @@ type ShiftUpdateRequest struct {
 	LoadFactor *float64 `json:"load_factor,omitempty"`
 	Popularity *string  `json:"popularity,omitempty"`
 	ExpNeeds   ExpNeeds `json:"exp_needs"`
+}
+
+// UnmarshalJSON marks a left out "required" as RequiredMissing.
+func (s *ShiftCreateRequest) UnmarshalJSON(data []byte) error {
+	type plain ShiftCreateRequest
+	v := plain{Required: RequiredMissing}
+	if err := json.Unmarshal(data, &v); err != nil {
+		return err
+	}
+	*s = ShiftCreateRequest(v)
+	return nil
+}
+
+// UnmarshalJSON marks a left out "required" as RequiredMissing.
+func (s *ShiftUpdateRequest) UnmarshalJSON(data []byte) error {
+	type plain ShiftUpdateRequest
+	v := plain{Required: RequiredMissing}
+	if err := json.Unmarshal(data, &v); err != nil {
+		return err
+	}
+	*s = ShiftUpdateRequest(v)
+	return nil
 }
 
 // =============================================================================

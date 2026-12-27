@@ -36,7 +36,7 @@ func (db *DB) CreateShiftsBatch(shifts []NewShift, planID int64) (*model.BatchRe
 	// Pre-validate all shifts
 	for i, shift := range shifts {
 		// Validate required field
-		if shift.Required != -1 && shift.Required < 1 {
+		if shift.Required < -1 {
 			result.Failed = append(result.Failed, model.BatchItemError{
 				Index: i,
 				Error: ErrInvalidRequired.Error(),
@@ -173,7 +173,7 @@ func (db *DB) UpdateShiftsBatch(updates []ShiftBatchUpdate, planID int64) (*mode
 	for i, update := range updates {
 		// Validate required field if provided
 		if update.Required != nil {
-			if *update.Required != -1 && *update.Required < 1 {
+			if *update.Required < -1 {
 				result.Failed = append(result.Failed, model.BatchItemError{
 					Index: i,
 					Error: ErrInvalidRequired.Error(),

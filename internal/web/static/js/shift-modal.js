@@ -122,7 +122,7 @@ export class ShiftModal extends Modal {
         // Only validate required participants if not unlimited
         if (!this.isUnlimited) {
             const required = parseInt(this.required);
-            if (isNaN(required) || required < 1) {
+            if (isNaN(required) || required < 0) {
                 this.errors.required = AlpineI18n.t('shift_plans.view.error_required_participants_required');
                 isValid = false;
             }
@@ -311,7 +311,7 @@ export class ShiftModal extends Modal {
     openMulti(plan) {
         const required = this.isUnlimited ? -1 : parseInt(this.required);
         this.close();
-        this.multi.openWith(plan, this.type_id, required >= 1 || required === -1 ? required : 1);
+        this.multi.openWith(plan, this.type_id, required >= -1 ? required : 1);
     }
 
     getRelativeDayFromDate(date) {

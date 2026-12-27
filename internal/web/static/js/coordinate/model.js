@@ -27,6 +27,7 @@
  * @property {boolean} overbooked  required > 0 and occupancy > required
  * @property {boolean} locked
  * @property {boolean} unlimited   required === -1
+ * @property {boolean} placeholder required === 0
  * @property {number} required
  * @property {number} occupancy    participations that are not declined
  * @property {number} interest     participations of any status that people made themselves (not added by the coordination)
@@ -236,6 +237,8 @@ function buildFromParts(ctx, parts) {
       popular,
       locked,
       unlimited,
+      // 0 places: not a real shift, nobody can be assigned
+      placeholder: required === 0,
       required,
       occupancy: 0,
       interest,
@@ -281,7 +284,7 @@ function buildFromParts(ctx, parts) {
     cs.open = unlimited ? null : Math.max(0, required - cs.assigned.length);
 
     // Experience needs: the type's, overridden per level by the shift; only if an experience field is set
-    if (experience.field) {
+    if (experience.field && !cs.placeholder) {
       const needs = mergeNeeds(type.exp_needs, shift.exp_needs)
         .map(n => ({ levelId: n.level, count: n.count, level: experience.options.find(o => o.id === n.level)?.level ?? -1 }))
         .filter(n => n.level >= 0);

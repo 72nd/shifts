@@ -40,6 +40,7 @@ const cases = {
   overflow: { d: data([type('Küche', [mk(8, 30, ['Anna']), ...Array.from({ length: 16 }, (_, i) => mk(10 + i, 3, ['A' + i]))], ['2025-07-12', '2025-07-13']), type('Bar', [mk(18, 2, ['Fritz'])], ['2025-07-13'])]), qr: true },
   unlimited: { d: data([type('Springer', [mk(8, -1, []), mk(10, -1, ['Anna', 'Bo', 'Cem']), mk(12, -1, Array.from({ length: 8 }, (_, i) => 'P' + i)), mk(14, -1, Array.from({ length: 11 }, (_, i) => 'Q' + i)), mk(16, 3, ['Eva'])])]) },
   special: { d: data([type('Küche', [mk(8, 3, ['Anna', 'Bo']), mk(10, 4, ['Jörg', 'Çağla'], '', { is_locked: true }), mk(12, -1, ['Max', 'Moritz', 'Lena']), mk(14, -1, []), mk(16, 6, ['A', 'B', 'C', 'D', 'E', 'F'], '', { is_locked: true })])]) },
+  placeholder: { d: data([type('Küche', [mk(8, 0, [], 'Anlieferung Getränke'), mk(10, 3, ['Anna']), mk(12, 0, ['Bo'])])]) },
   english: { d: data([type('Kitchen', [mk(8, 3, ['Anna']), mk(10, 2, [], 'Set-up')])]), lang: 'en' },
   empty: { d: data([type('Küche', [], [])]) },
   qrlong: { qr: true, d: data([type('Küche', [mk(8, 3, ['Anna', 'Jörg']), mk(10, 2, ['Bo'])], ['2025-07-12'])], 'Xk3pQ9vLmN2rT7wYbZ4aHc8dFgJe5uSi6oBnVx1KqRtMyW0zAlPhDcEfGjU') },
@@ -70,6 +71,7 @@ const shiftListCases = {
   english: { lang: 'en', d: data([type('Kitchen', [mk(8, 3, ['Anna']), mk(10, 2, ['Bo', 'Cem'], 'Set-up')], ['2025-07-12', '2025-07-13'])]) },
   long: { d: data([type('Küche mit sehr langem Bereichsnamen für den Test', [mk(8, 12, ['Maximilian-Alexander von Hohenzollern', 'Bo', 'Christopher', 'Wolfgang Amadeus Mozart', 'Supercalifragilisticexpialidocious_Nickname_lang', 'x'.repeat(100), 'Jörg', 'Anna', 'Çağla', 'Dan', 'Eva']), mk(10, 3, ['A'], 'y'.repeat(200)), mk(12, 3, ['A'], 'Ein langer Kommentar mit vielen Wörtern, der sicher über mehrere Zeilen laufen muss und dann abgeschnitten wird, weil er zu lang ist.')])]) },
   special: { d: data([type('Küche', [mk(8, 3, ['Anna', 'Bo']), mk(10, 4, ['Jörg', 'Çağla'], '', { is_locked: true }), mk(12, -1, ['Max', 'Moritz', 'Lena']), mk(14, -1, []), mk(16, 6, ['A', 'B', 'C', 'D', 'E', 'F'], '', { is_locked: true }), mk(18, 2, [{}].map(() => 'Z'))])]) },
+  placeholder: { d: data([type('Küche', [mk(8, 0, [], 'Anlieferung Getränke'), mk(10, 3, ['Anna']), mk(12, 0, ['Bo'])])]) },
   empty: { d: data([type('Küche', [], [])]) },
   'type-normal': { opts: { grouping: 'type' }, d: data([
     type('Küche', [mk(8, 3, ['Anna', 'Jörg']), mk(10, 2, ['Bo', 'Çağla'], 'Aufbau Küche, bitte Schürze'), mk(12, 4, []), mk(14, 3, ['Çağla', 'Dan', 'Eva']), mk(16, 2, ['A', 'B'], '', { is_locked: true }), mk(18, -1, ['X'])], ['2025-07-12', '2025-07-13']),

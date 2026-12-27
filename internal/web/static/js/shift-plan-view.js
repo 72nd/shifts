@@ -1102,6 +1102,7 @@ document.addEventListener('alpine:init', () => {
             type.shifts.forEach(shift => {
                 const participantCount = shift.participants?.length || 0;
                 
+                if (shift.required === 0) return; // placeholder
                 if (shift.required === -1) {
                     hasUnlimitedShifts = true;
                     totalFilled += participantCount;
@@ -1114,7 +1115,7 @@ document.addEventListener('alpine:init', () => {
             });
 
             // Calculate percentage based only on limited shifts
-            let percentage = limitedShiftsCount > 0 ? Math.round((totalFilled / totalRequired) * 100) : 100;
+            let percentage = totalRequired > 0 ? Math.round((totalFilled / totalRequired) * 100) : 100;
             
             // Color based on limited shifts only
             let background;

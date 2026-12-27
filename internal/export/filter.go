@@ -143,6 +143,11 @@ func matchesStatus(status string, shift db.Shift) bool {
 		percentage = (float64(participantCount) / float64(shift.Required)) * 100
 	}
 
+	// Placeholders have no occupancy status
+	if shift.Required == 0 {
+		return false
+	}
+
 	switch status {
 	case "empty":
 		return participantCount == 0

@@ -4,6 +4,7 @@
 // - Header: small logo and title (20 pt) in one line, plan name and period (13 pt) below. No QR code
 //   (an organiser's working paper, not a notice), the modal hides the option for this format.
 // - Listed: every shift, including locked and unlimited ones and full ones. No shifts: no PDF.
+//   Placeholders (0 places) are listed too: grey row, the word instead of bar and count.
 // - Option `grouping`: 'time' (default) or 'type' (the function of the former report, kept).
 //   'time': one table per day (like E3): column head row and the day as a dark grey bar (logical day as in
 //   the data) repeat when a day continues on the next page; the bar is never alone at a page bottom.
@@ -121,6 +122,10 @@ function header({ planTitle, period, logoSvg, messages }) {
 }
 
 function staffing(shift, names, messages) {
+    // Placeholder (0 places): the word instead of bar and count, entries from before stay counted
+    if (shift.required === 0) {
+        return { stack: [{ text: t(messages, 'export_pdf.placeholder'), bold: true }, ...(names.length ? [{ text: names.length + '/0', fontSize: SIZE.small }] : [])] };
+    }
     const unlimited = shift.required < 0;
     const lines = [];
     if (!unlimited) lines.push({ ...staffBar(names.length, shift.required, BAR_WIDTH), margin: [0, 2, 0, 2] });
@@ -184,7 +189,9 @@ function dayTable(date, rows, { plan, lang, multi, messages, type: barType = nul
     body.push(head);
     const headRow = body.length - 1;
 
+    const greyRows = new Set(); // placeholders
     for (const { shift, type, names } of rows) {
+        if (shift.required === 0) greyRows.add(body.length);
         const start = parseDateTime(shift.start_time);
         const end = addMinutes(start, shift.duration);
         const location = pick(type, 'location', lang, multi);
@@ -213,7 +220,7 @@ function dayTable(date, rows, { plan, lang, multi, messages, type: barType = nul
         },
         layout: {
             ...tableLayout,
-            fillColor: (row) => (row === darkRow ? GRAY.line : row === headRow ? GRAY.fill : null),
+            fillColor: (row) => (row === darkRow ? GRAY.line : row === headRow || greyRows.has(row) ? GRAY.fill : null),
         },
         margin: [0, 0, 0, byType ? 8 : 10],
     };
