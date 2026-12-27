@@ -145,7 +145,7 @@ Alle Zeiten sind Ortszeit der Veranstaltung und werden auf allen Geräten gleich
 
 **Schicht anlegen:** Klicke in der Werkzeugleiste oder im Typ auf »Neue Schicht«. Du legst fest:
 
-- Schichttyp, Startzeit und Dauer in Minuten. Das Feld »Tag (relativ zum Start)« setzt das Datum der Startzeit, 1 ist der erste Tag des Plans.
+- Schichttyp, Startzeit und Länge. Für die Länge gibst Du entweder die Endzeit oder die Dauer in Minuten an, das andere Feld rechnet sich mit. Eine Endzeit vor oder gleich der Startzeit liegt am Folgetag (Hinweis »+1 Tag« neben der Endzeit). Verschiebst Du danach den Start, bleibt der zuletzt eingegebene Wert stehen. Schichten über mehr als 24 Stunden stellst Du über die Dauer ein. Das Feld »Tag (relativ zum Start)« setzt das Datum der Startzeit, 1 ist der erste Tag des Plans.
 - Benötigte Helfende, oder »Unbegrenzte Helfende« für Schichten ohne Obergrenze.
 - Kommentar (optional, Markdown), zum Beispiel für Acts oder Hinweise.
 - Link (optional): eine Adresse, die mit http:// oder https:// beginnt, und eine Beschriftung. Die Beschriftung braucht einen Link, und in zweisprachigen Plänen füllst Du sie auf Deutsch und Englisch aus oder lässt beide Felder leer.

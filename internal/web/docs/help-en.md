@@ -145,7 +145,7 @@ All times are local times of the event and are shown the same on every device.
 
 **Creating a shift:** Click "New shift" in the toolbar or in the type. You set:
 
-- Shift type, start time and duration in minutes. The field "Day (relative to start)" sets the date of the start time; 1 is the first day of the plan.
+- Shift type, start time and length. For the length, enter either the end time or the duration in minutes; the other field follows. An end time before or equal to the start time is on the next day (shown as "+1 day" next to the end time). If you then move the start, the value you entered last stays. Set shifts longer than 24 hours by their duration. The field "Day (relative to start)" sets the date of the start time; 1 is the first day of the plan.
 - Required participants, or "Unlimited participants" for shifts without an upper limit.
 - A comment (optional, Markdown), for example for acts or notes.
 - A link (optional): an address that starts with http:// or https://, and a label. The label needs a link, and in bilingual plans you fill in the label in German and English or leave both fields empty.

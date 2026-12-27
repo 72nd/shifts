@@ -3,7 +3,7 @@ import { Modal } from './modal.js';
 import { ShiftMultiModal } from './shift-multi-modal.js';
 import {
     parseDate, parseDateTime, serializeDateTime, toInputValue, fromInputValue,
-    addMinutes, addDays, logicalDay, daysBetween, minutesOfDay,
+    addMinutes, addDays, logicalDay, daysBetween, minutesOfDay, durationUntil,
 } from './datetime.js';
 
 // Minutes after midnight for an "HH:MM" boundary string; 0 if invalid.
@@ -36,6 +36,8 @@ export class ShiftModal extends Modal {
         this.type_id = '';
         this.start_time = '';
         this.duration = 60;
+        this.end_time = ''; // "HH:MM", kept in step with duration
+        this.lengthBy = 'duration'; // 'duration' or 'end': the one typed last stays when the start moves
         this.required = 1;
         this.comment_de = '';
         this.comment_en = '';
@@ -100,7 +102,45 @@ export class ShiftModal extends Modal {
             this.relative_day = this.getRelativeDayFromDate(start);
         }
 
+        this.syncEnd();
         this.open();
+    }
+
+    /** Sets the end time from start and duration. */
+    syncEnd() {
+        const start = fromInputValue(this.start_time);
+        const duration = parseInt(this.duration);
+        this.end_time = start && duration >= 1 ? toInputValue(addMinutes(start, duration)).slice(11) : '';
+    }
+
+    /** Sets the duration from start and end time; leaves it as it is while either is incomplete. */
+    applyEnd() {
+        const duration = durationUntil(fromInputValue(this.start_time), this.end_time, parseInt(this.duration));
+        if (duration !== null) this.duration = duration;
+    }
+
+    onDurationInput() {
+        this.lengthBy = 'duration';
+        this.syncEnd();
+    }
+
+    onEndInput() {
+        this.lengthBy = 'end';
+        this.applyEnd();
+    }
+
+    /** After the start moved: keeps what was typed last and recalculates the other one. */
+    syncLength() {
+        if (this.lengthBy === 'end' && this.end_time) this.applyEnd();
+        else this.syncEnd();
+    }
+
+    /** Calendar days between start and end, 0 if the shift ends on the day it starts. */
+    get endDayOffset() {
+        const start = fromInputValue(this.start_time);
+        const duration = parseInt(this.duration);
+        if (!start || !(duration >= 1)) return 0;
+        return daysBetween(logicalDay(start, 0), logicalDay(addMinutes(start, duration), 0));
     }
 
     validate() {
@@ -338,6 +378,7 @@ export class ShiftModal extends Modal {
         // Keep the time of day; fall back to 09:00 if the field is empty or invalid
         const minutes = current ? minutesOfDay(current) : 9 * 60;
         this.start_time = toInputValue(addMinutes(day, minutes));
+        this.syncLength();
     }
 
     toggleUnlimited() {

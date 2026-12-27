@@ -9,7 +9,7 @@ import {
   parseDateTime, parseDate, serializeDateTime, serializeDate,
   toInputValue, fromInputValue, addMinutes, addDays, minutesOfDay,
   dateKey, logicalDay, daysBetween, formatTime, formatDate,
-  nowInZone, instantInZone, formatDateRange, formatDateRangeShort,
+  nowInZone, instantInZone, formatDateRange, formatDateRangeShort, durationUntil,
 } from '../../internal/web/static/js/datetime.js';
 
 // Helper: a floating Date from an API string, warnings silenced.
@@ -289,5 +289,30 @@ describe('nowInZone and instantInZone', () => {
     silentWarn(t);
     assert.equal(serializeDateTime(instantInZone(new Date('2025-06-14T12:00:00Z'), 'UTC')), '2025-06-14T12:00:00');
     assert.equal(instantInZone('not a date', 'UTC'), null);
+  });
+});
+
+describe('durationUntil', () => {
+  const start = () => dt('2026-12-30T22:00');
+
+  it('takes the next occurrence of the end time', () => {
+    assert.equal(durationUntil(start(), '23:30'), 90);
+    assert.equal(durationUntil(start(), '02:00'), 240); // over midnight
+    assert.equal(durationUntil(start(), '22:00'), 24 * 60); // same time: a full day
+  });
+
+  it('keeps the whole days of a longer shift', () => {
+    assert.equal(durationUntil(start(), '23:00', 25 * 60), 25 * 60);
+    assert.equal(durationUntil(start(), '22:00', 48 * 60), 48 * 60);
+    assert.equal(durationUntil(start(), '23:00', 24 * 60), 60);
+  });
+
+  it('ignores an unusable previous duration', () => {
+    for (const previous of ['', 'abc', -5, 0]) assert.equal(durationUntil(start(), '23:00', previous), 60);
+  });
+
+  it('returns null without a start or a complete time', () => {
+    assert.equal(durationUntil(null, '23:00'), null);
+    for (const time of ['', '23', '24:00', '12:60']) assert.equal(durationUntil(start(), time), null);
   });
 });

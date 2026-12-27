@@ -45,8 +45,7 @@ export function itemIssues(page, item) {
 export function addShiftFor(page, problem) {
     const type = page.types.find(t => t.id === problem.typeId) || null;
     const { start, duration } = shiftForGap(problem);
-    page.shiftModal.openWith(null, type, false, start);
-    page.shiftModal.duration = duration;
+    page.shiftModal.openWith(null, type, false, start, duration);
 }
 
 /** Sends the list in chunks of the batch limit; `key` is "items" or "ids". */

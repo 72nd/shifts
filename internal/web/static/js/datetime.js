@@ -162,6 +162,24 @@ export function daysBetween(a, b) {
 }
 
 /**
+ * Minutes from start to an end given as wall-clock time "HH:MM": its next occurrence after start
+ * (the same time means a full day). A time cannot express whole days, so those of the previous
+ * duration are kept.
+ * @param {Date|null} start
+ * @param {string} time "HH:MM"
+ * @param {number|string} [previous] duration in minutes before the change
+ * @returns {number|null} null without a start or a valid time
+ */
+export function durationUntil(start, time, previous) {
+  const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time || '');
+  if (!start || !m) return null;
+  const day = 24 * 60;
+  const next = (+m[1] * 60 + +m[2] - minutesOfDay(start) - 1 + day) % day + 1;
+  const wholeDays = previous > day ? Math.floor((previous - 1) / day) : 0;
+  return wholeDays * day + next;
+}
+
+/**
  * "HH:MM" in 24h notation. Locale: 'de' (de-DE, default), 'en' (en-GB) or a BCP 47 tag.
  * @param {Date} d
  * @param {string} [locale]

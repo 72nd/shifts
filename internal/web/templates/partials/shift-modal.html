@@ -30,7 +30,8 @@
             </div>
 
             <!-- Time Related Fields -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- The length is set by end time or duration; the two follow each other -->
+            <div class="grid grid-cols-2 gap-x-3 gap-y-4 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)]">
                 <!-- Start Time with Day Helper -->
                 <div class="flex flex-col gap-1 min-w-0 col-span-2 md:col-span-1">
                     <label for="shift-modal-start-time" class="flex items-baseline gap-2">
@@ -38,6 +39,7 @@
                     </label>
                     <input id="shift-modal-start-time" type="datetime-local" 
                            x-model="shiftModal.start_time"
+                           @input="shiftModal.syncLength()"
                            class="input input-bordered w-full"
                            :class="{ 'input-error': shiftModal.errors.start_time }"
                            :aria-invalid="!!shiftModal.errors.start_time"
@@ -55,6 +57,22 @@
                     </p>
                 </div>
 
+                <!-- End time -->
+                <div class="flex flex-col gap-1 min-w-0">
+                    <div class="flex items-baseline justify-between gap-2">
+                        <label for="shift-modal-end-time" class="text-sm font-medium truncate" x-text="$t('shift_plans.view.end_time')"></label>
+                        <span id="shift-modal-end-day" class="text-xs text-base-content/60 whitespace-nowrap" aria-live="polite"
+                              x-text="shiftModal.endDayOffset === 0 ? '' : shiftModal.endDayOffset === 1 ? $t('shift_plans.view.end_next_day') : $t('shift_plans.view.end_days_later', { n: shiftModal.endDayOffset })"></span>
+                    </div>
+                    <input id="shift-modal-end-time" type="time"
+                           x-model="shiftModal.end_time"
+                           @input="shiftModal.onEndInput()"
+                           @blur="shiftModal.end_time || shiftModal.syncEnd()"
+                           class="input input-bordered w-full"
+                           :class="{ 'input-error': shiftModal.errors.duration }"
+                           aria-describedby="shift-modal-end-day" />
+                </div>
+
                 <!-- Duration -->
                 <div class="flex flex-col gap-1 min-w-0">
                     <label for="shift-modal-duration" class="flex items-baseline gap-2">
@@ -63,6 +81,7 @@
                     </label>
                     <input type="number" 
                            id="shift-modal-duration" x-model="shiftModal.duration"
+                           @input="shiftModal.onDurationInput()"
                            min="1"
                            class="input input-bordered w-full"
                            :class="{ 'input-error': shiftModal.errors.duration }"
@@ -92,6 +111,7 @@
                     <p id="shift-modal-required-error" x-show="shiftModal.errors.required">
                         <span class="text-xs text-error" x-text="shiftModal.errors.required"></span>
                     </p>
+                    <p class="text-xs text-base-content/70" x-show="!shiftModal.isUnlimited" x-text="$t('shift_plans.view.required_participants_help')"></p>
                     <!-- Unlimited Helper -->
                     <label class="cursor-pointer flex items-center gap-2 text-sm">
                         <input type="checkbox"
@@ -111,7 +131,6 @@
                         <label for="shift-modal-comment-de" class="flex items-baseline gap-2">
                             <span class="text-sm font-medium" x-text="$t('shift_plans.view.comment_de')"></span>
                             <span class="text-xs text-base-content/60" x-text="$t('common.optional')"></span>
-                    <p class="text-xs text-base-content/70" x-show="!shiftModal.isUnlimited" x-text="$t('shift_plans.view.required_participants_help')"></p>
                         </label>
                         <textarea id="shift-modal-comment-de" x-model="shiftModal.comment_de"
                                   class="textarea textarea-bordered w-full h-20"
