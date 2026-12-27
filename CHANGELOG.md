@@ -512,3 +512,6 @@ Admins can now change several shifts in different ways and save them together vi
 The popover of a shift in timetable and timeline now shows how long the shift lasts, next to its time. Operators do not need to do anything when updating.
 
 - **Enhancement: Duration in the shift popover** The popover of a shift in timetable and timeline shows its length next to the time.
+
+
+## v0.35.0
