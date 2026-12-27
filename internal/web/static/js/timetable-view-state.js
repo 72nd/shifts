@@ -71,10 +71,11 @@ export function timetableViewState() {
                 const withProgram = this.isTimelineView ? this.timelineProgramVisible : !this.shiftEditOn && this.timetableProgramVisible;
                 this.timetableModel = buildTimetableModel({
                     // Shown program times add days and open collapsed empty stretches
-                    extraIntervals: withProgram ? this.programIntervals(types.map(t => t.id)) : {},
-                    // All shifts, so rows, columns, days and times keep their place; filtered-out shifts are dimmed
+                    extraIntervals: withProgram ? this.programIntervals(types.map(t => t.id).filter(id => !this.filterManager.isTypeHidden(id))) : {},
+                    // Unselected types disappear. The other filters only dim, so days and times keep their place
                     shiftTypes: types,
-                    isDimmed: (shift, typeId) => !this.filterManager.matchesShift(shift, typeId),
+                    isTypeHidden: typeId => this.filterManager.isTypeHidden(typeId),
+                    isDimmed: shift => !this.filterManager.matchesFilters(shift),
                     highlightMatches: this.filterManager.hasActiveFilters(),
                     plan: this.plan || {},
                     locale: this.$locale(),

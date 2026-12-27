@@ -233,6 +233,7 @@ export function buildTimetableModel({
     locale = 'en',
     expandedGaps = {},
     extraIntervals = {}, // day key -> [{ start, end }] besides the shifts: not collapsed, and enough for a day of its own
+    isTypeHidden = () => false, // hidden types leave no column or row, and no day of their own
     isDimmed = () => false,
     highlightMatches = false // a filter is active: matching shifts stand out, the others are dimmed
 }) {
@@ -240,7 +241,11 @@ export function buildTimetableModel({
     const isMultilingual = Boolean(plan.is_multilingual);
     const collaborativeMode = Boolean(plan.collaborative_mode);
     const showHandovers = plan.show_handovers !== false;
-    const normalizedTypes = shiftTypes.map((type, index) => {
+    // The colour follows the position among all types, so hiding one does not repaint the others
+    const visibleTypes = shiftTypes
+        .map((type, index) => ({ type, tone: index % TYPE_TONES })) // tone: see timetable.css ([data-tone])
+        .filter(({ type }) => !isTypeHidden(type.id));
+    const normalizedTypes = visibleTypes.map(({ type, tone }) => {
         const title = getLocalizedValue({
             de: type.title_de,
             en: type.title_en
@@ -249,14 +254,14 @@ export function buildTimetableModel({
         return {
             id: type.id,
             title,
-            tone: index % TYPE_TONES, // picks one of the type colours in timetable.css ([data-tone])
+            tone,
             shiftCount: Array.isArray(type.shifts) ? type.shifts.length : 0
         };
     });
 
     const dayMap = new Map();
 
-    shiftTypes.forEach((type, index) => {
+    visibleTypes.forEach(({ type }, index) => {
         const typeMeta = normalizedTypes[index];
         if (!typeMeta || !Array.isArray(type.shifts)) {
             return;
@@ -279,8 +284,8 @@ export function buildTimetableModel({
                 locale,
                 isMultilingual,
                 collaborativeMode,
-                dimmed: isDimmed(shift, type.id),
-                highlighted: highlightMatches && !isDimmed(shift, type.id)
+                dimmed: isDimmed(shift),
+                highlighted: highlightMatches && !isDimmed(shift)
             });
             column.shifts.push(normalized);
 

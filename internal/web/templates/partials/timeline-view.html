@@ -296,7 +296,7 @@
 {{ define "timeline-program-line" }}
 <!-- One program line: like a dimension line, no box, so it does not read as a shift. Alpine scope: `row`, `day`, `part`. -->
 <button type="button" class="timeline-program-line"
-    :class="{ 'is-continuation': part.isContinuation, 'is-continued': part.continues, 'is-dimmed': (filterManager.selectedTypes.length && !filterManager.selectedTypes.includes(row.id)) || (filterManager.selectedDays.length && !filterManager.selectedDays.includes(day.dateKey)) }"
+    :class="{ 'is-continuation': part.isContinuation, 'is-continued': part.continues, 'is-dimmed': filterManager.selectedDays.length && !filterManager.selectedDays.includes(day.dateKey) }"
     :style="timelineProgramStyle(part, segment)"
     :data-program-key="part.key"
     aria-haspopup="dialog"

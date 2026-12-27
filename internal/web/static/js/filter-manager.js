@@ -118,14 +118,17 @@ export class FilterManager {
         this.reset();
     }
 
+    // Whether the type filter leaves this type out
+    isTypeHidden(typeId) {
+        return this.selectedTypes.length > 0 && !this.selectedTypes.includes(typeId);
+    }
+
     // Apply filters to shift types
     filterShiftTypes(shiftTypes) {
         if (!shiftTypes) return [];
 
         // First filter by selected types (if any)
-        const filteredTypes = this.selectedTypes.length === 0 
-            ? shiftTypes 
-            : shiftTypes.filter(type => this.selectedTypes.includes(type.id));
+        const filteredTypes = shiftTypes.filter(type => !this.isTypeHidden(type.id));
 
         // Then apply other filters to the shifts of each type, also to the day groups the grouped list renders
         return filteredTypes.map(type => ({
@@ -144,7 +147,7 @@ export class FilterManager {
         return shifts.filter(shift => this.matchesFilters(shift));
     }
 
-    // Whether a shift passes the day, status and name filters (the type filter is separate)
+    // Whether a shift passes the day, status and name filters (the type filter hides whole types, see isTypeHidden)
     matchesFilters(shift) {
         // Day filter (any of the selected days)
         if (this.selectedDays.length > 0 && !this.selectedDays.includes(this.getShiftDayKey(shift))) {
@@ -165,11 +168,6 @@ export class FilterManager {
         }
 
         return true;
-    }
-
-    // Whether a shift of the given type passes all filters (used to dim the others in timetable/timeline)
-    matchesShift(shift, typeId) {
-        return (this.selectedTypes.length === 0 || this.selectedTypes.includes(typeId)) && this.matchesFilters(shift);
     }
 
     // Whether a shift has the given status filter value

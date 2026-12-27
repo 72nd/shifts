@@ -210,7 +210,7 @@
                                             <!-- Program lines at the left edge; on phones display only, the shift popover names the items -->
                                             <template x-for="part in timetableProgramParts(column.typeId, day, segment)" :key="part.key">
                                                 <button type="button" class="timetable-program-line"
-                                                    :class="{ 'is-continuation': part.isContinuation, 'is-continued': part.continues, 'is-short': part.end - part.start <= 15, 'is-dimmed': (filterManager.selectedTypes.length && !filterManager.selectedTypes.includes(column.typeId)) || (filterManager.selectedDays.length && !filterManager.selectedDays.includes(day.dateKey)) }"
+                                                    :class="{ 'is-continuation': part.isContinuation, 'is-continued': part.continues, 'is-short': part.end - part.start <= 15, 'is-dimmed': filterManager.selectedDays.length && !filterManager.selectedDays.includes(day.dateKey) }"
                                                     :style="timetableProgramStyle(part, segment)"
                                                     :data-program-key="part.key"
                                                     aria-haspopup="dialog"
