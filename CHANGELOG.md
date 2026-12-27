@@ -507,6 +507,8 @@ Admins can now change several shifts in different ways and save them together vi
 - **Feature: Change several shifts at once** "Manage" → "Change shifts" gives every shift in the chronological list its own text field, for example `+30m`, `10-14`, `3`, `+1p`, `@Bar` or `|+ note`, so that different shifts can be changed differently and saved together. The result and warnings show under each field, shifts can be marked for deletion, and changed values can be undone; up to 100 shifts per save.
 
 
-## v0.34.0
+## v0.34.0 – Shift length in the popover
+
+The popover of a shift in timetable and timeline now shows how long the shift lasts, next to its time. Operators do not need to do anything when updating.
 
 - **Enhancement: Duration in the shift popover** The popover of a shift in timetable and timeline shows its length next to the time.
