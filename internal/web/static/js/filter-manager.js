@@ -60,8 +60,12 @@ export class FilterManager {
 
     // Check if any filters are active
     hasActiveFilters() {
-        return this.selectedTypes.length > 0 ||
-            this.selectedDays.length > 0 ||
+        return this.selectedTypes.length > 0 || this.hasShiftFilters();
+    }
+
+    // Filters that pick single shifts. Timetable and timeline highlight their matches; the type filter only hides
+    hasShiftFilters() {
+        return this.selectedDays.length > 0 ||
             this.selectedStatuses.length > 0 ||
             this.searchQuery.trim() !== '';
     }

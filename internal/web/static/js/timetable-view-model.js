@@ -235,7 +235,7 @@ export function buildTimetableModel({
     extraIntervals = {}, // day key -> [{ start, end }] besides the shifts: not collapsed, and enough for a day of its own
     isTypeHidden = () => false, // hidden types leave no column or row, and no day of their own
     isDimmed = () => false,
-    highlightMatches = false // a filter is active: matching shifts stand out, the others are dimmed
+    highlightMatches = false // a shift filter is active: matching shifts stand out, the others are dimmed
 }) {
     const boundaryMinutes = parseBoundaryTime(plan.day_boundary_time || '00:00');
     const isMultilingual = Boolean(plan.is_multilingual);

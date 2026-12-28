@@ -76,7 +76,7 @@ export function timetableViewState() {
                     shiftTypes: types,
                     isTypeHidden: typeId => this.filterManager.isTypeHidden(typeId),
                     isDimmed: shift => !this.filterManager.matchesFilters(shift),
-                    highlightMatches: this.filterManager.hasActiveFilters(),
+                    highlightMatches: this.filterManager.hasShiftFilters(),
                     plan: this.plan || {},
                     locale: this.$locale(),
                     expandedGaps: this.expandedTimetableGaps
