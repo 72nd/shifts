@@ -63,6 +63,7 @@
  * @property {Object[]} missingFields   the required participant fields without value (plan.fields entries)
  * @property {Array<{kind:'overlap'|'rest'|'day'|'over_target'|'under_target'|'absent', shiftIds:number[], minutes?:number}>} warnings
  * @property {CoordShift[]} items      Einsätze sorted by start
+ * @property {CoordShift[]} wishItems  shifts with an open wish
  *
  * @typedef {Object} CoordModel
  * @property {Map<number, CoordShift>} shifts  sorted by start
@@ -208,6 +209,7 @@ function buildFromParts(ctx, parts) {
         missingFields: [],
         warnings: [],
         items: [],
+        wishItems: [],
       };
       persons.set(key, person);
     }
@@ -281,6 +283,7 @@ function buildFromParts(ctx, parts) {
         cs.wishes.push(p.key);
         if (conflict && isEinsatz(p.status, popular, locked)) cs.conflictWishes.push(p.key);
         person.wishesOpen++;
+        person.wishItems.push(cs);
       }
     }
     cs.overbooked = !unlimited && required > 0 && cs.occupancy > required;
@@ -334,6 +337,19 @@ function buildFromParts(ctx, parts) {
     partIndex: new Map(parts.map(p => [`${p.shiftId}|${p.key}`, p])),
     ctx,
   };
+}
+
+/**
+ * Number of shifts of a person, seen from one shift: of its type and of all types.
+ * @returns {Array<{id:'type'|'all', fixed:number, day:number, open:number}>}  fixed: Einsätze on all days,
+ *   day: open wishes on the logical day of the shift, open: open wishes on all days
+ */
+export function shiftCounts(person, shift) {
+  const count = (id, keep) => {
+    const wishes = person.wishItems.filter(keep);
+    return { id, fixed: person.items.filter(keep).length, day: wishes.filter(s => s.day === shift.day).length, open: wishes.length };
+  };
+  return [count('type', s => s.type.id === shift.type.id), count('all', () => true)];
 }
 
 /** Warnings of a person's Einsätze (shared checks from the statistics plus coordination rules). */

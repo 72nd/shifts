@@ -6,6 +6,8 @@
  * Everything shown (ranking, reasons, warnings, numbers) comes from the model; no rules live here.
  */
 
+import { shiftCounts } from './model.js';
+
 const PERSON_SORTS = ['load', 'experience', 'under_target', 'declined', 'name'];
 const MORE_LIMIT = 10;        // rows of "More" before "Show all"
 const REASONS_SHOWN = 2;       // reason badges per row; the rest is "+n"
@@ -138,6 +140,18 @@ document.addEventListener('alpine:init', () => {
         /** Fixed of signed up, "3 / 8 h"; fmt formats a number in the UI language. */
         hoursText(person, fmt) {
             return this.$t('coord.hours_fixed_signed', { fixed: fmt(person.hours), signed: fmt(person.signedHours) });
+        },
+
+        /** Shift numbers of a person for the selected shift, see shiftCounts. */
+        countsOf(person) {
+            return this.selectedShift ? shiftCounts(person, this.selectedShift) : [];
+        },
+
+        /** The numbers in words, for the tooltip and screen readers. */
+        countsTitle(person) {
+            return this.countsOf(person)
+                .map(c => this.$t(`coord.counts_text_${c.id}`, { fixed: c.fixed, day: c.day, open: c.open }))
+                .join(' ');
         },
 
         /** What the two numbers mean, plus the person's target if there is one. */

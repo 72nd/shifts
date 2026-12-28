@@ -29,6 +29,27 @@
     <p x-show="personInfo?.error" class="text-sm text-error" x-text="$t('shift_plans.view.person_error')"></p>
     <p x-show="personInfo && !personInfo.loading && !personInfo.error && !personInfo.lines.length" class="text-sm text-base-content/70"
         x-text="$t('shift_plans.view.person_empty')"></p>
+    <table class="mb-2 w-full text-sm tabular-nums" x-show="personInfo?.counts?.length">
+        <caption class="sr-only" x-text="$t('coord.counts_caption')"></caption>
+        <thead class="text-xs text-base-content/70">
+            <tr class="align-bottom">
+                <td></td>
+                <th scope="col" class="w-16 pl-2 text-right font-normal" x-text="$t('coord.counts_col_fixed')"></th>
+                <th scope="col" class="w-16 pl-2 text-right font-normal" x-text="$t('coord.counts_col_day')"></th>
+                <th scope="col" class="w-16 pl-2 text-right font-normal" x-text="$t('coord.counts_col_open')"></th>
+            </tr>
+        </thead>
+        <tbody>
+            <template x-for="c in (personInfo?.counts || [])" :key="c.id">
+                <tr class="border-t border-base-content/10">
+                    <th scope="row" class="max-w-0 truncate py-0.5 text-left font-normal" :title="c.label" x-text="c.label"></th>
+                    <td class="pl-2 text-right font-semibold" x-text="c.fixed"></td>
+                    <td class="pl-2 text-right" x-text="c.day"></td>
+                    <td class="pl-2 text-right" x-text="c.open"></td>
+                </tr>
+            </template>
+        </tbody>
+    </table>
     {{ template "field-values" "(personInfo?.lines || [])" }}
 </div>
 <div class="pop-tools flex border-t border-base-content/10 pt-2">

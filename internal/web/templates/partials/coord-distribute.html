@@ -143,6 +143,8 @@
                         </div>
                     </header>
 
+                <p class="text-xs text-base-content/70 pt-2" x-show="selectedShift && !selectedShift.placeholder" x-text="$t('coord.counts_legend')"></p>
+
                 <!-- Assigned -->
                 <div x-show="selectedShift?.assigned.length" class="space-y-1">
                     <h3 class="text-sm font-medium pt-2" x-text="$t('coord.section_assigned')"></h3>
@@ -157,6 +159,7 @@
                                 {{ template "coord-jump" "model.persons.get(key)" }}
                                 <span class="contents" x-show="model.experience.field && model.persons.get(key).level >= 0">{{ template "coord-level-badge" "model.persons.get(key).level" }}</span>
                                 <span class="badge badge-ghost badge-xs shrink-0" x-show="part(selectedShift?.id, key)?.addedByAdmin" x-text="$t('coord.added_by_coordination')"></span>
+                                {{ template "coord-person-counts" "model.persons.get(key)" }}
                                 {{ template "coord-person-hours" "model.persons.get(key)" }}
                                 <span class="flex gap-1 shrink-0">
                                     <button type="button" class="btn btn-xs min-h-11 lg:min-h-7" :class="{ 'loading': pendingKey === key }" :disabled="busy"
@@ -222,6 +225,7 @@
                                             <span aria-hidden="true">⇄</span><span aria-hidden="true" x-text="r.c.alsoInterested.length"></span>
                                             <span class="sr-only" x-text="$t('coord.also_interested_short', { shifts: r.c.alsoInterested.map(id => shiftLabel(model.shifts.get(id))).join(', ') })"></span>
                                         </span>
+                                        {{ template "coord-person-counts" "model.persons.get(r.c.key)" }}
                                         {{ template "coord-person-hours" "model.persons.get(r.c.key)" }}
                                         <span class="inline-flex items-center gap-0.5 text-warning shrink-0" tabindex="0" x-show="r.c.warnings.length || r.c.impacts.length"
                                             :title="candidateNotes(r.c)"
@@ -291,8 +295,26 @@
 
 {{ define "coord-person-hours" }}
 {{/* Fixed / signed up hours at the right end of a person's row. Parameter: JS expression of the model person. */}}
-<span class="ml-auto shrink-0 text-xs text-base-content/70 tabular-nums whitespace-nowrap" :title="hoursTitle({{ . }}, n => number(n))">
+<span class="shrink-0 text-xs text-base-content/70 tabular-nums whitespace-nowrap" :title="hoursTitle({{ . }}, n => number(n))">
     <span class="sr-only" x-text="$t('coord.hours_fixed_signed_label')"></span>
     <span x-text="hoursText({{ . }}, n => number(n))"></span>
+</span>
+{{ end }}
+
+{{ define "coord-person-counts" }}
+{{/* Shift numbers of a person in two small lines (this type, all types): fixed, open wishes that day, open wishes
+     in total. Parameter: JS expression of the model person. The legend above the lists explains the columns. */}}
+<span class="ml-auto shrink-0 text-xs leading-tight tabular-nums" :title="countsTitle({{ . }})">
+    <span class="sr-only" x-text="countsTitle({{ . }})"></span>
+    <span class="grid grid-cols-[auto_repeat(3,1.5rem)] text-right" aria-hidden="true">
+        <template x-for="c in countsOf({{ . }})" :key="c.id">
+            <span class="contents">
+                <span class="text-left text-base-content/70" x-text="$t('coord.counts_short_' + c.id)"></span>
+                <span class="font-semibold" x-text="c.fixed"></span>
+                <span class="text-base-content/70" x-text="c.day"></span>
+                <span class="text-base-content/70" x-text="c.open"></span>
+            </span>
+        </template>
+    </span>
 </span>
 {{ end }}

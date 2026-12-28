@@ -123,7 +123,7 @@ The operators of the instance can switch live updates off. In that case, you onl
 
 Organisers manage the plan with the admin password, which is assigned when the plan is created. While you are not signed in, the toolbar shows a lock (on phones: "Sign in as organiser" in the "More" menu ⋮); click it to open the admin login. The browser remembers the login until you sign out with "Logout". Then "New shift" appears in the toolbar and the "Manage" menu holds the management functions: new shift types, sorting, settings, export, coordination (if switched on), statistics and logout. Admins can also change sign-ups in locked shifts.
 
-**A person's details:** With coordination switched on, admins click a name to see what is stored about that person (attendance, target hours, preference, person fields), plus how many hours are fixed and how many are signed up in total (open wishes count only towards the total). "Edit person" opens the person in the coordination; your browser's back button returns to the plan. In timeline and timetable, open the shift first; the arrow leads back, and the cross next to the name removes the sign-up.
+**A person's details:** With coordination switched on, admins click a name to see what is stored about that person (attendance, target hours, preference, person fields), plus how many hours are fixed and how many are signed up in total (open wishes count only towards the total). A small table shows how many shifts are fixed, open that day and open in total, for the type of the clicked shift and for all types. "Edit person" opens the person in the coordination; your browser's back button returns to the plan. In timeline and timetable, open the shift first; the arrow leads back, and the cross next to the name removes the sign-up.
 
 **Activity log (only behind a login proxy):** If the instance runs behind a login proxy, admins can see who signed up, removed or assigned a person, who locked a shift, who changed its time and who applied the coordination. Open it per shift with the clock button in the shift's window (in the list and the chronological view: "Activity log" in the ⋮ menu of the shift), or for the whole plan with "Activity log" in the "Manage" menu. There you can search for a name, filter by kind of change and hide everything people did for themselves. In the timetable and the list, hover a name with the mouse to see who signed that person up. Only admins see this. The user names are personal data and are deleted after the period the operators configured.
 
@@ -311,7 +311,7 @@ You open the coordination page via "Manage" → "Coordination" (admins only). It
 
 **Distribute.** Choose a shift on the left, in the list or in one of the timeline views (see below). The middle column ranks the candidates and gives a reason for every position. The ranking follows these rules, in this order:
 
-Assigned people and candidates show their fixed and total signed-up hours on the right, such as "4 / 8 h"; point at them to see the target hours.
+Assigned people and candidates show their fixed and total signed-up hours on the right, such as "4 / 8 h"; point at them to see the target hours. Next to them are numbers of shifts: the upper line for the type of the chosen shift, the lower one for all types, each fixed, open that day and open in total.
 
 1. If the shift needs experienced people and the need is not met yet, people with the required level come first.
 2. If a person is needed as an experienced person in a parallel shift (see "Needed in" below), they come further down.

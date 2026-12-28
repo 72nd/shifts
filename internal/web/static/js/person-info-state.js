@@ -5,7 +5,7 @@
 // Rendering lives in templates/partials/person-popover.html.
 
 import { personLines } from './field-values.js';
-import { buildModel } from './coordinate/model.js';
+import { buildModel, shiftCounts } from './coordinate/model.js';
 import { personKey } from './stats/compute.js';
 import { popoverPosition } from './popover-position.js';
 
@@ -77,7 +77,7 @@ export function personInfoState() {
             return `/plans/${this.planToken}/coordinate?tab=people&person=${encodeURIComponent(personKey(name))}`;
         },
 
-        async loadPersonInfo(name) {
+        async loadPersonInfo(name, shiftId) {
             const current = ++request;
             this.personInfo = { name, loading: true, error: false, lines: [] };
             let result;
@@ -95,21 +95,32 @@ export function personInfoState() {
             const stored = result.person
                 ? personLines(this.plan, result.person, this.$locale(), key => this.$t(`coord.${key}`))
                 : [];
-            const hours = result.error ? [] : this.personHoursLines(name);
+            const { hours, counts } = result.error ? { hours: [], counts: [] } : this.personShiftData(name, shiftId);
             const lines = [...hours, ...stored];
-            this.personInfo = { name, loading: false, error: result.error, lines };
+            this.personInfo = { name, loading: false, error: result.error, lines, counts };
         },
 
-        /** Fixed / signed up hours, by the rules of the coordination; nothing for a person without entries. */
-        personHoursLines(name) {
-            const person = buildModel(this.plan, this.shiftTypes, []).persons.get(personKey(name));
-            if (!person) return [];
+        /**
+         * Fixed / signed up hours and the shift numbers seen from the shift the name was clicked in, by the
+         * rules of the coordination; nothing for a person without entries.
+         */
+        personShiftData(name, shiftId) {
+            const model = buildModel(this.plan, this.shiftTypes, []);
+            const person = model.persons.get(personKey(name));
+            if (!person) return { hours: [], counts: [] };
             const fmt = new Intl.NumberFormat(this.$locale(), { maximumFractionDigits: 1 });
-            return [{
-                id: 'hours',
-                label: this.$t('coord.hours_fixed_signed_label'),
-                value: this.$t('coord.hours_fixed_signed', { fixed: fmt.format(person.hours), signed: fmt.format(person.signedHours) }),
-            }];
+            const shift = model.shifts.get(shiftId);
+            return {
+                hours: [{
+                    id: 'hours',
+                    label: this.$t('coord.hours_fixed_signed_label'),
+                    value: this.$t('coord.hours_fixed_signed', { fixed: fmt.format(person.hours), signed: fmt.format(person.signedHours) }),
+                }],
+                counts: shift ? shiftCounts(person, shift).map(c => ({
+                    ...c,
+                    label: c.id === 'type' ? this.typeTitle(shift.type) : this.$t('coord.counts_all_types'),
+                })) : [],
+            };
         },
 
         // --- Inside the shift popover (timetable, timeline) ---
@@ -117,7 +128,7 @@ export function personInfoState() {
         async showShiftPerson(participant) {
             this.shiftPersonId = participant.id;
             this.afterPopoverFlip('shift_popover', '[data-person-title]');
-            await this.loadPersonInfo(participant.name);
+            await this.loadPersonInfo(participant.name, this.shiftPopoverShift?.id);
             this.$nextTick(() => this.positionShiftPopover());
         },
 
@@ -129,7 +140,7 @@ export function personInfoState() {
 
         // --- Own popover (grouped and chronological list) ---
 
-        async openPersonPopover(participant, element) {
+        async openPersonPopover(participant, element, shiftId) {
             // A click on the open name first dismisses the popover (light dismiss); do not reopen it
             if (element === closedAnchor && Date.now() - closedAt < REOPEN_GUARD_MS) return;
             const popover = document.getElementById(POPOVER_ID);
@@ -137,7 +148,7 @@ export function personInfoState() {
             anchor = element;
             this.personPopoverOpen = true;
             this.personPopoverPos = null; // hidden until measured
-            const loading = this.loadPersonInfo(participant.name);
+            const loading = this.loadPersonInfo(participant.name, shiftId);
             if (!popover.matches(':popover-open')) popover.showPopover();
             this.$nextTick(() => {
                 this.positionPersonPopover();
