@@ -523,7 +523,9 @@ Shift types that are not selected in the filter now disappear from timetable and
 - **Enhancement: Fixed and signed-up hours** With coordination switched on, admins see the fixed and the total signed-up hours of a person in the person details and next to assigned people and candidates in "Distribute".
 
 
-## v0.36.0
+## v0.36.0 – Shift numbers per person and calmer type filter
+
+With coordination switched on, the person details and "Distribute" now show how many shifts a person has fixed and still open, and the day filter in "Distribute" names the event day. Filtering by shift type alone no longer highlights shifts in timetable and timeline, it only hides the other types. Operators do not need to do anything when updating.
 
 - **Enhancement: Shift numbers of a person** With coordination switched on, the person details and "Distribute" show how many shifts a person has fixed, open on that day and open in total, for the shift type and for all types.
 - **Enhancement: Event day in the day filter** The day dropdown in "Distribute" shows the event day in front of each date, e.g. "Day 3".
