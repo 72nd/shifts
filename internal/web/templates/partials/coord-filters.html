@@ -9,12 +9,12 @@
             <option :value="ty.id" :selected="filter.typeIds.includes(ty.id)" x-text="typeTitle(ty)"></option>
         </template>
     </select>
-    <select x-show="activeView === 'list'" class="select select-bordered max-w-40" :aria-label="$t('coord.filter_day')"
+    <select x-show="activeView === 'list'" class="select select-bordered max-w-52" :aria-label="$t('coord.filter_day')"
         :class="{ 'select-primary': filter.days.length }"
         @change="setFilter({ days: $event.target.value ? [$event.target.value] : [] })">
         <option value="" :selected="!filter.days.length" x-text="$t('coord.filter_all_days')"></option>
         <template x-for="d in dayOptions" :key="d">
-            <option :value="d" :selected="filter.days.includes(d)" x-text="dayLabel(d)"></option>
+            <option :value="d" :selected="filter.days.includes(d)" x-text="dayOptionLabel(d)"></option>
         </template>
     </select>
     <select class="select select-bordered max-w-40" :aria-label="$t('coord.filter_status')"

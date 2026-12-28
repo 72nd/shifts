@@ -9,7 +9,7 @@
  *
  * No fairness or rule logic lives here or in the templates; everything is read from `model`.
  */
-import { formatDate, formatTime, parseDate } from '../datetime.js';
+import { formatDate, formatTime, parseDate, daysBetween } from '../datetime.js';
 import { PlanRealtime } from '../realtime.js';
 import { personKey } from '../stats/compute.js';
 import { ShiftModal } from '../shift-modal.js';
@@ -693,6 +693,14 @@ document.addEventListener('alpine:init', () => {
 
         dayLabel(day) {
             return formatDate(typeof day === 'string' ? parseDate(day) : day, this.lang(), { weekday: 'short', day: 'numeric', month: 'numeric' });
+        },
+
+        /** "Day 3 · Sat 4/7" for the day filter; day 1 is the plan's start date. */
+        dayOptionLabel(day) {
+            const start = parseDate(this.plan?.start_date);
+            const n = start ? daysBetween(start, parseDate(day)) + 1 : 0;
+            const label = this.dayLabel(day);
+            return n >= 1 ? `${this.$t('shift_plans.view.event_day', { n })} \u00B7 ${label}` : label;
         },
 
         time(d) {

@@ -526,4 +526,4 @@ Shift types that are not selected in the filter now disappear from timetable and
 ## v0.36.0
 
 - **Enhancement: Shift numbers of a person** With coordination switched on, the person details and "Distribute" show how many shifts a person has fixed, open on that day and open in total, for the shift type and for all types.
-- **Enhancement: Type filter no longer highlights** With only shift types selected, timetable and timeline just hide the other types and no longer highlight the remaining shifts. The filter button and chips still show the active filter.
+- **Enhancement: Event day in the day filter** The day dropdown in "Distribute" shows the event day in front of each date, e.g. "Day 3".
